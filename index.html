@@ -6076,7 +6076,7 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   if(HB.drag) return;
   const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
   const L=hubChars(), I=S.tokens.filter(t=>hubIsItem(t)&&!(isPlayer&&t.hidden)), cur=S.turn>=0?(orderToks()[S.turn]||{}).id:null, me=hubMe();
-  const sig=JSON.stringify([cur,!!S.fight,S.fight&&(S.fight.out||[]).join(),S.fight&&(S.fight.ids||[]).join(),me&&me.id,(S.dg&&S.dg.tbl)||0,(S.dg&&S.dg.solk)||0,L.length,L.map(t=>[t.id,t.name,t.type,mobRank(t),t.hp,t.hpMax,(t.img||'').length,(t.img||'').slice(-24),t.ico,t.emo,t.hidden,ALIVE(t),effSt(t).join()]),I.map(t=>[t.id,t.name,t.ico,(t.img||'').length,t.hx,t.hy]),S.tokens.filter(hubIsShop).map(t=>[t.id,t.name,t.img,t.hx,t.hy,t.hidden])]);
+  const sig=JSON.stringify([cur,!!S.fight,S.fight&&(S.fight.out||[]).join(),S.fight&&(S.fight.ids||[]).join(),me&&me.id,(S.dg&&S.dg.tbl)||0,(S.dg&&S.dg.solk)||0,L.length,L.map(t=>[t.id,t.name,t.type,mobRank(t),t.hp,t.hpMax,(t.img||'').length,(t.img||'').slice(-24),t.ico,t.emo,t.hidden,ALIVE(t),effSt(t).join()]),I.map(t=>[t.id,t.name,t.ico,(t.img||'').length,t.hx,t.hy,t.data&&t.data.weight]),S.tokens.filter(hubIsShop).map(t=>[t.id,t.name,t.img,t.hx,t.hy,t.hidden])]);
   if(HB.yaw==null||(me&&HB.meId!==me.id)){ HB.yaw=hubRot(); HB.meId=me&&me.id; }   /* au départ, chacun a sa place devant lui */
   const bb=(S.dg&&S.dg.tbb)||[], bk=bb.length+'|'+(bb.length?bb[bb.length-1].n:0); if(HB.bk!==bk||force||sig!==HB.sig){ HB.bk=bk; HB.bsig=0; }
   const first=!HB.shops; HB.shops=HB.shops||new Set();
@@ -6129,7 +6129,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(
   el.querySelectorAll('.hdrk').forEach(d=>{ const i=L.findIndex(t=>t.id===d.dataset.for); if(i<0) return; const bt=d.classList.contains('btl'), a=Math.PI/2+2*Math.PI*i/n+(((hashStr(d.dataset.for)%2)?1:-1)*(bt?.33:.2)), [X,Y,y]=P(Math.cos(a),Math.sin(a),bt?.8:.86);
     d.style.left=X.toFixed(1)+'px'; d.style.top=Y.toFixed(1)+'px'; d.style.setProperty('--ds',(TR*(bt?.12:.085)*(1+.1*y)).toFixed(1)+'px'); d.style.zIndex=Math.round(60+Y/H*800); });
   S.tokens.forEach(t=>{ if(!hubIsItem(t)&&!hubIsShop(t)) return; const e=el.querySelector(`.hi[data-id="${CSS.escape(t.id)}"]`); if(!e||e.classList.contains('drag')) return; const [u,v]=hubItemPos(t), [X,Y,y]=P(u,v,HB_ITEM);
-    e.style.left=X.toFixed(1)+'px'; e.style.top=Y.toFixed(1)+'px'; e.style.setProperty('--is',(hubIsShop(t)?is*2.1:is).toFixed(1)+'px'); e.style.setProperty('--sc',(1+.09*y).toFixed(3)); e.style.zIndex=Math.round(60+Y/H*800); });
+    e.style.left=X.toFixed(1)+'px'; e.style.top=Y.toFixed(1)+'px'; const pc=hubIsShop(t)?0:Math.max(0,+((t.data&&t.data.weight)??1)||0); e.style.setProperty('--is',(hubIsShop(t)?is*2.1:is*clamp(.7+.15*pc,.7,1.9)).toFixed(1)+'px');   /* taille de l'objet selon son encombrement (PC) */ e.style.setProperty('--sc',(1+.09*y).toFixed(3)); e.style.zIndex=Math.round(60+Y/H*800); });
   const pop=el.querySelector('.hb-pop'); if(pop){ const it=el.querySelector(`.hi[data-id="${CSS.escape(pop.dataset.id)}"]`); if(it){ pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px'; } } }
 setInterval(()=>{ if(hubNow()||board.querySelector('.hubt')) hubRender(); },250);
 addEventListener('resize',()=>{ if(hubNow()) hubRender(true); });
@@ -8621,14 +8621,14 @@ function renderCard(){
       return `<span class="cap">Lumière</span><div class="seg lseg">${[['on','Allumé'],['off','Éteint'],['broken','Cassé']].map(([k,l])=>`<button type="button" data-ls="${k}" class="${st===k?'on':''}">${l}</button>`).join('')}</div>
       <span class="cap">Spectre de couleur</span><div class="crange"><input type="range" class="hue" min="0" max="360" step="1" value="${t.lh??(L.c==='cool'?210:L.c==='neon'?315:L.c==='red'?4:38)}" id="c-h"><button class="mini" type="button" id="c-h0" title="Couleur d'origine"${t.lh==null?' disabled':''}>Origine</button></div>
       <span class="cap">Taille du halo</span><div class="crange"><input type="range" min="40" max="1400" step="10" value="${r}" id="c-lr"><b id="c-lrv">${fmtMm(r/PX_M)}</b></div>`; })():''}
-    <span class="cap">Taille</span><div class="crange"><input type="range" min="0.5" max="30" step="0.1" value="${t.s||1}" id="c-s"><b id="c-sv">${fmtMm(t.s||1)}</b></div>
+    ${typeof MAP_OFF!=='undefined'&&MAP_OFF?'':`<span class="cap">Taille</span><div class="crange"><input type="range" min="0.5" max="30" step="0.1" value="${t.s||1}" id="c-s"><b id="c-sv">${fmtMm(t.s||1)}</b></div>`}
     <div class="cfoot"><span></span><button class="mini" type="button" data-a="del">${IB('bin')}Retirer</button></div>`; c.onclick=e=>{ const b=e.target.closest('button'); if(!b||performance.now()-cardAt<450) return; if(b.dataset.a==='close') closeCard(); else if(b.dataset.a==='del') removeToken(t.id); };
     if(LIGHTS[t.stamp]){ const up=()=>{ tokenEl(t); fowLater(); markDirty(); }, done=()=>{ sync(); };
       c.querySelectorAll('[data-ls]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); t.ls=b.dataset.ls; delete t.lit; up(); done(); renderCard(); });
       $('c-h').oninput=e=>{ t.lh=+e.target.value; $('c-h0').disabled=false; up(); }; $('c-h').onchange=done;
       $('c-h0').onclick=e=>{ e.stopPropagation(); delete t.lh; up(); done(); renderCard(); };
       $('c-lr').oninput=e=>{ t.lr=+e.target.value; $('c-lrv').textContent=fmtMm(t.lr/PX_M); up(); }; $('c-lr').onchange=done; }
-    const cs=$('c-s'); cs.oninput=()=>{ t.s=+cs.value; $('c-sv').textContent=fmtMm(t.s); moveTokenEl(t); markDirty(); sendLater({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); }; cs.onchange=()=>placeCard(); return; }
+    const cs=$('c-s'); if(cs) cs.oninput=()=>{ t.s=+cs.value; $('c-sv').textContent=fmtMm(t.s); moveTokenEl(t); markDirty(); sendLater({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); }; cs.onchange=()=>placeCard(); return; }
   const head=`<div class="ch"><div class="av">${faceHTML(t,'sm')}</div><div class="t"><b>${esc(t.name||T.label)}</b><span>${t.kind==='vehicle'?'Véhicule':T.label}${t.scene?' · scène':''}</span></div>
     <button class="ib ${t.hidden?'on':''}" type="button" data-a="hide" title="${t.hidden?'Caché aux joueurs — cliquer pour montrer':'Visible des joueurs — cliquer pour cacher'}">${IB(t.hidden?'eyeoff':'eye')}</button>
     ${t.type!=='light'?`<button class="ib" type="button" data-a="edit" title="Modifier">${IB('edit')}</button>`:''}
@@ -10644,7 +10644,7 @@ function propForm(box,t,o){ const T=TYPES[t.type], light=t.type==='light', P=o.p
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div class="field"><label class="cap" for="${P}-name">Nom</label><input id="${P}-name" class="line-in name-in" placeholder="${light?'Torche, lampe…':item?'Pistolet, medkit…':'Caisse, porte…'}" value="${esc(t.name||'')}" autocomplete="off"></div>
       ${light||item&&o.noIcons?'':`<div class="picks sq" id="${P}-icons" style="--c:${item?'var(--brown)':T.col}">${ICS.map(k=>`<button type="button" data-ico="${k}" class="${!t.img&&t.ico===k?'on':''}" title="${item?OBJ_GL[k.slice(2)]:k}">${IB(k,1.8)}</button>`).join('')}<button type="button" class="up" data-ico="upload" title="Image depuis l'ordinateur">${IB('upload',1.8)}</button></div>`}</div></div>
     ${light?`<div class="subttl">Portée de la lumière</div><div class="bgscale"><input type="range" id="${P}-r" min="40" max="900" step="10" value="${t.r||200}" aria-label="Portée"><b id="${P}-rv" style="min-width:64px"></b></div>`
-      :`<div class="subttl">Taille du jeton</div><div class="bgscale"><input type="range" id="${P}-s" min="0.5" max="5" step="0.1" value="${t.s||1}" aria-label="Taille du jeton"><b id="${P}-sv" style="min-width:40px">${fmtMm(t.s||1)}</b></div>
+      :(typeof MAP_OFF!=='undefined'&&MAP_OFF)?'':`<div class="subttl">Taille du jeton</div><div class="bgscale"><input type="range" id="${P}-s" min="0.5" max="5" step="0.1" value="${t.s||1}" aria-label="Taille du jeton"><b id="${P}-sv" style="min-width:40px">${fmtMm(t.s||1)}</b></div>
       <label class="field"><span class="cap">${item?'Description':'Note secrète (MJ)'}</span><textarea class="cnote" id="${P}-note" placeholder="${item?'Effets, dégâts, poids, prix…':'Ce que cache ce mobilier…'}">${esc(t.note||'')}</textarea></label>`}
     ${o.edit?`<div class="actions"><button class="btn ghost" type="button" id="${P}-cancel">Annuler</button><button class="btn" type="button" id="${P}-ok" style="background:${T.col};border-color:${T.col}">Valider</button></div>`
       :(o.save?`${item?boxChk(t,P+'-box'):''}<div class="actions jstamp"><button class="btn ghost" type="button" id="${P}-save">${IB('chest')}Enregistrer à l'inventaire</button></div>`:'')}</div>`;
