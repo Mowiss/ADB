@@ -6111,12 +6111,12 @@ document.addEventListener('keydown',e=>{ if(!hubNow()||S.combat||(e.key!=='Arrow
 document.addEventListener('keyup',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ HB.keys=0; } },true);
 window.addEventListener('blur',()=>{ HB.keys=0; });
 function hubZoom(z){ HB.zoom=clamp(z,.7,3); hubLayout(); }
-function hubWire(el){ const stop=e=>e.stopPropagation(); el.addEventListener('wheel',e=>{ e.stopPropagation(); e.preventDefault(); hubZoom((HB.zoom||1)*Math.exp(-e.deltaY*.0015)); },{passive:false});
+function hubWire(el){ const stop=e=>e.stopPropagation(); el.addEventListener('wheel',e=>{ e.stopPropagation(); },{passive:true});   /* pas de zoom à la molette sur PC */
   const PT=new Map(); let pinch=null;
-  el.addEventListener('pointerdown',e=>{ PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(PT.size===2){ const [a,b]=[...PT.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:HB.zoom||1}; HB.spin=null; HB.vel=0; if(HB.drag){ HB.drag.el.classList.remove('drag'); HB.drag=null; hubRender(true); } } },true);
+  el.addEventListener('pointerdown',e=>{ PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(PT.size===2&&e.pointerType==='touch'){ const [a,b]=[...PT.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:HB.zoom||1}; HB.spin=null; HB.vel=0; if(HB.drag){ HB.drag.el.classList.remove('drag'); HB.drag=null; hubRender(true); } } },true);
   el.addEventListener('pointermove',e=>{ if(!PT.has(e.pointerId)) return; PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&PT.size>=2){ const [a,b]=[...PT.values()]; hubZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(20,pinch.d)); e.stopImmediatePropagation(); } },true);
   const pe=e=>{ PT.delete(e.pointerId); if(PT.size<2) pinch=null; }; el.addEventListener('pointerup',pe,true); el.addEventListener('pointercancel',pe,true);
-  el.addEventListener('dblclick',e=>{ if(e.target.closest('.hi,.hs')) return; HB.zoom=null; hubLayout(); }); el.addEventListener('dblclick',stop); el.addEventListener('contextmenu',e=>{ e.preventDefault(); e.stopPropagation(); });
+  el.addEventListener('dblclick',e=>{ if(e.target.closest('.hi,.hs')||!matchMedia('(pointer:coarse)').matches) return; HB.zoom=null; hubLayout(); }); el.addEventListener('dblclick',stop); el.addEventListener('contextmenu',e=>{ e.preventDefault(); e.stopPropagation(); });
   el.addEventListener('pointerdown',e=>{ e.stopPropagation(); const pop=el.querySelector('.hb-pop'); if(pop&&!e.target.closest('.hb-pop')) pop.remove();
     if(e.target.closest('.hb-pop')) return;
     if(!isPlayer&&typeof jetStampOn!=='undefined'&&jetStampOn&&!e.target.closest('.hi,.hs')){ const [wx,wy]=toWorld(e.clientX,e.clientY); jetStampAt(wx,wy); return; }   /* tampon du volet Jetons : un clic à la table pose le MOB */
