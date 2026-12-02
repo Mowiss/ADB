@@ -600,6 +600,7 @@ body.dragmode .hand-t{pointer-events:all}
 
 /* Dialogues */
 @media (max-width:700px){dialog.dtop{margin:8px auto auto;max-height:calc(100dvh - 16px)}}
+.actions.bst4{flex-wrap:nowrap;gap:6px}.actions.bst4 .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
 dialog{border:1px solid var(--rule);border-radius:14px;padding:0;background:var(--paper);color:var(--ink);max-width:min(560px,calc(100vw - 32px));width:100%}
 dialog::backdrop{background:rgba(47,51,64,.42)}
 .dlg{padding:22px 24px;display:flex;flex-direction:column;gap:14px}
@@ -2452,10 +2453,14 @@ function catDialog(){
 $('b-bastos').onclick=()=>{
   openDialog(`<h3>Bastos</h3><p>Solde actuel : <b>${(+C.bastos||0).toLocaleString('fr-FR')} ₿</b></p>
     <input class="line-in name-in" type="number" min="0" id="bastos-amt" placeholder="Montant" style="font-size:24px">
-    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="bastos-minus">Dépenser</button><button class="btn" type="button" id="bastos-plus">Gagner</button><button class="btn gold" type="button" id="bastos-save" title="Mettre en banque (Bank)">Épargner</button></div>`);
-  const go=s=>{ const v=parseInt($('bastos-amt').value)||0; if(!v){ dlg.close(); return; } if(s<0&&v>C.bastos){ toast('Solde insuffisant.'); return; } C.bastos=Math.max(0,(+C.bastos||0)+s*v); renderDerived(); markDirty(); dlg.close(); };
-  $('bastos-plus').onclick=()=>go(1); $('bastos-minus').onclick=()=>go(-1);
-  $('bastos-save').onclick=()=>{ const v=parseInt($('bastos-amt').value)||0; if(!v){ $('bastos-amt').focus(); return; } if(v>(+C.bastos||0)){ toast('Solde insuffisant.'); return; }
+    <div class="actions bst4"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="bastos-drop">Drop</button><button class="btn" type="button" id="bastos-plus">Add</button><button class="btn gold" type="button" id="bastos-save">Bank</button></div>`);
+  dlg.classList.add('dtop');
+  const amt=()=>parseInt($('bastos-amt').value)||0;
+  $('bastos-plus').onclick=()=>{ const v=amt(); if(!v){ dlg.close(); return; } C.bastos=(+C.bastos||0)+v; renderDerived(); markDirty(); dlg.close(); };
+  $('bastos-drop').onclick=()=>{ const v=amt(); if(!v){ $('bastos-amt').focus(); return; } if(v>(+C.bastos||0)){ toast('Solde insuffisant.'); return; }
+    if(typeof netDropBastos!=='function'||!netDropBastos(v)){ toast('Rejoins une table pour lâcher des Bastos.'); return; }
+    C.bastos=(+C.bastos||0)-v; renderDerived(); markDirty(); dlg.close(); toast(`${v.toLocaleString('fr-FR')} ₿ posés sur la table`); };
+  $('bastos-save').onclick=()=>{ const v=amt(); if(!v){ $('bastos-amt').focus(); return; } if(v>(+C.bastos||0)){ toast('Solde insuffisant.'); return; }
     C.bastos=(+C.bastos||0)-v; C.bankBastos=(+C.bankBastos||0)+v; renderDerived(); markDirty(); dlg.close(); toast(`${v.toLocaleString('fr-FR')} ₿ épargnés`); }; setTimeout(()=>$('bastos-amt').focus(),30);
 };
 /* Volets latéraux : un seul ouvert à la fois */
@@ -2977,6 +2982,7 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
   if(d.t==='unnote'&&d.id){ const k=(C.notes||[]).length; C.notes=(C.notes||[]).filter(x=>x.mjId!==d.id); if(C.notes.length!==k){ renderNotes(); markDirty(); } return; }
   if(d.t==='pvmax'){ const n=Math.round(+d.d)||0; if(n){ C.pvMaxLoss=Math.max(0,(+C.pvMaxLoss||0)+n); clampPv(); renderAll(); markDirty(); toast(`PV max ${n>0?'−':'+'}${Math.abs(n)} (météo)`); } return; }
   if(d.t==='pv'){ const v=Math.round(+d.v); if(Number.isFinite(v)&&v!==C.pv){ C.pv=v; renderAll(); markDirty(); toast(`PV : ${v} (maître du destin)`); } return; }
+  if(d.t==='given'&&d.item&&+d.item.bastos>0){ const v=Math.round(+d.item.bastos); C.bastos=(+C.bastos||0)+v; renderDerived(); markDirty(); toast(`+${v.toLocaleString('fr-FR')} ₿`); return; }
   if(d.t==='given'&&d.item){ const it=Object.assign(JSON.parse(JSON.stringify(d.item)),{id:Date.now()});
     if(d.g==='cyb'){ it.bodyPart=''; C.cybernetics.unshift(it); } else { it.zone=''; it.equipped=false; C.inventory.unshift(it); }
     renderCards(); renderDerived(); markDirty(); toast(`${it.name||'Objet'} ajouté à l'inventaire`); return; }
@@ -3016,6 +3022,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
 function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain'}); }
 function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1))}); }
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
+function netDropBastos(n){ n=Math.round(+n)||0; if(n<1||!netOpen()) return false; NETP.conn.send({t:'drop',bastos:n}); return true; }
 function netDropItem(it){ if(!netOpen()) return false; const o=JSON.parse(JSON.stringify(it)); ['id','zone','equipped','cid'].forEach(k=>delete o[k]); NETP.conn.send({t:'drop',item:o}); return true; }
 function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; NETP.conn=null; NETP.peer=null;
   try{ if(c) c.close(); }catch(e){} try{ if(p) p.destroy(); }catch(e){}
@@ -3602,6 +3609,8 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .hubt .hi.bx3 .lab{width:56%;height:62%;background:#fbfaf6;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.3);display:grid;place-items:center;color:#2a2018}
 .hubt .hi.bx3 .lab svg{width:72%;height:72%}.hubt .hi.bx3 .lab img{width:80%;height:80%;object-fit:contain}
 .hubt .hi.bx3 b{margin-bottom:2px}
+.hubt .hi.bxb .tp{background-image:url(res/hub/box/b_top.webp)}.hubt .hi.bxb .fr{background-image:url(res/hub/box/b_front.webp)}.hubt .hi.bxb .bk{background-image:url(res/hub/box/b_back.webp)}.hubt .hi.bxb .lf{background-image:url(res/hub/box/b_side.webp)}.hubt .hi.bxb .rt{background-image:url(res/hub/box/b_side2.webp)}
+.hubt .hi.bxb .lab{width:auto;height:auto;padding:1px 5px;font:800 calc(var(--is)*.17) Bastos,Quicksand,sans-serif;white-space:nowrap}
 .hubt .hdrk{position:absolute;width:var(--ds);height:calc(var(--ds)*1.6);transform:translate(-50%,-100%);pointer-events:none}.hubt .hdrk img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}
 .hbtrash{position:absolute;right:16px;bottom:16px;z-index:960;display:flex;align-items:center;gap:8px;padding:14px 18px;border-radius:16px;border:2px dashed rgba(255,255,255,.6);background:rgba(20,18,24,.75);color:#fff;font:800 13px Bastos,Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:translateY(20px) scale(.9);transition:all .2s;pointer-events:none}
 .hbtrash svg{width:24px;height:24px}.hbtrash.on{opacity:1;transform:none}.hbtrash.over{background:#d23b3b;border-color:#fff;transform:scale(1.12)}
@@ -6076,7 +6085,7 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const pages=L.filter(t=>t.type==='player').map(t=>`<i class="hpage${me&&t.id===me.id?' mine':''}" data-for="${t.id}" title="Fiche de ${esc(t.name||'')}"><img src="res/hub/pages/page${1+hashStr(String(t.owner||t.id)+'pg')%4}.png" alt="" draggable="false"></i>`).join('');   /* devant chaque aventurier : sa fiche, une page griffonnée */
   const GLS=['verre','verrecyber','chope','calice','gobelet'], BTL=['bouteille','vin','biere','flasque','gourde','cruche','canette'];
   const drinks=L.filter(t=>t.type==='player'&&!(t.hp!=null&&t.hp<=0)).map(t=>{ const h=hashStr(String(t.owner||t.id)); return `<i class="hdrk" data-for="${t.id}"><img src="res/sprites/${GLS[h%GLS.length]}.png" alt="" draggable="false"></i>`+(h%3!==0?`<i class="hdrk btl" data-for="${t.id}"><img src="res/sprites/${BTL[(h>>4)%BTL.length]}.png" alt="" draggable="false"></i>`:''); }).join('');   /* un verre pour chacun, une bouteille pour certains */   /* chaque aventurier arrive avec son verre */
-  const items=I.map(t=>`<div class="hi bx3" data-id="${t.id}"><div class="bxw"><div class="bx"><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f fr"></i><i class="f tp"><span class="lab">${faceHTML(t,'sm')}</span></i></div></div><b>${esc(t.name||'Objet')}</b></div>`).join('');   /* loot : un carton 3D, étiquette blanche dessus */
+  const items=I.map(t=>`<div class="hi bx3${t.data&&+t.data.bastos>0?' bxb':''}" data-id="${t.id}"><div class="bxw"><div class="bx"><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f fr"></i><i class="f tp"><span class="lab">${t.data&&+t.data.bastos>0?'₿':faceHTML(t,'sm')}</span></i></div></div><b>${esc(t.name||'Objet')}</b></div>`).join('');   /* loot : un carton 3D, étiquette blanche dessus */
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop${t.img?' brand':''}" data-id="${t.id}"><div class="if">${t.img?`<span class="sbub">${esc(t.name||'')}</span>`:''}<img class="reg" src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
   el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.deco&&TB_FX[tb.k]?`<div class="hb-fx">${hubFxHTML(tb.k)}</div>`:''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-ol"><path/></svg><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${pages}${items}${shops}${drinks}${seats}${keep}`; }
@@ -12182,6 +12191,10 @@ function netIn(c,d){ if(!d||typeof d!=='object') return;
   else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
     logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ);
     const R=Array.isArray(d.rolls)?d.rolls.slice(0,60).map(Number):[], n=R.length, rr=rollRes(R,+d.th||8); bubble(c.pid,rollHTML(0,rr.n,rr.e),'',c.name); send({t:'roll',who:c.name,label,succ,dn:n,e:rr.e,rn:rr.n,pid:c.pid}); }
+  else if(d.t==='drop'&&c.pid&&+d.bastos>0){ const n=Math.min(1e9,Math.round(+d.bastos)), me=S.tokens.find(x=>x.owner===c.pid&&x.type==='player');
+    const nm=`${n.toLocaleString('fr-FR')} ₿`, t=objItem({name:nm,bastos:n,weight:0,itemType:'misc'},'misc','player',c.name); delete t.src; delete t.who; t.note=''; if(me){ t.x=me.x+40; t.y=me.y; }
+    if(hubNow()&&me){ const sa=hubSeatA(me.id); if(sa!=null){ const j=(Math.random()-.5)*.6; t.hx=+(Math.cos(sa+j)*.6).toFixed(3); t.hy=+(Math.sin(sa+j)*.6).toFixed(3); } }
+    addToken(t); toast(`${c.name} pose ${t.name} sur la table`); }
   else if(d.t==='drop'&&c.pid&&d.item){ const me=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'), v=me&&me.inveh&&tok(me.inveh), o=v||me; const it=objClean(d.item); delete it.price;
     const t=objItem(it,d.g==='cyb'?'cyb':objGroup(it,'inv'),'player',c.name); delete t.src; delete t.who; const a=Math.random()*Math.PI*2, r=o?50*(o.s||1)+20:0;
     if(o){ t.x=Math.round(o.x+Math.cos(a)*r); t.y=Math.round(o.y+Math.sin(a)*r); }
