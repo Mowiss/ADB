@@ -3562,15 +3562,15 @@ html:not(.player) .hubt .hs{cursor:pointer}
 /* lumières des décors : halos, reflets d'objectif, néons, étoiles, lucioles */
 .hubt .hb-fx{z-index:2;pointer-events:none;overflow:visible;mix-blend-mode:screen;transform:scale(1.08)}
 .hb-fx>i{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
-.hb-fx .fl{aspect-ratio:1;background:radial-gradient(circle,var(--c) 0%,color-mix(in srgb,var(--c) 45%,transparent) 18%,transparent 62%);animation:fxPulse 5s ease-in-out infinite var(--d,0s)}
+.hb-fx .fl{aspect-ratio:1;background:radial-gradient(circle,var(--c) 0%,color-mix(in srgb,var(--c) 45%,transparent) 18%,transparent 62%);animation:hbPulse 5s ease-in-out infinite var(--d,0s)}
 .hb-fx .fl::before{content:"";position:absolute;left:50%;top:50%;width:420%;height:3%;min-height:2px;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 70%,transparent) 45%,#fff 50%,color-mix(in srgb,var(--c) 70%,transparent) 55%,transparent);filter:blur(1px);opacity:.75}
 .hb-fx .fl::after{content:"";position:absolute;left:50%;top:50%;width:14%;aspect-ratio:1;border-radius:50%;transform:translate(calc(-50% + 160%),calc(-50% + 90%));border:2px solid color-mix(in srgb,var(--c) 60%,transparent);opacity:.35;box-shadow:120% 70% 0 -1px color-mix(in srgb,var(--c) 40%,transparent)}
 .hb-fx .ne{aspect-ratio:1;background:radial-gradient(circle,var(--c) 0%,color-mix(in srgb,var(--c) 50%,transparent) 30%,transparent 70%);animation:fxNeon var(--p,3.2s) steps(1,end) infinite var(--d,0s)}
-.hb-fx .gl{aspect-ratio:1;background:radial-gradient(circle,var(--c),transparent 68%);animation:fxPulse var(--p,4s) ease-in-out infinite var(--d,0s)}
+.hb-fx .gl{aspect-ratio:1;background:radial-gradient(circle,var(--c),transparent 68%);animation:hbPulse var(--p,4s) ease-in-out infinite var(--d,0s)}
 .hb-fx .st{width:3px;height:3px;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.8);animation:fxTw var(--p,2.6s) ease-in-out infinite var(--d,0s)}
 .hb-fx .fy{width:5px;height:5px;background:var(--c);box-shadow:0 0 8px 3px var(--c);animation:fxFly var(--p,7s) ease-in-out infinite var(--d,0s)}
 .hb-fx .fsh{inset:0;transform:none;border-radius:0;background:radial-gradient(ellipse at var(--x,60%) 10%,rgba(225,210,255,.9),rgba(180,160,255,.25) 40%,transparent 75%);opacity:0;animation:fxFlash 11s linear infinite}
-@keyframes fxPulse{0%,100%{opacity:.75;scale:1}50%{opacity:1;scale:1.12}}
+@keyframes hbPulse{0%,100%{opacity:.75;scale:1}50%{opacity:1;scale:1.12}}
 @keyframes fxNeon{0%{opacity:1}6%{opacity:.35}8%{opacity:1}52%{opacity:.95}54%{opacity:.2}55%{opacity:.9}57%{opacity:.3}59%{opacity:1}100%{opacity:1}}
 @keyframes fxTw{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.2}}
 @keyframes fxFly{0%{translate:0 0;opacity:0}15%{opacity:1}50%{translate:var(--fx,30px) var(--fyy,-40px);opacity:.9}85%{opacity:1}100%{translate:calc(var(--fx,30px)*-.4) calc(var(--fyy,-40px)*.6);opacity:0}}
@@ -3578,6 +3578,12 @@ html:not(.player) .hubt .hs{cursor:pointer}
 .hubt .hs .hst{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:190px}.hubt .hs .hst i{display:flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 2px;border-radius:9px;background:var(--sc2);box-shadow:0 2px 6px rgba(0,0,0,.5);font-style:normal}
 .hubt .hs .hst svg{width:14px;height:14px}.hubt .hs .hst b{font:800 9.5px Bastos,Quicksand,sans-serif;color:#fff;letter-spacing:.02em}
 .hubt .tk.hfx .fx-brume{border-radius:50%;overflow:hidden;opacity:.55}.hubt .tk.hfx .fx-piteux{border-radius:50%;overflow:hidden}
+.hubt .hs.st-hypostasie .pf>*{filter:grayscale(1) contrast(1.15) brightness(.85)}
+.hubt .hs.st-frenesie .pf{animation:fxPulse .85s ease-in-out infinite}
+.hubt .hs.st-pompette .pf{filter:url(#fxw1);animation:fxWob 3s ease-in-out infinite}
+.hubt .hs.st-pinte .pf{filter:url(#fxw2);animation:fxWob2 2.2s ease-in-out infinite}
+.hubt .hs.st-eclate .pf{filter:url(#fxw3);animation:fxWob3 1.5s ease-in-out infinite}
+.hubt .hs.st-terrifie .pw{animation:fxTrem .11s linear infinite}
 .hubt .tk.hfx{position:absolute;left:50%;top:50%;margin:-36px 0 0 -36px;width:72px;height:72px;transform:scale(var(--fxs,1));pointer-events:none;cursor:default;z-index:3}
 .hubt .hb-logo{z-index:70;transform:translate(-50%,-100%);pointer-events:none;animation:hbFloat 4.2s ease-in-out infinite}.hubt .hb-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.35)) drop-shadow(0 0 4px rgba(255,255,255,.5))}
 .hubt .hb-lshd{z-index:56;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);pointer-events:none;animation:hbShd 4.2s ease-in-out infinite}
@@ -4992,7 +4998,7 @@ function stHTML(t){ const L=effSt(t); if(!L.length) return ''; const r=rnd(hashS
         :`<rect x="${(cx-6).toFixed(1)}" y="${(cy-3.8).toFixed(1)}" width="12" height="7.6" rx="3.8" transform="rotate(${ang.toFixed(0)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="none" stroke="#2e3138" stroke-width="3.4"/><rect x="${(cx-6).toFixed(1)}" y="${(cy-3.8).toFixed(1)}" width="12" height="7.6" rx="3.8" transform="rotate(${ang.toFixed(0)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="none" stroke="#b9bec9" stroke-width="1.6"/>`; } return g; };
     h+=`<div class="fx fx-chaine"><svg viewBox="0 0 100 100"><g>${chain(2,30,98,64)}</g><g>${chain(4,70,96,24)}</g></svg></div>`; }
   if(on('maladie')){ h+='<div class="fx fx-malad">'; for(let i=0;i<6;i++){ const side=i%2?1:-1, x=36+side*(14+r()*14), y=56+r()*12; h+=`<i class="p" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--x:${(side*(34+r()*30)).toFixed(0)}px;--y:${(-6+r()*24).toFixed(0)}px;--d:${(1.8+r()*1.4).toFixed(2)}s;--t:-${(r()*2.5).toFixed(2)}s"></i>`; }
-    const F=()=>((r()<.5?-1:1)*(34+r()*22)).toFixed(0)+'px'; h+='<span class="flies">'; for(let i=0;i<6;i++) h+=`<b style="--x1:${F()};--y1:${F()};--x2:${F()};--y2:${F()};--x3:${F()};--y3:${F()};--x4:${F()};--y4:${F()};--d:${(.9+r()*1.2).toFixed(2)}s;--t:-${(r()*2).toFixed(2)}s"></b>`; h+='</span></div>'; }
+    h+='</div>'; }   /* malade : pas de mouches (elles sont pour « crado ») */
   if(on('frenesie')){ h+='<div class="fx fx-colere">'; [[18,16,22,0],[56,32,26,.3],[50,60,20,.55],[14,52,14,.15]].forEach(([x,y,z,t])=>{ h+=`<i style="left:${x}px;top:${y}px;font-size:${z}px;--t:-${t}s">💢</i>`; });
     h+=`<i class="out puff" style="--a:${(r()*360).toFixed(0)}deg;--o:0deg;--dist:64px;font-size:21px">💨</i>`; h+='</div>'; }
   if(on('crado')){ h+='<div class="fx fx-malad fx-crado"><i class="tach"></i>'; const F=()=>((r()<.5?-1:1)*(30+r()*20)).toFixed(0)+'px'; h+='<span class="flies">'; for(let i=0;i<5;i++) h+=`<b style="--x1:${F()};--y1:${F()};--x2:${F()};--y2:${F()};--x3:${F()};--y3:${F()};--x4:${F()};--y4:${F()};--d:${(.9+r()*1.2).toFixed(2)}s;--t:-${(r()*2).toFixed(2)}s"></b>`; h+='</span></div>'; }
@@ -5970,7 +5976,7 @@ function hubFxHTML(k){ const L=TB_FX[k]; if(!L) return ''; const r=rnd(hashStr(k
 const hubTbl=()=>{ const t=(S.dg&&S.dg.tbl)||{}; return t.k&&TB_DECOR[t.k]?Object.assign({},t,TB_DECOR[t.k]):t; };
 function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const seats=L.map(t=>{ const p=t.hpMax?clamp(t.hp/t.hpMax,0,1):1, cls=t.type==='player'?'':t.type==='npc'?' npc':' foe';
-    return `<div class="hs${cls}${me&&t.id===me.id?' me':''}${t.id===cur?' cur':''}${ALIVE(t)?'':' dead'}${t.hidden?' hid':''}" data-id="${t.id}">
+    return `<div class="hs${cls}${stClasses(t)}${me&&t.id===me.id?' me':''}${t.id===cur?' cur':''}${ALIVE(t)?'':' dead'}${t.hidden?' hid':''}" data-id="${t.id}">
       <span class="nm">${esc(t.name||'')}</span>${t.hpMax?`<span class="hp">${t.hp??t.hpMax} / ${t.hpMax} PV</span>`:''}${hubStBadges(t)}
       <div class="pw"><div class="pf">${faceHTML(t,'sm')}</div>${effSt(t).length?`<div class="tk hfx">${stHTML(t)}</div>`:''}${t.hpMax?`<svg class="hr" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47.5"/><circle class="v ${hpCls(p)}" cx="50" cy="50" r="47.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>`:''}</div><i class="gsh"></i></div>`; }).join('');
   const items=I.map(t=>`<div class="hi" data-id="${t.id}"><div class="if">${faceHTML(t,'sm')}</div><b>${esc(t.name||'Objet')}</b></div>`).join('');
