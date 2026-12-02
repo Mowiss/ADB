@@ -3560,6 +3560,7 @@ html:not(.player) .hubt .hs{cursor:pointer}
 .hubt .bub{--iz:1}
 .hubt .hs .hst{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:190px}.hubt .hs .hst i{display:flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 2px;border-radius:9px;background:var(--sc2);box-shadow:0 2px 6px rgba(0,0,0,.5);font-style:normal}
 .hubt .hs .hst svg{width:14px;height:14px}.hubt .hs .hst b{font:800 9.5px Bastos,Quicksand,sans-serif;color:#fff;letter-spacing:.02em}
+.hubt .tk.hfx .fx-brume{border-radius:50%;overflow:hidden;opacity:.55}.hubt .tk.hfx .fx-piteux{border-radius:50%;overflow:hidden}
 .hubt .tk.hfx{position:absolute;left:50%;top:50%;margin:-36px 0 0 -36px;width:72px;height:72px;transform:scale(var(--fxs,1));pointer-events:none;cursor:default;z-index:3}
 .hubt .hb-logo{z-index:70;transform:translate(-50%,-100%);pointer-events:none;animation:hbFloat 4.2s ease-in-out infinite}.hubt .hb-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.35)) drop-shadow(0 0 4px rgba(255,255,255,.5))}
 .hubt .hb-lshd{z-index:56;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);pointer-events:none;animation:hbShd 4.2s ease-in-out infinite}
@@ -5955,7 +5956,7 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   if(!HB.bsig){ HB.bsig=1; const onT=b=>Math.hypot(b.x,b.y)<=98, g=el.querySelector('.hb-blood:not(.fl)'), gf=el.querySelector('.hb-blood.fl'); if(g) g.innerHTML=bb.filter(onT).map(bloodShape).join(''); if(gf) gf.innerHTML=bb.filter(b=>!onT(b)).map(bloodShape).join('');   /* sur le plateau / tombé au sol, plus bas */ }
   hubLayout(el); if(HB.fall){ const id=HB.fall; HB.fall=null; hubFall(el,id); } }
 /* placement de tout ce qui dépend de l'angle de vue */
-function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
+function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(board.scrollLeft||board.scrollTop){ board.scrollLeft=0; board.scrollTop=0; } const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
   const L=hubChars(), n=Math.max(1,L.length), yaw=HB.yaw||0, k=HBK;
   let ps=clamp(Math.min(W,H)*.12,44,90); const TRh=(W/2-10-ps*.62)/HB_SEAT, TRv=((H-58-ps*1.15)/2)/(HB_SEAT*k);
   let TR=Math.max(60,Math.min(TRh,TRv,Math.min(W,H)*.5)); ps=Math.min(ps,2*Math.PI*TR*HB_SEAT*k/n*1.25,TR*.42);
@@ -7369,6 +7370,11 @@ function hubFall(el,id){ const e=el.querySelector(`.hi[data-id="${CSS.escape(id)
       p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.85},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r*.45-10-Math.random()*25}px)) scale(1.6)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove(); } },560); }
 /* états actifs à la table : petits badges au-dessus de la pastille (et leurs effets animés dessus) */
 function hubStBadges(t){ const E=effSt(t); if(!E.length) return ''; return `<span class="hst">${E.map(k=>{ const S=STATUS.find(x=>x[0]===k); return S?`<i style="--sc2:${S[2]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${S[3]}</svg><b>${esc(S[1])}</b></i>`:''; }).join('')}</span>`; }
+/* saignement et maladie : des traces tombent au sol, près de la place, tant que l'état dure */
+setInterval(()=>{ if(isPlayer||!hubNow()||document.hidden) return; let n=0; hubChars().forEach(t=>{ const E=effSt(t); if(!E.includes('saignement')&&!E.includes('maladie')) return; const a=hubSeatA(t.id); if(a==null) return; if(!S.dg) S.dg=hubDg(); const T=S.dg.tbb=S.dg.tbb||[], K=hubBloodKind(t);
+    const drop=(k)=>{ const b=a+(Math.random()-.5)*.5, r=1.04+Math.random()*.3; T.push({k,x:Math.round(Math.cos(b)*r*100),y:Math.round(Math.sin(b)*r*100),r:2+Math.round(Math.random()*3),n:(Math.random()*1e5)|0}); n++; };
+    if(E.includes('saignement')) drop(K==='rob'?'o':K==='green'?'g':'d'); if(E.includes('maladie')) drop('m'); });
+  if(n){ const T=S.dg.tbb; if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); } },3500);
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
@@ -11884,7 +11890,8 @@ async function openTable(){
     else if(e.type==='browser-incompatible'){ toast('Ce navigateur ne gère pas la connexion directe (WebRTC)',true); closeTable(); }
     else if(e.type!=='peer-unavailable') toast('Réseau : '+e.type,true); });
 }
-function closeTable(){ const p=NET.peer, lp=NET.lpeer; NET.peer=null; NET.lpeer=null; NET.lon=false; if(lp) setTimeout(()=>{ try{ lp.destroy(); }catch(e){} },100); PL.forEach(P=>clearTimeout(P.bye)); PL.clear(); if(sheetPid) closeSheet(); setTimeout(renderPtabs); NET.conns.forEach(c=>{ try{ c.send({t:'closed'}); setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }catch(e){} }); NET.pending.clear(); NET.conns.clear(); if(p) try{ p.destroy(); }catch(e){} netStatus('off'); }
+function closeTable(){ if(typeof hubNow==='function'&&hubNow()&&S.tokens.some(t=>t.type==='player'&&t.owner)){ S.tokens=S.tokens.filter(t=>!(t.type==='player'&&t.owner)); S.order=S.order.filter(id=>tok(id)); renderAllBoard(); renderTracker(); markDirty(); }   /* table fermée : les aventuriers quittent la table */
+  const p=NET.peer, lp=NET.lpeer; NET.peer=null; NET.lpeer=null; NET.lon=false; if(lp) setTimeout(()=>{ try{ lp.destroy(); }catch(e){} },100); PL.forEach(P=>clearTimeout(P.bye)); PL.clear(); if(sheetPid) closeSheet(); setTimeout(renderPtabs); NET.conns.forEach(c=>{ try{ c.send({t:'closed'}); setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }catch(e){} }); NET.pending.clear(); NET.conns.clear(); if(p) try{ p.destroy(); }catch(e){} netStatus('off'); }
 
 /* messages reçus des joueurs */
 function netIn(c,d){ if(!d||typeof d!=='object') return;
