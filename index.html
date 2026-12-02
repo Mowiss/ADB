@@ -1352,7 +1352,7 @@ const CYB_TYPES={
   mutation:{label:'Mutation',hint:'Transformation du corps.',ico:'dna',col:'var(--c-cha)'},
   particularity:{label:'Particularité',hint:'Trait, talent, défaut.',ico:'star',col:'var(--c-for)'}
 };
-const typeKey=it=>isWeapon(it)?(['melee','fire','energy'].includes(it.cat)?it.cat:'fire')+((it.hands||1)===2?'2':'1'):(it.itemType==='misc'&&['care','drug'].includes(it.cat)?it.cat:it.itemType);
+const typeKey=it=>isWeapon(it)?(['melee','fire','energy'].includes(it.cat)?it.cat:'fire')+((it.hands||1)===2?'2':'1'):(it.itemType==='misc'&&['care','drug','book'].includes(it.cat)?it.cat:it.itemType);
 
 function buildStatic(){
   $('f-race').innerHTML=Object.keys(RACES).map(r=>`<option value="${r}">${RACE_LABEL[r]}</option>`).join('');
@@ -2067,7 +2067,7 @@ function rowInv(it){
     <div class="r1"><button type="button" class="grip" data-drag title="Glisser sur le corps" aria-label="Glisser sur le corps">${GRIP}</button>
       <span class="tico" data-drag title="${T.label}">${svgI(T.ico,T.col)}</span>
       <input class="nm" data-f="name" value="${esc(it.name)}" aria-label="Nom" title="${T.label}">
-      ${zoneCell}${it.cat==='book'?`<button type="button" class="ib" data-a="read" title="Lire"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></button>`:''}<button type="button" class="ib info ${it.specialAbility?'has':''} ${openDesc.has('inv'+it.id)?'on':''}" data-a="info" title="Afficher ou masquer la description" aria-expanded="${openDesc.has('inv'+it.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
+      ${zoneCell}<button type="button" class="ib info ${it.specialAbility||it.cat==='book'?'has':''} ${openDesc.has('inv'+it.id)?'on':''}" data-a="${it.cat==='book'?'read':'info'}" title="${it.cat==='book'?'Lire le livre':'Afficher ou masquer la description'}" aria-expanded="${openDesc.has('inv'+it.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
     <div class="r2">${f.join('')}</div>
     <input class="ds" data-f="specialAbility" value="${esc(it.specialAbility)}" placeholder="Effets & description" aria-label="Effets et description" ${openDesc.has('inv'+it.id)?'':'hidden'}>
   </div>`;
