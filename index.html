@@ -3815,6 +3815,7 @@ html.fps2d .fps-joy{pointer-events:auto}
 .rg-in{display:none;flex-direction:column;gap:6px;padding:8px 0 12px}.rg-grp.open .rg-in{display:flex}
 .print-only{display:none}   /* réservé au livret papier */
 .rosace-w{max-width:520px;margin:10px auto 14px}.rosace-w svg{display:block;width:100%;height:auto}   /* rosace des affinités */
+.rg-in .rg-tr,.rg-in #rg-print,.rg-in #rg-imp{display:none}
 .rg-tr{display:inline-flex;align-items:center;gap:5px;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.08em;color:var(--ink-soft);margin-right:6px;cursor:pointer;user-select:none}.rg-tr input{accent-color:#7b5ea7;margin:0}
 .mobpg{position:relative;border:1px solid var(--rule);border-radius:16px;padding:18px 54px 18px 18px;margin:0 0 14px;background:var(--paper,#fff);overflow:hidden}
 .mp-tab{position:absolute;right:0;top:calc(14px + var(--ti)*34px);width:38px;min-height:60px;background:linear-gradient(180deg,#f6d65a,#f3a2cf);border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0;color:#2a2230}
@@ -11112,6 +11113,7 @@ function couv(tot){ const sp=Math.max(3,Math.round(tot/2*0.1*10)/10), W=446+sp, 
   w.document.open(); w.document.write(html); w.document.close(); }
 async function rgRender(){ await rgLoad(); const B=$('rg-body'), A=rgAll();
   const c=RGcur&&A.find(x=>x.id===RGcur);
+  $('regles').classList.toggle('rg-in',!!c);   /* outils d'impression : sommaire seulement */
   if(c){ const i=A.indexOf(c);
     B.innerHTML=`<div class="rg-head"><button class="ib" type="button" id="rg-back" title="Sommaire">${IB('left',2)}</button><b>${esc(c.title)}</b><button class="ib" type="button" id="rg-prev" title="Chapitre précédent" ${i?'':'disabled'}>${IB('up',2)}</button><button class="ib" type="button" id="rg-next" title="Chapitre suivant" ${i<A.length-1?'':'disabled'}>${IB('down',2)}</button></div><div class="rg-part">${esc(c.part)}</div><div class="rg-txt">${rgMark(c.html.replace(/^\s*<h[12]>([\s\S]*?)<\/h[12]>/,(m,t)=>normTxt(t.replace(/<[^>]+>/g,'').trim())===normTxt(c.title)?'':m),RGq)}</div>`;
     $('rg-back').onclick=()=>{ RGcur=null; rgRender(); }; $('rg-prev').onclick=()=>{ RGcur=A[i-1].id; rgRender(); }; $('rg-next').onclick=()=>{ RGcur=A[i+1].id; rgRender(); };
