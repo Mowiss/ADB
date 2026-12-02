@@ -3517,7 +3517,7 @@ html.inhub #rb-fond{opacity:.3;pointer-events:none}
 #rb-table{display:none}html.inhub #rb-table{display:grid}html.inhub #rb-dgn{display:none}
 /* carte, 3D, exploration et DEX en veille */
 html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.nomap #rb-fond,html.nomap #rb-dgn,html.nomap #rb-draw,html.nomap .viewbtn{display:none!important}html.nomap #rb-table{display:grid}
-#b-wash,#b-fightx{display:none}html.inhub #b-wash,html.inhub #b-fightx{display:grid;place-items:center;margin-left:10px}#b-fightx svg{width:20px;height:20px}#b-fightx[aria-pressed=true]{background:#d23b3b;border-color:#d23b3b;color:#fff}#b-wash svg{width:21px;height:21px}#b-wash:hover{color:var(--c-res,#2b79bd)}
+#b-wash,#b-fightx{display:none}html.inhub #b-wash,html.inhub #b-fightx{display:grid;place-items:center;margin-left:10px}#b-fightx .bemo,#b-wash .bemo{font-size:18px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}#b-fightx[aria-pressed=true]{background:#d23b3b;border-color:#d23b3b;color:#fff}#b-wash svg{width:21px;height:21px}#b-wash:hover{color:var(--c-res,#2b79bd)}
 .tbp{display:flex;flex-direction:column;gap:18px}.tbp .cap2{font:700 10px Bastos,Quicksand,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px}.tbp .cap2 i{flex:1;height:1px;background:var(--rule)}
 .tbp .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .tbp .acts .wxb{border-color:color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 10%,var(--paper));color:var(--ac)}.tbp .acts .wxb span{color:var(--ink)}
@@ -4644,8 +4644,8 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
     <span class="sc-num" id="sc-num" hidden><span class="sc-ico" id="sc-ico"></span><b id="sc-title"></b></span>
     <button class="scnb" type="button" id="b-scen" data-left="scenario" title="Scénario" aria-pressed="false"><span id="scn-ico"></span></button>
     <button class="nb" type="button" id="sc-next" title="Scène suivante"></button>
-    <button class="nb fightb" type="button" id="b-fightx" title="Combat" aria-label="Combat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg></button>
-    <button class="nb wash" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L9.2 10"/><path d="M6.4 8.6l5.6 3.2-2.7 6.4c-.5 1.1-1.8 1.6-2.9 1L2 17.2c1.6-1.6 2.9-3.9 4.4-8.6z"/><path d="M4.6 14.6l3.5 2M6.3 11.5l3.7 2.1"/><path d="M14 12.5h8l-1.1 9h-5.8z"/><path d="M14.4 12.5a3.6 3.6 0 0 1 7.2 0"/><path d="M15.2 16h5.6"/></svg></button>
+    <button class="nb fightb" type="button" id="b-fightx" title="Combat" aria-label="Combat" aria-pressed="false"><span class="bemo">⚔️</span></button>
+    <button class="nb wash" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><span class="bemo">🧼</span></button>
     <button class="tool dexh fighth" type="button" id="b-fight" aria-pressed="false"></button>
     <button class="tool dexh" type="button" id="b-dex" title="Déplacements : libres, ou limités à DEX × 2 cases par tour" aria-pressed="false"></button>
 
