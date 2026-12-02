@@ -614,6 +614,9 @@ dialog::backdrop{background:rgba(47,51,64,.42)}
 .btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 @media (max-width:480px){.savegrid{grid-template-columns:minmax(0,1fr)}}
 .addgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp-aff{display:flex;align-items:center;gap:8px;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.08em;color:var(--ink-soft,#777);margin:2px 2px 10px}.sp-aff select{flex:1;max-width:200px}
+.sp-mid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.sp-mid select{min-width:92px}.sp-mid input{width:54px}
+#fr-spell{margin-top:14px}
 .grim{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}.grim-h{display:flex;align-items:center;gap:8px;color:#7a4fc4;margin:0 2px 8px}.grim-h svg{width:20px;height:20px}.grim-h b{font-size:12px;letter-spacing:.18em;text-transform:uppercase}.grim-h span{margin-left:auto;font-size:12px;color:var(--ink-soft,#777)}
 .spell{border:1px solid #d8c9f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(180deg,#fbf8ff,#fff)}.spell.done{border-color:#b996f0;background:linear-gradient(180deg,#f3ecff,#fff)}
 .sp-top{display:flex;align-items:center;gap:8px}.sp-nm{flex:1;font-weight:700;font-size:15px}.sp-st i{font-style:normal;color:#d6d0e0;font-size:17px}.sp-st i.on{color:#f0b400}
@@ -867,6 +870,15 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
           <button class="sq-add droptgt" type="button" id="inv-bankdrop" title="Lâcher ici pour mettre au coffre (Bank)" aria-label="Mettre au coffre" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="12" cy="11.5" r="3.6"/><path d="M12 7.9v1.4M12 13.7v1.4M8.4 11.5h1.4M14.2 11.5h1.4M6 19v2M18 19v2"/></svg></button><button class="sq-add droptgt" type="button" id="inv-floordrop" title="Lâcher au sol, sur la table de jeu" aria-label="Lâcher au sol" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 11.5 6.6 10a1.6 1.6 0 0 0-2.4 2.1l3.3 4.7A6 6 0 0 0 12.4 20H13a4 4 0 0 0 4-4v-3"/></svg></button><button class="sq-add fade" type="button" id="b-additem" title="Ajouter à l'inventaire" aria-label="Ajouter à l'inventaire"><svg class="i-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><svg class="i-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
         </div>
         <div class="invscroll"><div class="rows" id="inv"></div></div>
+      </section>
+      <section class="frame" id="fr-spell">
+        <div class="frame-head">
+          <svg class="ttl sm" data-title><text x="0" y="24">SPELL</text></svg>
+          <span class="frame-meta fade" id="spline"></span>
+          <button class="sq-add" type="button" id="sp-add" title="Inventer un sortilège" aria-label="Inventer un sortilège"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <label class="sp-aff">Affinité du mage <select class="line-in" id="sp-aff"></select></label>
+        <div class="rows" id="spells"></div>
       </section>
   </div></aside>
 
@@ -2015,35 +2027,50 @@ function rowCyb(c){
 }
 function renderCards(){
   const rows=[...C.inventory.map(rowInv),...C.cybernetics.map(rowCyb)], SP=C.spells||[];
-  $('inv').innerHTML=(rows.length?rows.join(''):`<div class="empty-frame">L'inventaire est vide. Le « + » ajoute un équipement, une cybernétique, une mutation ou un sortilège.</div>`)
-    +(SP.length?`<div class="grim"><div class="grim-h">${SPELL_I}<b>Grimoire</b><span>${SP.filter(x=>x.learned).length} appris / ${SP.length}</span></div>${SP.map(spellHTML).join('')}</div>`:'');
+  $('inv').innerHTML=(rows.length?rows.join(''):`<div class="empty-frame">L'inventaire est vide. Le « + » ajoute un équipement, une cybernétique ou une mutation.</div>`);
+  renderSpells();
 }
+/* ---------- SPELL : sortilèges rangés à part, avec l'affinité du mage (rosace des règles) ---------- */
+const AFF=['Feu','Lumière','Vie','Air','Eau','Ombre','Mort','Terre'];
+const affMal=x=>{ const a=AFF.indexOf(C.affinity), b=AFF.indexOf(x.aff); if(a<0||b<0) return 0; const d=Math.min(Math.abs(a-b),8-Math.abs(a-b)); return [0,0,1,2,4][d]; };   /* affinité / voisine 0, 2 crans +1, 3 crans +2, opposée +4 */
+function renderSpells(){ const SP=C.spells||[];
+  if($('sp-aff')) $('sp-aff').innerHTML=`<option value="">— à choisir —</option>`+AFF.map(a=>`<option${C.affinity===a?' selected':''}>${a}</option>`).join('');
+  if($('spline')) $('spline').textContent=SP.length?`${SP.filter(x=>x.learned).length} appris / ${SP.length}`:'';
+  if($('spells')) $('spells').innerHTML=SP.length?SP.map(spellHTML).join(''):`<div class="empty-frame">Aucun sortilège. Le « + » invente un sort : son effet est libre, le MJ fixe sa difficulté.</div>`; }
 /* ---------- sortilèges : inventés par le joueur, difficulté fixée par le MJ ; 3 réussites = sort appris ---------- */
 const SPELL_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m15 9 2-2"/><path d="M18 2v3M21 5h-3M20 9v2M22 10h-2M14 2v2M15 3h-2"/></svg>';
-const spellNeed=x=>(+x.base||1)+(x.learned?0:(+x.malus||0));
-function spellHTML(x){ const st=[0,1,2].map(i=>`<i class="${i<(x.stars||0)?'on':''}">★</i>`).join('');
+const spellNeed=x=>Math.max(1,(+x.base||1)+(x.learned?0:affMal(x)+(+x.malus||0))-(+x.book||0));   /* un sort demande toujours au moins 1 🏆 */
+function spellHTML(x){ const st=[0,1,2].map(i=>`<i class="${i<(x.stars||0)?'on':''}">★</i>`).join(''), am=affMal(x), bk=+x.book||0;
+  const det=x.learned?(bk?` <small>(−${bk} livre)</small>`:''):[am?`+${am} affinité`:'',+x.malus?`+${x.malus} malus`:'',bk?`−${bk} livre`:''].filter(Boolean).join(' · ');
   return `<div class="spell${x.learned?' done':''}" data-spid="${x.id}"><div class="sp-top"><input class="line-in sp-nm" data-sp="name" value="${esc(x.name||'')}" placeholder="Nom du sort" aria-label="Nom du sort"><span class="sp-st" title="${x.learned?'Sortilège appris':'Réussites (3 pour l\'apprendre)'}">${st}</span><button class="ib" type="button" data-spa="del" title="Oublier ce sort">${svgI('x')}</button></div>
-    <textarea class="line-in sp-fx" data-sp="effect" rows="2" placeholder="Effet du sort" aria-label="Effet">${esc(x.effect||'')}</textarea>
-    <div class="sp-bot">${x.learned?`<span class="sp-need">🏆 ${spellNeed(x)} <small>· sortilège appris</small></span>`:`<label class="sp-base">Difficulté (MJ) <input class="line-in" type="number" min="1" max="20" data-sp="base" value="${+x.base||1}"></label><span class="sp-need">🏆 ${spellNeed(x)}${+x.malus?` <small>(+${x.malus} malus)</small>`:''}</span>`}
+    <textarea class="line-in sp-fx" data-sp="effect" rows="2" placeholder="Effet et/ou dégâts du sort" aria-label="Effet">${esc(x.effect||'')}</textarea>
+    <div class="sp-mid"><label class="sp-base">Affinité <select class="line-in" data-sp="aff"${x.learned?' disabled':''}><option value="">—</option>${AFF.map(a=>`<option${x.aff===a?' selected':''}>${a}</option>`).join('')}</select></label>
+      ${x.learned?'':`<label class="sp-base">Difficulté (MJ) <input class="line-in" type="number" min="1" max="20" data-sp="base" value="${+x.base||1}"></label>`}
+      <label class="sp-base" title="Livre, maître ou apprentissage : réduction accordée par le MJ">Livre −<input class="line-in" type="number" min="0" max="20" data-sp="book" value="${bk}"></label></div>
+    <div class="sp-bot"><span class="sp-need">🏆 ${spellNeed(x)}${x.learned?` <small>· sortilège appris</small>`:det?` <small>(${det})</small>`:''}</span>
     ${!x.learned&&(x.stars||0)>=3?`<button class="btn ghost sp-ok" type="button" data-spa="learn" title="Apprendre le sort avec sa difficulté actuelle">Valider · 🏆 ${spellNeed(x)}</button>`:''}<button class="btn sp-go" type="button" data-spa="cast">Lancer · SAV</button></div></div>`; }
-function spellNew(){ C.spells=C.spells||[]; const id=Date.now(); C.spells.unshift({id,name:'Nouveau sort',effect:'',base:2,malus:0,stars:0,learned:false}); renderCards(); markDirty(); openDrawer('invpanel');
+function spellNew(){ C.spells=C.spells||[]; const id=Date.now(); C.spells.unshift({id,name:'Nouveau sort',effect:'',aff:C.affinity||'',base:2,malus:0,book:0,stars:0,learned:false}); renderCards(); markDirty(); openDrawer('invpanel');
   setTimeout(()=>{ const n=document.querySelector(`.spell[data-spid="${id}"] .sp-nm`); if(n){ n.focus(); n.select(); } },60); }
-function spellCast(x){ const D=derive(C), n=D.r.SAV||0; if(n<=0){ toast('Pas de dés de SAVOIR pour lancer ce sort.'); return; }
+function spellCast(x){ const D=derive(C), n=(D.r.SAV||0)+(C.race==='demon'&&(D.r.SAV||0)>0?1:0);   /* Savoir arcanique : +1 🎲 pour les démons */ if(n<=0){ toast('Pas de dés de SAVOIR pour lancer ce sort.'); return; }
   let th=8; if(hasFx(C,'pasTop')) th+=1; const need=spellNeed(x), rolls=Array.from({length:n},()=>1+Math.floor(Math.random()*10)), ok=rolls.filter(r=>r>=th).length, win=ok>=need;
   let msg;
   if(x.learned) msg=win?'✨ Sort réussi.':'💨 Le sort échoue.';
   else if(win&&(x.stars||0)<3){ x.stars=(x.stars||0)+1; msg=x.stars>=3?`✨ Sort réussi : ⭐⭐⭐ vous pouvez <b>valider l'apprentissage</b> à 🏆 ${spellNeed(x)}, ou continuer le bras de fer.`:`✨ Sort réussi : ${'⭐'.repeat(x.stars)}${'☆'.repeat(3-x.stars)}`; }
   else if(win){ x.malus=Math.max(0,(+x.malus||0)-1); msg=`✨ Sort réussi : difficulté ramenée à 🏆 ${spellNeed(x)}.`; }
   else { x.malus=(+x.malus||0)+1; msg=`💨 Le sort échoue : difficulté portée à 🏆 ${spellNeed(x)}.`; }
-  showRoll(`${x.name||'Sortilège'} · ${ok}/${need} 🏆`,rolls,th,`SAV ${n} dés`);
+  const crit=ok?0:rolls.filter(r=>r===1).length; if(crit){ C.pt=(+C.pt||0)+crit; msg+=` <b>Échec critique : +${crit} PT 🌀</b> (le rayonnement Oslow ronge votre esprit).`; renderDerived(); }   /* prix de la magie : chaque 1 d'un jet sans réussite = 1 PT */
+  showRoll(`${x.name||'Sortilège'} · ${ok}/${need} 🏆`,rolls,th,`SAV ${n} dés${C.race==='demon'?' (dont +1 démon)':''}`);
   const v=document.querySelector('#dlg-body .verdict'); if(v) v.insertAdjacentHTML('afterend',`<p class="sp-res ${win?'win':'lose'}">${msg}</p>`);
   const rr=$('reroll'); if(rr){ rr.textContent='Relancer le sort'; rr.onclick=()=>spellCast(x); }
   renderCards(); markDirty(); }
-$('inv').addEventListener('input',e=>{ const f=e.target.closest('[data-sp]'); if(!f) return; const x=(C.spells||[]).find(s=>s.id==f.closest('.spell').dataset.spid); if(!x) return;
-  const k=f.dataset.sp; x[k]=k==='base'?Math.max(1,Math.min(20,parseInt(f.value)||1)):f.value; if(k==='base'){ const sn=f.closest('.spell').querySelector('.sp-need'); if(sn) sn.innerHTML=`🏆 ${spellNeed(x)}${+x.malus?` <small>(+${x.malus} malus)</small>`:''}`; } markDirty(); });
-$('inv').addEventListener('click',e=>{ const b=e.target.closest('[data-spa]'); if(!b) return; const L=C.spells||[], x=L.find(s=>s.id==b.closest('.spell').dataset.spid); if(!x) return;
+$('spells').addEventListener('input',e=>{ const f=e.target.closest('[data-sp]'); if(!f) return; const x=(C.spells||[]).find(s=>s.id==f.closest('.spell').dataset.spid); if(!x) return;
+  const k=f.dataset.sp; x[k]=k==='base'?Math.max(1,Math.min(20,parseInt(f.value)||1)):k==='book'?Math.max(0,Math.min(20,parseInt(f.value)||0)):f.value; markDirty();
+  if(k!=='name'&&k!=='effect'){ const el=f.closest('.spell'), y=document.createElement('div'); y.innerHTML=spellHTML(x); el.querySelector('.sp-bot').replaceWith(y.querySelector('.sp-bot')); } });
+$('sp-aff').addEventListener('change',e=>{ C.affinity=e.target.value; renderSpells(); markDirty(); });
+$('sp-add').addEventListener('click',()=>spellNew());
+$('spells').addEventListener('click',e=>{ const b=e.target.closest('[data-spa]'); if(!b) return; const L=C.spells||[], x=L.find(s=>s.id==b.closest('.spell').dataset.spid); if(!x) return;
   if(b.dataset.spa==='cast') spellCast(x);
-  else if(b.dataset.spa==='learn'){ if(!confirm(`Apprendre « ${x.name} » définitivement à 🏆 ${spellNeed(x)} ?`)) return; x.base=spellNeed(x); x.malus=0; x.learned=true; renderCards(); markDirty(); toast(`${x.name} : sortilège appris.`); } else if(b.dataset.spa==='del'){ if(!confirm(`Oublier « ${x.name} » ?`)) return; L.splice(L.indexOf(x),1); renderCards(); markDirty(); } });
+  else if(b.dataset.spa==='learn'){ if(!confirm(`Apprendre « ${x.name} » définitivement à 🏆 ${spellNeed(x)} ?`)) return; x.base=spellNeed(x); x.malus=0; x.book=0; x.learned=true; renderCards(); markDirty(); toast(`${x.name} : sortilège appris.`); } else if(b.dataset.spa==='del'){ if(!confirm(`Oublier « ${x.name} » ?`)) return; L.splice(L.indexOf(x),1); renderCards(); markDirty(); } });
 /* pièces jointes des notes */
 const MN_CLIP='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.3-8.3a3.3 3.3 0 0 1 4.7 4.7l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg>';
 /* pièce jointe : image réduite (1600 px max) ou fichier jusqu'à 3 Mo, gardée dans la note */
@@ -2331,7 +2358,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#b-addfx')) fxDialog
 /* Ajouter : deux choix seulement — le catalogue, ou créer un objet (puis choix du type) */
 function addDialog(target){ ADD_T=target||null;
   const nCat=catAll().length;
-  openDialog(`<h3>${ADD_T==='hold'?'Ajouter à la soute':'Ajouter'}</h3><div class="addgrid"><button type="button" class="cat-tile" id="open-cat">${svgI('book','#fff')}<b>Catalogue</b><span>${nCat} objet${nCat>1?'s':''} prêts à l'emploi</span></button><button type="button" id="open-new">${svgI('pen')}<b>Créer un objet</b><span>Arme, armure, soin, cybernétique…</span></button>${ADD_T==='hold'?'':`<button type="button" id="open-spell">${SPELL_I}<b>Sortilège</b><span>Inventez un sort ; le MJ fixe sa difficulté. Ne pèse rien.</span></button>`}</div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
+  openDialog(`<h3>${ADD_T==='hold'?'Ajouter à la soute':'Ajouter'}</h3><div class="addgrid"><button type="button" class="cat-tile" id="open-cat">${svgI('book','#fff')}<b>Catalogue</b><span>${nCat} objet${nCat>1?'s':''} prêts à l'emploi</span></button><button type="button" id="open-new">${svgI('pen')}<b>Créer un objet</b><span>Arme, armure, soin, cybernétique…</span></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
   $('open-cat').onclick=()=>catDialog();
   $('open-new').onclick=()=>newItemDialog();
   if($('open-spell')) $('open-spell').onclick=()=>{ dlg.close(); spellNew(); };
