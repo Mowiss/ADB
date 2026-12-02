@@ -614,7 +614,7 @@ dialog::backdrop{background:rgba(47,51,64,.42)}
 .btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 @media (max-width:480px){.savegrid{grid-template-columns:minmax(0,1fr)}}
 .addgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sp-aff{display:flex;align-items:center;gap:8px;font:700 10px Bastos,Quicksand,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft,#777);margin:2px 2px 10px}
+.sp-aff{display:flex;align-items:center;gap:8px;font:700 10px Bastos,Quicksand,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft,#777);margin:0 auto 0 0}
 .sp-mid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.sp-mid select{min-width:92px}.sp-mid input{width:54px}
 #fr-spell .frame-head{flex-wrap:wrap}#fr-spell .frame-head .ttl{width:100%}
 .grim{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}.grim-h{display:flex;align-items:center;gap:8px;color:#7a4fc4;margin:0 2px 8px}.grim-h svg{width:20px;height:20px}.grim-h b{font-size:12px;letter-spacing:.18em;text-transform:uppercase}.grim-h span{margin-left:auto;font-size:12px;color:var(--ink-soft,#777)}
@@ -625,7 +625,7 @@ dialog::backdrop{background:rgba(47,51,64,.42)}
 .sp-fx{display:block;width:100%;border:0;background:none;resize:none;font:italic 12.5px Bastos,Quicksand,sans-serif;color:var(--ink-soft,#6b6e7a);padding:1px 0 4px;field-sizing:content;min-height:1.4em}
 .sp-bot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp-k{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--ink-soft,#6b6e7a)}.sp-k input{width:34px;border:0;border-bottom:1px solid var(--rule,#e3e4ea);background:none;font:700 13px Bastos,Quicksand,sans-serif;text-align:center;color:#22242e;padding:1px 0}
 .sp-st{font-size:15px;letter-spacing:1px;color:#f0b400;white-space:nowrap}.sp-need{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-size:12.5px;color:var(--ink-soft,#6b6e7a)}.sp-need b{font-size:15px;color:#22242e}.sp-need input{width:34px;border:0;border-bottom:1px solid var(--ac);background:none;font:700 14px Bastos,Quicksand,sans-serif;text-align:center;color:#22242e;padding:0}.sp-need small{font-size:10px;color:var(--ink-soft,#8a8d99);white-space:nowrap}
-.sp-r{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.sp-btns{display:flex;gap:6px}.sp-go,.sp-ok{border:0;border-radius:999px;padding:5px 11px;font:700 12px Bastos,Quicksand,sans-serif;cursor:pointer}.sp-go{background:#7a4fc4;color:#fff}.sp-ok{background:color-mix(in srgb,#7a4fc4 14%,#fff);color:#7a4fc4}
+.sp-r{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.sp-btns{display:flex;gap:6px}.sp-edn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none;border-bottom:1px dotted var(--ac)}.sp-ed{display:grid;gap:10px;text-align:left}.sp-ed label{display:grid;gap:4px;font:700 10px Bastos,Quicksand,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft,#777)}.sp-ed input,.sp-ed textarea,.sp-ed select{font:500 14px Bastos,Quicksand,sans-serif;text-transform:none;letter-spacing:0;color:#22242e}.sp-ed2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#spn-need{margin:0;font-weight:700}.sp-go,.sp-ok{border:0;border-radius:999px;padding:5px 11px;font:700 12px Bastos,Quicksand,sans-serif;cursor:pointer}.sp-go{background:#7a4fc4;color:#fff}.sp-ok{background:color-mix(in srgb,#7a4fc4 14%,#fff);color:#7a4fc4}
 #sp-aff{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;background:color-mix(in srgb,var(--ac) 35%,#fff);padding:4px 12px;font:700 12px Bastos,Quicksand,sans-serif;cursor:pointer;max-width:none;flex:none}
 .sp-res{text-align:center;font-weight:700;margin:4px 0 0}.sp-res.win{color:#7a4fc4}.sp-res.lose{color:#888}
 .addgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:18px 16px;text-align:left;min-height:120px}
@@ -884,10 +884,9 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
       <section class="frame" id="fr-spell">
         <div class="frame-head">
           <svg class="ttl sm" data-title><text x="0" y="24">SPELL</text></svg>
-          <span class="frame-meta fade" id="spline"></span>
+          <label class="sp-aff" title="Affinité du mage">Affinité <select id="sp-aff"></select></label>
           <button class="sq-add" type="button" id="sp-add" title="Inventer un sortilège" aria-label="Inventer un sortilège"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
-        <label class="sp-aff">Affinité du mage <select id="sp-aff"></select></label>
         <div class="rows" id="spells"></div>
       </section>
   </div></aside>
@@ -2046,7 +2045,6 @@ const affOpts=v=>`<option value=""${v?'':' selected'}>✦ —</option>`+AFF.map(
 const affMal=x=>{ const a=AFF.indexOf(C.affinity), b=AFF.indexOf(x.aff); if(a<0||b<0) return 0; const d=Math.min(Math.abs(a-b),8-Math.abs(a-b)); return [0,0,1,2,4][d]; };   /* affinité / voisine 0, 2 crans +1, 3 crans +2, opposée +4 */
 function renderSpells(){ const SP=C.spells||[];
   if($('sp-aff')){ $('sp-aff').innerHTML=affOpts(C.affinity||''); $('sp-aff').style.setProperty('--ac',AFF_C[C.affinity]||'#c9cbd3'); }
-  if($('spline')) $('spline').textContent=SP.length?`${SP.filter(x=>x.learned).length} appris / ${SP.length}`:'';
   if($('spells')) $('spells').innerHTML=SP.length?SP.map(spellHTML).join(''):`<div class="empty-frame">Aucun sortilège. Le « + » invente un sort : son effet est libre, le MJ fixe sa difficulté.</div>`; }
 /* ---------- sortilèges : inventés par le joueur, difficulté fixée par le MJ ; 3 réussites = sort appris ---------- */
 const SPELL_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m15 9 2-2"/><path d="M18 2v3M21 5h-3M20 9v2M22 10h-2M14 2v2M15 3h-2"/></svg>';
@@ -2057,12 +2055,26 @@ function spellHTML(x){ const st=[0,1,2].map(i=>i<(x.stars||0)?'★':'☆').join(
   return `<div class="spell${x.learned?' done':''}" data-spid="${x.id}" style="--ac:${AFF_C[x.aff]||'#d8c9f0'}">
     <div class="sp-top"><select class="sp-af" data-sp="aff" title="Affinité du sort"${x.learned?' disabled':''}>${affOpts(x.aff||'')}</select><input class="sp-nm" data-sp="name" value="${esc(x.name||'')}" placeholder="Nom du sort" aria-label="Nom du sort"><button class="sp-x" type="button" data-spa="del" title="Oublier ce sort">${svgI('x')}</button></div>
     <textarea class="sp-fx" data-sp="effect" rows="1" placeholder="Effet et/ou dégâts…" aria-label="Effet">${esc(x.effect||'')}</textarea>
-    <div class="sp-bot">${x.learned?'':`<label class="sp-k" title="Difficulté fixée par le MJ">🎯<input type="number" min="1" max="20" data-sp="base" value="${+x.base||1}"></label><label class="sp-k" title="Livre, maître ou apprentissage : réduction accordée par le MJ">📖 −<input type="number" min="0" max="20" data-sp="book" value="${bk}"></label>`}
+    <div class="sp-bot">
       <span class="sp-st" title="${x.learned?'Sortilège appris':'Réussites : 3 pour pouvoir l\'apprendre'}">${st}</span>
-      <span class="sp-r"><span class="sp-need">${x.learned?`<span>Nécessite <input type="number" min="1" max="30" data-sp="cost" value="${+x.base||1}" title="Coût verrouillé à l'apprentissage (modifiable au besoin)"> 🏆.</span>`:`<span>Nécessite <b>${n}</b> 🏆.</span>${det?`<small>${esc(det)}</small>`:''}`}</span>
+      <span class="sp-r"><span class="sp-need">${x.learned?`<span>Nécessite <input type="number" min="1" max="30" data-sp="cost" value="${+x.base||1}" title="Coût verrouillé à l'apprentissage (modifiable au besoin)"> 🏆.</span>`:`<button class="sp-edn" type="button" data-spa="edit" title="Modifier le sort (difficulté du MJ, livre…)">Nécessite <b>${n}</b> 🏆.</button>${det?`<small>${esc(det)}</small>`:''}`}</span>
       <span class="sp-btns">${!x.learned&&(x.stars||0)>=3?`<button class="sp-ok" type="button" data-spa="learn" title="Verrouiller le coût du sort à ${n} 🏆">Apprendre ?</button>`:''}<button class="sp-go" type="button" data-spa="cast" title="Lancer avec les dés de SAVOIR${dm}">🎲 Lancer</button></span></span></div></div>`; }
-function spellNew(){ C.spells=C.spells||[]; const id=Date.now(); C.spells.unshift({id,name:'Nouveau sort',effect:'',aff:C.affinity||'',base:2,malus:0,book:0,stars:0,learned:false}); renderCards(); markDirty(); openDrawer('spelldrw');
-  setTimeout(()=>{ const n=document.querySelector(`.spell[data-spid="${id}"] .sp-nm`); if(n){ n.focus(); n.select(); } },60); }
+function spellNew(){ spellEdit(null); }
+function spellEdit(x){   /* éditeur de sortilège : le joueur l'invente, le MJ fixe la difficulté (et une réduction éventuelle : livre, maître) */
+  const v=x||{name:'',effect:'',aff:C.affinity||'',base:2,book:0};
+  openDialog(`<h3>${x?'Modifier le sortilège':'Nouveau sortilège'}</h3>
+    <div class="sp-ed"><label>Nom<input class="line-in" id="spn-name" value="${esc(v.name||'')}" placeholder="Lame de givre"></label>
+    <label>Effet et/ou dégâts<textarea class="line-in" id="spn-fx" rows="3" placeholder="La lame de mon arme se couvre de glace et inflige Entrave 🔗">${esc(v.effect||'')}</textarea></label>
+    ${x&&x.learned?'':`<div class="sp-ed2"><label>Affinité<select class="line-in" id="spn-aff">${affOpts(v.aff||'')}</select></label><label>Difficulté (MJ) 🏆<input class="line-in" type="number" min="1" max="20" id="spn-base" value="${+v.base||1}"></label></div>
+    <label>Réduction livre / maître 🏆<input class="line-in" type="number" min="0" max="20" id="spn-book" value="${+v.book||0}"></label>`}
+    <p class="meta" id="spn-need"></p></div>
+    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="spn-ok">${x?'Enregistrer':'Créer le sort'}</button></div>`);
+  const upd=()=>{ if(!$('spn-base')) return; const t={aff:$('spn-aff').value,base:+$('spn-base').value||1,malus:x?+x.malus||0:0,book:+$('spn-book').value||0}; const am=affMal(t); $('spn-need').textContent=`Nécessite ${spellNeed(t)} 🏆${am?` (dont +${am} d'affinité)`:''}.`; };
+  ['spn-aff','spn-base','spn-book'].forEach(k=>{ if($(k)) $(k).oninput=$(k).onchange=upd; }); upd(); setTimeout(()=>$('spn-name').focus(),50);
+  $('spn-ok').onclick=()=>{ const o=x||{id:Date.now(),malus:0,stars:0,learned:false}; o.name=$('spn-name').value.trim()||'Nouveau sort'; o.effect=$('spn-fx').value.trim();
+    if($('spn-base')){ o.aff=$('spn-aff').value; o.base=Math.max(1,Math.min(20,+$('spn-base').value||1)); o.book=Math.max(0,+$('spn-book').value||0); }
+    if(!x){ C.spells=C.spells||[]; C.spells.unshift(o); }
+    dlg.close(); renderCards(); markDirty(); if(!$('spelldrw').classList.contains('open')) openDrawer('spelldrw'); }; }
 function spellCast(x){ const D=derive(C), n=(D.r.SAV||0)+(C.race==='demon'?1:0);   /* Savoir arcanique : +1 🎲 pour les démons */ if(n<=0){ toast('Pas de dés de SAVOIR pour lancer ce sort.'); return; }
   let th=8; if(hasFx(C,'pasTop')) th+=1; const need=spellNeed(x), rolls=Array.from({length:n},()=>1+Math.floor(Math.random()*10)), ok=rolls.filter(r=>r>=th).length, win=ok>=need;
   let msg;
@@ -2083,7 +2095,7 @@ $('spells').addEventListener('input',e=>{ const f=e.target.closest('[data-sp]');
 $('sp-aff').addEventListener('change',e=>{ C.affinity=e.target.value; renderSpells(); markDirty(); });
 $('sp-add').addEventListener('click',()=>spellNew());
 $('spells').addEventListener('click',e=>{ const b=e.target.closest('[data-spa]'); if(!b) return; const L=C.spells||[], x=L.find(s=>s.id==b.closest('.spell').dataset.spid); if(!x) return;
-  if(b.dataset.spa==='cast') spellCast(x);
+  if(b.dataset.spa==='cast') spellCast(x); else if(b.dataset.spa==='edit') spellEdit(x);
   else if(b.dataset.spa==='learn'){ if(!confirm(`Apprendre « ${x.name} » ? Son coût sera verrouillé : nécessite ${spellNeed(x)} 🏆.`)) return; x.base=spellNeed(x); x.malus=0; x.book=0; x.learned=true; renderCards(); markDirty(); toast(`${x.name} : sortilège appris.`); } else if(b.dataset.spa==='del'){ if(!confirm(`Oublier « ${x.name} » ?`)) return; L.splice(L.indexOf(x),1); renderCards(); markDirty(); } });
 /* pièces jointes des notes */
 const MN_CLIP='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.3-8.3a3.3 3.3 0 0 1 4.7 4.7l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg>';
