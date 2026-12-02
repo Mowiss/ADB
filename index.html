@@ -6066,8 +6066,9 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
 function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(board.scrollLeft||board.scrollTop){ board.scrollLeft=0; board.scrollTop=0; } const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
   const L=hubChars(), n=Math.max(1,L.length), yaw=HB.yaw||0, k=HBK;
   let ps=clamp(Math.min(W,H)*.12,44,90); const TRh=(W/2-10-ps*.62)/HB_SEAT, TRv=((H-58-ps*1.15)/2)/(HB_SEAT*k);
-  let TR=Math.max(60,Math.min(TRh,TRv,Math.min(W,H)*.5)); ps=Math.min(ps,2*Math.PI*TR*HB_SEAT*k/n*1.25,TR*.42);
-  const A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=clamp(lo+(hi-lo)*.78,lo,Math.max(lo,hi)), cx=W/2, th=Math.max(6,TR*.065), lg=TR*.42, is=clamp(TR*.17,30,54);
+  if(HB.zoom==null) HB.zoom=H>W*1.15?1.5:1;   /* téléphone en portrait : la table déborde du cadre (hors champ) */
+  const Z=HB.zoom; let TR=Math.max(60,Math.min(TRh,TRv,Math.min(W,H)*.5))*Z; ps=Math.min(ps*Math.min(1.25,Math.sqrt(Z)),2*Math.PI*TR*HB_SEAT*k/n*1.25,TR*.42);
+  const A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=Z>1.02?H-16-ps*.35-A:clamp(lo+(hi-lo)*.78,lo,Math.max(lo,hi)), cx=W/2, th=Math.max(6,TR*.065), lg=TR*.42, is=clamp(TR*.17,30,54);
   HB.geo={cx,cy,TR,k,yaw}; const deg=yaw*180/Math.PI, P=(u,v,r)=>{ const [x,y]=hubRotP(u*r,v*r,yaw); return [cx+x*TR,cy+y*TR*k,y]; };
   const put=(sel,css)=>{ const e=el.querySelector(sel); if(e) for(const k in css){ if(k.startsWith('--')) e.style.setProperty(k,css[k]); else e.style[k]=css[k]; } };
   put('.hb-tab',{left:cx+'px',top:cy+'px',width:TR*2+'px',height:TR*2+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
@@ -6109,7 +6110,13 @@ document.addEventListener('keydown',e=>{ if(!hubNow()||S.combat||(e.key!=='Arrow
   e.preventDefault(); e.stopPropagation(); HB.keys=e.key==='ArrowLeft'?1:-1; hubSpin(); },true);
 document.addEventListener('keyup',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ HB.keys=0; } },true);
 window.addEventListener('blur',()=>{ HB.keys=0; });
-function hubWire(el){ const stop=e=>e.stopPropagation(); el.addEventListener('wheel',e=>{ e.stopPropagation(); },{passive:true}); el.addEventListener('dblclick',stop); el.addEventListener('contextmenu',e=>{ e.preventDefault(); e.stopPropagation(); });
+function hubZoom(z){ HB.zoom=clamp(z,.7,3); hubLayout(); }
+function hubWire(el){ const stop=e=>e.stopPropagation(); el.addEventListener('wheel',e=>{ e.stopPropagation(); e.preventDefault(); hubZoom((HB.zoom||1)*Math.exp(-e.deltaY*.0015)); },{passive:false});
+  const PT=new Map(); let pinch=null;
+  el.addEventListener('pointerdown',e=>{ PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(PT.size===2){ const [a,b]=[...PT.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:HB.zoom||1}; HB.spin=null; HB.vel=0; if(HB.drag){ HB.drag.el.classList.remove('drag'); HB.drag=null; hubRender(true); } } },true);
+  el.addEventListener('pointermove',e=>{ if(!PT.has(e.pointerId)) return; PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&PT.size>=2){ const [a,b]=[...PT.values()]; hubZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(20,pinch.d)); e.stopImmediatePropagation(); } },true);
+  const pe=e=>{ PT.delete(e.pointerId); if(PT.size<2) pinch=null; }; el.addEventListener('pointerup',pe,true); el.addEventListener('pointercancel',pe,true);
+  el.addEventListener('dblclick',e=>{ if(e.target.closest('.hi,.hs')) return; HB.zoom=null; hubLayout(); }); el.addEventListener('dblclick',stop); el.addEventListener('contextmenu',e=>{ e.preventDefault(); e.stopPropagation(); });
   el.addEventListener('pointerdown',e=>{ e.stopPropagation(); const pop=el.querySelector('.hb-pop'); if(pop&&!e.target.closest('.hb-pop')) pop.remove();
     if(e.target.closest('.hb-pop')) return;
     if(!isPlayer&&typeof jetStampOn!=='undefined'&&jetStampOn&&!e.target.closest('.hi,.hs')){ const [wx,wy]=toWorld(e.clientX,e.clientY); jetStampAt(wx,wy); return; }   /* tampon du volet Jetons : un clic à la table pose le MOB */
