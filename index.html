@@ -6007,7 +6007,7 @@ const hubIsShop=t=>t.kind==='shop'||!!t.shop;
 /* sols (test) : une texture en perspective sous la table, fondue dans le décor */
 const TB_SOL={none:{lbl:'Aucun'}};   /* test du sol abandonné */
 /* décors de table : un panorama (qui boucle quand on tourne) et un sol */
-const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Edenia',deco:'res/hub/decor/plaine.webp',ar:1999/840},lande:{lbl:'Naraka',deco:'res/hub/decor/lande.webp',ar:2000/849},flamingo:{lbl:'San Flamingo',deco:'res/hub/decor/sanflamingo2.webp',ar:2000/849},cite17:{lbl:'Cité 17',deco:'res/hub/decor/cite17.webp',ar:2000/849},tartaros:{lbl:'Tartaros',deco:'res/hub/decor/tartaros.webp',ar:2576/1093},pandemonium:{lbl:'Pandémonium',deco:'res/hub/decor/pandemonium.webp',ar:2576/1093},ocean:{lbl:'Océan',deco:'res/hub/decor/ocean.webp',ar:2576/1093},oblivion:{lbl:'Oblivion',deco:'res/hub/decor/oblivion.webp',ar:2576/1093}};
+const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Edenia',deco:'res/hub/decor/plaine.webp',ar:1999/840},lande:{lbl:'Naraka',deco:'res/hub/decor/lande.webp',ar:2000/849},flamingo:{lbl:'San Flamingo',deco:'res/hub/decor/sanflamingo2.webp',ar:2000/849},cite17:{lbl:'Cité 17',deco:'res/hub/decor/cite17.webp',ar:2000/849},tartaros:{lbl:'Tartaros',deco:'res/hub/decor/tartaros.webp',ar:2576/1093},pandemonium:{lbl:'Pandémonium',deco:'res/hub/decor/pandemonium.webp',ar:2576/1093},ocean:{lbl:'Océan',deco:'res/hub/decor/ocean.webp',ar:2576/1093},oblivion:{lbl:'Oblivion',deco:'res/hub/decor/oblivion.webp',ar:2576/1093},verindia:{lbl:'Verindia',deco:'res/hub/decor/verindia.webp',ar:2576/1438}};
 const HB={sig:'',drag:null,geo:null};
 /* un aventurier n'est à la table que s'il est connecté */
 const hubAway=t=>t.type==='player'&&(isPlayer?!!t.off:!(t.owner&&typeof PL!=='undefined'&&PL.get(t.owner)&&PL.get(t.owner).online));
@@ -6030,6 +6030,7 @@ const TB_FX={
   tartaros:[{t:'fl',x:36.5,y:49,r:.3,c:'#ffd27a'},{t:'ne',x:73,y:40,r:.06,c:'#59f2ff'},{t:'ne',x:79,y:35,r:.05,c:'#ff7ad9',d:-1.2},{t:'ne',x:84,y:48,r:.05,c:'#59f2ff',d:-2}],
   pandemonium:[{t:'ne',x:36.7,y:61.1,r:0.131,c:'#59b2ff',d:-0.0},{t:'ne',x:31.2,y:58.1,r:0.109,c:'#8658f4',d:-0.4},{t:'ne',x:61.2,y:50.8,r:0.099,c:'#6e54e6',d:-0.7},{t:'ne',x:70.4,y:63.9,r:0.085,c:'#5ec6ff',d:-1.1},{t:'ne',x:74.2,y:66.9,r:0.066,c:'#a663ff',d:-1.5},{t:'ne',x:26.5,y:55.5,r:0.064,c:'#5accff',d:-1.9},{t:'ne',x:75.5,y:45.9,r:0.053,c:'#59c5fe',d:-2.2},{t:'ne',x:61.4,y:68.5,r:0.048,c:'#ff4a5a',d:-2.6},{t:'ne',x:85.7,y:45.3,r:0.046,c:'#ff4a6d',d:-3.0},{t:'ne',x:86.0,y:50.7,r:0.045,c:'#ff4a6a',d:-0.3},{t:'ne',x:90.3,y:58.4,r:0.042,c:'#ff4a66',d:-0.7},{t:'ne',x:32.5,y:46.1,r:0.042,c:'#9358f8',d:-1.1},{t:'gl',x:91,y:33,r:.12,c:'#d35cff'}],
   ocean:[{t:'gl',x:72.8,y:32.9,r:.022,c:'#e2c4ff',p:2.5},{t:'gl',x:76.3,y:32.9,r:.022,c:'#e2c4ff',p:2.5},{t:'fsh',x:70},{t:'st',n:6,y0:0,y1:15}],
+  verindia:[{t:'fl',x:52,y:12,r:.22,c:'#fff6d8'},{t:'fy',n:10,c:'#d8ffb0'}],
   oblivion:[{t:'fl',x:56,y:22,r:.22,c:'#e4c8ff'},{t:'gl',x:3,y:58,r:.08,c:'#4fd2ff'},{t:'gl',x:8,y:63,r:.06,c:'#4fd2ff',d:-1},{t:'gl',x:88,y:30,r:.08,c:'#5aa8ff',d:-2},{t:'gl',x:90,y:58,r:.07,c:'#7dff9a',d:-1.5},{t:'gl',x:16,y:45,r:.06,c:'#c08cff',d:-.5},{t:'fy',n:16,c:'#b8ff9a'},{t:'st',n:20,y0:0,y1:30}]
 };
 function hubFxHTML(k){ const L=TB_FX[k]; if(!L) return ''; const r=rnd(hashStr(k)); let h='';
