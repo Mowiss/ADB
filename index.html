@@ -3564,8 +3564,8 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 /* lumières des décors : halos, reflets d'objectif, néons, étoiles, lucioles */
 .hubt .hb-fx{z-index:2;pointer-events:none;overflow:visible;mix-blend-mode:screen}
 .hb-fx>i{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
-.hb-fx .fl{aspect-ratio:1;background:radial-gradient(circle,#fff 0%,#fff 3%,color-mix(in srgb,var(--c) 80%,#fff) 7%,color-mix(in srgb,var(--c) 35%,transparent) 20%,transparent 58%);animation:hbPulse 5s ease-in-out infinite var(--d,0s)}
-.hb-fx .fl .ry{position:absolute;inset:-20%;opacity:.9;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.75) 0deg .8deg,transparent .8deg 11deg,rgba(255,240,210,.45) 11deg 11.5deg,transparent 11.5deg 24deg);-webkit-mask:radial-gradient(circle,#000 2%,rgba(0,0,0,.5) 13%,transparent 38%);mask:radial-gradient(circle,#000 2%,rgba(0,0,0,.5) 13%,transparent 38%);animation:hbSpin 60s linear infinite}
+.hb-fx .fl{aspect-ratio:1;background:radial-gradient(circle,#fff 0%,#fff 3%,color-mix(in srgb,var(--c) 80%,#fff) 7%,color-mix(in srgb,var(--c) 35%,transparent) 20%,transparent 58%);animation:hbGlow 7s ease-in-out infinite var(--d,0s)}@keyframes hbGlow{0%,100%{opacity:.85}50%{opacity:1}}
+.hb-fx .fl .ry{position:absolute;inset:6%;opacity:.55;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.75) 0deg .8deg,transparent .8deg 11deg,rgba(255,240,210,.45) 11deg 11.5deg,transparent 11.5deg 24deg);-webkit-mask:radial-gradient(circle,#000 2%,rgba(0,0,0,.5) 13%,transparent 38%);mask:radial-gradient(circle,#000 2%,rgba(0,0,0,.5) 13%,transparent 38%);animation:hbSpin 400s linear infinite}
 .hb-fx .sk{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 60%,transparent) 30%,#fff 50%,color-mix(in srgb,var(--c) 60%,transparent) 70%,transparent);filter:blur(.6px);opacity:.55}
 .hb-fx .gh{aspect-ratio:1;border-radius:50%;opacity:var(--a,.4);background:radial-gradient(circle,color-mix(in srgb,var(--c) 10%,transparent) 0%,color-mix(in srgb,var(--c) 14%,transparent) 62%,color-mix(in srgb,var(--c) 45%,transparent) 68%,color-mix(in srgb,#fff 30%,transparent) 70%,transparent 73%)}
 @keyframes hbSpin{to{rotate:360deg}}
@@ -3588,6 +3588,9 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .hubt .hs.st-pinte .pf{filter:url(#fxw2);animation:fxWob2 2.2s ease-in-out infinite}
 .hubt .hs.st-eclate .pf{filter:url(#fxw3);animation:fxWob3 1.5s ease-in-out infinite}
 .hubt .hs.st-terrifie .pw{animation:fxTrem .11s linear infinite}
+.hubt .hs.st-encombre .pw{transform-origin:50% 100%;animation:hbSquash 1.6s ease-in-out infinite}.hubt .hs.st-encombre .pf{background-image:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 10%,rgba(0,0,0,.18) 10% 13%)}
+.hubt .hs.st-encombre .pf>*{mix-blend-mode:multiply}
+@keyframes hbSquash{0%,100%{transform:scale(1.14,.68)}50%{transform:scale(1.2,.6)}}
 .hubt .tk.hfx{position:absolute;left:50%;top:50%;margin:-36px 0 0 -36px;width:72px;height:72px;transform:scale(var(--fxs,1));pointer-events:none;cursor:default;z-index:3}
 .hubt .hb-logo{z-index:70;transform:translate(-50%,-100%);pointer-events:none;animation:hbFloat 4.2s ease-in-out infinite}.hubt .hb-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.35)) drop-shadow(0 0 4px rgba(255,255,255,.5))}
 .hubt .hb-lshd{z-index:56;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);pointer-events:none;animation:hbShd 4.2s ease-in-out infinite}
@@ -7435,9 +7438,9 @@ function hubFall(el,id){ const e=el.querySelector(`.hi[data-id="${CSS.escape(id)
 /* états actifs à la table : petits badges au-dessus de la pastille (et leurs effets animés dessus) */
 function hubStBadges(t){ const E=effSt(t); if(!E.length) return ''; return `<span class="hst">${E.map(k=>{ const S=STATUS.find(x=>x[0]===k); return S?`<i style="--sc2:${S[2]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${S[3]}</svg><b>${esc(S[1])}</b></i>`:''; }).join('')}</span>`; }
 /* saignement et maladie : des traces tombent au sol, près de la place, tant que l'état dure */
-setInterval(()=>{ if(isPlayer||!hubNow()||document.hidden) return; let n=0; hubChars().forEach(t=>{ const E=effSt(t); if(!E.includes('saignement')&&!E.includes('maladie')) return; const a=hubSeatA(t.id); if(a==null) return; if(!S.dg) S.dg=hubDg(); const T=S.dg.tbb=S.dg.tbb||[], K=hubBloodKind(t);
+setInterval(()=>{ if(isPlayer||!hubNow()||document.hidden) return; let n=0; hubChars().forEach(t=>{ const E=effSt(t); if(!E.includes('saignement')&&!E.includes('maladie')&&!E.includes('trempe')) return; const a=hubSeatA(t.id); if(a==null) return; if(!S.dg) S.dg=hubDg(); const T=S.dg.tbb=S.dg.tbb||[], K=hubBloodKind(t);
     const drop=(k)=>{ const b=a+(Math.random()-.5)*.5, r=1.04+Math.random()*.3; T.push({k,x:Math.round(Math.cos(b)*r*100),y:Math.round(Math.sin(b)*r*100),r:2+Math.round(Math.random()*3),n:(Math.random()*1e5)|0}); n++; };
-    if(E.includes('saignement')) drop(K==='rob'?'o':K==='green'?'g':'d'); if(E.includes('maladie')) drop('m'); });
+    if(E.includes('saignement')) drop(K==='rob'?'o':K==='green'?'g':'d'); if(E.includes('maladie')) drop('m'); if(E.includes('trempe')) drop('w'); });
   if(n){ const T=S.dg.tbb; if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); } },3500);
 /* rang d'un MOB (étoiles de sa famille au bestiaire) : il fixe la taille de sa pastille à la table */
 function mobRank(t){ if(!t||t.type==='player') return 0; if(t.rk!=null) return +t.rk; const B=(S.bestiary||[]), nm=String(t.name||'').replace(/\s+\d+$/,'').trim().toLowerCase(), m=B.find(b=>String(b.name||'').trim().toLowerCase()===nm);
@@ -8482,7 +8485,7 @@ function renderCard(){
     <button class="ib" type="button" data-a="close" title="Fermer">${IB('x')}</button></div>`;
   let body='';
   c.classList.toggle('hasst',ALIVE(t)); if(FRACFLY&&FRACFLY!==t.id) FRACFLY=null;
-  if(ALIVE(t)){ const E=effSt(t), mine=new Set(t.st||[]); body+=`<div class="stband" role="group" aria-label="États">${STATUS.map(([k,l,col,ico])=>`<button type="button" data-st="${k}" style="--sc:${col}" class="${E.includes(k)?'on':''}${E.includes(k)&&!mine.has(k)?' auto':''}" title="${l}${E.includes(k)&&!mine.has(k)?' (d\'après sa fiche)':''}" aria-pressed="${E.includes(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>${k==='fracture'&&fracOf(t).length>1?`<i class="fcnt">${fracOf(t).length}</i>`:''}</button>`).join('')}<button type="button" data-st="__clear" class="stclr" title="Retirer tous les états" aria-label="Retirer tous les états" ${(t.st||[]).length||(t.frac||[]).length?'':'disabled'}>${IB('eraser',1.7)}</button></div>${FRACFLY===t.id?fracHTML(t):''}`; }
+  if(ALIVE(t)){ const E=effSt(t), mine=new Set(t.st||[]); body+=`<div class="stband" role="group" aria-label="États">${STATUS.map(([k,l,col,ico])=>`<button type="button" data-st="${k}" style="--sc:${col}" class="${E.includes(k)?'on':''}${E.includes(k)&&!mine.has(k)?' auto':''}" title="${l}${E.includes(k)&&!mine.has(k)?' (d\'après sa fiche)':''}" aria-pressed="${E.includes(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>${k==='fracture'&&fracOf(t).length>1?`<i class="fcnt">${fracOf(t).length}</i>`:''}</button>`).join('')}<button type="button" data-st="__clear" class="stclr" title="Retirer tous les états" aria-label="Retirer tous les états" ${effSt(t).length||fracOf(t).length?'':'disabled'}>${IB('eraser',1.7)}</button></div>${FRACFLY===t.id?fracHTML(t):''}`; }
   if(ALIVE(t)){ const p=hpRatio(t);
     body+=`<div class="hpr"><button class="pmb" type="button" data-hp="-1" title="Retirer 1 PV">−</button><div class="hpbar" title="Points de vie"><i class="${hpCls(p)}" style="width:${p*100}%"></i><b>${t.hp} / ${t.hpMax} PV</b></div><button class="pmb" type="button" data-hp="1" title="Ajouter 1 PV">+</button></div>
       <div class="sts">${STATS.map(s=>{const I=STAT_INFO[s];return `<button class="st" type="button" data-roll="${s}" style="--sc:${I.col}" title="Lancer ${I.name} (${effStat(t,s)} D10)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I.ico}</svg><span>${s}</span><b class="${effStat(t,s)!==(t.stats[s]||0)?'frc':''}">${effStat(t,s)}</b></button>`;}).join('')}</div>`;
@@ -8510,7 +8513,7 @@ function renderCard(){
   c.innerHTML=head+body; if($('c-box')) $('c-box').onchange=e=>setInbox(t,e.target.checked); c.querySelectorAll('.ctpick [data-ct]').forEach(b=>b.onclick=()=>{ t.ct=b.dataset.ct; renderCard(); markDirty(); sync(); });
   c.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(performance.now()-cardAt<450) return;
     if(b.dataset.bomb&&t.bomb){ const a=b.dataset.bomb; if(a==='arm') t.bomb.end=Date.now()+Math.max(0,+t.bomb.sec||0)*1000; else if(a==='stop') t.bomb.end=null; else { bombBoom(t.id); return; } renderCard(); markDirty(); sync(); return; }
-    if(b.dataset.st==='__clear'){ FRACFLY=null; [...(t.st||[])].forEach(k=>toggleSt(t,k)); [...(t.frac||[])].forEach(z=>toggleFrac(t,z)); renderCard(); return; }   /* 18e pastille : retire tous les états posés */
+    if(b.dataset.st==='__clear'){ FRACFLY=null; [...fracOf(t)].forEach(z=>toggleFrac(t,z)); effSt(t).filter(k=>k!=='fracture'&&k!=='pastop').forEach(k=>toggleSt(t,k)); delete t.st; tokenEl(t); renderCard(); markDirty(); sync(); toast('États retirés'); return; }   /* 18e pastille : retire tous les états posés */
     if(b.dataset.st==='fracture'){ FRACFLY=FRACFLY===t.id?null:t.id; renderCard(); fracPos(); return; }
     if(b.dataset.frac){ toggleFrac(t,b.dataset.frac); fracPos(); return; }
     if(b.dataset.st){ toggleSt(t,b.dataset.st); return; }
