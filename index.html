@@ -3518,7 +3518,8 @@ html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.
 .hubt .hb-floor.img{background-color:#3f7a2c;background-repeat:repeat;background-size:9% 9%;image-rendering:pixelated}
 .hubt .hb-ground{left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;box-shadow:0 -1px 0 rgba(0,0,0,.25)}.hubt .hb-ground::after{content:"";position:absolute;left:0;right:0;top:0;height:28%;background:linear-gradient(180deg,rgba(150,190,210,.55),rgba(150,190,210,0));pointer-events:none}
 .hubt .hb-ground .hb-floor{-webkit-mask:none;mask:none;border-radius:0;background-size:96px 96px}
-.hubt .hb-deco.img{height:100%;background-size:auto 100%;background-repeat:repeat-x;-webkit-mask:none;mask:none;filter:brightness(.82) saturate(.95)}
+.hubt .hb-deco.img{inset:-14px;height:auto;background-size:cover;background-repeat:no-repeat;-webkit-mask:none;mask:none;filter:blur(3.2px) brightness(.78) saturate(.9);transform:scale(1.08)}
+.hubt .hb-focus{inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 58% at 50% 62%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 100%)}
 .tbdec{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.tbdec button{height:64px;border-radius:10px;border:2px solid transparent;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px var(--rule)}
 .tbdec button span{width:100%;padding:4px 8px;font:700 11px Bastos,Quicksand,sans-serif;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));text-align:left}.tbdec button.on{border-color:var(--brown,#8a5a2e);box-shadow:0 0 0 2px var(--brown,#8a5a2e)}
 .hubt .hb-lamp{inset:0;pointer-events:none}
@@ -5904,7 +5905,7 @@ const hubNow=()=>MAP_OFF||!!(S.dg&&S.dg.hub);
 const hubIsItem=t=>(t.kind==='item'||t.item)&&!t.inbox&&!t.box;
 const hubIsShop=t=>t.kind==='shop'||!!t.shop;
 /* décors de table : un panorama (qui boucle quand on tourne) et un sol */
-const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Plaine',deco:'res/hub/decor/plaine.webp',ar:2938/820,hz:.6,sol:'res/hub/decor/plaine_sol.webp'}};
+const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Plaine',deco:'res/hub/decor/plaine.webp',ar:1999/840}};
 const HB={sig:'',drag:null,geo:null};
 function hubChars(){ return S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.inveh&&!(isPlayer&&t.hidden)).sort((a,b)=>(a.type==='player'?0:1)-(b.type==='player'?0:1)); }
 function hubMe(){ return isPlayer&&typeof ME!=='undefined'&&ME?S.tokens.find(t=>t.owner===ME&&t.type==='player'&&!t.inveh):null; }
@@ -5914,7 +5915,7 @@ function hubRot(){ const me=hubMe(), a=me&&hubSeatA(me.id); return a==null?0:Mat
 function hubItemPos(t){ if(t.hx!=null&&t.hy!=null) return [+t.hx,+t.hy]; const h=hashStr(String(t.id)), a=(h%360)*Math.PI/180, r=.15+((h>>9)%45)/100; return [Math.cos(a)*r,Math.sin(a)*r]; }
 const hubRotP=(x,y,r)=>[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];
 /* vue 3D isométrique : la table est vue de biais (K = aplatissement), on tourne autour (HB.yaw) au doigt ou aux flèches */
-const HBK=.52, HB_SEAT=1.13, HB_ITEM=.84;
+const HBK=.4, HB_SEAT=1.13, HB_ITEM=.84;
 HB.yaw=null; HB.vel=0; HB.keys=0;
 function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=(S.dg&&S.dg.tbl)||{};
   const seats=L.map(t=>{ const p=t.hpMax?clamp(t.hp/t.hpMax,0,1):1, cls=t.type==='player'?'':t.type==='npc'?' npc':' foe';
@@ -5924,7 +5925,7 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=(S.dg&&S.dg.tbl
   const items=I.map(t=>`<div class="hi" data-id="${t.id}"><div class="if">${faceHTML(t,'sm')}</div><b>${esc(t.name||'Objet')}</b></div>`).join('');
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop" data-id="${t.id}"><div class="if"><img src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
-  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:'<div class="hb-floor"></div>'}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!I.length&&!L.length&&!isPlayer?'<div class="hb-empty">Posez des objets sur la table : les joueurs les glissent sur une pastille pour se les donner.</div>':''}${items}${shops}${seats}${keep}`; }
+  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:tb.deco?'<div class="hb-focus"></div>':'<div class="hb-floor"></div>'}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!I.length&&!L.length&&!isPlayer?'<div class="hb-empty">Posez des objets sur la table : les joueurs les glissent sur une pastille pour se les donner.</div>':''}${items}${shops}${seats}${keep}`; }
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
@@ -5945,7 +5946,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; con
   const L=hubChars(), n=Math.max(1,L.length), yaw=HB.yaw||0, k=HBK;
   let ps=clamp(Math.min(W,H)*.12,44,90); const TRh=(W/2-10-ps*.62)/HB_SEAT, TRv=((H-58-ps*1.15)/2)/(HB_SEAT*k);
   let TR=Math.max(60,Math.min(TRh,TRv,Math.min(W,H)*.5)); ps=Math.min(ps,2*Math.PI*TR*HB_SEAT*k/n*1.25,TR*.42);
-  const A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=clamp((lo+hi)/2,lo,Math.max(lo,hi)), cx=W/2, th=Math.max(6,TR*.065), lg=TR*.42, is=clamp(TR*.17,30,54);
+  const A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=clamp(lo+(hi-lo)*.78,lo,Math.max(lo,hi)), cx=W/2, th=Math.max(6,TR*.065), lg=TR*.42, is=clamp(TR*.17,30,54);
   HB.geo={cx,cy,TR,k,yaw}; const deg=yaw*180/Math.PI, P=(u,v,r)=>{ const [x,y]=hubRotP(u*r,v*r,yaw); return [cx+x*TR,cy+y*TR*k,y]; };
   const put=(sel,css)=>{ const e=el.querySelector(sel); if(e) for(const k in css){ if(k.startsWith('--')) e.style.setProperty(k,css[k]); else e.style[k]=css[k]; } };
   put('.hb-tab',{left:cx+'px',top:cy+'px',width:TR*2+'px',height:TR*2+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
@@ -5959,7 +5960,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; con
     if(tbd.sol){ const hz=Math.round(H*.4); put('.hb-ground',{top:hz+'px'}); put('.hb-deco',{height:(hz/(tbd.hz||.6)).toFixed(0)+'px',backgroundSize:'auto 100%'});   /* le décor s'arrête à l'horizon ; en dessous, le sol */
       const D=Math.hypot(W,H)*2.4/k; put('.hb-floor',{left:cx+'px',top:(fy-hz)+'px',width:D+'px',height:D+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); }
     else put('.hb-floor',{left:cx+'px',top:fy+'px',width:TR*7+'px',height:TR*7+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
-  { const tb=(S.dg&&S.dg.tbl)||{}, pw=(tb.sol?H*.4/(tb.hz||.6):H)*(tb.ar||2); put('.hb-deco',{backgroundPositionX:(-(((yaw/(2*Math.PI))%1+1)%1)*pw).toFixed(1)+'px'}); }   /* un tour de table = un tour du panorama */
+  { put('.hb-deco',{backgroundPosition:`${(50+Math.sin(yaw)*7).toFixed(2)}% ${(60+Math.cos(yaw)*2).toFixed(2)}%`}); }   /* panorama fixe : il glisse juste un peu quand on tourne (parallaxe), sans boucler */
   put('.hb-lamp',{background:`radial-gradient(ellipse ${TR*1.9}px ${TR*1.9*k+60}px at ${cx}px ${cy}px,rgba(255,226,170,.2),rgba(255,226,170,.05) 60%,rgba(0,0,0,0) 100%)`});
   put('.hb-empty',{left:cx+'px',top:cy+'px',width:(TR*1.1).toFixed(0)+'px'});
   L.forEach((t,i)=>{ const s=el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return; const a=Math.PI/2+2*Math.PI*i/n, [X,Y,y]=P(Math.cos(a),Math.sin(a),HB_SEAT), sc=1+.11*y;
@@ -7325,7 +7326,7 @@ function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const 
     <div><div class="cap2">Autour de la table<i></i>${L.length}</div>${L.map(t=>row(t,0)).join('')||'<p class="empty">Personne : glissez les jetons des aventuriers depuis leurs onglets.</p>'}</div>
     <div><div class="cap2">Sur la table<i></i>${I.length}</div>${I.map(t=>row(t,1)).join('')||'<p class="empty">Rien pour l\'instant.</p>'}
       ${I.length?`<button class="btn ghost" type="button" id="tb-clear" style="margin-top:10px">${IB('eraser',1.8)}Débarrasser la table</button>`:''}${(S.dg&&S.dg.tbb||[]).length?`<button class="btn ghost" type="button" id="tb-wash" style="margin-top:10px;margin-left:6px">${IB('drop',1.8)}Nettoyer le sang</button>`:''}</div></div>`;
-  box.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const d=TB_DECOR[b.dataset.dec]; if(!S.dg) S.dg=hubDg(); S.dg.tbl=d.deco?{k:b.dataset.dec,deco:d.deco,sol:d.sol||'',ar:d.ar||2,hz:d.hz||.6}:null; markDirty(); sync(); hubRender(true); renderTablePanel(); });
+  box.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const d=TB_DECOR[b.dataset.dec]; if(!S.dg) S.dg=hubDg(); S.dg.tbl=d.deco?{k:b.dataset.dec,deco:d.deco,sol:d.sol||'',ar:d.ar||2}:null; markDirty(); sync(); hubRender(true); renderTablePanel(); });
   $('tb-mob').onclick=()=>openJet({view:'home',secBoard:false,secCreate:false,secBest:true,cfg:null}); $('tb-obj').onclick=()=>openLeft('litem'); $('tb-shop').onclick=()=>{ const t=shopToken(); t.x=2.5*CELL; t.y=2.5*CELL; const a=Math.random()*6.28; t.hx=+(Math.cos(a)*.15).toFixed(3); t.hy=+(Math.sin(a)*.15).toFixed(3); addToken(t); markDirty(); sync(); toast('Un commerçant s\'installe : garnissez son stock dans Items › Commerce'); };
   if($('tb-clear')) $('tb-clear').onclick=()=>confirmDialog('Débarrasser la table',`Les ${I.length} objet${I.length>1?'s':''} posé${I.length>1?'s':''} sur la table disparaissent.`,'Débarrasser',()=>{ I.filter(hubIsItem).forEach(t=>removeToken(t.id)); markDirty(); sync(); renderTablePanel(); });
   if($('tb-wash')) $('tb-wash').onclick=()=>{ S.dg.tbb=[]; markDirty(); sync(); hubRender(true); renderTablePanel(); };
