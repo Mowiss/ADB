@@ -3558,6 +3558,9 @@ html:not(.player) .hubt .hs{cursor:pointer}
 .hubt .hb-pop button .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--rc,#2b6cb0)}
 .hubt .hb-empty{z-index:60;transform:translate(-50%,-50%);font:600 13px/1.5 Bastos,Quicksand,sans-serif;color:rgba(255,240,215,.7);text-shadow:0 1px 4px #000;text-align:center;pointer-events:none}
 .hubt .bub{--iz:1}
+.hubt .hs .hst{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:190px}.hubt .hs .hst i{display:flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 2px;border-radius:9px;background:var(--sc2);box-shadow:0 2px 6px rgba(0,0,0,.5);font-style:normal}
+.hubt .hs .hst svg{width:14px;height:14px}.hubt .hs .hst b{font:800 9.5px Bastos,Quicksand,sans-serif;color:#fff;letter-spacing:.02em}
+.hubt .tk.hfx{position:absolute;left:50%;top:50%;margin:-36px 0 0 -36px;width:72px;height:72px;transform:scale(var(--fxs,1));pointer-events:none;cursor:default;z-index:3}
 .hubt .hb-logo{z-index:70;transform:translate(-50%,-100%);pointer-events:none;animation:hbFloat 4.2s ease-in-out infinite}.hubt .hb-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.35)) drop-shadow(0 0 4px rgba(255,255,255,.5))}
 .hubt .hb-lshd{z-index:56;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);pointer-events:none;animation:hbShd 4.2s ease-in-out infinite}
 @keyframes hbFloat{0%,100%{transform:translate(-50%,-100%) translateY(0)}50%{transform:translate(-50%,-100%) translateY(-16px)}}
@@ -5930,8 +5933,8 @@ const hubTbl=()=>{ const t=(S.dg&&S.dg.tbl)||{}; return t.k&&TB_DECOR[t.k]?Objec
 function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const seats=L.map(t=>{ const p=t.hpMax?clamp(t.hp/t.hpMax,0,1):1, cls=t.type==='player'?'':t.type==='npc'?' npc':' foe';
     return `<div class="hs${cls}${me&&t.id===me.id?' me':''}${t.id===cur?' cur':''}${ALIVE(t)?'':' dead'}${t.hidden?' hid':''}" data-id="${t.id}">
-      <span class="nm">${esc(t.name||'')}</span>${t.hpMax?`<span class="hp">${t.hp??t.hpMax} / ${t.hpMax} PV</span>`:''}
-      <div class="pw"><div class="pf">${faceHTML(t,'sm')}</div>${t.hpMax?`<svg class="hr" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47.5"/><circle class="v ${hpCls(p)}" cx="50" cy="50" r="47.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>`:''}</div><i class="gsh"></i></div>`; }).join('');
+      <span class="nm">${esc(t.name||'')}</span>${t.hpMax?`<span class="hp">${t.hp??t.hpMax} / ${t.hpMax} PV</span>`:''}${hubStBadges(t)}
+      <div class="pw"><div class="pf">${faceHTML(t,'sm')}</div>${effSt(t).length?`<div class="tk hfx">${stHTML(t)}</div>`:''}${t.hpMax?`<svg class="hr" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47.5"/><circle class="v ${hpCls(p)}" cx="50" cy="50" r="47.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>`:''}</div><i class="gsh"></i></div>`; }).join('');
   const items=I.map(t=>`<div class="hi" data-id="${t.id}"><div class="if">${faceHTML(t,'sm')}</div><b>${esc(t.name||'Objet')}</b></div>`).join('');
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop" data-id="${t.id}"><div class="if"><img src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
@@ -5944,7 +5947,7 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   if(HB.drag) return;
   const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
   const L=hubChars(), I=S.tokens.filter(t=>hubIsItem(t)&&!(isPlayer&&t.hidden)), cur=S.turn>=0?(orderToks()[S.turn]||{}).id:null, me=hubMe();
-  const sig=JSON.stringify([cur,me&&me.id,(S.dg&&S.dg.tbl)||0,(S.dg&&S.dg.solk)||0,L.map(t=>[t.id,t.name,t.type,t.hp,t.hpMax,(t.img||'').length,(t.img||'').slice(-24),t.ico,t.emo,t.hidden,ALIVE(t)]),I.map(t=>[t.id,t.name,t.ico,(t.img||'').length,t.hx,t.hy]),S.tokens.filter(hubIsShop).map(t=>[t.id,t.name,t.hx,t.hy,t.hidden])]);
+  const sig=JSON.stringify([cur,me&&me.id,(S.dg&&S.dg.tbl)||0,(S.dg&&S.dg.solk)||0,L.map(t=>[t.id,t.name,t.type,t.hp,t.hpMax,(t.img||'').length,(t.img||'').slice(-24),t.ico,t.emo,t.hidden,ALIVE(t),effSt(t).join()]),I.map(t=>[t.id,t.name,t.ico,(t.img||'').length,t.hx,t.hy]),S.tokens.filter(hubIsShop).map(t=>[t.id,t.name,t.hx,t.hy,t.hidden])]);
   if(HB.yaw==null||(me&&HB.meId!==me.id)){ HB.yaw=hubRot(); HB.meId=me&&me.id; }   /* au départ, chacun a sa place devant lui */
   const bb=(S.dg&&S.dg.tbb)||[], bk=bb.length+'|'+(bb.length?bb[bb.length-1].n:0); if(HB.bk!==bk||force||sig!==HB.sig){ HB.bk=bk; HB.bsig=0; }
   const first=!HB.shops; HB.shops=HB.shops||new Set();
@@ -5975,7 +5978,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; con
   put('.hb-lamp',{background:`radial-gradient(ellipse ${TR*1.9}px ${TR*1.9*k+60}px at ${cx}px ${cy}px,rgba(255,226,170,.2),rgba(255,226,170,.05) 60%,rgba(0,0,0,0) 100%)`});
   put('.hb-logo',{left:cx+'px',top:(cy-TR*k*.6)+'px',width:(TR*1.15).toFixed(0)+'px'}); put('.hb-lshd',{left:cx+'px',top:cy+'px',width:(TR*.9).toFixed(0)+'px',height:(TR*.9*k).toFixed(0)+'px'});   /* table vide : le logo flotte au-dessus */
   L.forEach((t,i)=>{ const s=el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return; const a=Math.PI/2+2*Math.PI*i/n, [X,Y,y]=P(Math.cos(a),Math.sin(a),HB_SEAT), sc=1+.11*y;
-    s.style.left=X.toFixed(1)+'px'; s.style.top=(Y+ps*(.22+.62*Math.max(0,-y))).toFixed(1)+'px';   /* au bout de la table : à moitié caché derrière le plateau */ s.style.setProperty('--ps',ps.toFixed(1)+'px'); s.style.setProperty('--sc',sc.toFixed(3)); s.style.zIndex=y<-.2?Math.round(20+y*10):Math.round(200+y*50); });
+    s.style.left=X.toFixed(1)+'px'; s.style.top=(Y+ps*(.22+.62*Math.max(0,-y))).toFixed(1)+'px';   /* au bout de la table : à moitié caché derrière le plateau */ s.style.setProperty('--ps',ps.toFixed(1)+'px'); s.style.setProperty('--fxs',(ps/72).toFixed(3)); s.style.setProperty('--sc',sc.toFixed(3)); s.style.zIndex=y<-.2?Math.round(20+y*10):Math.round(200+y*50); });
   S.tokens.forEach(t=>{ if(!hubIsItem(t)&&!hubIsShop(t)) return; const e=el.querySelector(`.hi[data-id="${CSS.escape(t.id)}"]`); if(!e||e.classList.contains('drag')) return; const [u,v]=hubItemPos(t), [X,Y,y]=P(u,v,HB_ITEM);
     e.style.left=X.toFixed(1)+'px'; e.style.top=Y.toFixed(1)+'px'; e.style.setProperty('--is',(hubIsShop(t)?is*2.1:is).toFixed(1)+'px'); e.style.setProperty('--sc',(1+.09*y).toFixed(3)); e.style.zIndex=Math.round(120+y*40); });
   const pop=el.querySelector('.hb-pop'); if(pop){ const it=el.querySelector(`.hi[data-id="${CSS.escape(pop.dataset.id)}"]`); if(it){ pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px'; } } }
@@ -7364,6 +7367,8 @@ function hubFall(el,id){ const e=el.querySelector(`.hi[data-id="${CSS.escape(id)
     for(let i=0;i<34;i++){ const p=document.createElement("i"); p.className="hb-dust"; const a=(i/34)*Math.PI*2+Math.random()*.3, r=w*(.8+Math.random()*1.3), s=22+Math.random()*44;
       p.style.cssText=`left:${x}px;top:${y-4}px;width:${s}px;height:${s}px`; el.appendChild(p);
       p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.85},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r*.45-10-Math.random()*25}px)) scale(1.6)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove(); } },560); }
+/* états actifs à la table : petits badges au-dessus de la pastille (et leurs effets animés dessus) */
+function hubStBadges(t){ const E=effSt(t); if(!E.length) return ''; return `<span class="hst">${E.map(k=>{ const S=STATUS.find(x=>x[0]===k); return S?`<i style="--sc2:${S[2]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${S[3]}</svg><b>${esc(S[1])}</b></i>`:''; }).join('')}</span>`; }
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
