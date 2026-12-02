@@ -6064,7 +6064,7 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   if(el.dataset.wx!==(S.weather||'')){ el.dataset.wx=S.weather||''; if(typeof renderWeather==='function') renderWeather(); }
   const scK=isPlayer?(HB.scN||0):S.scene, scCh=HB.scK!==undefined&&scK!==HB.scK; HB.scK=scK; let snap=null;
   if(scCh&&el.childElementCount){ snap=el.cloneNode(true); snap.classList.add('hbsnap'); force=true; }   /* changement de scène : fondu de toute la table */
-  const goneShops=[...el.querySelectorAll('.hshop')].filter(x=>!tok(x.dataset.id)).map(x=>{ const c=x.cloneNode(true); c.style.zIndex=950; return c; });
+  const goneShops=[...el.querySelectorAll('.hshop')].filter(x=>!tok(x.dataset.id)).map(x=>{ const c=x.cloneNode(true); return c; });
   if(force||sig!==HB.sig){ HB.sig=sig; const dk=(hubTbl().deco||'')+'|'+(S.weather||''), old=HB.dk!=null&&HB.dk.split('|')[0]!==(hubTbl().deco||'')?[...el.querySelectorAll('.hb-deco,.hb-fx,.hb-focus')].map(n=>n.cloneNode(true)):null; HB.dk=dk; hubBuild(el,L,I,cur,me);
     goneShops.forEach(c=>{ el.appendChild(c); c.animate([{translate:'0 0'},{translate:'0 10px',scale:'1.15 .8',offset:.18},{translate:'0 -40px',scale:'.9 1.15',offset:.38},{translate:'0 -24px',scale:'1',offset:.5},{translate:'0 -120vh',scale:'.9 1.2',offset:1}],{duration:1100,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).onfinish=()=>c.remove(); });   /* les boutiques révoquées remontent dans un boing */
     if(snap){ board.appendChild(snap); snap.animate([{opacity:1},{opacity:0}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>snap.remove(); }
