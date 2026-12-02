@@ -8368,7 +8368,7 @@ function toggleCard(id){ if(cardId===id) closeCard(); else openCard(id); }
 function closeCard(){ if(!cardId) return; const el=document.querySelector(`.tk[data-id="${cardId}"]`); if(el) el.classList.remove('open'); cardId=null; $('card').hidden=true;  if($('dg-back')&&typeof renderDgPanel==='function'&&!DG.cfgFn&&!DG.edgeSel) setTimeout(renderDgPanel,0); }
 let cardAt=0;
 function openCard(id){
-  const t=tok(id); if(!t) return; closeCard(); cardId=id; cardAt=performance.now();
+  const t=tok(id); if(!t) return; closeCard(); if(document.querySelector('.ldrawer.open')) closeLeft(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet(); cardId=id; cardAt=performance.now();
   const el=document.querySelector(`.tk[data-id="${id}"]`); if(el) el.classList.add('open');
   renderCard(); $('card').hidden=false; if(typeof dgDockCard==='function') dgDockCard(); placeCard();
 }
@@ -10344,7 +10344,7 @@ function renderDrawPanel(){ const box=$('ldraw-body'); if(!box) return; const on
    Volets de gauche : Dessin, Bestiaire
    ========================================================= */
 function closeLeft(){ if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); if(d.id==='ldraw'&&(tool==='map'||tool==='measure')) setTool(tool); if(d.id==='dgdrw'&&tool==='dgn') setTool('dgn'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
-function openLeft(id,force){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&['fond','ldraw','dgdrw'].includes(id)) return; const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft(); if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(was) return;
+function openLeft(id,force){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&['fond','ldraw','dgdrw'].includes(id)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft(); if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(was) return;
   $(id).classList.add('open'); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed','true')); drawerOpened(id);
   if(id==='ldraw'){ if(tool!=='map') setTool('map'); renderDrawPanel(); } else if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='fond') renderFond(); else if(id==='taro') renderTaro(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); else if(id==='dgdrw'){ if(tool!=='dgn'&&!(S.dg&&S.dg.hub)) setTool('dgn'); renderDgPanel(); } }
 function bestRows(q){ q=normTxt(q); const L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
@@ -10429,7 +10429,8 @@ function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=nu
     else propForm($('jt-main'),t,{edit:JP.edit,top:top('Modifier'),onBack:back});
     $('jt-back').onclick=back; jetStamp(false); return; }
   /* boutons en tête de volet : un seul contenu affiché à la fois ; recliquer le bouton actif replie tout */
-  const SECS=[['secBoard','Sur le plateau','target','var(--ink-strong)'],['secCreate','Créer un MOB','plus','var(--danger)'],['secBest','Bestiaire','book','var(--danger)']];
+  const SECS=typeof MAP_OFF!=='undefined'&&MAP_OFF?[['secBest','Bestiaire','book','var(--danger)'],['secCreate','Créer un MOB','plus','var(--danger)']]:[['secBoard','Sur le plateau','target','var(--ink-strong)'],['secCreate','Créer un MOB','plus','var(--danger)'],['secBest','Bestiaire','book','var(--danger)']];
+  if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&JP.secBoard){ JP.secBoard=false; if(!JP.secCreate) JP.secBest=true; }   /* à la table, le bestiaire d'abord */
   const cur=SECS.find(x=>JP[x[0]]);
   box.innerHTML=`<div class="jtabs">${SECS.map(([k,l,ic,col])=>`<button type="button" class="wxb${JP[k]?' on':''}" data-sec="${k}" style="--tc:${col}" aria-pressed="${JP[k]?'true':'false'}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div>
     <div class="jbody" id="jt-body">${!cur?''
