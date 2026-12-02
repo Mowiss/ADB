@@ -3544,7 +3544,8 @@ html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.
 .hubt .hs .hp{font:700 10px Bastos,Quicksand,sans-serif;color:#d7d0c4;letter-spacing:.04em;text-shadow:0 1px 3px #000}
 .hubt .hs.me .nm{background:#f4efe6;color:#1d1b22}
 .hubt .hs.cur .pf{box-shadow:0 0 0 3px #ffd34d,0 0 26px 6px rgba(255,211,77,.55),0 10px 24px rgba(0,0,0,.7)}.hubt .hs.cur .nm{background:#ffd34d;color:#1d1b22}
-.hubt .hs.dead .pw{filter:grayscale(1) brightness(.55)}.hubt .hs.hid{opacity:.45}
+.hubt .hs.dead .pw{filter:none}.hubt .hs .pf.corpse{background:none;box-shadow:none;overflow:visible}.hubt .hs .pf.corpse img{object-fit:contain;filter:drop-shadow(0 6px 5px rgba(0,0,0,.7));animation:hbPlop .5s cubic-bezier(.3,1.6,.5,1) both}.hubt .hs.dead .hr,.hubt .hs.dead .hst{display:none}.hubt .hs.dead .nm{opacity:.6;text-decoration:none}
+@keyframes hbPlop{from{transform:scale(.3) translateY(-30%)}}.hubt .hs.hid{opacity:.45}
 .hubt .hs.dropon .pf{box-shadow:0 0 0 4px #fff,0 0 30px 8px rgba(255,255,255,.5)}
 html:not(.player) .hubt .hs{cursor:pointer}
 .hubt .hi{transform:translate(-50%,-100%) scale(var(--sc,1));transform-origin:50% 100%;width:var(--is);display:flex;flex-direction:column-reverse;align-items:center;gap:2px;cursor:grab;touch-action:none}
@@ -4544,7 +4545,8 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 #card .sts b.frc{color:#a0522d}
 #card .stband{position:absolute;right:10px;top:12px;display:flex;flex-direction:column;gap:4px}
 /* fiche en volet : les états passent en rangée sous l'en-tête, dans la fiche (plus de colonne qui dépasse) */
-#card.volet.hasst,#card.docked.hasst{padding-right:16px;min-height:0}#card.volet .stband,#card.docked .stband{position:static;flex-direction:row;flex-wrap:wrap;gap:5px;margin:2px 0 10px}#card.volet .stband button,#card.docked .stband button{width:30px;height:30px}
+#card.volet.hasst,#card.docked.hasst{padding-right:16px;min-height:0}#card.volet .stband,#card.docked .stband{position:static;display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:2px 0 12px}#card.volet .stband button,#card.docked .stband button{width:100%;height:auto;aspect-ratio:1}#card.volet .stband button svg,#card.docked .stband button svg{width:58%;height:58%}
+#card .stband .stclr{color:var(--ink-soft);border-style:dashed}#card .stband .stclr:disabled{opacity:.35;cursor:default}#card .stband .stclr:not(:disabled):hover{border-color:var(--danger);color:var(--danger)}
 #card .stband button{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-soft);display:grid;place-items:center;padding:0;cursor:pointer}
 #card .stband button svg{width:18px;height:18px}
 #card .stband button:hover{border-color:var(--sc);color:var(--sc)}
@@ -5984,9 +5986,9 @@ function hubFxHTML(k){ const L=TB_FX[k]; if(!L) return ''; const r=rnd(hashStr(k
 const hubTbl=()=>{ const t=(S.dg&&S.dg.tbl)||{}; return t.k&&TB_DECOR[t.k]?Object.assign({},t,TB_DECOR[t.k]):t; };
 function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const seats=L.map(t=>{ const p=t.hpMax?clamp(t.hp/t.hpMax,0,1):1, cls=t.type==='player'?'':t.type==='npc'?' npc':' foe';
-    return `<div class="hs${cls}${stClasses(t)}${me&&t.id===me.id?' me':''}${t.id===cur?' cur':''}${ALIVE(t)?'':' dead'}${t.hidden?' hid':''}" data-id="${t.id}">
+    return `<div class="hs${cls}${stClasses(t)}${me&&t.id===me.id?' me':''}${t.id===cur?' cur':''}${t.hp!=null&&t.hp<=0?' dead':''}${t.hidden?' hid':''}" data-id="${t.id}">
       <span class="nm">${esc(t.name||'')}</span>${t.hpMax?`<span class="hp">${t.hp??t.hpMax} / ${t.hpMax} PV</span>`:''}${hubStBadges(t)}
-      <div class="pw"><div class="pf">${faceHTML(t,'sm')}</div>${effSt(t).length?`<div class="tk hfx">${stHTML(t)}</div>`:''}${t.hpMax?`<svg class="hr" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47.5"/><circle class="v ${hpCls(p)}" cx="50" cy="50" r="47.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>`:''}</div><i class="gsh"></i></div>`; }).join('');
+      <div class="pw">${t.hp!=null&&t.hp<=0?`<div class="pf corpse"><img src="res/sprites/${isRobot(t)?'epave':'viande'}.png" alt="" draggable="false"></div>`:`<div class="pf">${faceHTML(t,'sm')}</div>`}${effSt(t).length?`<div class="tk hfx">${stHTML(t)}</div>`:''}${t.hpMax?`<svg class="hr" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="47.5"/><circle class="v ${hpCls(p)}" cx="50" cy="50" r="47.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>`:''}</div><i class="gsh"></i></div>`; }).join('');
   const items=I.map(t=>`<div class="hi" data-id="${t.id}"><div class="if">${faceHTML(t,'sm')}</div><b>${esc(t.name||'Objet')}</b></div>`).join('');
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop" data-id="${t.id}"><div class="if"><img src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
@@ -8454,7 +8456,7 @@ function renderCard(){
     <button class="ib" type="button" data-a="close" title="Fermer">${IB('x')}</button></div>`;
   let body='';
   c.classList.toggle('hasst',ALIVE(t)); if(FRACFLY&&FRACFLY!==t.id) FRACFLY=null;
-  if(ALIVE(t)){ const E=effSt(t), mine=new Set(t.st||[]); body+=`<div class="stband" role="group" aria-label="États">${STATUS.map(([k,l,col,ico])=>`<button type="button" data-st="${k}" style="--sc:${col}" class="${E.includes(k)?'on':''}${E.includes(k)&&!mine.has(k)?' auto':''}" title="${l}${E.includes(k)&&!mine.has(k)?' (d\'après sa fiche)':''}" aria-pressed="${E.includes(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>${k==='fracture'&&fracOf(t).length>1?`<i class="fcnt">${fracOf(t).length}</i>`:''}</button>`).join('')}</div>${FRACFLY===t.id?fracHTML(t):''}`; }
+  if(ALIVE(t)){ const E=effSt(t), mine=new Set(t.st||[]); body+=`<div class="stband" role="group" aria-label="États">${STATUS.map(([k,l,col,ico])=>`<button type="button" data-st="${k}" style="--sc:${col}" class="${E.includes(k)?'on':''}${E.includes(k)&&!mine.has(k)?' auto':''}" title="${l}${E.includes(k)&&!mine.has(k)?' (d\'après sa fiche)':''}" aria-pressed="${E.includes(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>${k==='fracture'&&fracOf(t).length>1?`<i class="fcnt">${fracOf(t).length}</i>`:''}</button>`).join('')}<button type="button" data-st="__clear" class="stclr" title="Retirer tous les états" aria-label="Retirer tous les états" ${(t.st||[]).length||(t.frac||[]).length?'':'disabled'}>${IB('eraser',1.7)}</button></div>${FRACFLY===t.id?fracHTML(t):''}`; }
   if(ALIVE(t)){ const p=hpRatio(t);
     body+=`<div class="hpr"><button class="pmb" type="button" data-hp="-1" title="Retirer 1 PV">−</button><div class="hpbar" title="Points de vie"><i class="${hpCls(p)}" style="width:${p*100}%"></i><b>${t.hp} / ${t.hpMax} PV</b></div><button class="pmb" type="button" data-hp="1" title="Ajouter 1 PV">+</button></div>
       <div class="sts">${STATS.map(s=>{const I=STAT_INFO[s];return `<button class="st" type="button" data-roll="${s}" style="--sc:${I.col}" title="Lancer ${I.name} (${effStat(t,s)} D10)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I.ico}</svg><span>${s}</span><b class="${effStat(t,s)!==(t.stats[s]||0)?'frc':''}">${effStat(t,s)}</b></button>`;}).join('')}</div>`;
@@ -8482,6 +8484,7 @@ function renderCard(){
   c.innerHTML=head+body; if($('c-box')) $('c-box').onchange=e=>setInbox(t,e.target.checked); c.querySelectorAll('.ctpick [data-ct]').forEach(b=>b.onclick=()=>{ t.ct=b.dataset.ct; renderCard(); markDirty(); sync(); });
   c.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(performance.now()-cardAt<450) return;
     if(b.dataset.bomb&&t.bomb){ const a=b.dataset.bomb; if(a==='arm') t.bomb.end=Date.now()+Math.max(0,+t.bomb.sec||0)*1000; else if(a==='stop') t.bomb.end=null; else { bombBoom(t.id); return; } renderCard(); markDirty(); sync(); return; }
+    if(b.dataset.st==='__clear'){ FRACFLY=null; [...(t.st||[])].forEach(k=>toggleSt(t,k)); [...(t.frac||[])].forEach(z=>toggleFrac(t,z)); renderCard(); return; }   /* 18e pastille : retire tous les états posés */
     if(b.dataset.st==='fracture'){ FRACFLY=FRACFLY===t.id?null:t.id; renderCard(); fracPos(); return; }
     if(b.dataset.frac){ toggleFrac(t,b.dataset.frac); fracPos(); return; }
     if(b.dataset.st){ toggleSt(t,b.dataset.st); return; }
