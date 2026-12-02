@@ -5910,7 +5910,7 @@ const hubNow=()=>MAP_OFF||!!(S.dg&&S.dg.hub);
 const hubIsItem=t=>(t.kind==='item'||t.item)&&!t.inbox&&!t.box;
 const hubIsShop=t=>t.kind==='shop'||!!t.shop;
 /* décors de table : un panorama (qui boucle quand on tourne) et un sol */
-const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Edenia',deco:'res/hub/decor/plaine.webp',ar:1999/840},lande:{lbl:'Naraka',deco:'res/hub/decor/lande.webp',ar:2000/849},flamingo:{lbl:'San Flamingo',deco:'res/hub/decor/sanflamingo.webp',ar:2000/849}};
+const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Edenia',deco:'res/hub/decor/plaine.webp',ar:1999/840},lande:{lbl:'Naraka',deco:'res/hub/decor/lande.webp',ar:2000/849},flamingo:{lbl:'San Flamingo',deco:'res/hub/decor/sanflamingo2.webp',ar:2000/849}};
 const HB={sig:'',drag:null,geo:null};
 function hubChars(){ return S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.inveh&&!(isPlayer&&t.hidden)).sort((a,b)=>(a.type==='player'?0:1)-(b.type==='player'?0:1)); }
 function hubMe(){ return isPlayer&&typeof ME!=='undefined'&&ME?S.tokens.find(t=>t.owner===ME&&t.type==='player'&&!t.inveh):null; }
@@ -5922,7 +5922,9 @@ const hubRotP=(x,y,r)=>[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)]
 /* vue 3D isométrique : la table est vue de biais (K = aplatissement), on tourne autour (HB.yaw) au doigt ou aux flèches */
 const HBK=.4, HB_SEAT=1.13, HB_ITEM=.84;
 HB.yaw=null; HB.vel=0; HB.keys=0;
-function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=(S.dg&&S.dg.tbl)||{};
+/* le décor d'une table : toujours la version à jour du catalogue */
+const hubTbl=()=>{ const t=(S.dg&&S.dg.tbl)||{}; return t.k&&TB_DECOR[t.k]?Object.assign({},t,TB_DECOR[t.k]):t; };
+function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const seats=L.map(t=>{ const p=t.hpMax?clamp(t.hp/t.hpMax,0,1):1, cls=t.type==='player'?'':t.type==='npc'?' npc':' foe';
     return `<div class="hs${cls}${me&&t.id===me.id?' me':''}${t.id===cur?' cur':''}${ALIVE(t)?'':' dead'}${t.hidden?' hid':''}" data-id="${t.id}">
       <span class="nm">${esc(t.name||'')}</span>${t.hpMax?`<span class="hp">${t.hp??t.hpMax} / ${t.hpMax} PV</span>`:''}
@@ -5961,7 +5963,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; con
     [...e.children].forEach((sl,q)=>{ const x0=q*w, xm=x0+w/2-R, f=ry*Math.sqrt(Math.max(0,1-(xm/R)**2)), sh=1-.75*Math.pow(Math.abs(xm/R),2.2);
       sl.style.cssText=`left:${x0.toFixed(2)}px;top:${(f-1.5).toFixed(1)}px;width:${(w+1).toFixed(2)}px;height:${(th+3).toFixed(1)}px;background-size:${iw.toFixed(1)}px ${(th+3).toFixed(1)}px;background-position:${(-x0-yaw*R).toFixed(1)}px 0;--br:${sh.toFixed(3)}`; }); } }
   const fy=cy+th+TR*.3; put('.hb-blood.fl',{left:cx+'px',top:fy+'px',width:TR*3.4+'px',height:TR*3.4+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); put('.hb-shd',{left:cx+'px',top:fy+'px',width:TR*2.3+'px',height:TR*2.3*k+'px'});   /* plateau suspendu : son ombre tombe plus bas sur le sol */
-    const tbd=(S.dg&&S.dg.tbl)||{};
+    const tbd=hubTbl();
     if(tbd.sol){ const hz=Math.round(H*.4); put('.hb-ground',{top:hz+'px'}); put('.hb-deco',{height:(hz/(tbd.hz||.6)).toFixed(0)+'px',backgroundSize:'auto 100%'});   /* le décor s'arrête à l'horizon ; en dessous, le sol */
       const D=Math.hypot(W,H)*2.4/k; put('.hb-floor',{left:cx+'px',top:(fy-hz)+'px',width:D+'px',height:D+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); }
     else put('.hb-floor',{left:cx+'px',top:fy+'px',width:TR*7+'px',height:TR*7+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
