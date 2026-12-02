@@ -599,6 +599,7 @@ body.dragmode .hand-t{pointer-events:all}
 .stamp{position:fixed;z-index:25;top:45%;left:calc(50% + 180px);transform:translate(-50%,-50%) rotate(-12deg);border:3px solid var(--danger);color:var(--danger);font-family:var(--f-title);font-size:44px;letter-spacing:.3em;padding:8px 22px;background:rgba(255,255,255,.8);pointer-events:none}
 
 /* Dialogues */
+@media (max-width:700px){dialog.dtop{margin:8px auto auto;max-height:calc(100dvh - 16px)}}
 dialog{border:1px solid var(--rule);border-radius:14px;padding:0;background:var(--paper);color:var(--ink);max-width:min(560px,calc(100vw - 32px));width:100%}
 dialog::backdrop{background:rgba(47,51,64,.42)}
 .dlg{padding:22px 24px;display:flex;flex-direction:column;gap:14px}
@@ -2065,14 +2066,13 @@ function spellEdit(x){   /* éditeur de sortilège : le joueur l'invente, le MJ 
   openDialog(`<h3>${x?'Modifier le sortilège':'Nouveau sortilège'}</h3>
     <div class="sp-ed"><label>Nom<input class="line-in" id="spn-name" value="${esc(v.name||'')}" placeholder="Lame de givre"></label>
     <label>Effet et/ou dégâts<textarea class="line-in" id="spn-fx" rows="3" placeholder="La lame de mon arme se couvre de glace et inflige Entrave 🔗">${esc(v.effect||'')}</textarea></label>
-    ${x&&x.learned?'':`<div class="sp-ed2"><label>Affinité<select class="line-in" id="spn-aff">${affOpts(v.aff||'')}</select></label><label>Difficulté (MJ) 🏆<input class="line-in" type="number" min="1" max="20" id="spn-base" value="${+v.base||1}"></label></div>
-    <label>Réduction livre / maître 🏆<input class="line-in" type="number" min="0" max="20" id="spn-book" value="${+v.book||0}"></label>`}
+    ${x&&x.learned?'':`<div class="sp-ed2"><label>Affinité<select class="line-in" id="spn-aff">${affOpts(v.aff||'')}</select></label><label>Difficulté (MJ) 🏆<input class="line-in" type="number" min="1" max="20" id="spn-base" value="${+v.base||1}"></label></div>`}
     <p class="meta" id="spn-need"></p></div>
-    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="spn-ok">${x?'Enregistrer':'Créer le sort'}</button></div>`);
-  const upd=()=>{ if(!$('spn-base')) return; const t={aff:$('spn-aff').value,base:+$('spn-base').value||1,malus:x?+x.malus||0:0,book:+$('spn-book').value||0}; const am=affMal(t); $('spn-need').textContent=`Nécessite ${spellNeed(t)} 🏆${am?` (dont +${am} d'affinité)`:''}.`; };
-  ['spn-aff','spn-base','spn-book'].forEach(k=>{ if($(k)) $(k).oninput=$(k).onchange=upd; }); upd(); setTimeout(()=>$('spn-name').focus(),50);
+    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="spn-ok">${x?'Enregistrer':'Créer le sort'}</button></div>`); dlg.classList.add('dtop');
+  const upd=()=>{ if(!$('spn-base')) return; const t={aff:$('spn-aff').value,base:+$('spn-base').value||1,malus:x?+x.malus||0:0,book:0}; const am=affMal(t); $('spn-need').textContent=`Nécessite ${spellNeed(t)} 🏆${am?` (dont +${am} d'affinité)`:''}.`; };
+  ['spn-aff','spn-base'].forEach(k=>{ if($(k)) $(k).oninput=$(k).onchange=upd; }); upd(); setTimeout(()=>$('spn-name').focus(),50);
   $('spn-ok').onclick=()=>{ const o=x||{id:Date.now(),malus:0,stars:0,learned:false}; o.name=$('spn-name').value.trim()||'Nouveau sort'; o.effect=$('spn-fx').value.trim();
-    if($('spn-base')){ o.aff=$('spn-aff').value; o.base=Math.max(1,Math.min(20,+$('spn-base').value||1)); o.book=Math.max(0,+$('spn-book').value||0); }
+    if($('spn-base')){ o.aff=$('spn-aff').value; o.base=Math.max(1,Math.min(20,+$('spn-base').value||1)); o.book=0; }
     if(!x){ C.spells=C.spells||[]; C.spells.unshift(o); }
     dlg.close(); renderCards(); markDirty(); if(!$('spelldrw').classList.contains('open')) openDrawer('spelldrw'); }; }
 function spellCast(x){ const D=derive(C), n=(D.r.SAV||0)+(C.race==='demon'?1:0);   /* Savoir arcanique : +1 🎲 pour les démons */ if(n<=0){ toast('Pas de dés de SAVOIR pour lancer ce sort.'); return; }
@@ -2352,7 +2352,7 @@ function showRoll(label,rolls,th,detail,_re,_note){
   if($('re-p1')) $('re-p1').onclick=()=>{ const lo=rolls.reduce((m,r,i)=>r<th&&(m<0||r<rolls[m])?i:m,-1); if(lo<0) return; const o=rolls[lo], R2=rolls.slice(); R2[lo]=1+Math.floor(Math.random()*10); showRoll(label,R2,th,detail,'p1',`🍷 Pompette : un ${o} relancé → ${R2[lo]}`); };
 }
 const dlg=$('dlg');
-function openDialog(html){ $('dlg-body').innerHTML=html; if(!dlg.open) dlg.showModal(); dlg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dlg.close()); }
+function openDialog(html){ dlg.classList.remove('dtop'); $('dlg-body').innerHTML=html; if(!dlg.open) dlg.showModal(); dlg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dlg.close()); }
 dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
 let toastT=null;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
