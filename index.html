@@ -2322,7 +2322,8 @@ function shellBurst(cost){
   return 1450+n*110;
 }
 function useItem(it,fire){
-  if(it.bastosCost!==''&&it.bastosCost!=='-'&&!isNaN(it.bastosCost)){ const cost=parseInt(it.bastosCost); if((+C.bastos||0)<cost){ toast('Pas assez de Bastos pour utiliser cet objet.'); return; } C.bastos-=cost; renderDerived(); markDirty(); if(cost>0&&fire&&isWeapon(it)&&handsOf(it).length){ const w=shellBurst(cost); if(w){ setTimeout(()=>rollItem(it.name||'Objet',it.stat,it.diceBonus,it.successThreshold),w); return; } } }
+  if(it.bastosCost!==''&&it.bastosCost!=='-'&&!isNaN(it.bastosCost)){ const cost=parseInt(it.bastosCost); if((+C.bastos||0)<cost){ toast('Pas assez de Bastos pour utiliser cet objet.'); return; } C.bastos-=cost; renderDerived(); markDirty(); if(cost>0&&isWeapon(it)&&typeof netShot==='function') netShot(cost);   /* douilles à la table */
+  if(cost>0&&fire&&isWeapon(it)&&handsOf(it).length){ const w=shellBurst(cost); if(w){ setTimeout(()=>rollItem(it.name||'Objet',it.stat,it.diceBonus,it.successThreshold),w); return; } } }
   rollItem(it.name||'Objet',it.stat,it.diceBonus,it.successThreshold);
 }
 /* résultat d'un jet, mêmes règles que les bulles :
@@ -3010,6 +3011,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
     if(!fits){ tbToFrame({t:'full',id:t.id}); toast('Plus de place dans l\'inventaire'); return; }
     NETP.conn.send({t:'take',id:String(t.id)}); } });
 function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain'}); }
+function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1))}); }
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
 function netDropItem(it){ if(!netOpen()) return false; const o=JSON.parse(JSON.stringify(it)); ['id','zone','equipped','cid'].forEach(k=>delete o[k]); NETP.conn.send({t:'drop',item:o}); return true; }
 function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; NETP.conn=null; NETP.peer=null;
@@ -5098,7 +5100,9 @@ function trail(t,k){ const id=t.id+k, p=BLEED.get(id);
   if(!p){ BLEED.set(id,[t.x,t.y]); return; } const dd=Math.hypot(t.x-p[0],t.y-p[1]); if(dd<38) return; BLEED.set(id,[t.x,t.y]);
   /* gouttes semées le long du chemin parcouru */
   const n=Math.min(8,2+Math.round(dd/30)); for(let i=0;i<n;i++){ const u=(i+Math.random())/n; addBlood({k,x:Math.round(p[0]+(t.x-p[0])*u+(Math.random()-.5)*18),y:Math.round(p[1]+(t.y-p[1])*u+(Math.random()-.5)*18),r:3+Math.round(Math.random()*4),n:(Math.random()*1e5)|0}); } }
-function bloodShape(b){ if(b.k==='n'){ const r=rnd(b.n||1), a0=r()*1.05, R=b.r, pts=[]; for(let i=0;i<6;i++){ const a=a0+i*Math.PI/3; pts.push((b.x+Math.cos(a)*R).toFixed(1)+' '+(b.y+Math.sin(a)*R).toFixed(1)); }
+function bloodShape(b){ if(b.k==='c'){ const r=rnd(b.n||1), a=(r()*180).toFixed(0), L=b.r*2.6, W=b.r;   /* douille de laiton */
+    return `<g transform="rotate(${a} ${b.x} ${b.y})"><rect x="${(b.x-L/2).toFixed(1)}" y="${(b.y-W/2).toFixed(1)}" width="${L.toFixed(1)}" height="${W.toFixed(1)}" rx="${(W*.3).toFixed(1)}" fill="#d9a634" stroke="#6b4a10" stroke-width="${(W*.22).toFixed(2)}"/><rect x="${(b.x-L/2).toFixed(1)}" y="${(b.y-W/2).toFixed(1)}" width="${(L*.22).toFixed(1)}" height="${W.toFixed(1)}" fill="#a9781e"/><rect x="${(b.x-L*.1).toFixed(1)}" y="${(b.y-W*.38).toFixed(1)}" width="${(L*.5).toFixed(1)}" height="${(W*.22).toFixed(1)}" fill="#f6dc8a" opacity=".8"/></g>`; }
+  if(b.k==='n'){ const r=rnd(b.n||1), a0=r()*1.05, R=b.r, pts=[]; for(let i=0;i<6;i++){ const a=a0+i*Math.PI/3; pts.push((b.x+Math.cos(a)*R).toFixed(1)+' '+(b.y+Math.sin(a)*R).toFixed(1)); }
     return `<path d="M${pts.join('L')}Z" fill="#8d959e" stroke="#3b4048" stroke-width="${(R*.28).toFixed(1)}"/><circle cx="${b.x}" cy="${b.y}" r="${(R*.42).toFixed(1)}" fill="#2a2e34"/>`; }
   const r=rnd(b.n||1), col=b.k==='s'?'#7c0b0e':b.k==='b'||b.k==='o'?'#141210':b.k==='m'?'#5a3a17':b.k==='w'?'#3d8fd8':b.k==='g'||b.k==='G'?'#3f8f1a':'#8a0f12';
   if(b.k==='d'||b.k==='m'||b.k==='w'||b.k==='g'||b.k==='o'){ let h=`<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="${col}" opacity=".85"/>`; for(let i=0;i<2;i++){ const a=r()*6.28, d=b.r*(1.4+r()); h+=`<circle cx="${(b.x+Math.cos(a)*d).toFixed(1)}" cy="${(b.y+Math.sin(a)*d).toFixed(1)}" r="${(b.r*(.25+r()*.3)).toFixed(1)}" fill="${col}" opacity=".8"/>`; } return h; }
@@ -7540,6 +7544,10 @@ setTimeout(()=>{ const b=document.getElementById('b-fightx'); if(b) b.onclick=hu
 function spBottom(){ const sp=document.getElementById('sheetpanel'); if(!sp) return; let top=innerHeight; ['msgbar','timbar'].forEach(id=>{ const e=document.getElementById(id); if(e&&e.offsetParent) top=Math.min(top,e.getBoundingClientRect().top); }); const bt=document.querySelector('.bottom'); if(bt&&bt.offsetParent) top=Math.min(top,bt.getBoundingClientRect().top); sp.style.setProperty('--spb',Math.max(0,innerHeight-top)+'px'); }
 addEventListener('resize',spBottom); setInterval(spBottom,1000); setTimeout(spBottom,500);
 { const _st=typeof sceneTitle==='function'?sceneTitle:null; if(_st&&isPlayer){ sceneTitle=function(){ HB.scN=(HB.scN||0)+1; return _st.apply(this,arguments); }; } }
+/* tirs à l'arme à feu : des douilles tombent autour de la place du tireur (sur la table et au sol) */
+function hubShells(t,n){ if(!hubNow()) return; if(!S.dg) S.dg=hubDg(); const a=hubSeatA(t.id); if(a==null) return; const T=S.dg.tbb=S.dg.tbb||[];
+  for(let i=0;i<Math.min(12,n);i++){ const b=a+(Math.random()<.5?-1:1)*(.18+Math.random()*.4), r=(Math.random()<.5?.74+Math.random()*.2:1.05+Math.random()*.3); T.push({k:'c',x:Math.round(Math.cos(b)*r*100),y:Math.round(Math.sin(b)*r*100),r:3.2+Math.random()*.8,n:(Math.random()*1e5)|0}); }
+  if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); }
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
@@ -12103,6 +12111,7 @@ function netIn(c,d){ if(!d||typeof d!=='object') return;
     toast(`${c.name} achète ${x.data.name} (${price.toLocaleString('fr-FR')} ₿)`); markDirty(); sync(); if($('litem').classList.contains('open')&&IP.sec==='shop') renderItemPanel(); if(cardId===sh.id) renderCard(); }
   else if(d.t==='resync'&&c.pid){ c.bgId=null; const st=publicState(); st.n=Date.now()*100+(seq++%100); st.from='mj'; netSendTo(c,st); }
   else if(d.t==='diag'&&c.pid){ const own=S.tokens.some(x=>x.owner===c.pid&&x.type==='player'); if(!d.st) toast(`${c.name} n'a pas encore reçu la table (connexion lente ?)`,true); else if(own&&!d.me) toast(`${c.name} a reçu la table mais pas son jeton : réessayez`,true); }
+  else if(d.t==='shot'&&c.pid){ const t=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'); if(t&&typeof hubShells==='function') hubShells(t,+d.n||1); }
   else if(d.t==='tgive'&&c.pid){ const t=tok(String(d.id)); if(!t||!hubIsItem(t)||t.hidden) return; hubGive(t.id,String(d.to),c.name); }
   else if(d.t==='tmove'&&c.pid){ const t=tok(String(d.id)); if(!t||!hubIsItem(t)||!hubNow()) return; const L=Math.hypot(+d.hx||0,+d.hy||0)||1, k=L>1?1/L:1; t.hx=+((+d.hx||0)*k).toFixed(3); t.hy=+((+d.hy||0)*k).toFixed(3); markDirty(); sync(); }
   else if(d.t==='endturn'&&c.pid){ const t=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'); if(S.fight&&t&&fightCur()&&fightCur().id===t.id){ toast(`${t.name||c.name} a fini son tour`); const b=$('b-next'); if(b){ b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } } }
