@@ -3581,6 +3581,7 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .hubt .hi b{font:700 10.5px Bastos,Quicksand,sans-serif;color:#f4efe6;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:200%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .hubt .hi.drag{cursor:grabbing}.hubt .hi.drag .if{box-shadow:0 14px 30px rgba(0,0,0,.7)}
 .hubt .hb-pop{z-index:1000;transform:translate(-50%,-100%);background:#f8f5ef;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:150px;box-shadow:0 12px 34px rgba(0,0,0,.6);font:600 13px Bastos,Quicksand,sans-serif;color:#1d1b22;cursor:default}
+.hubt .hb-pop .hbx{margin:0 6px 4px;max-width:220px;font:500 12px/1.45 Bastos,Quicksand,sans-serif;color:#3a3440;white-space:normal}
 .hubt .hb-pop b{padding:2px 6px 4px;font-weight:800}.hubt .hb-pop small{padding:4px 6px 0;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a7480}
 .hubt .hb-pop button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:8px;padding:7px 8px;text-align:left;font:inherit;color:inherit;cursor:pointer}.hubt .hb-pop button:hover{background:#ebe4d8}
 .hubt .hb-pop button svg{width:17px;height:17px;flex:none}
@@ -6170,7 +6171,8 @@ function hubWire(el){ const stop=e=>e.stopPropagation(); el.addEventListener('wh
     if(e.button>0) return; const it=e.target.closest('.hi'), r=el.getBoundingClientRect();
     const seat=e.target.closest('.hs'); if(!it&&seat&&!isPlayer){ const t=tok(seat.dataset.id); if(t&&t.type!=='player'){ e.preventDefault(); HB.drag={id:t.id,el:seat,seat:1,sx:e.clientX,sy:e.clientY,ox:parseFloat(seat.style.left)-(e.clientX-r.left),oy:parseFloat(seat.style.top)-(e.clientY-r.top),moved:false,pid:e.pointerId}; try{ el.setPointerCapture(e.pointerId); }catch(er){} return; } }
     if(!it){ if(e.target.closest('.hs')) return; HB.spin={x:e.clientX,t:performance.now(),pid:e.pointerId,sx:e.clientX}; HB.vel=0; try{ el.setPointerCapture(e.pointerId); }catch(er){} hubSpin(); return; }   /* glisser à vide : on tourne autour de la table */
-    e.preventDefault(); if(isPlayer&&it.classList.contains('hshop')){ shopDlg(it.dataset.id); return; }   /* le commerçant : on ouvre sa boutique */
+    e.preventDefault(); if(isPlayer&&it.classList.contains('hshop')){ shopDlg(it.dataset.id); return; }
+    if(isPlayer){ HB.skipClick=performance.now(); hubPop(it.dataset.id); return; }   /* les joueurs n'en déplacent pas : examiner ou prendre */   /* le commerçant : on ouvre sa boutique */
     HB.drag={id:it.dataset.id,el:it,sx:e.clientX,sy:e.clientY,ox:parseFloat(it.style.left)-(e.clientX-r.left),oy:parseFloat(it.style.top)-(e.clientY-r.top),moved:false,pid:e.pointerId}; try{ el.setPointerCapture(e.pointerId); }catch(er){} });
   el.addEventListener('pointermove',e=>{ const sp=HB.spin; if(sp&&e.pointerId===sp.pid){ const now=performance.now(), dx=e.clientX-sp.x, dt=Math.max(1,now-sp.t)/1000, G=HB.geo, d=dx/Math.max(120,(G&&G.TR)||200)*.9;
       HB.yaw=(HB.yaw||0)+d; HB.vel=HB.vel*.5+(d/dt)*.5; sp.x=e.clientX; sp.t=now; return; }
@@ -6186,15 +6188,15 @@ function hubWire(el){ const stop=e=>e.stopPropagation(); el.addEventListener('wh
     const G=HB.geo, px=parseFloat(d.el.style.left), py=parseFloat(d.el.style.top); let x=(px-G.cx)/(G.TR*HB_ITEM), y=(py-G.cy)/(G.TR*HB_ITEM*G.k); const Ln=Math.hypot(x,y);
     d.el.classList.remove('drag'); if(Ln>1.15){ hubRender(true); return; } if(Ln>1){ x/=Ln; y/=Ln; } [x,y]=hubRotP(x,y,-G.yaw); hubMoveReq(d.id,+x.toFixed(3),+y.toFixed(3)); hubRender(true); };
   el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
-  el.addEventListener('click',e=>{ e.stopPropagation(); if(HB.skipClick&&performance.now()-HB.skipClick<400) return; const b=e.target.closest('.hb-pop [data-hb]'); if(b){ const id=b.closest('.hb-pop').dataset.id; b.closest('.hb-pop').remove();
-      if(b.dataset.hb==='take'){ const me=hubMe(); if(me) hubGiveReq(id,me.id); } else if(b.dataset.hb==='card') toggleCard(id); else if(b.dataset.hb==='give') hubGiveReq(id,b.dataset.to); return; }
+  el.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('.hb-pop [data-hb]'); if(!b&&HB.skipClick&&performance.now()-HB.skipClick<400) return; if(b){ const id=b.closest('.hb-pop').dataset.id; b.closest('.hb-pop').remove();
+      if(b.dataset.hb==='take'){ const me=hubMe(); if(me) hubGiveReq(id,me.id); } else if(b.dataset.hb==='exam'){ hubPop(id,1); } else if(b.dataset.hb==='card') toggleCard(id); else if(b.dataset.hb==='give') hubGiveReq(id,b.dataset.to); return; }
     const pg=e.target.closest('.hpage'); if(pg){ const t=tok(pg.dataset.for); if(t){ if(!isPlayer&&t.owner&&typeof toggleSheet==='function') toggleSheet(t.owner); else if(isPlayer&&pg.classList.contains('mine')) up({t:'mysheet'}); } return; }
     const s=e.target.closest('.hs'); if(s&&s.classList.contains('dead')&&s.classList.contains('pl')&&isPlayer){ hubLootPop(s.dataset.id); return; } if(s&&!isPlayer) toggleCard(s.dataset.id); }); }
 function hubSeatAt(el,x,y){ let best=null, bd=1e9; el.querySelectorAll('.hs').forEach(h=>{ const r=h.querySelector('.pf').getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, d=Math.hypot(x-cx,y-cy); if(d<r.width*.75&&d<bd){ bd=d; best=h; } }); return best; }
-function hubPop(id){ const el=board.querySelector('.hubt'), t=tok(id), it=el&&el.querySelector(`.hi[data-id="${CSS.escape(id)}"]`); if(!el||!t||!it) return; const old=el.querySelector('.hb-pop'); if(old) old.remove();
-  const me=hubMe(), P=hubChars().filter(p=>p.type==='player'&&(!me||p.id!==me.id));
-  const pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px';
-  pop.innerHTML=`<b>${esc(t.name||'Objet')}</b>${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}${P.length?`<small>Donner à</small>${P.map(p=>`<button type="button" data-hb="give" data-to="${p.id}"><i class="dot" style="--rc:${p.owner?pcol(p.owner):'#2b6cb0'}"></i>${esc(p.name||'Aventurier')}</button>`).join('')}`:''}${isPlayer?'':`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
+function hubPop(id,exam){ const el=board.querySelector('.hubt'), t=tok(id), it=el&&el.querySelector(`.hi[data-id="${CSS.escape(id)}"]`); if(!el||!t||!it) return; const old=el.querySelector('.hb-pop'); if(old) old.remove();
+  const me=hubMe(), pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px';
+  const desc=exam?String(objNote(t.data||{})||t.note||'').trim():'';
+  pop.innerHTML=`<b>${esc(t.name||'Objet')}</b>${exam?`<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p>`:''}${isPlayer?`${exam?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
   el.appendChild(pop); }
 /* joueur : demande au MJ ; MJ : direct */
 function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
@@ -6202,7 +6204,7 @@ function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
   hubGive(id,toId,'Le maître du destin'); }
 function hubMoveReq(id,hx,hy){ const t=tok(id); if(!t) return; t.hx=hx; t.hy=hy; if(isPlayer&&window.DGTEST) return; if(isPlayer){ up({t:'tmove',id,hx,hy}); return; } markDirty(); sync(); }
 function hubGive(id,toId,by){ const t=tok(id), P=tok(toId); if(!t||!P||!hubIsItem(t)) return;
-  if(P.type!=='player'){ toast('On ne donne qu\'aux aventuriers',true); return; }
+  if(P.type!=='player'){ removeToken(t.id); toast(`${P.name||'Le MOB'} prend ${t.name||'l\'objet'}`); markDirty(); sync(); return; }   /* MJ : un MOB/PNJ peut aussi le prendre */
   if(!P.owner||typeof PL==='undefined'||!PL.get(P.owner)||!PL.get(P.owner).online){ toast(`${P.name||'Cet aventurier'} n'est pas connecté à la table`,true); return; }
   const n=t.noteId&&typeof mjNotes==='function'&&mjNotes().find(x=>x.id===t.noteId);
   if(n){ removeToken(t.id); if(!(n.to||[]).includes(P.owner)) n.to=[...(n.to||[]),P.owner]; netTo(P.owner,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); renderMjNotes(); }
@@ -10732,7 +10734,7 @@ function itemData(t){ const d=Object.assign({},t.data||{}); d.name=t.name||d.nam
   if(!t.data){ const g=t.g||'misc'; if(['melee','fire','energy','care','drug'].includes(g)) d.cat=g; d.itemType=g==='armor'?'armor':g==='backpack'?'backpack':['melee','fire','energy','weapon'].includes(g)?'weapon':'misc'; if(d.itemType==='weapon') d.hands=1; d.weight=d.weight??1; if(t.note) d.specialAbility=t.note; }
   return d; }
 function objNote(d){ const L=[]; if(d.stat&&+d.diceBonus) L.push(`${d.stat} ${+d.diceBonus>0?'+':''}${+d.diceBonus} D`); if(+d.successThreshold) L.push(`seuil ${d.successThreshold}`);
-  if(+d.armorPoints) L.push(`${d.armorPoints} PP`); if(+d.weight) L.push(`${d.weight} kg`); if(d.bastosCost&&d.bastosCost!=='-') L.push(`${d.bastosCost} ₿`);
+  if(+d.armorPoints) L.push(`${d.armorPoints} PP`); if(+d.weight) L.push(`${d.weight} PC 📦`); if(d.bastosCost&&d.bastosCost!=='-') L.push(`${d.bastosCost} ₿`);
   const t=L.join(' · '), x=d.specialAbility||d.ability||d.description||''; return [t,x].filter(Boolean).join('\n'); }
 const objItem=(d,g,src,who)=>(g==='drug'&&(g='care'),{type:'prop',kind:'item',data:objClean(d),name:String(d.name||'Objet'),g,ico:'o_'+g,img:null,s:1,note:objNote(d),src,who});
 function invAll(){ if(!Array.isArray(S.items)) S.items=[]; const M=new Map(), key=n=>normTxt(n);
