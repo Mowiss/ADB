@@ -2880,7 +2880,7 @@ async function openRelayIce(){ try{ const user=(Math.floor(Date.now()/1000)+12*3
 async function netIce(){ const o=netPeerOpts(); if(o.config) return o; let ice=ICE_BASE.concat(await openRelayIce()); const u=(localStorage.getItem('aldebaran.turn')||'').trim();
   if(/^https:\/\//.test(u)){ try{ const r=await fetch(u,{cache:'no-store'}); const j=await r.json(); if(Array.isArray(j)&&j.length) ice=ice.concat(j); }catch(e){} }
   o.config={iceServers:ice}; return o; }
-const NETP={peer:null,conn:null,code:null,frame:null,ready:false,want:false,last:{state:null,bg:null},pid:null,retry:0};
+var NETP=window.NETP={peer:null,conn:null,code:null,frame:null,ready:false,want:false,last:{state:null,bg:null},pid:null,retry:0};
 NETP.pid=ls.get('aldebaran.joueur.netid')||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)); ls.set('aldebaran.joueur.netid',NETP.pid);
 
 function tbStatus(st,txt){ const e=$('tb-st'); e.className='tb-st '+st; e.title=txt||''; e.innerHTML=`<i></i><span>${esc(txt||'')}</span>`;
@@ -3052,7 +3052,7 @@ function pwBtn(){ const b=$('tb-wake'); if(!b) return; const on=pwOn(); b.classL
   b.onclick=()=>{ if(netOpen()){ NETP.cast=!NETP.cast; tbToFrame({t:'cast',on:NETP.cast}); tbTestUpd(); return; }   /* 🗺️ : 2e écran (plan + perception des personnages) */
     NETP.test=true; if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); };
   x.parentNode.insertBefore(b,x);
-  const st=document.createElement('style'); st.textContent='.tb-test{display:none!important}.tb-test{display:inline-grid;place-items:center}.tb-test svg{display:block}.tb-test.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}'; document.head.appendChild(st); })();
+  const st=document.createElement('style'); st.textContent='.tb-test{display:inline-grid;place-items:center}.tb-test svg{display:block}.tb-test.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}'; document.head.appendChild(st); })();
 /* le bouton 🔷 (mode test) devient 🗺️ (2e écran) dès qu'une table est trouvée */
 function tbTestUpd(){ const b=$('tb-test'); if(!b) return; const live=!!netOpen(); if(!live) NETP.cast=false; if(live) b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l5.5-2.5 7 2.5 5.5-2.5v13.5L15.5 20.5l-7-2.5L3 20.5z"/><path d="M8.5 4v14M15.5 6.5v6"/><path d="M15.5 21.2s3.4-3.1 3.4-5.6a3.4 3.4 0 0 0-6.8 0c0 2.5 3.4 5.6 3.4 5.6z" fill="var(--paper,#fff)"/><circle cx="15.5" cy="15.6" r="1.1"/></svg>'; else b.textContent='🔷'; b.classList.toggle('on',live&&!!NETP.cast); b.setAttribute('aria-pressed',live&&NETP.cast?'true':'false');
   b.title=live?(NETP.cast?'Revenir à la vue 3D':'2e écran : plan de la table avec les personnages et leur perception'):'Mode test : charger un complexe à explorer'; }
@@ -3550,7 +3550,7 @@ html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.
 .hubt .hb-ol{z-index:53;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.hubt .hb-ol path{fill:none;stroke:#0b0a0d;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
 .hbsnap{z-index:40!important;pointer-events:none!important}
 .hubt .hb-blood{z-index:55;pointer-events:none;overflow:visible}.hubt .hb-blood.fl{z-index:5;opacity:.9}
-.hubt .hb-tab{z-index:50;border-radius:50%;background:url(res/hub/table.webp) center/100% 100% no-repeat;image-rendering:auto;pointer-events:none}
+.hubt .hb-tab{z-index:50;border-radius:50%;background:url(res/hub/table.webp?v=2) center/100% 100% no-repeat;image-rendering:auto;pointer-events:none}
 .hubt .hs{transform:translate(-50%,-100%) scale(var(--sc,1));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;cursor:default}
 .hubt .hs .pf{position:relative;width:var(--ps);height:var(--ps);border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px var(--rc,#2b6cb0),0 0 18px rgba(0,0,0,.55)}
 .hubt .hs .pf img{width:100%;height:100%;object-fit:cover}.hubt .hs .pf svg{width:56%;height:56%;color:var(--rc,#2b6cb0)}.hubt .hs .pf .ini{font:800 calc(var(--ps)*.34) Bastos,Quicksand,sans-serif;color:var(--rc)}
@@ -6140,9 +6140,9 @@ function hubPop(id){ const el=board.querySelector('.hubt'), t=tok(id), it=el&&el
   el.appendChild(pop); }
 /* joueur : demande au MJ ; MJ : direct */
 function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
-  if(isPlayer){ if(window.DGTEST) return; const me=hubMe(); if(P.type!=='player'){ toast('On ne donne qu\'aux aventuriers'); return; } up(me&&P.id===me.id?{t:'take',id}:{t:'tgive',id,to:toId}); return; }
+  if(isPlayer){ if(window.DGTEST){ S.tokens=S.tokens.filter(x=>x.id!==id); toast(`${t.name||'Objet'} → ${P.name} (démo : rien n'est ajouté au sac)`); hubRender(true); return; } const me=hubMe(); if(P.type!=='player'){ toast('On ne donne qu\'aux aventuriers'); return; } up(me&&P.id===me.id?{t:'take',id}:{t:'tgive',id,to:toId}); return; }
   hubGive(id,toId,'Le maître du destin'); }
-function hubMoveReq(id,hx,hy){ const t=tok(id); if(!t) return; t.hx=hx; t.hy=hy; if(isPlayer){ up({t:'tmove',id,hx,hy}); return; } markDirty(); sync(); }
+function hubMoveReq(id,hx,hy){ const t=tok(id); if(!t) return; t.hx=hx; t.hy=hy; if(isPlayer&&window.DGTEST) return; if(isPlayer){ up({t:'tmove',id,hx,hy}); return; } markDirty(); sync(); }
 function hubGive(id,toId,by){ const t=tok(id), P=tok(toId); if(!t||!P||!hubIsItem(t)) return;
   if(P.type!=='player'){ toast('On ne donne qu\'aux aventuriers',true); return; }
   if(!P.owner||typeof PL==='undefined'||!PL.get(P.owner)||!PL.get(P.owner).online){ toast(`${P.name||'Cet aventurier'} n'est pas connecté à la table`,true); return; }
@@ -6181,7 +6181,7 @@ function fpsSpectating(){ if(FPS.mode!=='play'||!S.fight) return false; const c=
 /* ---------- mode test (joueur, en développement) : un bout de complexe à explorer sans MJ ---------- */
 /* ---------- mode test 🔷 : le scénario de démonstration « La plaine » (res/demo), scènes reliées par leurs passages ---------- */
 const DGT={sc:null,si:0,cell:null};
-function dgTestLoad(){ window.DGTEST=true; if(!ME) ME='test';
+function dgTestLoad(){ window.DGTEST=true; if(!ME) ME='test'; if(MAP_OFF){ hubDemo(); return; }
   fetch('res/demo/la-plaine.adb').then(r=>r.json()).then(d=>{ if(!d||!Array.isArray(d.scenes)||!d.scenes.length) throw 0; DGT.sc=d.scenes; const m0=Object.entries(d.scenes[0].dg.m||{}).find(([k,m])=>m.k==='sign');
     dgTestScene(0,m0?m0[0].split(',').map(Number):null); const me=S.tokens.find(t=>t.id==='me'); if(me){ me.ang=3*Math.PI/4; me.dir=1; } FPS.cam=null; followMe(); toast(`🔷 Démo : ${d.title||'scénario'}`); }).catch(()=>dgTestLoadOld()); }
 function dgTestScene(si,cell){ const sc=DGT.sc&&DGT.sc[si]; if(!sc) return; DGT.si=si; const D=JSON.parse(JSON.stringify(sc.dg||{})); D.on=true; for(const k in (D.d||{})) D.d[k].open=false; S.dg=D;
@@ -7548,6 +7548,19 @@ addEventListener('resize',spBottom); setInterval(spBottom,1000); setTimeout(spBo
 function hubShells(t,n){ if(!hubNow()) return; if(!S.dg) S.dg=hubDg(); const a=hubSeatA(t.id); if(a==null) return; const T=S.dg.tbb=S.dg.tbb||[];
   for(let i=0;i<Math.min(12,n);i++){ const b=a+(Math.random()<.5?-1:1)*(.18+Math.random()*.4), r=(Math.random()<.5?.74+Math.random()*.2:1.05+Math.random()*.3); T.push({k:'c',x:Math.round(Math.cos(b)*r*100),y:Math.round(Math.sin(b)*r*100),r:3.2+Math.random()*.8,n:(Math.random()*1e5)|0}); }
   if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); }
+/* 🔷 démo (joueur seul, sans MJ) : une table garnie pour essayer l'appli */
+function hubDemo(){ window.DGTEST=true; if(!ME) ME='test'; const race=(typeof VEHME!=='undefined'&&VEHME&&VEHME.race)||'humain', K=Object.keys(TB_DECOR).filter(k=>TB_DECOR[k].deco);
+  S.dg=hubDg(); const k=K[Math.random()*K.length|0]; S.dg.tbl={k}; S.weather=''; S.fight=null; S.combat=null; S.order=[]; S.turn=-1; S.blood=[];
+  const B=BRANDS[Math.random()*BRANDS.length|0], sh=shopToken(); sh.id='shop'; sh.name=B.name; sh.img=B.logo; sh.brand=B.k; sh.hx=-.3; sh.hy=-.35;
+  brandStock(B).slice(0,12).forEach(x=>{ const d=objClean(itemData(x)); sh.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:2}); });
+  const it=(id,name,g,hx,hy)=>({id,type:'prop',kind:'item',name,g,ico:'o_'+g,s:1,hx,hy});
+  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1},
+    {id:'d1',type:'player',name:'Kaëlle',race:'elfe',hp:7,hpMax:10,x:0,y:0,st:['saignement']},
+    {id:'d2',type:'player',name:'Grok',race:'troll',hp:12,hpMax:14,x:0,y:0,st:['pinte']},
+    {id:'d3',type:'mob',name:'Gobelin',hp:4,hpMax:6,x:0,y:0,ico:'skull',st:['terrifie']},
+    sh,it('i1','Dague','melee',.35,.1),it('i2','Medkit','care',.1,.4),it('i3','Corde','misc',-.4,.2)];
+  S.dg.tbb=[{k:'d',x:-20,y:95,r:4,n:12},{k:'s',x:70,y:-60,r:10,n:7},{k:'c',x:30,y:80,r:3.4,n:3},{k:'c',x:36,y:84,r:3.4,n:9}];
+  HB.yaw=null; HB.meId=null; HB.sig=''; renderAllBoard(); followMe(); hubRender(true); toast(`🔷 Démo : table ${TB_DECOR[k].lbl} — tournez autour, touchez la boutique et les objets`); }
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
