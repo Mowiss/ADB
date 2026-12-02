@@ -5910,7 +5910,7 @@ const hubNow=()=>MAP_OFF||!!(S.dg&&S.dg.hub);
 const hubIsItem=t=>(t.kind==='item'||t.item)&&!t.inbox&&!t.box;
 const hubIsShop=t=>t.kind==='shop'||!!t.shop;
 /* décors de table : un panorama (qui boucle quand on tourne) et un sol */
-const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Plaine',deco:'res/hub/decor/plaine.webp',ar:1999/840},lande:{lbl:'Lande maudite',deco:'res/hub/decor/lande.webp',ar:2000/849}};
+const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Edenia',deco:'res/hub/decor/plaine.webp',ar:1999/840},lande:{lbl:'Naraka',deco:'res/hub/decor/lande.webp',ar:2000/849},flamingo:{lbl:'San Flamingo',deco:'res/hub/decor/sanflamingo.webp',ar:2000/849}};
 const HB={sig:'',drag:null,geo:null};
 function hubChars(){ return S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.inveh&&!(isPlayer&&t.hidden)).sort((a,b)=>(a.type==='player'?0:1)-(b.type==='player'?0:1)); }
 function hubMe(){ return isPlayer&&typeof ME!=='undefined'&&ME?S.tokens.find(t=>t.owner===ME&&t.type==='player'&&!t.inveh):null; }
