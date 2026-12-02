@@ -5041,7 +5041,7 @@ function addBlood(b){ (S.blood=S.blood||[]).push(b); if(S.blood.length>1500) S.b
 /* machines : droïdes et MOBs robotiques (huile et boulons au lieu du sang, épave à la mort) */
 function isRobot(t){ return !!t&&(t.robot||t.race==='droide'||/dro[iï]d|robot|\bbot\b|bots?$|^[a-zé]*bot|m[ée]ca|automate|cyborg|androïde|android|t[ée]l[ée]bot/i.test(t.name||'')); }
 /* PV qui changent : croix vertes qui montent (soin) ; tremblement + éclaboussures (blessure) */
-function hpFx(t,d){ if(!d) return;
+function hpFx(t,d){ if(!d) return; if(typeof hubNow==='function'&&hubNow()){ if(d<0&&!isPlayer&&t.hp>0) hubBleed(t,-d); setTimeout(()=>hubHpFx(t.id,d),80); return; }   /* table : soin / blessure sur la pastille */
   const spots=()=>{ const L=[]; if(t.x!=null){ L.push({w:true,x:t.x,y:t.y}); } const f=typeof fpsScreenOf==='function'&&fpsScreenOf(t.id); if(f) L.push({w:false,x:f[0],y:f[1]}); return L; };
   if(d>0){ spots().forEach(p=>{ const w=document.createElement('div'); w.className='healfx'+(p.w?'':' fix'); w.style.left=p.x+'px'; w.style.top=(p.w?p.y-20*(t.s||1):p.y+30)+'px';
       let h=''; for(let i=0;i<7;i++) h+=`<i style="--x:${((Math.random()-.5)*(p.w?56:70)*(t.s||1)).toFixed(0)}px;--d:${(Math.random()*.5).toFixed(2)}s;--h:${(55+Math.random()*45).toFixed(0)}px">✚</i>`;
@@ -7412,7 +7412,7 @@ function hubBleed(t,n,dead){ if(!hubNow()) return; if(!S.dg) S.dg=hubDg(); const
     if(K==='rob'&&Math.random()<.45) T.push({k:'n',x,y,r:3+Math.round(Math.random()*2),n:rnd0()}); else T.push({k:drop,x,y,r:2+Math.round(Math.random()*3),n:rnd0()}); }
   if(dead||n>=3){ const [x,y]=at(dead?.88:.82,.4); T.push({k:big,x,y,r:dead?16:9+Math.round(Math.random()*4),n:rnd0()}); }
   if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); }
-function hubHit(t){ const s=document.querySelector(`.hubt .hs[data-id="${CSS.escape(t.id)}"] .pw`); if(!s) return; s.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380}); }
+function hubHit(t){ setTimeout(()=>hubHpFx(t.id,-1,1),80); return; const s=document.querySelector(`.hubt .hs[data-id="${CSS.escape(t.id)}"] .pw`); if(!s) return; s.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380}); }
 /* commerçant : la caisse enregistreuse tombe du ciel, s'écrase sur la table et soulève la poussière */
 function hubFall(el,id){ const e=el.querySelector(`.hi[data-id="${CSS.escape(id)}"]`); if(!e) return; const H=el.clientHeight;
   e.animate([{transform:`translate(-50%,-100%) translateY(${-H}px) scale(var(--sc,1)) rotate(-8deg)`,offset:0},{transform:'translate(-50%,-100%) translateY(0) scale(var(--sc,1)) rotate(3deg)',offset:.62,easing:'ease-out'},
@@ -7437,6 +7437,18 @@ const RANK_SZ=[1,1,1.12,1.26,1.42,1.62];
 /* bouton du bandeau : nettoyer la table (sang, huile, traces) */
 function hubWash(){ const n=((S.dg&&S.dg.tbb)||[]).length+(S.blood||[]).length; if(!n){ toast('La table est déjà propre'); return; } if(S.dg) S.dg.tbb=[]; S.blood=[]; if(typeof renderBlood==='function') renderBlood(); markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); toast('Table nettoyée 🧹'); }
 setTimeout(()=>{ const b=document.getElementById('b-wash'); if(b) b.onclick=hubWash; },0);
+/* PV qui bougent à la table : croix vertes qui montent (soin) ; tremblement + éclaboussures (blessure) */
+function hubHpFx(id,d,shakeOnly){ const hs=document.querySelector(`.hubt .hs[data-id="${CSS.escape(id)}"]`), t=tok(id); if(!hs||!t) return; const pf=hs.querySelector('.pf'), r=pf.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  if(d>0){ const w=document.createElement('div'); w.className='healfx fix'; w.style.left=cx+'px'; w.style.top=(cy-r.height*.1)+'px'; let h='';
+    for(let i=0;i<8;i++) h+=`<i style="--x:${((Math.random()-.5)*r.width*1.1).toFixed(0)}px;--d:${(Math.random()*.5).toFixed(2)}s;--h:${(r.height*.7+Math.random()*r.height*.6).toFixed(0)}px">✚</i>`;
+    w.innerHTML=h; document.body.appendChild(w); setTimeout(()=>w.remove(),2400); pf.animate([{boxShadow:'0 0 0 3px #4dff7a,0 0 30px 10px rgba(77,255,122,.7)'},{boxShadow:'0 0 0 3px var(--rc,#2b6cb0),0 10px 24px rgba(0,0,0,.7)'}],{duration:1200,easing:'ease-out'}); return; }
+  hs.querySelector('.pw').animate([{translate:'0 0'},{translate:'-8px 2px'},{translate:'7px -2px'},{translate:'-6px 1px'},{translate:'5px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420,easing:'ease-out'});
+  pf.animate([{filter:'brightness(1) sepia(0)'},{filter:'brightness(1.4) sepia(1) saturate(6) hue-rotate(-35deg)'},{filter:'none'}],{duration:450});
+  if(shakeOnly&&d===-1&&!(t.hp!=null&&t.hp<=0)) {}
+  const col=isRobot(t)?'#2a2a2e':hubBloodKind(t)==='green'?'#3f8f1a':'#a10f12', N=Math.min(18,8+Math.round(Math.abs(d))*2);
+  for(let i=0;i<N;i++){ const p=document.createElement('i'), s=4+Math.random()*7, a=Math.random()*Math.PI*2, dist=r.width*(.45+Math.random()*.6);
+    p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;border-radius:50%;background:${col};z-index:90;pointer-events:none;box-shadow:0 0 2px rgba(0,0,0,.5)`;
+    document.body.appendChild(p); p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*dist}px),calc(-50% + ${Math.sin(a)*dist*.7+dist*.4}px)) scale(.6)`,opacity:.95,offset:.75},{transform:`translate(calc(-50% + ${Math.cos(a)*dist}px),calc(-50% + ${Math.sin(a)*dist*.7+dist*.55}px)) scale(.4)`,opacity:0}],{duration:650+Math.random()*300,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>p.remove(); } }
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
