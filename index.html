@@ -3500,6 +3500,7 @@ html.inhub #rb-fond{opacity:.3;pointer-events:none}
 #rb-table{display:none}html.inhub #rb-table{display:grid}html.inhub #rb-dgn{display:none}
 /* carte, 3D, exploration et DEX en veille */
 html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.nomap #rb-fond,html.nomap #rb-dgn,html.nomap #rb-draw,html.nomap .viewbtn{display:none!important}html.nomap #rb-table{display:grid}
+#b-wash{display:none}html.inhub #b-wash{display:grid;place-items:center}#b-wash svg{width:20px;height:20px}
 .tbp{display:flex;flex-direction:column;gap:18px}.tbp .cap2{font:700 10px Bastos,Quicksand,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px}.tbp .cap2 i{flex:1;height:1px;background:var(--rule)}
 .tbp .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .tbp .row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--rule);cursor:pointer}.tbp .row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -3558,6 +3559,22 @@ html:not(.player) .hubt .hs{cursor:pointer}
 .hubt .hb-pop button .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--rc,#2b6cb0)}
 .hubt .hb-empty{z-index:60;transform:translate(-50%,-50%);font:600 13px/1.5 Bastos,Quicksand,sans-serif;color:rgba(255,240,215,.7);text-shadow:0 1px 4px #000;text-align:center;pointer-events:none}
 .hubt .bub{--iz:1}
+/* lumières des décors : halos, reflets d'objectif, néons, étoiles, lucioles */
+.hubt .hb-fx{z-index:2;pointer-events:none;overflow:visible;mix-blend-mode:screen;transform:scale(1.08)}
+.hb-fx>i{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.hb-fx .fl{aspect-ratio:1;background:radial-gradient(circle,var(--c) 0%,color-mix(in srgb,var(--c) 45%,transparent) 18%,transparent 62%);animation:fxPulse 5s ease-in-out infinite var(--d,0s)}
+.hb-fx .fl::before{content:"";position:absolute;left:50%;top:50%;width:420%;height:3%;min-height:2px;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 70%,transparent) 45%,#fff 50%,color-mix(in srgb,var(--c) 70%,transparent) 55%,transparent);filter:blur(1px);opacity:.75}
+.hb-fx .fl::after{content:"";position:absolute;left:50%;top:50%;width:14%;aspect-ratio:1;border-radius:50%;transform:translate(calc(-50% + 160%),calc(-50% + 90%));border:2px solid color-mix(in srgb,var(--c) 60%,transparent);opacity:.35;box-shadow:120% 70% 0 -1px color-mix(in srgb,var(--c) 40%,transparent)}
+.hb-fx .ne{aspect-ratio:1;background:radial-gradient(circle,var(--c) 0%,color-mix(in srgb,var(--c) 50%,transparent) 30%,transparent 70%);animation:fxNeon var(--p,3.2s) steps(1,end) infinite var(--d,0s)}
+.hb-fx .gl{aspect-ratio:1;background:radial-gradient(circle,var(--c),transparent 68%);animation:fxPulse var(--p,4s) ease-in-out infinite var(--d,0s)}
+.hb-fx .st{width:3px;height:3px;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.8);animation:fxTw var(--p,2.6s) ease-in-out infinite var(--d,0s)}
+.hb-fx .fy{width:5px;height:5px;background:var(--c);box-shadow:0 0 8px 3px var(--c);animation:fxFly var(--p,7s) ease-in-out infinite var(--d,0s)}
+.hb-fx .fsh{inset:0;transform:none;border-radius:0;background:radial-gradient(ellipse at var(--x,60%) 10%,rgba(225,210,255,.9),rgba(180,160,255,.25) 40%,transparent 75%);opacity:0;animation:fxFlash 11s linear infinite}
+@keyframes fxPulse{0%,100%{opacity:.75;scale:1}50%{opacity:1;scale:1.12}}
+@keyframes fxNeon{0%{opacity:1}6%{opacity:.35}8%{opacity:1}52%{opacity:.95}54%{opacity:.2}55%{opacity:.9}57%{opacity:.3}59%{opacity:1}100%{opacity:1}}
+@keyframes fxTw{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.2}}
+@keyframes fxFly{0%{translate:0 0;opacity:0}15%{opacity:1}50%{translate:var(--fx,30px) var(--fyy,-40px);opacity:.9}85%{opacity:1}100%{translate:calc(var(--fx,30px)*-.4) calc(var(--fyy,-40px)*.6);opacity:0}}
+@keyframes fxFlash{0%,86%,100%{opacity:0}87%{opacity:.9}88%{opacity:.1}89.5%{opacity:.75}92%{opacity:0}}
 .hubt .hs .hst{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:190px}.hubt .hs .hst i{display:flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 2px;border-radius:9px;background:var(--sc2);box-shadow:0 2px 6px rgba(0,0,0,.5);font-style:normal}
 .hubt .hs .hst svg{width:14px;height:14px}.hubt .hs .hst b{font:800 9.5px Bastos,Quicksand,sans-serif;color:#fff;letter-spacing:.02em}
 .hubt .tk.hfx .fx-brume{border-radius:50%;overflow:hidden;opacity:.55}.hubt .tk.hfx .fx-piteux{border-radius:50%;overflow:hidden}
@@ -4500,6 +4517,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 /* bande d'états dans la fiche */
 #card.hasst{padding-right:54px;min-height:464px;width:334px}
 #card .fracfly.lft{left:auto;right:calc(100% + 8px)}
+#card.volet .fracfly,#card.docked .fracfly{position:static;width:auto;max-width:240px;margin:0 0 12px;box-shadow:none}
 #card .fracfly{position:absolute;left:calc(100% + 8px);bottom:12px;width:176px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;box-shadow:0 10px 30px rgba(20,24,40,.22);padding:10px;animation:ffIn .15s ease-out}
 @keyframes ffIn{0%{opacity:0;transform:translateX(-6px)}}
 #card .fracfly .fz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;justify-items:center}
@@ -4566,6 +4584,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
     <button class="nb" type="button" id="sc-prev" title="Scène précédente"></button>
     <span class="sc-num" id="sc-num" hidden><span class="sc-ico" id="sc-ico"></span><b id="sc-title"></b></span>
     <button class="scnb" type="button" id="b-scen" data-left="scenario" title="Scénario" aria-pressed="false"><span id="scn-ico"></span></button>
+    <button class="scnb" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.2l-4.3 8.3"/><path d="M8.2 10.6l4.6 2.4-1.7 3.3c-.6 1.2-1.9 1.9-3.2 1.7L4.6 17.6c.9-.6 1.7-1.6 2.2-2.6z"/><path d="M6.4 14.4l3.4 1.8"/><path d="M15 14.5h5.5l-.8 6H15.8z"/><path d="M14.6 14.5c.3-1.6 1.6-2.6 3.1-2.6s2.8 1 3.1 2.6"/></svg></button>
     <button class="nb" type="button" id="sc-next" title="Scène suivante"></button>
     <button class="tool dexh fighth" type="button" id="b-fight" aria-pressed="false"></button>
     <button class="tool dexh" type="button" id="b-dex" title="Déplacements : libres, ou limités à DEX × 2 cases par tour" aria-pressed="false"></button>
@@ -5929,6 +5948,24 @@ const hubRotP=(x,y,r)=>[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)]
 /* vue 3D isométrique : la table est vue de biais (K = aplatissement), on tourne autour (HB.yaw) au doigt ou aux flèches */
 const HBK=.4, HB_SEAT=1.13, HB_ITEM=.84;
 HB.yaw=null; HB.vel=0; HB.keys=0;
+/* lumières par décor (positions en % de l'image) : fl = halo + reflet d'objectif, ne = néon qui grésille, gl = lueur, st = étoiles, fy = lucioles, fsh = éclairs */
+const TB_FX={
+  plaine:[{t:'fl',x:52,y:24,r:.34,c:'#bfe1ff'},{t:'fl',x:70,y:30,r:.22,c:'#ffd7a0',d:-2},{t:'st',n:18,y0:0,y1:22}],
+  lande:[{t:'fl',x:36,y:20,r:.3,c:'#cfe6ff'},{t:'gl',x:47,y:31,r:.1,c:'#cfe6ff'},{t:'ne',x:68,y:28,r:.03,c:'#ffb347'},{t:'ne',x:70,y:38,r:.025,c:'#ffb347',d:-1.3},{t:'ne',x:66,y:44,r:.02,c:'#ffb347',d:-2.1},{t:'st',n:26,y0:0,y1:25}],
+  flamingo:[{t:'fl',x:48,y:38,r:.34,c:'#ffd29a'},{t:'gl',x:35,y:51,r:.05,c:'#fff1b0',p:3},{t:'gl',x:63,y:51,r:.05,c:'#fff1b0',p:3.4,d:-1}],
+  cite17:[{t:'fl',x:73,y:7,r:.3,c:'#fff4d8'},{t:'ne',x:43,y:36,r:.1,c:'#59f2ff'},{t:'ne',x:46,y:11,r:.08,c:'#b28cff',d:-.8},{t:'ne',x:55,y:28,r:.07,c:'#ff7ad9',d:-1.6},{t:'ne',x:18,y:38,r:.05,c:'#ff6ad5',d:-2.2},{t:'ne',x:34,y:57,r:.04,c:'#ff9a3c',d:-.4},{t:'ne',x:54,y:65,r:.05,c:'#fff07a',d:-1.1},{t:'ne',x:87,y:30,r:.06,c:'#ff8a3c',d:-2.6}],
+  tartaros:[{t:'fl',x:37,y:50,r:.5,c:'#ffd27a'},{t:'ne',x:73,y:40,r:.06,c:'#59f2ff'},{t:'ne',x:79,y:35,r:.05,c:'#ff7ad9',d:-1.2},{t:'ne',x:84,y:48,r:.05,c:'#59f2ff',d:-2}],
+  pandemonium:[{t:'ne',x:31,y:51,r:.07,c:'#b56bff'},{t:'ne',x:27,y:62,r:.05,c:'#4fd8ff',d:-1.4},{t:'ne',x:37,y:61,r:.08,c:'#4fd8ff',d:-.7},{t:'ne',x:61,y:51,r:.08,c:'#8a7bff',d:-2},{t:'ne',x:61,y:69,r:.05,c:'#ff4a4a',d:-1},{t:'ne',x:93,y:56,r:.07,c:'#ff4a4a',d:-.3},{t:'ne',x:87,y:44,r:.05,c:'#ff4a4a',d:-2.4},{t:'ne',x:73,y:55,r:.05,c:'#4fb8ff',d:-1.7},{t:'gl',x:91,y:33,r:.12,c:'#d35cff'},{t:'ne',x:16,y:60,r:.02,c:'#ff2a2a',p:5}],
+  ocean:[{t:'gl',x:71,y:31,r:.025,c:'#d9b8ff',p:2.5},{t:'gl',x:74.5,y:31,r:.025,c:'#d9b8ff',p:2.5},{t:'fsh',x:70},{t:'st',n:6,y0:0,y1:15}],
+  oblivion:[{t:'fl',x:56,y:22,r:.22,c:'#e4c8ff'},{t:'gl',x:3,y:58,r:.08,c:'#4fd2ff'},{t:'gl',x:8,y:63,r:.06,c:'#4fd2ff',d:-1},{t:'gl',x:88,y:30,r:.08,c:'#5aa8ff',d:-2},{t:'gl',x:90,y:58,r:.07,c:'#7dff9a',d:-1.5},{t:'gl',x:16,y:45,r:.06,c:'#c08cff',d:-.5},{t:'fy',n:16,c:'#b8ff9a'},{t:'st',n:20,y0:0,y1:30}]
+};
+function hubFxHTML(k){ const L=TB_FX[k]; if(!L) return ''; const r=rnd(hashStr(k)); let h='';
+  L.forEach(f=>{ const st=`--c:${f.c||'#fff'};--d:${f.d||0}s;${f.p?`--p:${f.p}s;`:''}`;
+    if(f.t==='st') for(let i=0;i<f.n;i++) h+=`<i class="st" style="left:${(r()*100).toFixed(1)}%;top:${(f.y0+r()*(f.y1-f.y0)).toFixed(1)}%;--d:-${(r()*3).toFixed(2)}s;--p:${(1.8+r()*2.4).toFixed(2)}s"></i>`;
+    else if(f.t==='fy') for(let i=0;i<f.n;i++) h+=`<i class="fy" style="--c:${f.c};left:${(5+r()*90).toFixed(1)}%;top:${(45+r()*40).toFixed(1)}%;--d:-${(r()*7).toFixed(2)}s;--p:${(5+r()*5).toFixed(2)}s;--fx:${((r()-.5)*90).toFixed(0)}px;--fyy:${(-20-r()*50).toFixed(0)}px"></i>`;
+    else if(f.t==='fsh') h+=`<i class="fsh" style="--x:${f.x}%"></i>`;
+    else h+=`<i class="${f.t}" style="${st}left:${f.x}%;top:${f.y}%;width:${(f.r*100).toFixed(1)}%"></i>`; });
+  return h; }
 /* le décor d'une table : toujours la version à jour du catalogue */
 const hubTbl=()=>{ const t=(S.dg&&S.dg.tbl)||{}; return t.k&&TB_DECOR[t.k]?Object.assign({},t,TB_DECOR[t.k]):t; };
 function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
@@ -5939,7 +5976,7 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const items=I.map(t=>`<div class="hi" data-id="${t.id}"><div class="if">${faceHTML(t,'sm')}</div><b>${esc(t.name||'Objet')}</b></div>`).join('');
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop" data-id="${t.id}"><div class="if"><img src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
-  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${items}${shops}${seats}${keep}`; }
+  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.deco&&TB_FX[tb.k]?`<div class="hb-fx">${hubFxHTML(tb.k)}</div>`:''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${items}${shops}${seats}${keep}`; }
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
@@ -5975,7 +6012,9 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(
       const D=Math.hypot(W,H)*2.4/k; put('.hb-floor',{left:cx+'px',top:(fy-hz)+'px',width:D+'px',height:D+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); }
     else put('.hb-floor',{left:cx+'px',top:fy+'px',width:TR*7+'px',height:TR*7+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
     { const f=el.querySelector('.hb-floor.tex'); if(f){ const D=TR*6; Object.assign(f.style,{left:cx+'px',top:fy+'px',width:D+'px',height:D+'px',backgroundSize:(TR*1.6).toFixed(0)+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); } }
-  { el.querySelectorAll('.hb-deco').forEach(d=>d.style.backgroundPosition=`${(50+Math.sin(yaw)*7).toFixed(2)}% ${(84+Math.cos(yaw)*2).toFixed(2)}%`); if(0) put('.hb-deco',{backgroundPosition:`${(50+Math.sin(yaw)*7).toFixed(2)}% ${(60+Math.cos(yaw)*2).toFixed(2)}%`}); }   /* panorama fixe : il glisse juste un peu quand on tourne (parallaxe), sans boucler */
+  { { const fx=el.querySelector('.hb-fx'), tbx=hubTbl(); if(fx&&tbx.ar){ const Wd=W+28, Hd=H+28, DW=Math.max(Wd,Hd*tbx.ar), DH=DW/tbx.ar, px=50+Math.sin(yaw)*7, py=84+Math.cos(yaw)*2;
+      fx.style.cssText=`left:${(-14+(Wd-DW)*px/100).toFixed(1)}px;top:${(-14+(Hd-DH)*py/100).toFixed(1)}px;width:${DW.toFixed(1)}px;height:${DH.toFixed(1)}px`; } }
+    el.querySelectorAll('.hb-deco').forEach(d=>d.style.backgroundPosition=`${(50+Math.sin(yaw)*7).toFixed(2)}% ${(84+Math.cos(yaw)*2).toFixed(2)}%`); if(0) put('.hb-deco',{backgroundPosition:`${(50+Math.sin(yaw)*7).toFixed(2)}% ${(60+Math.cos(yaw)*2).toFixed(2)}%`}); }   /* panorama fixe : il glisse juste un peu quand on tourne (parallaxe), sans boucler */
   put('.hb-lamp',{background:`radial-gradient(ellipse ${TR*1.9}px ${TR*1.9*k+60}px at ${cx}px ${cy}px,rgba(255,226,170,.2),rgba(255,226,170,.05) 60%,rgba(0,0,0,0) 100%)`});
   put('.hb-logo',{left:cx+'px',top:(cy-TR*k*.6)+'px',width:(TR*1.15).toFixed(0)+'px'}); put('.hb-lshd',{left:cx+'px',top:cy+'px',width:(TR*.9).toFixed(0)+'px',height:(TR*.9*k).toFixed(0)+'px'});   /* table vide : le logo flotte au-dessus */
   L.forEach((t,i)=>{ const s=el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return; const a=Math.PI/2+2*Math.PI*i/n, [X,Y,y]=P(Math.cos(a),Math.sin(a),HB_SEAT), sc=(1+.11*y)*RANK_SZ[Math.min(5,mobRank(t))];
@@ -7379,6 +7418,9 @@ setInterval(()=>{ if(isPlayer||!hubNow()||document.hidden) return; let n=0; hubC
 function mobRank(t){ if(!t||t.type==='player') return 0; if(t.rk!=null) return +t.rk; const B=(S.bestiary||[]), nm=String(t.name||'').replace(/\s+\d+$/,'').trim().toLowerCase(), m=B.find(b=>String(b.name||'').trim().toLowerCase()===nm);
   return m&&typeof CAT_STARS!=='undefined'?(CAT_STARS[m.cat]||0):0; }
 const RANK_SZ=[1,1,1.12,1.26,1.42,1.62];
+/* bouton du bandeau : nettoyer la table (sang, huile, traces) */
+function hubWash(){ const n=((S.dg&&S.dg.tbb)||[]).length+(S.blood||[]).length; if(!n){ toast('La table est déjà propre'); return; } if(S.dg) S.dg.tbb=[]; S.blood=[]; if(typeof renderBlood==='function') renderBlood(); markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); toast('Table nettoyée 🧹'); }
+setTimeout(()=>{ const b=document.getElementById('b-wash'); if(b) b.onclick=hubWash; },0);
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
