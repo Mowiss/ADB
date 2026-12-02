@@ -3515,7 +3515,10 @@ html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.
 .hubt>div,.hubt>i,.hubt>svg{position:absolute}
 .hubt .hb-deco{inset:0 0 auto 0;height:62%;background:linear-gradient(180deg,#0b0b10,#050507) ;background-repeat:repeat-x;background-size:auto 100%;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent);pointer-events:none}
 .hubt .hb-floor{border-radius:50%;background:repeating-conic-gradient(from 0deg,#15141a 0 10deg,#121117 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 18%,rgba(0,0,0,.55) 38%,transparent 68%);mask:radial-gradient(circle,#000 18%,rgba(0,0,0,.55) 38%,transparent 68%);pointer-events:none}
-.hubt .hb-floor.img{background-color:#111;background-repeat:repeat;background-size:22% 22%}
+.hubt .hb-floor.img{background-color:#3f7a2c;background-repeat:repeat;background-size:9% 9%;image-rendering:pixelated}
+.hubt .hb-deco.img{height:100%;background-size:auto 100%;background-repeat:repeat-x;-webkit-mask:none;mask:none;filter:brightness(.82) saturate(.95)}
+.tbdec{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.tbdec button{height:64px;border-radius:10px;border:2px solid transparent;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px var(--rule)}
+.tbdec button span{width:100%;padding:4px 8px;font:700 11px Bastos,Quicksand,sans-serif;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));text-align:left}.tbdec button.on{border-color:var(--brown,#8a5a2e);box-shadow:0 0 0 2px var(--brown,#8a5a2e)}
 .hubt .hb-lamp{inset:0;pointer-events:none}
 .hubt .hb-shd{transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.75),rgba(0,0,0,.4) 50%,rgba(0,0,0,0) 72%);pointer-events:none}
 .hubt .hb-edge{z-index:40;pointer-events:none;overflow:hidden}.hubt .hb-edge i{position:absolute;background:url(res/hub/tranche.webp) repeat-x;filter:brightness(var(--br,1))}
@@ -5898,6 +5901,8 @@ function hubPaint(){ document.documentElement.classList.toggle('inhub',!!(MAP_OF
 const hubNow=()=>MAP_OFF||!!(S.dg&&S.dg.hub);
 const hubIsItem=t=>(t.kind==='item'||t.item)&&!t.inbox&&!t.box;
 const hubIsShop=t=>t.kind==='shop'||!!t.shop;
+/* décors de table : un panorama (qui boucle quand on tourne) et un sol */
+const TB_DECOR={noir:{lbl:'Salle noire'},plaine:{lbl:'Plaine',deco:'res/hub/decor/plaine.webp',ar:2938/820,sol:'res/hub/decor/plaine_sol.webp'}};
 const HB={sig:'',drag:null,geo:null};
 function hubChars(){ return S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.inveh&&!(isPlayer&&t.hidden)).sort((a,b)=>(a.type==='player'?0:1)-(b.type==='player'?0:1)); }
 function hubMe(){ return isPlayer&&typeof ME!=='undefined'&&ME?S.tokens.find(t=>t.owner===ME&&t.type==='player'&&!t.inveh):null; }
@@ -5917,7 +5922,7 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=(S.dg&&S.dg.tbl
   const items=I.map(t=>`<div class="hi" data-id="${t.id}"><div class="if">${faceHTML(t,'sm')}</div><b>${esc(t.name||'Objet')}</b></div>`).join('');
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop" data-id="${t.id}"><div class="if"><img src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
-  el.innerHTML=`<div class="hb-deco"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div><div class="hb-floor${tb.sol?' img':''}"${tb.sol?` style="background-image:url('${esc(tb.sol)}')"`:''}></div><div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!I.length&&!L.length&&!isPlayer?'<div class="hb-empty">Posez des objets sur la table : les joueurs les glissent sur une pastille pour se les donner.</div>':''}${items}${shops}${seats}${keep}`; }
+  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div><div class="hb-floor${tb.sol?' img':''}"${tb.sol?` style="background-image:url('${esc(tb.sol)}')"`:''}></div><div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!I.length&&!L.length&&!isPlayer?'<div class="hb-empty">Posez des objets sur la table : les joueurs les glissent sur une pastille pour se les donner.</div>':''}${items}${shops}${seats}${keep}`; }
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
@@ -5949,7 +5954,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; con
       sl.style.cssText=`left:${x0.toFixed(2)}px;top:${(f-1.5).toFixed(1)}px;width:${(w+1).toFixed(2)}px;height:${(th+3).toFixed(1)}px;background-size:${iw.toFixed(1)}px ${(th+3).toFixed(1)}px;background-position:${(-x0-yaw*R).toFixed(1)}px 0;--br:${sh.toFixed(3)}`; }); } }
   const fy=cy+th+TR*.3; put('.hb-blood.fl',{left:cx+'px',top:fy+'px',width:TR*3.4+'px',height:TR*3.4+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); put('.hb-shd',{left:cx+'px',top:fy+'px',width:TR*2.3+'px',height:TR*2.3*k+'px'});   /* plateau suspendu : son ombre tombe plus bas sur le sol */
     put('.hb-floor',{left:cx+'px',top:fy+'px',width:TR*7+'px',height:TR*7+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
-  put('.hb-deco',{backgroundPositionX:(-yaw/(2*Math.PI)*W*2).toFixed(1)+'px'});
+  { const tb=(S.dg&&S.dg.tbl)||{}, pw=H*(tb.ar||2); put('.hb-deco',{backgroundPositionX:(-(((yaw/(2*Math.PI))%1+1)%1)*pw).toFixed(1)+'px'}); }   /* un tour de table = un tour du panorama */
   put('.hb-lamp',{background:`radial-gradient(ellipse ${TR*1.9}px ${TR*1.9*k+60}px at ${cx}px ${cy}px,rgba(255,226,170,.2),rgba(255,226,170,.05) 60%,rgba(0,0,0,0) 100%)`});
   put('.hb-empty',{left:cx+'px',top:cy+'px',width:(TR*1.1).toFixed(0)+'px'});
   L.forEach((t,i)=>{ const s=el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return; const a=Math.PI/2+2*Math.PI*i/n, [X,Y,y]=P(Math.cos(a),Math.sin(a),HB_SEAT), sc=1+.11*y;
@@ -7308,11 +7313,14 @@ window.addEventListener('blur',()=>{ DG.shiftDown=false; });
 function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const L=hubChars(), I=S.tokens.filter(t=>hubIsItem(t)||hubIsShop(t));
   const row=(t,it)=>{ const cls=it?' it':t.type==='player'?'':t.type==='npc'?' npc':' foe';
     return `<div class="row${cls}" data-id="${t.id}"><span class="f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(it?'Objet':''))}</b>${!it&&t.hpMax?`<small>${t.hp??t.hpMax} / ${t.hpMax} PV</small>`:''}${it||t.type!=='player'?`<button class="ib" type="button" data-rm title="${it?'Retirer de la table':'Faire quitter la table'}">${IB('bin',1.8)}</button>`:''}</div>`; };
+  const curD=((S.dg&&S.dg.tbl)||{}).k||'noir';
   box.innerHTML=`<div class="tbp">
+    <div><div class="cap2">Décor<i></i></div><div class="tbdec">${Object.entries(TB_DECOR).map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></div>
     <div class="acts"><button type="button" class="wxb" id="tb-mob">${IB('skull',1.7)}<span>Ajouter un MOB</span></button><button type="button" class="wxb" id="tb-obj">${IB('box',1.7)}<span>Poser un objet</span></button><button type="button" class="wxb" id="tb-shop">${IB('shop',1.7)}<span>Commerçant</span></button></div>
     <div><div class="cap2">Autour de la table<i></i>${L.length}</div>${L.map(t=>row(t,0)).join('')||'<p class="empty">Personne : glissez les jetons des aventuriers depuis leurs onglets.</p>'}</div>
     <div><div class="cap2">Sur la table<i></i>${I.length}</div>${I.map(t=>row(t,1)).join('')||'<p class="empty">Rien pour l\'instant.</p>'}
       ${I.length?`<button class="btn ghost" type="button" id="tb-clear" style="margin-top:10px">${IB('eraser',1.8)}Débarrasser la table</button>`:''}${(S.dg&&S.dg.tbb||[]).length?`<button class="btn ghost" type="button" id="tb-wash" style="margin-top:10px;margin-left:6px">${IB('drop',1.8)}Nettoyer le sang</button>`:''}</div></div>`;
+  box.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const d=TB_DECOR[b.dataset.dec]; if(!S.dg) S.dg=hubDg(); S.dg.tbl=d.deco?{k:b.dataset.dec,deco:d.deco,sol:d.sol||'',ar:d.ar||2}:null; markDirty(); sync(); hubRender(true); renderTablePanel(); });
   $('tb-mob').onclick=()=>openJet({view:'home',secBoard:false,secCreate:false,secBest:true,cfg:null}); $('tb-obj').onclick=()=>openLeft('litem'); $('tb-shop').onclick=()=>{ const t=shopToken(); t.x=2.5*CELL; t.y=2.5*CELL; const a=Math.random()*6.28; t.hx=+(Math.cos(a)*.15).toFixed(3); t.hy=+(Math.sin(a)*.15).toFixed(3); addToken(t); markDirty(); sync(); toast('Un commerçant s\'installe : garnissez son stock dans Items › Commerce'); };
   if($('tb-clear')) $('tb-clear').onclick=()=>confirmDialog('Débarrasser la table',`Les ${I.length} objet${I.length>1?'s':''} posé${I.length>1?'s':''} sur la table disparaissent.`,'Débarrasser',()=>{ I.filter(hubIsItem).forEach(t=>removeToken(t.id)); markDirty(); sync(); renderTablePanel(); });
   if($('tb-wash')) $('tb-wash').onclick=()=>{ S.dg.tbb=[]; markDirty(); sync(); hubRender(true); renderTablePanel(); };
