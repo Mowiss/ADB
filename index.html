@@ -3520,6 +3520,7 @@ html.inhub #rb-fond{opacity:.3;pointer-events:none}
 html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.nomap #rb-fond,html.nomap #rb-dgn,html.nomap #rb-draw,html.nomap .viewbtn{display:none!important}html.nomap #rb-table{display:grid}
 #b-wash,#b-fightx{display:none}html.inhub #b-wash,html.inhub #b-fightx{display:grid;place-items:center;margin-left:10px}#b-fightx .bemo,#b-wash .bemo{font-size:18px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}#b-fightx[aria-pressed=true]{background:#d23b3b;border-color:#d23b3b;color:#fff}#b-wash svg{width:21px;height:21px}#b-wash:hover{color:var(--c-res,#2b79bd)}
 .tbp{display:flex;flex-direction:column;gap:18px}.tbp .cap2{font:700 10px Bastos,Quicksand,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px}.tbp .cap2 i{flex:1;height:1px;background:var(--rule)}
+.tbp details.tbsec>summary{cursor:pointer;list-style:none;padding:4px 0}.tbp details.tbsec>summary::-webkit-details-marker{display:none}.tbp details.tbsec>summary::before{content:'▸';font-size:11px;margin-right:2px;transition:transform .15s;display:inline-block}.tbp details.tbsec[open]>summary::before{transform:rotate(90deg)}.tbp details.tbsec>summary i{flex:1;height:1px;background:var(--rule)}.tbp details.tbsec[open]>summary{margin-bottom:8px}
 .tbp .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .tbp .acts .wxb{border-color:color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 10%,var(--paper));color:var(--ac)}.tbp .acts .wxb span{color:var(--ink)}
 .tbp .acts .wxb:hover{background:var(--ac);border-color:var(--ac);color:#fff}.tbp .acts .wxb:hover span{color:#fff}
@@ -7486,17 +7487,18 @@ document.addEventListener('keyup',e=>{ if(e.key==='Shift'&&DG.shiftDown){ DG.shi
 window.addEventListener('blur',()=>{ DG.shiftDown=false; });
 
 /* volet TABLE (MJ) : qui est assis, ce qui est posé */
+const TBOPEN=new Set();   /* sections du volet Table : repliées à l'ouverture */
 function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const L=hubChars(), I=S.tokens.filter(t=>hubIsItem(t)||hubIsShop(t));
   const row=(t,it)=>{ const cls=it?' it':t.type==='player'?'':t.type==='npc'?' npc':' foe';
     return `<div class="row${cls}" data-id="${t.id}"><span class="f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(it?'Objet':''))}</b>${!it&&t.hpMax?`<small>${t.hp??t.hpMax} / ${t.hpMax} PV</small>`:''}${it||t.type!=='player'?`<button class="ib" type="button" data-rm title="${it?'Retirer de la table':'Faire quitter la table'}">${IB('bin',1.8)}</button>`:''}</div>`; };
   const curD=((S.dg&&S.dg.tbl)||{}).k||'noir';
   box.innerHTML=`<div class="tbp">
-    <div><div class="cap2">Décor<i></i></div><div class="tbdec">${Object.entries(TB_DECOR).map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></div>
-    <div><div class="cap2">Météo<i></i></div><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div></div>
+    <details class="tbsec" data-k="dec" ${TBOPEN.has('dec')?'open':''}><summary class="cap2">Décor<i></i>${esc((TB_DECOR[curD]||{}).lbl||'')}</summary><div class="tbdec">${Object.entries(TB_DECOR).map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></details>
+    <details class="tbsec" data-k="wx" ${TBOPEN.has('wx')?'open':''}><summary class="cap2">Météo<i></i>${esc((WXS.find(w=>w[0]===(S.weather||''))||[,,''])[2])}</summary><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div></details>
     <div class="acts"><button type="button" class="wxb" id="tb-mob">${IB('skull',1.7)}<span>Ajouter un MOB</span></button><button type="button" class="wxb" id="tb-obj">${IB('box',1.7)}<span>Poser un objet</span></button><button type="button" class="wxb" id="tb-shop">${IB('shop',1.7)}<span>Boutique</span></button></div>
-    <div><div class="cap2">Autour de la table<i></i>${L.length}</div>${L.map(t=>row(t,0)).join('')||'<p class="empty">Personne : glissez les jetons des aventuriers depuis leurs onglets.</p>'}</div>
-    <div><div class="cap2">Sur la table<i></i>${I.length}</div>${I.map(t=>row(t,1)).join('')||'<p class="empty">Rien pour l\'instant.</p>'}
+    <div>
       ${I.length?`<button class="btn ghost" type="button" id="tb-clear" style="margin-top:10px">${IB('eraser',1.8)}Débarrasser la table</button>`:''}${S.tokens.some(hubIsShop)?`<button class="btn ghost" type="button" id="tb-shopx" style="margin-top:10px;margin-left:6px">${IB('shop',1.8)}Fermer les boutiques</button>`:''}${(S.dg&&S.dg.tbb||[]).length?`<button class="btn ghost" type="button" id="tb-wash" style="margin-top:10px;margin-left:6px">${IB('drop',1.8)}Nettoyer le sang</button>`:''}</div></div>`;
+  box.querySelectorAll('details.tbsec').forEach(d=>d.ontoggle=()=>{ d.open?TBOPEN.add(d.dataset.k):TBOPEN.delete(d.dataset.k); });
   box.querySelectorAll('[data-twx]').forEach(b=>b.onclick=()=>{ setWeather(b.dataset.twx); renderTablePanel(); });
   box.querySelectorAll('[data-sol]').forEach(b=>b.onclick=()=>{ if(!S.dg) S.dg=hubDg(); const k=b.dataset.sol; if(k==='none') delete S.dg.solk; else S.dg.solk=k; markDirty(); sync(); hubRender(true); renderTablePanel(); });
   box.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const d=TB_DECOR[b.dataset.dec]; if(!S.dg) S.dg=hubDg(); S.dg.tbl=d.deco?{k:b.dataset.dec,deco:d.deco,sol:d.sol||'',ar:d.ar||2}:null; markDirty(); sync(); hubRender(true); renderTablePanel(); });
