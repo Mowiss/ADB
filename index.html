@@ -3741,6 +3741,7 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .hubt .hdrk{position:absolute;width:var(--ds);height:calc(var(--ds)*1.6);transform:translate(-50%,-100%);pointer-events:none}.hubt .hdrk img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}
 .hbtrash{position:absolute;right:16px;bottom:16px;z-index:960;display:flex;align-items:center;gap:8px;padding:14px 18px;border-radius:16px;border:2px dashed rgba(255,255,255,.6);background:rgba(20,18,24,.75);color:#fff;font:800 13px Bastos,Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:translateY(20px) scale(.9);transition:all .2s;pointer-events:none}
 .hubt .hshell{position:absolute;z-index:940;pointer-events:none;border-radius:2px;background:linear-gradient(90deg,#a9781e 0 22%,#f2c757 22% 70%,#d9a634 70%);box-shadow:0 0 0 1px #6b4a10;will-change:transform}
+.minv .atk{display:flex;align-items:center;gap:6px}.minv .mic{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center}.minv .mic>*{max-width:26px;max-height:26px}.minv b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.shtop b{min-width:54px;text-align:center;font-weight:800;color:#b8892a}.shtop .sp{flex:1}
 .cpax.shl>div{display:flex;align-items:center;gap:6px}.cpax.shl>div.off .shn,.cpax.shl>div.off .shp{opacity:.4;text-decoration:line-through}.cpax.shl .shv{width:28px;height:28px;flex:0 0 auto}.cpax.shl>div.off .shv{color:var(--ink-soft)}
 .cpax.shl .shn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpax.shl .shp{color:#b8892a;font-weight:800;min-width:62px;text-align:right}
@@ -6474,12 +6475,13 @@ function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
   hubGive(id,toId,'Le maître du destin'); }
 function hubMoveReq(id,hx,hy){ const t=tok(id); if(!t) return; t.hx=hx; t.hy=hy; if(isPlayer&&window.DGTEST) return; if(isPlayer){ up({t:'tmove',id,hx,hy}); return; } markDirty(); sync(); }
 function hubGive(id,toId,by){ const t=tok(id), P=tok(toId); if(!t||!P||!hubIsItem(t)) return;
-  if(P.type!=='player'){ removeToken(t.id); toast(`${P.name||'Le MOB'} prend ${t.name||'l\'objet'}`); markDirty(); sync(); return; }   /* MJ : un MOB/PNJ peut aussi le prendre */
+  const chMJ=typeof chronoAdd==='function'&&by==='Le maître du destin'&&!CHR_NET; if(chMJ) chronoAdd('MJ','',`🎁 donne ${t.name||'un objet'} à ${P.name||'?'}`); CHR_Q++;
+  try{ if(P.type!=='player'){ (P.inv=P.inv||[]).push({k:nid(),g:t.g||'misc',name:t.name||(t.data&&t.data.name)||'Objet',img:t.img||'',ico:t.ico||'',data:itemData(t)}); removeToken(t.id); if(typeof cardId!=='undefined'&&cardId===P.id) renderCard(); toast(`${P.name||'Le MOB'} prend ${t.name||'l\'objet'}`); markDirty(); sync(); return; }   /* MJ : un MOB/PNJ peut aussi le prendre */
   if(!P.owner||typeof PL==='undefined'||!PL.get(P.owner)||!PL.get(P.owner).online){ toast(`${P.name||'Cet aventurier'} n'est pas connecté à la table`,true); return; }
   const n=t.noteId&&typeof mjNotes==='function'&&mjNotes().find(x=>x.id===t.noteId);
   if(n){ removeToken(t.id); if(!(n.to||[]).includes(P.owner)) n.to=[...(n.to||[]),P.owner]; netTo(P.owner,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); renderMjNotes(); }
   else { const it=itemData(t), g=t.g||'misc'; removeToken(t.id); netTo(P.owner,{t:'given',g,item:it}); }
-  if(typeof jetRefresh==='function') jetRefresh(); toast(`${by} donne ${t.name||'un objet'} à ${P.name}`); markDirty(); sync(); }
+  if(typeof jetRefresh==='function') jetRefresh(); toast(`${by} donne ${t.name||'un objet'} à ${P.name}`); markDirty(); sync(); }finally{ CHR_Q--; } }
 /* bulles (jets, messages) au-dessus des pastilles */
 function hubBubble(pid,html,cls,who){ const el=board.querySelector('.hubt'); if(!el||!hubNow()) return false; const t=pid&&S.tokens.find(x=>x.owner===pid&&x.type==='player'), s=t&&el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return false;
   el.querySelectorAll(`.bub[data-pid="${CSS.escape(pid)}"]`).forEach(b=>b.remove()); const b=document.createElement('div'); b.className='bub '+(cls||''); b.dataset.pid=pid;
@@ -8894,10 +8896,10 @@ function removeTokens(ids){ ids=ids.filter(id=>tok(id)); if(!ids.length) return;
   const K=new Set(ids); S.tokens=S.tokens.filter(x=>!K.has(x.id)); S.order=S.order.filter(x=>!K.has(x)); ids.forEach(id=>SEL.delete(id)); if(K.has(cardId)) closeCard();
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
   renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${ids.length} éléments retirés du plateau`); }
-function removeToken(id){ const t=tok(id); if(!t) return; if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard();
+function removeToken(id){ const t=tok(id); if(!t) return; chrTokDel(t); if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard();
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
   renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${t.name||TYPES[t.type].label} retiré du plateau`); }
-function addToken(t){
+function addToken(t){ chrTokAdd(t);
   const r=board.getBoundingClientRect(); const [cx,cy]=toWorld(r.left+r.width/2,r.top+r.height/2);
   const n=S.tokens.filter(x=>Math.hypot(x.x-cx,x.y-cy)<30).length;
   Object.assign(t,{id:t.id||nid(),x:bx(t.x??Math.round(cx+n*24),t),y:by(t.y??Math.round(cy+n*24),t),s:t.s||1});
@@ -8949,6 +8951,7 @@ function renderCard(){
     body+=`<div class="hpr"><button class="pmb" type="button" data-hp="-1" title="Retirer 1 PV">−</button><div class="hpbar" title="Points de vie"><i class="${hpCls(p)}" style="width:${p*100}%"></i><b>${t.hp} / ${t.hpMax} PV</b></div><button class="pmb" type="button" data-hp="1" title="Ajouter 1 PV">+</button></div>
       <div class="sts">${STATS.map(s=>{const I=STAT_INFO[s];return `<button class="st" type="button" data-roll="${s}" style="--sc:${I.col}" title="Lancer ${I.name} (${effStat(t,s)} D10)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I.ico}</svg><span>${s}</span><b class="${effStat(t,s)!==(t.stats[s]||0)?'frc':''}">${effStat(t,s)}</b></button>`;}).join('')}</div>`;
     if(t.type==='mob'&&t.pp!=null) body+=`<div class="ppl"><span>💙 ${t.pp} PP</span><span>🦶🏻 ${t.pa} PA</span><span>🌀 ${t.pt} PT</span></div>`;
+    if((t.type==='mob'||t.type==='npc')&&(t.inv||[]).length) body+=`<span class="cap">Sac</span><div class="atks minv">${t.inv.map(x=>{ const d=x.data||{}, eat=d.cat==='care'||d.cat==='drug', w=!!d.stat&&!eat, n=w?effStat(t,d.stat)+(+d.diceBonus||0):0; return `<div class="atk"><span class="mic">${faceHTML({type:'prop',ico:x.ico||('o_'+(x.g||'misc')),img:x.img},'sm')}</span><b>${esc(x.name)}</b>${w?`<small>${d.stat}${+d.diceBonus?` +${+d.diceBonus}`:''}</small><button class="useb" type="button" data-minv="${x.k}" data-mia="use" title="Lancer ${n} D10">${IB('dice')}${n}</button>`:eat?`<button class="mini" type="button" data-minv="${x.k}" data-mia="eat">Consommer</button>`:d.cat==='book'?`<button class="mini" type="button" data-minv="${x.k}" data-mia="read">Lire</button>`:''}<button class="ib" type="button" data-minv="${x.k}" data-mia="drop" title="Poser sur la table">${IB('box')}</button></div>`; }).join('')}</div>`;   /* objets donnés au MOB : visibles et utilisables */
     if((t.attacks||[]).length) body+=`<div class="atks">${t.attacks.map((a,i)=>{ const n=effStat(t,a.stat)+(+a.bonus||0); return `<div class="atk"><b>${esc(a.name||'Attaque')}</b><small>${a.stat}${+a.bonus?` ${+a.bonus>0?'+':''}${+a.bonus}`:''}</small><button class="useb" type="button" data-atk="${i}" title="Lancer ${n} D10">${IB('dice')}${n}</button></div>`; }).join('')}</div>`;
   }
   if(t.kind==='shop'){ const st=t.shop.stock, eye=v=>IB(v?'eye':'eyeoff');   /* boutique : l'œil de chaque ligne décide ce que voient les joueurs, + stock et prix */
@@ -8992,6 +8995,13 @@ function renderCard(){
     else if(b.dataset.a==='del') removeToken(t.id);
     else if(b.dataset.hp){ t.hp=clamp(t.hp+(+b.dataset.hp),-1,t.hpMax); tokenEl(t); renderCard(); renderTracker(); markDirty(); sync(); if(t.owner) netTo(t.owner,{t:'pv',v:t.hp}); }
     else if(b.dataset.roll){ const s=b.dataset.roll; showRoll(`${t.name||TYPES[t.type].label} · ${STAT_INFO[s].name}`,effStat(t,s)); }
+    else if(b.dataset.minv){ const x=(t.inv||[]).find(y=>y.k===b.dataset.minv); if(!x) return; const d=x.data||{}, m=b.dataset.mia;
+      if(m==='use'){ showRoll(`${t.name||'Monstre'} · ${x.name}`,effStat(t,d.stat)+(+d.diceBonus||0)); if(d.bastosCost&&!isNaN(d.bastosCost)&&+d.bastosCost>0&&typeof hubShells==='function') hubShells(t,+d.bastosCost); return; }
+      if(m==='read'){ bookRead({name:x.name,img:x.img,data:d}); return; }
+      t.inv=t.inv.filter(y=>y!==x);
+      if(m==='eat') chronoAdd(t.name||'?','mob:'+(t.name||''),`💊 consomme ${x.name}${d.specialAbility?' · '+d.specialAbility:''}`);
+      if(m==='drop'){ const it={type:'prop',kind:'item',name:x.name,ico:x.ico||('o_'+(x.g||'misc')),img:x.img||undefined,g:x.g,data:d,x:t.x,y:t.y}; if(typeof hubToss==='function'&&hubNow()) hubToss(it,t); CHR_Q++; try{ addToken(it); }finally{ CHR_Q--; } chronoAdd(t.name||'?','mob:'+(t.name||''),`📦 pose ${x.name} sur la table`); }
+      renderCard(); markDirty(); sync(); return; }
     else if(b.dataset.atk!=null){ const a=t.attacks[+b.dataset.atk]; showRoll(`${t.name||'Monstre'} · ${a.name||'Attaque'}`,(t.stats[a.stat]||0)+(+a.bonus||0)); }
   };
   const nt=$('c-note'); if(nt) nt.oninput=()=>{ t.note=nt.value; const has=!!t.note.trim(), el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el&&!!el.querySelector('.ndot')!==has) tokenEl(t); markDirty(); };
@@ -11374,7 +11384,12 @@ function rollRes(rolls,th){ th=+th||8; const ok=rolls.filter(r=>r>=th), cls=ok.f
 const RES_E=['🏆','👍','👎','♟️'];
 const rollHTML=(succ,n,e)=>RES_E.includes(e)?`${D10ICO}<b>${n}</b>${e}`:`${D10ICO}<b>${succ>0?succ:Math.max(1,n||0)}</b>${succ>0?'👍':'👎'}`;
 /* CHRONOLOGIE (MJ) : tout ce qui se passe, horodaté, avec la scène ; enregistré avec la partie */
-let CHR_NET=0;
+var CHR_NET=0, CHR_Q=0;
+const chrKind=t=>t.kind==='item'?'item':t.kind==='shop'?'shop':(t.type==='mob'||t.type==='npc')?'mob':'';
+function chrTokAdd(t){ if(isPlayer||CHR_NET||CHR_Q||!S||S.scene===undefined) return; const k=chrKind(t), n=t.name||(t.data&&t.data.name)||'?';
+  if(k==='item') chronoAdd('MJ','',`📦 pose ${n} sur la table`); else if(k==='shop') chronoAdd('MJ','',`🏪 ${n} ouvre boutique`); else if(k==='mob') chronoAdd(n,'mob:'+n,'👹 entre en scène'); }
+function chrTokDel(t){ if(isPlayer||CHR_NET||CHR_Q||!t) return; const k=chrKind(t), n=t.name||(t.data&&t.data.name)||'?';
+  if(k==='item') chronoAdd('MJ','',`🗑️ retire ${n}`); else if(k==='shop') chronoAdd('MJ','',`🏪 ${n} ferme boutique`); else if(k==='mob') chronoAdd(n,'mob:'+n,'🚪 quitte la scène'); }
 function chronoAdd(who,pid,text,sep){ if(isPlayer||!S) return; const L=S.chrono=S.chrono||[]; L.push({t:Date.now(),who:String(who||'MJ').slice(0,40),pid:pid||'',text:String(text||'').slice(0,200),sc:S.scene,sep:sep?1:0}); if(L.length>800) L.splice(0,L.length-800); markDirty(); chronoPaint(); }
 const chrDice=(label,rolls,th,succ)=>{ const R=(rolls||[]).map(Number).filter(x=>x>0); th=+th||8; if(!R.length) return `🎲 ${label} : ${+succ||0} réussite${+succ>1?'s':''}`; const ok=R.filter(r=>r>=th).length, cr=R.filter(r=>r===10).length, ko=R.length-ok, un=R.filter(r=>r===1).length;
   return `🎲 ${label} · ${R.length}D10 [${R.join(' ')}] seuil ${th} → ${ok} réussite${ok>1?'s':''}${cr?` dont ${cr} critique${cr>1?'s':''}`:''} · ${ko} échec${ko>1?'s':''}${un?` dont ${un} fumble${un>1?'s':''}`:''}`; };
@@ -12486,7 +12501,8 @@ function closeTable(){ if(typeof hubNow==='function'&&hubNow()&&S.tokens.some(t=
   const p=NET.peer, lp=NET.lpeer; NET.peer=null; NET.lpeer=null; NET.lon=false; if(lp) setTimeout(()=>{ try{ lp.destroy(); }catch(e){} },100); PL.forEach(P=>clearTimeout(P.bye)); PL.clear(); if(sheetPid) closeSheet(); setTimeout(renderPtabs); NET.conns.forEach(c=>{ try{ c.send({t:'closed'}); setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }catch(e){} }); NET.pending.clear(); NET.conns.clear(); if(p) try{ p.destroy(); }catch(e){} netStatus('off'); }
 
 /* messages reçus des joueurs */
-function netIn(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer) chronoNet(c,d);
+function netIn(c,d){ CHR_NET=1; try{ return netIn0(c,d); }finally{ CHR_NET=0; } }
+function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET=0; chronoNet(c,d); CHR_NET=1; }
   if(d.t==='ck'){ const K=c.ck||(c.ck=new Map()); let e=K.get(d.id); if(!e){ e={n:d.n,p:[],got:0}; K.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; } if(e.got>=e.n){ K.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) netIn(c,o); } return; }
   if(d.t==='join'||d.t==='sheet'){ if(d.t==='join'){ c.pid=String(d.pid||c.peer); NET.conns.forEach(x=>{ if(x!==c&&x.pid===c.pid){ NET.conns.delete(x); try{ x.close(); }catch(e){} } }); clearTimeout((PL.get(c.pid)||{}).bye); } if(!c.pid) return;
     const sh=d.sheet||{}, first=!PL.has(c.pid)||!PL.get(c.pid).online;
