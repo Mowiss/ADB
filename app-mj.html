@@ -4854,34 +4854,7 @@ function docFill(m){ const ov=document.getElementById('dcov'); if(!ov||ov.datase
 #dcov .dcwait{color:#8a8590}#dcov .dcf{display:inline-flex;align-items:center;gap:8px;font:700 14px Bastos,Quicksand,sans-serif;color:#2a2630}#dcov .dcf svg{width:18px;height:18px}
 #dcov .dctl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center}#dcov .dcb{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:rgba(20,17,24,.92);color:#f1ede4;font:700 14px Bastos,Quicksand,sans-serif;padding:10px 16px;cursor:pointer}#dcov .dcb svg{width:18px;height:18px}#dcov .dcb.x{padding:10px}`; document.head.appendChild(st); })();
 /* CATALOGUE DE PNJ (volet CRÉA) : des PNJ de base, codés en dur, + ceux que le MJ garde (S.npcs) */
-const NPC_BASE=[
- ['Commerce & services',[
-  {name:'Grosse Berthe',role:'Barmaid troll',emo:'🍺',hp:9,st:[5,5,3,1,2,3],atk:[['Chope',0,1]],note:'Tient le comptoir à bout de bras. Sait qui doit de l\'argent à qui. Déteste les bagarres… qu\'elle n\'a pas commencées.'},
-  {name:'Ozzie Krank',role:'Marchand ambulant humain',emo:'🛒',hp:6,st:[2,2,5,3,2,4],atk:[],note:'Vend de tout, surtout ce qui est tombé d\'un camion. Toujours une « affaire du siècle » à proposer.'},
-  {name:'Mama Kretz',role:'Armurière troll (Mamytraillette)',emo:'🔫',hp:10,st:[5,4,2,3,3,4],atk:[['Fusil à pompe',5,2]],note:'Teste chaque arme qu\'elle vend, souvent à l\'intérieur. Fait crédit aux clients qu\'elle aime bien.'},
-  {name:'Docteure Ilyanë',role:'Cyber-chirurgienne elfe',emo:'🩺',hp:7,st:[2,3,3,5,4,3],atk:[['Scalpel laser',4,1]],note:'Clinique de rue, pas de questions. Pose des implants Cirius d\'occasion. Se fait payer d\'avance.'},
-  {name:'B0-LT',role:'Mécano droïde',emo:'🔧',hp:9,st:[4,5,2,3,3,2],atk:[['Clé à molette',0,1]],note:'Répare tout ce qui roule, vole ou flotte. Parle aux moteurs plus qu\'aux gens.'},
-  {name:'Sylve Pagemoussue',role:'Libraire trifide (Petite Ourse)',emo:'📚',hp:6,st:[1,2,4,5,2,5],atk:[],note:'Connaît chaque livre de la boutique par cœur, et les secrets de la moitié de ses clients.'},
-  {name:'Guichetier 7',role:'Employé droïde de la Quantum Bank',emo:'🏦',hp:8,st:[2,5,2,4,2,4],atk:[],note:'Poli, lent, incorruptible. Enfin, presque : il adore les compliments sur sa carrosserie.'}]],
- ['Ordre & autorité',[
-  {name:'Agent Vasquez',role:'Milicienne humaine',emo:'👮',hp:8,st:[3,4,3,2,3,4],atk:[['Matraque',0,1],['Pistolet',5,1]],note:'Fait sa ronde, ferme les yeux contre un café… ou deux cents Bastos.'},
-  {name:'Capitaine Dorn',role:'Chef de milice humain',emo:'🎖️',hp:10,st:[4,5,3,4,3,4],atk:[['Revolver',5,2]],note:'Vétéran fatigué. Veut de l\'ordre dans son quartier, quel qu\'en soit le prix.'},
-  {name:'Zekhar',role:'Douanier démon',emo:'🛂',hp:8,st:[3,4,3,4,2,5],atk:[['Bâton électrique',0,1]],note:'Fouille tout, ne trouve que ce qu\'il veut trouver. Râle en narakéen quand on le presse.'},
-  {name:'Garde du corps',role:'Gorille troll',emo:'🛡️',hp:12,st:[6,6,2,1,2,3],atk:[['Poings',0,2]],note:'Ne parle pas. N\'en a pas besoin.'}]],
- ['Rue & pègre',[
-  {name:'Nyx',role:'Informatrice elfe',emo:'🕵️',hp:6,st:[2,2,4,4,5,5],atk:[['Dague',4,1]],note:'Vend des rumeurs au poids. Toujours deux sorties dans chaque pièce.'},
-  {name:'Rico « Deux-Doigts »',role:'Contrebandier humain',emo:'📦',hp:7,st:[3,3,5,3,4,3],atk:[['Pistolet',5,1]],note:'Fait passer n\'importe quoi, n\'importe où. Ne pose jamais de questions sur le contenu.'},
-  {name:'Pépin',role:'Gamin des rues humain',emo:'🧒',hp:4,st:[1,2,3,2,5,4],atk:[],note:'Connaît toutes les ruelles. Un repas chaud suffit à acheter sa loyauté… pour la journée.'},
-  {name:'Grünt',role:'Racketteur troll',emo:'💪',hp:10,st:[6,5,1,1,2,2],atk:[['Batte',0,2]],note:'Collecte « la protection » pour un patron qu\'il n\'a jamais vu.'},
-  {name:'Madame Ashka',role:'Receleuse démone',emo:'💎',hp:7,st:[2,3,5,4,3,4],atk:[['Pistolet de poche',5,0]],note:'Achète tout à moitié prix, revend au double. Tient ses comptes en narakéen.'},
-  {name:'Glitch',role:'Pirate informatique droïde',emo:'💻',hp:6,st:[1,3,4,5,4,3],atk:[],note:'Ouvre n\'importe quelle porte électronique. Paie en données, accepte les Bastos.'}]],
- ['Voyageurs & marges',[
-  {name:'Vieux Mahrrok',role:'Vieux démon conteur',emo:'👹',hp:7,st:[2,4,3,5,2,4],atk:[],note:'Parle encore le narakéen en patois. Raconte les légendes d\'avant… contre un verre.'},
-  {name:'Ermite Ronce',role:'Ermite trifide',emo:'🌿',hp:8,st:[2,4,2,6,2,5],atk:[['Bâton',0,1]],note:'Vit à l\'écart. Connaît les plantes qui soignent et celles qui tuent.'},
-  {name:'Cap\'taine Sola',role:'Pilote de navette humaine',emo:'🚀',hp:7,st:[2,3,4,3,5,4],atk:[['Blaster',5,1]],note:'Emmène n\'importe qui n\'importe où, tant que le réservoir est plein.'},
-  {name:'Kael Voss',role:'Chasseur de primes elfe',emo:'🎯',hp:9,st:[3,4,2,3,5,5],atk:[['Fusil',5,2],['Couteau',4,1]],note:'Toujours sur une piste. Peut-être la vôtre.'},
-  {name:'Frère Okun',role:'Prêtre itinérant humain',emo:'🕯️',hp:7,st:[2,3,5,4,2,4],atk:[],note:'Prêche sur les places, soigne gratuitement, écoute les confessions… et s\'en souvient.'},
-  {name:'Mercenaire',role:'Lame à louer',emo:'⚔️',hp:9,st:[4,4,2,2,4,3],atk:[['Épée',0,2],['Pistolet',5,1]],note:'Se bat pour le plus offrant. Ne trahit jamais pendant un contrat.'}]]];
+const NPC_BASE=[];   /* PNJ de base codés en dur : [['Groupe',[{name,role,emo,hp,st:[FOR,RES,CHA,SAV,DEX,PER],atk:[[nom,iStat,bonus]],note}]]] — identités à venir */
 const NPC_STK=['FOR','RES','CHA','SAV','DEX','PER'];
 const npcTok=p=>({type:'npc',name:p.name,ico:'emoji',emo:p.emo||'🙂',img:p.img||null,hp:p.hp,hpMax:p.hp,pp:0,pa:1,pt:0,stats:Object.fromEntries(NPC_STK.map((k,i)=>[k,p.st[i]||0])),attacks:(p.atk||[]).map(a=>({name:a[0],stat:NPC_STK[a[1]],bonus:a[2]})),note:(p.role?p.role+'\n':'')+(p.note||'')});
 const npcMine=()=>Array.isArray(S.npcs)?S.npcs:(S.npcs=[]);
@@ -4896,7 +4869,7 @@ function renderNpcPanel(){ const box=$('lpnj-body'); if(!box) return; const q=no
   let h=M.length?bgrp('npc','mine','Mes PNJ',M.length,M.map(([p,k])=>row(p,k)).join(''),q):'';
   NPC_BASE.forEach(([g,L],gi)=>{ const R=L.map((p,i)=>[p,'b:'+gi+':'+i]).filter(([p])=>fit(p)); if(R.length) h+=bgrp('npc',g,g,R.length,R.map(([p,k])=>row(p,k)).join(''),q); });
   if(h) h=`<div class="bhead"><span></span><span></span><span class="bv">❤️</span><span class="bss">${NPC_STK.map(k=>`<i style="--sc:${STAT_INFO[k].col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${STAT_INFO[k].ico}</svg></i>`).join('')}</span></div>`+h;
-  $('np-list').innerHTML=h||'<p class="meta" style="text-align:left;padding:8px 4px">Aucun PNJ ne correspond.</p>';
+  $('np-list').innerHTML=h||`<p class="meta" style="text-align:left;padding:8px 4px">${q?'Aucun PNJ ne correspond.':'Aucun PNJ pour l\'instant.'}</p>`;
   $('np-q').oninput=renderNpcPanel;
   const get=k=>{ const a=k.split(':'); return a[0]==='m'?npcMine()[+a[1]]:NPC_BASE[+a[1]][1][+a[2]]; };
   $('np-list').querySelectorAll('.nprow').forEach(r=>{ const k=r.dataset.k, p=get(k); if(!p) return; const br=r.querySelector('.brow');
