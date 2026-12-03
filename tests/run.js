@@ -63,6 +63,11 @@ test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj');
   await p.evaluate(()=>document.getElementById('chr-purge').click()); await p.waitForTimeout(200); ok(await p.evaluate(()=>(S.chrono||[]).length>0),'purge sans confirmation');
   await p.evaluate(()=>document.getElementById('purge-ok').click()); ok(await p.evaluate(()=>(S.chrono||[]).length===0),'purge non appliquée'); noErr(p); });
 
+test('Accessibilité : animations réduites, contraste, légende, libellés',async b=>{ const ctx=await b.newContext({viewport:{width:1300,height:850},reducedMotion:'reduce'}); const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(`http://localhost:${PORT}/index.html?mode=mj`); await p.waitForTimeout(2500);
+  const r=await p.evaluate(()=>{ hubRender(true); A11Y.P.hc=true; A11Y.apply(); return {rm:document.documentElement.classList.contains('rm'),hc:document.documentElement.classList.contains('hc'),leg:!!document.querySelector('.hubt .hleg-b')}; });
+  await p.waitForTimeout(600); const lab=await p.evaluate(()=>[...document.querySelectorAll('button[title]')].filter(b=>!b.textContent.trim()&&!b.getAttribute('aria-label')).length);
+  ok(r.rm,'réglage système « réduire les animations » ignoré'); ok(r.hc,'contraste non appliqué'); ok(r.leg,'légende absente'); ok(lab===0,lab+' bouton(s)-icône sans libellé'); noErr(p); });
+
 /* ---------- Joueur ---------- */
 test('Joueur : chargement sans erreur (PC et mobile)',async b=>{ for(const d of [null,'Pixel 7']){ const p=await page(b,'aventurier',d); ok(await p.evaluate(()=>typeof C==='object'&&!!C),'fiche absente'); noErr(p); } });
 test('Joueur : tous les livres se lisent',async b=>{ const p=await page(b,'aventurier','Pixel 7');

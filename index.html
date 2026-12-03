@@ -1322,6 +1322,41 @@ ${cov?`<div class="pg cov"><img src="${new URL(cov,location.href).href}" alt="">
   let sx=null; page.onpointerdown=e=>{ sx=e.clientX; }; page.onpointerup=e=>{ if(sx==null) return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>40) go(dx<0?1:-1); else if(e.clientX>page.getBoundingClientRect().left+page.clientWidth*.6) go(1); else if(e.clientX<page.getBoundingClientRect().left+page.clientWidth*.4) go(-1); };   /* glisser ou toucher le bord pour tourner la page */
   show(0); }
 
+/* ACCESSIBILITÉ (MJ et Aventurier) : animations réduites, taille du texte, contraste renforcé, libellés des boutons-icônes.
+   Réglages propres à l'appareil (localStorage « adb-a11y »). « Animations réduites » suit par défaut le réglage du système. */
+const A11Y=(()=>{ let P={rm:'auto',fs:1,hc:false}; try{ Object.assign(P,JSON.parse(localStorage.getItem('adb-a11y')||'{}')); }catch(e){}
+  const mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null, H=document.documentElement;
+  const rmOn=()=>P.rm==='on'||(P.rm==='auto'&&!!(mq&&mq.matches));
+  const css=document.createElement('style'); css.id='a11y-css'; css.textContent=`
+html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+html.rm .hboom,html.rm .bkflames,html.rm .hshell{display:none!important}
+dialog,.drawer,.chrono,.bkbook,.card,.sheetpanel,#sheetpanel{zoom:var(--a11y-fs,1)}
+html.fsb .layout,html.fsb main.player,html.fsb .panel{zoom:var(--a11y-fs,1)}
+html.hc .hubt .hb-deco,html.hc .hubt .hb-fx{filter:brightness(.42) saturate(.6)!important}
+html.hc .hubt .hs .nm{background:#000!important;color:#fff!important;font-size:13.5px}
+html.hc .hubt .hs .pf{box-shadow:0 0 0 3px #fff,0 0 0 5px #000!important}
+html.hc .hst{transform:scale(1.25);transform-origin:50% 100%}
+html.hc .meta,html.hc small,html.hc .cap{color:#222!important}
+.hleg-b{position:absolute;left:12px;bottom:12px;z-index:900;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);color:#fff;font:800 17px/1 Bastos,Quicksand,sans-serif;cursor:pointer}
+.hleg{position:absolute;left:12px;bottom:56px;z-index:900;max-height:60%;overflow:auto;background:rgba(252,250,245,.96);color:#2a2630;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font:600 12.5px Bastos,Quicksand,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hleg[hidden]{display:none}.hleg h5{grid-column:1/-1;margin:0 0 4px;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.2em;color:#8a6a1a}.hleg div{display:flex;align-items:center;gap:7px}.hleg svg{width:18px;height:18px;flex:0 0 auto}`;
+  document.head.appendChild(css);
+  const apply=()=>{ H.classList.toggle('rm',rmOn()); H.classList.toggle('hc',!!P.hc); H.classList.toggle('fsb',+P.fs!==1); H.style.setProperty('--a11y-fs',String(+P.fs||1)); };
+  if(mq&&mq.addEventListener) mq.addEventListener('change',apply);
+  /* les animations lancées en JavaScript (douilles, chocs, explosions…) sont raccourcies aussi */
+  const an=Element.prototype.animate; Element.prototype.animate=function(k,o){ if(H.classList.contains('rm')){ o=typeof o==='number'?1:Object.assign({},o,{duration:1,delay:0,iterations:1}); } return an.call(this,k,o); };
+  /* boutons-icônes sans texte : leur infobulle devient leur nom pour les lecteurs d'écran */
+  const label=root=>{ (root||document).querySelectorAll('button[title]:not([aria-label]),[role=button][title]:not([aria-label])').forEach(b=>{ if(!b.textContent.trim()) b.setAttribute('aria-label',b.title); }); };
+  let lt=0; new MutationObserver(()=>{ if(lt) return; lt=setTimeout(()=>{ lt=0; label(); },400); }).observe(document.documentElement,{childList:true,subtree:true});
+  const save=()=>{ try{ localStorage.setItem('adb-a11y',JSON.stringify(P)); }catch(e){} apply(); };
+  apply(); setTimeout(label,1500);
+  return { P, apply, rmOn,
+    html:()=>`<div class="subttl">Accessibilité</div>
+      <div class="kv"><label for="a11y-rm">Animations</label><select class="line-in" id="a11y-rm"><option value="auto"${P.rm==='auto'?' selected':''}>Comme l'appareil</option><option value="on"${P.rm==='on'?' selected':''}>Réduites</option><option value="off"${P.rm==='off'?' selected':''}>Toutes</option></select></div>
+      <div class="kv"><label for="a11y-fs">Taille du texte</label><select class="line-in" id="a11y-fs">${[[1,'Normale'],[1.15,'Grande'],[1.3,'Très grande']].map(([v,l])=>`<option value="${v}"${+P.fs===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      <label class="switch"><input type="checkbox" id="a11y-hc"${P.hc?' checked':''}>Contraste renforcé (décor assombri, noms et états plus lisibles)</label>`,
+    wire:()=>{ const g=id=>document.getElementById(id); if(!g('a11y-rm')) return; g('a11y-rm').onchange=e=>{ P.rm=e.target.value; save(); }; g('a11y-fs').onchange=e=>{ P.fs=+e.target.value; save(); }; g('a11y-hc').onchange=e=>{ P.hc=e.target.checked; save(); }; } }; })();
+
 let uid=0;
 function dialSVG(label,ico,col,isStat){
   const id='arc'+(++uid);
@@ -2873,10 +2908,11 @@ $('b-settings').onclick=()=>{
     <label for="p-wake">Empêcher la mise en veille de l'écran</label><input type="checkbox" id="p-wake" style="width:18px;height:18px;accent-color:var(--ink-strong);justify-self:end">
     </div><p class="meta" style="text-align:left">La sauvegarde automatique garde la fiche dans ce navigateur, et réécrit aussi la fiche et le catalogue dans le dossier choisi quand le navigateur le permet.</p>
     ${(C.fame||[]).length?`<div class="inst"><div><b>Succès</b><span>${C.fame.length} tableau${C.fame.length>1?'x':''} au mur Fame. Les points gagnés restent acquis.</span></div><button class="btn ghost" type="button" id="p-fameclr">Purger les succès</button></div>`:''}
+    ${A11Y.html()}
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall;
+  $('p-install').onclick=doInstall; A11Y.wire();
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   $('b-new').onclick=newDialog; $('b-open').onclick=()=>{ dlg.close(); openFile(); }; $('b-save').onclick=()=>{ dlg.close(); save(); }; $('b-saveas').onclick=()=>{ dlg.close(); saveAs(); };
   $('b-share').onclick=()=>{ dlg.close(); shareSave(serialize(),fileBase()+'.adb',()=>{ Store.saveLocal(); dirty=false; lastSaved=new Date(); updateSaveState(); }); };
@@ -5365,6 +5401,41 @@ ${cov?`<div class="pg cov"><img src="${new URL(cov,location.href).href}" alt="">
   let sx=null; page.onpointerdown=e=>{ sx=e.clientX; }; page.onpointerup=e=>{ if(sx==null) return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>40) go(dx<0?1:-1); else if(e.clientX>page.getBoundingClientRect().left+page.clientWidth*.6) go(1); else if(e.clientX<page.getBoundingClientRect().left+page.clientWidth*.4) go(-1); };   /* glisser ou toucher le bord pour tourner la page */
   show(0); }
 
+/* ACCESSIBILITÉ (MJ et Aventurier) : animations réduites, taille du texte, contraste renforcé, libellés des boutons-icônes.
+   Réglages propres à l'appareil (localStorage « adb-a11y »). « Animations réduites » suit par défaut le réglage du système. */
+const A11Y=(()=>{ let P={rm:'auto',fs:1,hc:false}; try{ Object.assign(P,JSON.parse(localStorage.getItem('adb-a11y')||'{}')); }catch(e){}
+  const mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null, H=document.documentElement;
+  const rmOn=()=>P.rm==='on'||(P.rm==='auto'&&!!(mq&&mq.matches));
+  const css=document.createElement('style'); css.id='a11y-css'; css.textContent=`
+html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+html.rm .hboom,html.rm .bkflames,html.rm .hshell{display:none!important}
+dialog,.drawer,.chrono,.bkbook,.card,.sheetpanel,#sheetpanel{zoom:var(--a11y-fs,1)}
+html.fsb .layout,html.fsb main.player,html.fsb .panel{zoom:var(--a11y-fs,1)}
+html.hc .hubt .hb-deco,html.hc .hubt .hb-fx{filter:brightness(.42) saturate(.6)!important}
+html.hc .hubt .hs .nm{background:#000!important;color:#fff!important;font-size:13.5px}
+html.hc .hubt .hs .pf{box-shadow:0 0 0 3px #fff,0 0 0 5px #000!important}
+html.hc .hst{transform:scale(1.25);transform-origin:50% 100%}
+html.hc .meta,html.hc small,html.hc .cap{color:#222!important}
+.hleg-b{position:absolute;left:12px;bottom:12px;z-index:900;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);color:#fff;font:800 17px/1 Bastos,Quicksand,sans-serif;cursor:pointer}
+.hleg{position:absolute;left:12px;bottom:56px;z-index:900;max-height:60%;overflow:auto;background:rgba(252,250,245,.96);color:#2a2630;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font:600 12.5px Bastos,Quicksand,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hleg[hidden]{display:none}.hleg h5{grid-column:1/-1;margin:0 0 4px;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.2em;color:#8a6a1a}.hleg div{display:flex;align-items:center;gap:7px}.hleg svg{width:18px;height:18px;flex:0 0 auto}`;
+  document.head.appendChild(css);
+  const apply=()=>{ H.classList.toggle('rm',rmOn()); H.classList.toggle('hc',!!P.hc); H.classList.toggle('fsb',+P.fs!==1); H.style.setProperty('--a11y-fs',String(+P.fs||1)); };
+  if(mq&&mq.addEventListener) mq.addEventListener('change',apply);
+  /* les animations lancées en JavaScript (douilles, chocs, explosions…) sont raccourcies aussi */
+  const an=Element.prototype.animate; Element.prototype.animate=function(k,o){ if(H.classList.contains('rm')){ o=typeof o==='number'?1:Object.assign({},o,{duration:1,delay:0,iterations:1}); } return an.call(this,k,o); };
+  /* boutons-icônes sans texte : leur infobulle devient leur nom pour les lecteurs d'écran */
+  const label=root=>{ (root||document).querySelectorAll('button[title]:not([aria-label]),[role=button][title]:not([aria-label])').forEach(b=>{ if(!b.textContent.trim()) b.setAttribute('aria-label',b.title); }); };
+  let lt=0; new MutationObserver(()=>{ if(lt) return; lt=setTimeout(()=>{ lt=0; label(); },400); }).observe(document.documentElement,{childList:true,subtree:true});
+  const save=()=>{ try{ localStorage.setItem('adb-a11y',JSON.stringify(P)); }catch(e){} apply(); };
+  apply(); setTimeout(label,1500);
+  return { P, apply, rmOn,
+    html:()=>`<div class="subttl">Accessibilité</div>
+      <div class="kv"><label for="a11y-rm">Animations</label><select class="line-in" id="a11y-rm"><option value="auto"${P.rm==='auto'?' selected':''}>Comme l'appareil</option><option value="on"${P.rm==='on'?' selected':''}>Réduites</option><option value="off"${P.rm==='off'?' selected':''}>Toutes</option></select></div>
+      <div class="kv"><label for="a11y-fs">Taille du texte</label><select class="line-in" id="a11y-fs">${[[1,'Normale'],[1.15,'Grande'],[1.3,'Très grande']].map(([v,l])=>`<option value="${v}"${+P.fs===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      <label class="switch"><input type="checkbox" id="a11y-hc"${P.hc?' checked':''}>Contraste renforcé (décor assombri, noms et états plus lisibles)</label>`,
+    wire:()=>{ const g=id=>document.getElementById(id); if(!g('a11y-rm')) return; g('a11y-rm').onchange=e=>{ P.rm=e.target.value; save(); }; g('a11y-fs').onchange=e=>{ P.fs=+e.target.value; save(); }; g('a11y-hc').onchange=e=>{ P.hc=e.target.checked; save(); }; } }; })();
+
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6481,8 +6552,8 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const dkey=(tb.deco||'')+'|'+(tb.k||'')+'|'+(tb.sol?1:0), keepBg=el.dataset.dkey===dkey?[...el.querySelectorAll(':scope>.hb-deco,:scope>.hb-fx')]:[]; el.dataset.dkey=dkey;   /* même décor : on garde les calques animés tels quels (les lumières ne repartent pas de zéro) */
   const HTMLB=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.deco&&TB_FX[tb.k]?`<div class="hb-fx">${hubFxHTML(tb.k)}</div>`:''}${tb.deco&&!tb.sol?'<div class="hb-fade"></div>':''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-ol"><path/></svg><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${pages}${items}${shops}${drinks}${seats}${keep}`;
   if(keepBg.length){ const tp=document.createElement('template'); tp.innerHTML=HTMLB; const nw=[...tp.content.children].filter(n=>n.matches('.hb-deco,.hb-fx'));
-    if(nw.length===keepBg.length){ nw.forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(!keepBg.includes(n)) n.remove(); }); el.appendChild(tp.content); return; } }   /* sans sortir les calques du DOM : leurs animations continuent */
-  el.innerHTML=HTMLB; el.querySelectorAll('.hb-deco.img').forEach(d=>hubBake(d,tb.deco,d.classList.contains('blur'))); }
+    if(nw.length===keepBg.length){ nw.forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(!keepBg.includes(n)) n.remove(); }); el.appendChild(tp.content); hubLegend(el); return; } }   /* sans sortir les calques du DOM : leurs animations continuent */
+  el.innerHTML=HTMLB; el.querySelectorAll('.hb-deco.img').forEach(d=>hubBake(d,tb.deco,d.classList.contains('blur'))); hubLegend(el); }
 /* décor : les filtres (couleurs, flou du tilt-shift) sont cuits une fois dans une image, au lieu d'être recalculés à chaque image d'animation */
 const HB_BAKE=new Map();
 function hubBake(d,url,blur){ if(!url) return; const key=url+'|'+(blur?1:0), done=u=>{ if(d.isConnected&&u){ d.style.backgroundImage=`url('${u}')`; d.classList.add('baked'); } };
@@ -6491,6 +6562,10 @@ function hubBake(d,url,blur){ if(!url) return; const key=url+'|'+(blur?1:0), don
       const bpx=blur?Math.max(2,6*cv.width/Math.max(800,innerWidth)):0; g.filter=(blur?`blur(${bpx.toFixed(1)}px) saturate(1.3) contrast(1.05) brightness(.88)`:'saturate(1.3) contrast(1.08) brightness(.95)'); if(blur){ g.drawImage(im,-bpx*2,-bpx*2,cv.width+bpx*4,cv.height+bpx*4); } else g.drawImage(im,0,0,cv.width,cv.height);
       cv.toBlob(b=>{ const u=b?URL.createObjectURL(b):null; HB_BAKE.set(key,u); res(u); },'image/webp',.86); }catch(e){ HB_BAKE.set(key,null); res(null); } }; im.onerror=()=>{ HB_BAKE.set(key,null); res(null); }; im.src=url; });
   HB_BAKE.set(key,pr); pr.then(done); }
+/* légende des états, en bas à gauche de la table */
+function hubLegend(el){ if(typeof STATUS==='undefined') return; const b=document.createElement('button'); b.type='button'; b.className='hleg-b'; b.textContent='?'; b.title='Légende des états'; b.setAttribute('aria-label','Légende des états'); b.setAttribute('aria-expanded',HB.leg?'true':'false');
+  const L=document.createElement('div'); L.className='hleg'; L.hidden=!HB.leg; L.innerHTML='<h5>ÉTATS</h5>'+STATUS.map(([k,l,c,ico])=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ico}</svg><span>${l}</span></div>`).join('');
+  b.onclick=e=>{ e.stopPropagation(); HB.leg=!HB.leg; L.hidden=!HB.leg; b.setAttribute('aria-expanded',HB.leg?'true':'false'); }; ['pointerdown','mousedown','touchstart'].forEach(ev=>{ b.addEventListener(ev,e=>e.stopPropagation()); L.addEventListener(ev,e=>e.stopPropagation()); }); el.appendChild(b); el.appendChild(L); }
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
@@ -11762,6 +11837,7 @@ function settings(){
     <div class="kv"><label for="p-auto">Sauvegarde automatique</label><select class="line-in" id="p-auto">${[[0,'Désactivée'],[30,'Toutes les 30 s'],[60,'Toutes les minutes'],[120,'Toutes les 2 min'],[300,'Toutes les 5 min']].map(([v,l])=>`<option value="${v}" ${+prefs.autosave===v?'selected':''}>${l}</option>`).join('')}</select></div>
     <p class="meta" style="text-align:left">La campagne s'enregistre dans le même dossier que les fiches des aventuriers, sous le nom <b>campagne.adb</b> (modifiable). La sauvegarde automatique la garde dans ce navigateur et la réécrit dans le dossier.</p>
     <details class="bakd"><summary>Historique des sauvegardes</summary><div id="bak-list"><p class="meta">Chargement…</p></div></details>
+    ${A11Y.html()}
     <div class="subttl">Plateau</div>
     <label class="switch"><input type="checkbox" id="p-wake">Empêcher la mise en veille de l'écran</label>
     <div class="inst"><div><b>Partie locale</b><span id="loc-msg">${LOC_TXT}</span></div><button class="btn" type="button" id="p-srv" title="PC du MJ uniquement — Windows. Les joueurs n'installent rien." ${isWinPC()?'':'disabled'}>${IB('server')}Télécharger le serveur</button></div>
@@ -11770,7 +11846,7 @@ function settings(){
   $('p-open').onclick=()=>{ dlg.close(); openFile(); }; $('p-save').onclick=()=>{ dlg.close(); save(); }; $('p-saveas').onclick=()=>{ dlg.close(); saveAs(); };
   $('p-share').onclick=()=>{ dlg.close(); shareSave(serialize(),fileName||CAMP,()=>{ saveLocal(true); dirty=false; lastSaved=new Date(); updateSaveState(); }); };
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; savePrefs(); setupAutosave(); }; wakeBind();
-  $('p-srv').onclick=srvDownload; locMsg(); { const d=document.querySelector('.bakd'); if(d) d.ontoggle=()=>{ if(d.open) bakList(); }; } $('p-install').onclick=doInstall; $('p-guide').onclick=showGuide; if($('p-home')) $('p-home').onclick=()=>{ saveLocal(true); location.href=location.pathname; }; updateSaveState();
+  $('p-srv').onclick=srvDownload; locMsg(); A11Y.wire(); { const d=document.querySelector('.bakd'); if(d) d.ontoggle=()=>{ if(d.open) bakList(); }; } $('p-install').onclick=doInstall; $('p-guide').onclick=showGuide; if($('p-home')) $('p-home').onclick=()=>{ saveLocal(true); location.href=location.pathname; }; updateSaveState();
 }
 function showGuide(){ const u=location.protocol.startsWith('http')?new URL('guide.html',location.href).href:'https://mowiss.github.io/ADB/guide.html';
   const w=window.open(u+'#mj','_blank'); if(w) w.opener=null; else location.href=u+'#mj'; }
