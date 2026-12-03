@@ -1330,8 +1330,8 @@ const A11Y=(()=>{ let P={rm:'auto',fs:1,hc:false}; try{ Object.assign(P,JSON.par
   const css=document.createElement('style'); css.id='a11y-css'; css.textContent=`
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 html.rm .hboom,html.rm .bkflames,html.rm .hshell{display:none!important}
-dialog,.drawer,.chrono,.bkbook,.card,.sheetpanel,#sheetpanel{zoom:var(--a11y-fs,1)}
-html.fsb .layout,html.fsb main.player,html.fsb .panel{zoom:var(--a11y-fs,1)}
+html.fsb dialog{zoom:var(--a11y-fs,1);max-width:calc((100vw - 16px)/var(--a11y-fs,1))!important;max-height:calc((100dvh - 16px)/var(--a11y-fs,1))!important}
+html.fsb .bkin,html.fsb .chrono .chl,html.fsb .card .cbody,html.fsb .drawer>:not(header),html.fsb .ds,html.fsb .iic-tip{zoom:var(--a11y-fs,1)}
 html.hc .hubt .hb-deco,html.hc .hubt .hb-fx{filter:brightness(.42) saturate(.6)!important}
 html.hc .hubt .hs .nm{background:#000!important;color:#fff!important;font-size:13.5px}
 html.hc .hubt .hs .pf{box-shadow:0 0 0 3px #fff,0 0 0 5px #000!important}
@@ -5409,8 +5409,8 @@ const A11Y=(()=>{ let P={rm:'auto',fs:1,hc:false}; try{ Object.assign(P,JSON.par
   const css=document.createElement('style'); css.id='a11y-css'; css.textContent=`
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 html.rm .hboom,html.rm .bkflames,html.rm .hshell{display:none!important}
-dialog,.drawer,.chrono,.bkbook,.card,.sheetpanel,#sheetpanel{zoom:var(--a11y-fs,1)}
-html.fsb .layout,html.fsb main.player,html.fsb .panel{zoom:var(--a11y-fs,1)}
+html.fsb dialog{zoom:var(--a11y-fs,1);max-width:calc((100vw - 16px)/var(--a11y-fs,1))!important;max-height:calc((100dvh - 16px)/var(--a11y-fs,1))!important}
+html.fsb .bkin,html.fsb .chrono .chl,html.fsb .card .cbody,html.fsb .drawer>:not(header),html.fsb .ds,html.fsb .iic-tip{zoom:var(--a11y-fs,1)}
 html.hc .hubt .hb-deco,html.hc .hubt .hb-fx{filter:brightness(.42) saturate(.6)!important}
 html.hc .hubt .hs .nm{background:#000!important;color:#fff!important;font-size:13.5px}
 html.hc .hubt .hs .pf{box-shadow:0 0 0 3px #fff,0 0 0 5px #000!important}
