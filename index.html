@@ -2248,7 +2248,8 @@ document.addEventListener('click',e=>{
     renderCards(); renderDerived(); markDirty(); return; }
   const a=e.target.closest('.row [data-a]');
   if(a){ const {list,it,card}=findCard(a); if(!it) return;
-    if(a.dataset.a==='del'){ list.splice(list.indexOf(it),1); }
+    if(a.dataset.a==='del'){ openDialog(`<h3>Êtes-vous sûr ?!</h3><p>Supprimer <b>${esc(it.name||'cet élément')}</b> ?</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="del-ok">Supprimer</button></div>`);
+      $('del-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); }; return; }
     else if(a.dataset.a==='read'){ bookRead(it,()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); toast(`${it.name} s'est désintégré entre vos doigts.`); }); }
     else if(a.dataset.a==='info'){ const k=card.dataset.col+it.id, on=!openDesc.has(k); on?openDesc.add(k):openDesc.delete(k);
       const ds=card.querySelector('.ds'); ds.hidden=!on; a.classList.toggle('on',on); a.setAttribute('aria-expanded',on); if(on) ds.focus(); return; }
@@ -2364,7 +2365,9 @@ function endDrag(ok){
   if(ok&&d.target&&d.target.bank){ bankDeposit(d.it,d.col); return; }
   if(ok&&d.target&&d.target.toinv){ bankWithdraw(d.it); return; }
   if(ok&&d.target&&d.target.floor){ if(typeof netDropItem!=='function'||!netDropItem(d.it)){ toast('Lâcher au sol : il faut être à une table de jeu.'); return; } const L=listOf(d.col); L.splice(L.indexOf(d.it),1); renderCards(); renderDerived(); markDirty(); toast(`${d.it.name||'Objet'} ${window.__adbHub?'posé sur la table':'lâché au sol'}`); return; }
-  if(ok&&d.target&&d.target.trash){ syncCat(); const L=listOf(d.col); L.splice(L.indexOf(d.it),1); renderCards(); renderDerived(); markDirty(); toast(`${d.it.name||'Objet'} retiré de l'inventaire (toujours au catalogue)`); return; }
+  if(ok&&d.target&&d.target.trash){ const it=d.it, col=d.col;   /* poubelle : on demande confirmation, les cibles sont proches */
+    openDialog(`<h3>Êtes-vous sûr ?!</h3><p>Jeter <b>${esc(it.name||'cet objet')}</b> ? Il sera retiré de votre ${col==='cyb'?'corps':'inventaire'}.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="trash-ok">Jeter</button></div>`);
+    $('trash-ok').onclick=()=>{ syncCat(); const L=listOf(col), i=L.indexOf(it); if(i>=0) L.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); toast(`${it.name||'Objet'} jeté (toujours au catalogue)`); }; return; }
   if(ok&&d.target){ assign(d.col,d.it,d.target); renderCards(); renderDerived(); markDirty(); }
 }
 document.addEventListener('pointerup',()=>endDrag(true));
