@@ -36,6 +36,15 @@ test('MJ : salle d\'attente, acceptation, expulsion',async b=>{ const p=await pa
     netKick('p9'); document.getElementById('cf-ok').click(); await new Promise(r=>setTimeout(r,700));
     return {waited,inside,kicked:sent.includes('kick'),ok:(S.netOk||[]).includes('p9'),code:newCode().length}; });
   ok(r.waited,'pas de salle d\'attente'); ok(r.inside,'joueur accepté non entré'); ok(r.kicked&&!r.ok,'expulsion sans effet'); ok(r.code>=6,'code trop court'); noErr(p); });
+test('MJ : contrôle des fiches (Bastos et objets hors MJ signalés)',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(()=>{ const c={peer:'z',open:true,send(){},close(){}}; NET.conns.add(c); S.netAuto=true;
+    const f=(bz,inv)=>({name:'Kaëlle',stats:{FOR:2},pvMax:5,full:{bastos:bz,bankBastos:0,inventory:inv.map(n=>({name:n})),cybernetics:[],bankInventory:[]}});
+    netIn(c,{t:'join',pid:'p5',sheet:f(100,['Corde'])});
+    netTo('p5',{t:'bought',price:30,item:{name:'Bandage'}}); netIn(c,{t:'sheet',sheet:f(70,['Corde','Bandage'])});
+    const clean=!(S.chrono||[]).some(e=>/⚠️/.test(e.text));
+    netIn(c,{t:'sheet',sheet:f(5070,['Corde','Bandage','Laser divin'])});
+    const L=(S.chrono||[]).map(e=>e.text).join('|'); return {clean,b:/Bastos ajoutés par le joueur : \+5/.test(L),i:/ajoute lui-même Laser divin/.test(L)}; });
+  ok(r.clean,'achat légitime signalé à tort'); ok(r.b,'Bastos ajoutés non signalés'); ok(r.i,'objet ajouté non signalé'); noErr(p); });
 test('MJ : changement de scène',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(()=>{ if(S.scenes.length<2){ S.scenes.push(clone(S.scenes[0]||{title:'B'})); } loadScene(1); return (S.chrono||[]).some(e=>e.sep&&/SCÈNE N°2/.test(e.text)); });
   ok(r,'séparateur de scène absent'); noErr(p); });

@@ -3212,7 +3212,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
 function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain'}); }
 function netBoom(){ if(netOpen()) NETP.conn.send({t:'boom'}); }
 function netUse(name,eff){ if(netOpen()) NETP.conn.send({t:'use',name:String(name).slice(0,60),eff:String(eff||'').slice(0,160)}); }
-function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1))}); }
+function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1)),b:Math.max(0,Math.round(+n)||0)}); }
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
 function netDropBastos(n){ n=Math.round(+n)||0; if(n<1||!netOpen()) return false; NETP.conn.send({t:'drop',bastos:n}); return true; }
 function netDropItem(it){ if(!netOpen()) return false; const o=JSON.parse(JSON.stringify(it)); ['id','zone','equipped','cid'].forEach(k=>delete o[k]); NETP.conn.send({t:'drop',item:o}); return true; }
@@ -12639,7 +12639,7 @@ function netSendTo(c,m){ if(!c.open) return; try{
   else csend(c,m); }catch(e){ console.warn('envoi au joueur impossible',e); } }
 function netSend(m){ if(!NET.conns.size) return; NET.conns.forEach(c=>{ if(c.pid) netSendTo(c,m); }); }
 const PL=new Map();   // joueurs de la séance : pid → {pid,name,sheet,online}
-function netTo(pid,m){ NET.conns.forEach(c=>{ if(c.pid===pid) netSendTo(c,m); }); }
+function netTo(pid,m){ if(m&&(m.t==='given'||m.t==='bought')) try{ shExpect(pid,m); }catch(e){} NET.conns.forEach(c=>{ if(c.pid===pid) netSendTo(c,m); }); }
 
 function netStatus(st){ if(st==='wait'&&NET.lon) st='on'; NET.status=st; const b=$('b-net'); if(!b) return;
   b.classList.toggle('on',st==='on'); b.classList.toggle('wait',st==='wait');
@@ -12700,11 +12700,26 @@ function netAsk(){ let w=$('nwait'); if(!NWAIT.size){ if(w) w.remove(); return; 
 function netKick(pid){ const P=PL.get(pid), nm=(P&&P.name)||'Ce joueur';
   confirmDialog('Expulser',`${nm} sera déconnecté et devra être de nouveau accepté pour revenir.`,'Expulser',()=>{ S.netOk=(S.netOk||[]).filter(x=>x!==pid); markDirty();
     NET.conns.forEach(c=>{ if(c.pid===pid){ try{ c.send({t:'kick',why:'kick'}); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },400); } }); chronoAdd('MJ','',`⛔ ${nm} est expulsé de la table`); toast(`${nm} expulsé`); setTimeout(()=>{ if(typeof renderNetBody==='function') renderNetBody(); },600); }); }
-function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET=0; chronoNet(c,d); CHR_NET=1; }
+/* CONTRÔLE DES FICHES : on compare chaque fiche reçue à la précédente ; ce que le MJ n'a pas donné ou vendu est signalé dans la chronologie */
+const shExp=pid=>{ const P=PL.get(pid); if(!P) return null; return P.exp=P.exp||{b:0,add:[],rm:[]}; };
+function shExpect(pid,m){ const E=shExp(pid); if(!E) return;
+  if(m.t==='given'){ if(m.item&&+m.item.bastos>0) E.b+=+m.item.bastos; else if(m.item&&m.item.name) E.add.push(m.item.name); }
+  if(m.t==='bought'){ E.b-=+m.price||0; if(m.item&&m.item.name) E.add.push(m.item.name); } }
+function shExpectIn(pid,d){ const E=shExp(pid); if(!E) return; const it=id=>{ const t=tok(String(id)); return t&&(t.name||(t.data&&t.data.name)); };
+  if(d.t==='drop'){ if(+d.bastos>0) E.b-=+d.bastos; else if(d.item&&d.item.name) E.rm.push(d.item.name); }
+  if(d.t==='use'&&d.name) E.rm.push(d.name); if(d.t==='shot') E.b-=+(d.b??d.n)||0; if(d.t==='tgive'){ const n=it(d.id); if(n) E.rm.push(n); } }
+function sheetAudit(P,sh){ const A=P.sheet&&P.sheet.full, B=sh.full; if(!A||!B) return; const E=P.exp||{b:0,add:[],rm:[]}; P.exp={b:0,add:[],rm:[]}; const who=P.name, pid=P.pid;
+  const tot=f=>(+f.bastos||0)+(+f.bankBastos||0), db=tot(B)-tot(A), un=db-E.b; if(un) chronoAdd(who,pid,`${un>0?'⚠️':'💸'} Bastos ${un>0?'ajoutés':'retirés'} par le joueur : ${un>0?'+':''}${un.toLocaleString('fr-FR')} ₿ (total ${tot(B).toLocaleString('fr-FR')} ₿)`);
+  const nm=L=>(L||[]).map(x=>x&&x.name).filter(Boolean), cnt=L=>L.reduce((m,n)=>(m[n]=(m[n]||0)+1,m),{}), a=cnt([...nm(A.inventory),...nm(A.cybernetics),...nm(A.bankInventory)]), b=cnt([...nm(B.inventory),...nm(B.cybernetics),...nm(B.bankInventory)]);
+  const addE=cnt(E.add), rmE=cnt(E.rm);
+  new Set([...Object.keys(a),...Object.keys(b)]).forEach(n=>{ const d=(b[n]||0)-(a[n]||0); if(d>0){ const k=d-(addE[n]||0); if(k>0) chronoAdd(who,pid,`⚠️ ajoute lui-même ${k>1?k+' × ':''}${n} à sa fiche`); } else if(d<0){ const k=-d-(rmE[n]||0); if(k>0) chronoAdd(who,pid,`🗑️ retire ${k>1?k+' × ':''}${n} de sa fiche`); } });
+  const sa=(P.sheet&&P.sheet.stats)||{}, sb=sh.stats||{}; Object.keys(sb).forEach(k=>{ if(sa[k]!=null&&+sa[k]!==+sb[k]) chronoAdd(who,pid,`📊 ${k} : ${sa[k]} → ${sb[k]}`); });
+  if(P.sheet.pvMax!=null&&sh.pvMax!=null&&+P.sheet.pvMax!==+sh.pvMax) chronoAdd(who,pid,`❤️ PV max : ${P.sheet.pvMax} → ${sh.pvMax}`); }
+function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET=0; chronoNet(c,d); CHR_NET=1; } if(!isPlayer&&c.pid) try{ shExpectIn(c.pid,d); }catch(e){}
   if(d.t==='ck'){ const K=c.ck||(c.ck=new Map()); let e=K.get(d.id); if(!e){ e={n:d.n,p:[],got:0}; K.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; } if(e.got>=e.n){ K.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) netIn(c,o); } return; }
   if(d.t==='join'&&!c.pid&&!netAdmit(c,d)) return;   /* salle d'attente : le MJ accepte chaque nouveau joueur */
   if(d.t==='join'||d.t==='sheet'){ if(d.t==='join'){ c.pid=String(d.pid||c.peer); NET.conns.forEach(x=>{ if(x!==c&&x.pid===c.pid){ NET.conns.delete(x); try{ x.close(); }catch(e){} } }); clearTimeout((PL.get(c.pid)||{}).bye); } if(!c.pid) return;
-    const sh=d.sheet||{}, first=!PL.has(c.pid)||!PL.get(c.pid).online;
+    const sh=d.sheet||{}, first=!PL.has(c.pid)||!PL.get(c.pid).online; if(d.t==='sheet'&&PL.has(c.pid)) sheetAudit(PL.get(c.pid),sh);
     const P=Object.assign(PL.get(c.pid)||{pid:c.pid},{name:String(sh.name||'Aventurier').slice(0,40),sheet:sh,online:true});
     PL.set(c.pid,P); c.name=P.name;
     let t=S.tokens.find(x=>x.owner===c.pid&&x.kind!=='vehicle');
