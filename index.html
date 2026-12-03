@@ -3982,6 +3982,16 @@ html.inhub #wx{z-index:31}html.inhub #flash{z-index:32}html.inhub #mapwx{z-index
 .np i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .np b{flex:1;color:var(--ink-strong)}
 .np small{font-size:11.5px;color:var(--ink-soft)}
+.chr-tab{position:fixed;right:0;top:calc(var(--bar) + 12px);z-index:14;width:46px;height:46px;border-radius:24px 0 0 24px;border:1px solid var(--rule);border-right:0;background:var(--paper);color:var(--ink-strong);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(20,24,40,.22);transition:right .25s}
+.chr-tab.on{right:min(380px,76vw);background:#1b1820;color:#e0b545;border-color:#1b1820}
+.chrono{position:fixed;right:0;top:var(--bar);z-index:13;width:min(380px,76vw);height:50vh;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(14,12,18,.9),rgba(14,12,18,.72) 70%,rgba(14,12,18,0));color:#eee;padding:12px 14px 0;box-sizing:border-box;animation:chIn .25s ease-out}@keyframes chIn{from{transform:translateX(30px);opacity:0}}
+.chrono[hidden]{display:none}.chrono .chh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.chrono .chpdf{border:1px solid #e0b545;background:transparent;color:#e0b545;border-radius:999px;padding:3px 12px;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.12em;cursor:pointer}.chrono .chpdf:hover{background:#e0b545;color:#1b1820}
+.chrono h4{margin:0;font:400 14px var(--f-title);letter-spacing:.42em;color:#e0b545}
+.chrono .chl{flex:1;overflow:auto;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent);padding-bottom:40px;scrollbar-width:none}
+.chrono .che{font:500 13px/1.4 Bastos,Quicksand,sans-serif;margin:0 0 6px;color:#e9e6ef}.chrono .che b{color:var(--pc)}.chrono .che i{font-style:normal;color:#9a93a8}.chrono .che.vide{color:#9a93a8}
+.chrono .chsep{font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.14em;color:#e0b545;margin:10px 0 8px;opacity:.9}
+.player .chr-tab,.player .chrono,.booting .chr-tab{display:none!important}
+#board:has(>.hubt)~* .ptabs,body:has(.hubt) .ptabs{display:none!important}
 .ptabs{position:fixed;right:0;top:calc(var(--bar) + 12px);z-index:13;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;max-height:calc(100vh - var(--bar) - var(--bot) - var(--tim) - 24px);overflow:visible}
 .ptab{pointer-events:auto;display:flex;align-items:center;background:var(--paper);border:1px solid var(--rule);border-right:0;border-radius:40px 0 0 40px;padding:4px;cursor:grab;touch-action:none;user-select:none;position:relative;flex:none;box-shadow:0 6px 18px rgba(20,24,40,.22)}
 .ptab .pt-tok{width:58px;height:58px;border-width:2px;position:relative;overflow:visible}
@@ -4888,6 +4898,8 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 <div class="timbar" id="timbar"><button class="tb-add" type="button" id="b-timer" title="Nouveau sablier"></button><div class="timers" id="timers"><span class="tim-empty">Sabliers</span></div></div>
 
 <div class="ptabs" id="ptabs"></div>
+<button type="button" class="chr-tab" id="chr-tab" title="Chronologie" aria-label="Chronologie" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button>
+<div class="chrono" id="chrono" hidden><div class="chh"><h4>CHRONOLOGIE</h4><button type="button" class="chpdf" id="chr-pdf" title="Exporter la chronologie en PDF">PDF</button></div><div class="chl"></div></div>
 <div id="sheetpanel" hidden><div class="sp-tab"><span class="pt-tok placed" id="sp-tok"></span><b id="sp-name"></b><button class="ib" type="button" id="sp-close" title="Fermer la fiche"></button></div><div id="sp-body"></div></div>
 
 <nav class="vtabs" id="vtabs" aria-label="Volets" hidden>
@@ -8691,7 +8703,7 @@ function renderFame(){ const B=$('fame-body'); if(!B) return; const ps=mnPlayers
   $('fm-go').onclick=()=>{ const title=$('fm-t').value.trim(), desc=$('fm-d').value.trim(), pe=Math.max(0,Math.min(99,Math.round(+$('fm-pe').value||0)));
     if(!title){ toast('Donnez un nom au succès',true); $('fm-t').focus(); return; } if(!FAMESEL.length){ toast('Choisissez au moins un joueur',true); return; }
     const f={id:Date.now(),title,desc,pe,to:FAMESEL.slice(),names:FAMESEL.map(pid=>(PL.get(pid)||{}).name||(S.tokens.find(x=>x.owner===pid)||{}).name||''),at:Date.now(),fr:FAMEFR||'crth'[Math.random()*4|0],rot:Math.round((Math.random()*10-5)*10)/10,img:FAMEIMG||''}; S.fame.push(f); f.to.forEach(pid=>netTo(pid,{t:'fame',id:f.id,title,desc,pe,at:f.at,fr:f.fr,rot:f.rot,img:f.img}));
-    toast(`🏆 ${title} attribué${pe?` (+${pe} PE)`:''}`); { const C=fameCat().filter(c=>c.title.toLowerCase()!==title.toLowerCase()); C.unshift(Object.assign({title,desc,pe,img:f.img},FAMEFR?{fr:FAMEFR}:{})); fameCatSave(C); }
+    toast(`🏆 ${title} attribué${pe?` (+${pe} PE)`:''}`); chronoAdd('MJ','',`🏆 succès « ${title} »${pe?` (+${pe} PE)`:''} → ${f.names.filter(Boolean).join(', ')||'?'}`); { const C=fameCat().filter(c=>c.title.toLowerCase()!==title.toLowerCase()); C.unshift(Object.assign({title,desc,pe,img:f.img},FAMEFR?{fr:FAMEFR}:{})); fameCatSave(C); }
     FAMESEL=[]; FAMEIMG=''; FAMEFR=''; FAMESRC=''; FAMECROP=null; markDirty(); renderFame(); }; }
 function fameResend(pid){ (S.fame||[]).forEach(f=>{ if((f.to||[]).includes(pid)) netTo(pid,{t:'fame',id:f.id,title:f.title,desc:f.desc,pe:f.pe,at:f.at,fr:f.fr,rot:f.rot,img:f.img,re:1}); }); }
 function naraSend(){ const f=$('nara-body').querySelector('iframe'), fr=f&&f.contentDocument&&f.contentDocument.getElementById('fr'), v=fr?fr.value.trim():''; if(!v){ toast('Rien à envoyer',true); return; }
@@ -11128,7 +11140,7 @@ function diceBlock(n,th){ const {rolls,succ}=rollPool(n,th);
   const html=`<div class="dice">${rolls.map((r,i)=>dieHTML(r,r===10?'crit':r===1?'fail':r>=th?'ok':'',i*45)).join('')||'<span class="meta">Aucun dé</span>'}</div>
    <div class="verdict ${succ?'win':'lose'}">${succ} réussite${succ>1?'s':''}</div><p class="meta">${n} D10 · seuil ${th} · 10 = critique · 1 = échec</p>`;
   return {html,rolls,succ}; }
-function logRoll(label,rolls,th,succ){ rollHist.unshift({label,rolls,th,succ}); rollHist=rollHist.slice(0,14);
+function logRoll(label,rolls,th,succ){ if(!CHR_NET&&!isPlayer) chronoAdd('MJ','',chrDice(label,rolls,th,succ)); rollHist.unshift({label,rolls,th,succ}); rollHist=rollHist.slice(0,14);
   $('rl-hist').innerHTML=rollHist.map(h=>`<div class="h"><b>${esc(h.label)}</b><span class="s ${h.succ?'win':'lose'}">${h.succ} réussite${h.succ>1?'s':''}</span><span class="r">${h.rolls.join(' · ')||'—'} — seuil ${h.th}</span></div>`).join(''); }
 const threshold=()=>clamp(parseInt($('rl-t').value)||8,2,10);
 function showRoll(label,n){ const th=threshold(), R=diceBlock(n,th); logRoll(label,R.rolls,th,R.succ);
@@ -11141,7 +11153,7 @@ function showRoll(label,n){ const th=threshold(), R=diceBlock(n,th); logRoll(lab
 function snapshot(){ if(S.hub) return; if(S.scene<0||!S.scenes[S.scene]||S.scenes[S.scene].locked) return; S.tokens.forEach(t=>t.scene=true); const sc=S.scenes[S.scene], ids=new Set(S.tokens.filter(t=>t.scene).map(t=>t.id));
   Object.assign(sc,{bg:S.bg,bgKind:S.bgKind||'',bgW:S.bgW||0,bgH:S.bgH||0,bgNW:S.bgNW||0,bgNH:S.bgNH||0,bgScale:S.bgScale||1,geo:S.geo?{...S.geo}:null,light:S.light,weather:S.weather||'',ground:S.ground?{...S.ground}:null,seen:clone(S.seen||{}),blood:clone(S.blood||[]),fogAuto:S.fogAuto,hour:S.hour,fight:S.fight?clone(S.fight):null,combat:S.combat?clone(S.combat):null,dg:S.dg?clone(S.dg):null,drawings:clone(S.drawings),tokens:clone(S.tokens.filter(t=>t.scene)),order:S.order.filter(id=>ids.has(id))}); }
 function loadScene(i){
-  closeCard(); const keep=S.tokens.filter(t=>!t.scene); S.tokens=keep; S.order=S.order.filter(id=>keep.some(t=>t.id===id)); S.scene=i;
+  closeCard(); const keep=S.tokens.filter(t=>!t.scene); S.tokens=keep; S.order=S.order.filter(id=>keep.some(t=>t.id===id)); S.scene=i; { const sc0=S.scenes[i], last=(S.chrono||[]).slice(-1)[0]; if(sc0&&!(last&&last.sep&&last.sc===i)) chronoAdd('MJ','',`SCÈNE N°${i+1}${sc0.title?' · '+sc0.title:''}`,1); }
   const sc=S.scenes[i]; S.dg=sc&&sc.dg?clone(sc.dg):null; S.combat=sc&&sc.combat?clone(sc.combat):null; S.fight=sc&&sc.fight?clone(sc.fight):null; if(typeof fightBtnPaint==='function') fightBtnPaint(); S.hour=sc&&sc.hour!=null?sc.hour:undefined;
   if(sc){ S.bg=sc.bg||''; S.bgKind=sc.bgKind||''; S.bgW=sc.bgW||0; S.bgH=sc.bgH||0; S.bgNW=sc.bgNW||0; S.bgNH=sc.bgNH||0; S.bgScale=sc.bgScale||1; S.geo=sc.geo?{...sc.geo}:null; S.light=sc.light!==false; S.weather=sc.weather||''; S.seen=clone(sc.seen||{}); S.blood=clone(sc.blood||[]); S.fogAuto=sc.fogAuto; FOG.sig=''; S.ground=sc.ground?{...sc.ground}:null; S.drawings=clone(sc.drawings||[]); S.tokens.push(...clone(sc.tokens||[])); S.order.push(...(sc.order||[]).filter(id=>tok(id))); }
   if(typeof PL!=='undefined') S.tokens.forEach(t=>{ const P=t.owner&&t.kind!=='vehicle'&&PL.get(t.owner); if(P&&P.sheet) Object.assign(t,tokenData(P.sheet)); });
@@ -11360,6 +11372,24 @@ function rollRes(rolls,th){ th=+th||8; const ok=rolls.filter(r=>r>=th), cls=ok.f
   if(ok.length&&!cls) return {e:'🏆',n:ok.length}; if(cls) return {e:'👍',n:ok.length}; if(!ones) return {e:'👎',n:rolls.length}; return {e:'♟️',n:ones}; }
 const RES_E=['🏆','👍','👎','♟️'];
 const rollHTML=(succ,n,e)=>RES_E.includes(e)?`${D10ICO}<b>${n}</b>${e}`:`${D10ICO}<b>${succ>0?succ:Math.max(1,n||0)}</b>${succ>0?'👍':'👎'}`;
+/* CHRONOLOGIE (MJ) : tout ce qui se passe, horodaté, avec la scène ; enregistré avec la partie */
+let CHR_NET=0;
+function chronoAdd(who,pid,text,sep){ if(isPlayer||!S) return; const L=S.chrono=S.chrono||[]; L.push({t:Date.now(),who:String(who||'MJ').slice(0,40),pid:pid||'',text:String(text||'').slice(0,200),sc:S.scene,sep:sep?1:0}); if(L.length>800) L.splice(0,L.length-800); markDirty(); chronoPaint(); }
+const chrDice=(label,rolls,th,succ)=>{ const R=(rolls||[]).map(Number).filter(x=>x>0); th=+th||8; if(!R.length) return `🎲 ${label} : ${+succ||0} réussite${+succ>1?'s':''}`; const ok=R.filter(r=>r>=th).length, cr=R.filter(r=>r===10).length, ko=R.length-ok, un=R.filter(r=>r===1).length;
+  return `🎲 ${label} · ${R.length}D10 [${R.join(' ')}] seuil ${th} → ${ok} réussite${ok>1?'s':''}${cr?` dont ${cr} critique${cr>1?'s':''}`:''} · ${ko} échec${ko>1?'s':''}${un?` dont ${un} fumble${un>1?'s':''}`:''}`; };
+function chronoNet(c,d){ const P=PL.get(c.pid), nm=(P&&P.name)||'Joueur', it=id=>{ const t=tok(String(id)); return t?(t.name||(t.data&&t.data.name)||'objet'):'objet'; };
+  const T={roll:()=>chrDice(d.label||'Jet',d.rolls,d.th,d.succ), say:()=>`💬 ${String(d.text||'').slice(0,140)}`, use:()=>`💊 consomme ${d.name||'un objet'}`, buy:()=>{ const sh=tok(String(d.sid)); return `🛒 achète ${d.name||'un article'}${sh?` chez ${sh.name}`:''} (${(+d.price||0).toLocaleString('fr-FR')} ₿)`; },
+    take:()=>`✋ prend ${it(d.id)}`, tgive:()=>{ const to=tok(String(d.to)); return `🤝 donne ${it(d.id)}${to?` à ${to.name}`:''}`; }, drop:()=>+d.bastos>0?`₿ lâche ${(+d.bastos).toLocaleString('fr-FR')} ₿ sur la table`:`📦 pose ${(d.item&&d.item.name)||'un objet'} sur la table`, shot:()=>`🔫 tire (${+d.n||1} bastos)`, tburn:()=>`🔥 ${it(d.id)} s'embrase` };
+  if(T[d.t]&&c.pid) try{ chronoAdd(nm,c.pid,T[d.t]()); }catch(e){} }
+function chronoPaint(){ const box=$('chrono'); if(!box||box.hidden) return; const L=S.chrono||[], hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  box.querySelector('.chl').innerHTML=L.length?L.slice().reverse().map(e=>e.sep?`<div class="chsep">/// ${esc(e.text)} ///</div>`:`<div class="che" style="--pc:${e.pid?pcol(e.pid):'#e0b545'}"><b>@${esc(e.who)}</b> <i>[${hm(e.t)}]</i> – ${esc(e.text)}</div>`).join(''):'<div class="che vide">Rien pour l\'instant.</div>'; }
+function chronoPdf(){ const L=S.chrono||[]; if(!L.length){ toast('La chronologie est vide'); return; } const hm=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Chronologie — ALDEBARAN</title><style>@page{size:A4;margin:14mm}body{font:10.5pt/1.5 Bastos,Quicksand,Arial,sans-serif;color:#222;margin:0}h1{font:300 22pt Bastos,'Josefin Sans',Arial,sans-serif;letter-spacing:.3em;margin:0 0 4px}.sub{color:#888;font-size:9pt;margin-bottom:14px}
+  .e{margin:0 0 4px;break-inside:avoid}.e b{color:var(--pc)}.e i{font-style:normal;color:#888}.sep{margin:14px 0 6px;font-weight:800;letter-spacing:.14em;color:#a07a12;border-bottom:1px solid #e3d6a8;padding-bottom:2px;break-after:avoid}</style></head><body>
+  <h1>CHRONOLOGIE</h1><div class="sub">ALDEBARAN · ${L.length} entrées · du ${hm(L[0].t)} au ${hm(L[L.length-1].t)}</div>
+  ${L.map(e=>e.sep?`<div class="sep">/// ${esc(e.text)} ///</div>`:`<div class="e" style="--pc:${e.pid?pcol(e.pid):'#a07a12'}"><b>@${esc(e.who)}</b> <i>[${hm(e.t)}]</i> – ${esc(e.text)}</div>`).join('')}</body></html>`;
+  const w=window.open('','_blank'); if(!w){ toast('Fenêtre bloquée par le navigateur',true); return; } w.document.open(); w.document.write(html); w.document.close(); setTimeout(()=>w.print(),500); }
+function chronoToggle(on){ const box=$('chrono'), tb=$('chr-tab'); if(!box) return; on=on==null?box.hidden:on; box.hidden=!on; tb.classList.toggle('on',on); tb.setAttribute('aria-expanded',on); if(on){ box.querySelector('.chl').scrollTop=0; chronoPaint(); } }
 function sysMsg(text,priv){ const box=$('sysbox'); if(!box) return; const el=document.createElement('div'); el.className='sysm';
   el.innerHTML=`${IB('mega',1.7)}<span><small>Maître du destin${priv?' · pour vous':''}</small>${nkHTML(text)}</span>`; el.onclick=()=>el.remove(); box.appendChild(el);
   setTimeout(()=>el.classList.add('out'),9000); setTimeout(()=>el.remove(),9600); }
@@ -11931,8 +11961,8 @@ function rgWire(){ const d=$('regles');
 function sysSend(){ const i=$('mb-in'); let text=i.value.trim(); if(!text) return; const m=text.match(/^@(\S+)\s+([\s\S]+)$/);
   if(m){ const k=normTxt(m[1].replace(/_/g,' ')), P=typeof PL!=='undefined'?[...PL.values()].find(P=>normTxt(P.name).startsWith(k)||normTxt(P.name).split(/\s+/).includes(k)):null;
     if(!P){ toast(`Aucun joueur « ${m[1]} » à la table`,true); return; }
-    netTo(P.pid,{t:'sys',text:m[2].trim(),priv:1}); toast(`Message envoyé à ${P.name}`); }
-  else { send({t:'sys',text}); toast('Message envoyé à tous les joueurs'); }
+    netTo(P.pid,{t:'sys',text:m[2].trim(),priv:1}); toast(`Message envoyé à ${P.name}`); chronoAdd('MJ','',`✉️ à ${P.name} : ${m[2].trim()}`); }
+  else { send({t:'sys',text}); toast('Message envoyé à tous les joueurs'); chronoAdd('MJ','',`📣 ${text}`); }
   i.value=''; $('msgbar').classList.remove('popd'); if($('bb-msg')) $('bb-msg').setAttribute('aria-expanded','false'); }
 /* interface tactile : tablette (tui) et téléphone en paysage (pland) */
 function touchLayout(){ if(isPlayer) return; const H=document.documentElement;
@@ -11952,7 +11982,7 @@ function wireTouch(){ if(isPlayer) return;
   const zc=f=>{ const r=board.getBoundingClientRect(); zoomAt(r.left+r.width/2,r.top+r.height/2,f); };
   $('zf-in').onclick=()=>zc(1.25); $('zf-out').onclick=()=>zc(.8); $('zf-fit').onclick=()=>fitBoard();
   touchLayout(); let t=0; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(touchLayout,120); }); }
-function wire(){ wireTouch(); $('b-undo').innerHTML=IB('undo'); $('b-redo').innerHTML=IB('redo'); $('b-undo').onclick=undo; $('b-redo').onclick=redo; $('b-fit').innerHTML=dgI('fit',1.8); $('b-fit').onclick=()=>dgOn()?dgFit():fitBoard(); $('b-prev').innerHTML=IB('eye'); $('b-prev').onclick=()=>{ const el=$('fpsprev'); if(el&&el.querySelector('.fps')){ el.querySelector('.fps-x').click(); return; } fpsPreview(); };
+function wire(){ wireTouch(); if($('chr-tab')) $('chr-tab').onclick=()=>chronoToggle(); if($('chr-pdf')) $('chr-pdf').onclick=chronoPdf; $('b-undo').innerHTML=IB('undo'); $('b-redo').innerHTML=IB('redo'); $('b-undo').onclick=undo; $('b-redo').onclick=redo; $('b-fit').innerHTML=dgI('fit',1.8); $('b-fit').onclick=()=>dgOn()?dgFit():fitBoard(); $('b-prev').innerHTML=IB('eye'); $('b-prev').onclick=()=>{ const el=$('fpsprev'); if(el&&el.querySelector('.fps')){ el.querySelector('.fps-x').click(); return; } fpsPreview(); };
   if($('mb-ico')){ $('mb-ico').innerHTML=IB('mega',1.7); $('mb-go').innerHTML=IB('send',1.8); $('mb-go').onclick=sysSend;
     const ac=$('mb-ac'); let acL=[], acI=0;
     const acHide=()=>{ ac.hidden=true; acL=[]; };
@@ -12443,7 +12473,7 @@ function closeTable(){ if(typeof hubNow==='function'&&hubNow()&&S.tokens.some(t=
   const p=NET.peer, lp=NET.lpeer; NET.peer=null; NET.lpeer=null; NET.lon=false; if(lp) setTimeout(()=>{ try{ lp.destroy(); }catch(e){} },100); PL.forEach(P=>clearTimeout(P.bye)); PL.clear(); if(sheetPid) closeSheet(); setTimeout(renderPtabs); NET.conns.forEach(c=>{ try{ c.send({t:'closed'}); setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }catch(e){} }); NET.pending.clear(); NET.conns.clear(); if(p) try{ p.destroy(); }catch(e){} netStatus('off'); }
 
 /* messages reçus des joueurs */
-function netIn(c,d){ if(!d||typeof d!=='object') return;
+function netIn(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer) chronoNet(c,d);
   if(d.t==='ck'){ const K=c.ck||(c.ck=new Map()); let e=K.get(d.id); if(!e){ e={n:d.n,p:[],got:0}; K.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; } if(e.got>=e.n){ K.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) netIn(c,o); } return; }
   if(d.t==='join'||d.t==='sheet'){ if(d.t==='join'){ c.pid=String(d.pid||c.peer); NET.conns.forEach(x=>{ if(x!==c&&x.pid===c.pid){ NET.conns.delete(x); try{ x.close(); }catch(e){} } }); clearTimeout((PL.get(c.pid)||{}).bye); } if(!c.pid) return;
     const sh=d.sheet||{}, first=!PL.has(c.pid)||!PL.get(c.pid).online;
@@ -12469,7 +12499,7 @@ function netIn(c,d){ if(!d||typeof d!=='object') return;
     const it=itemData(t), g=t.g||'misc'; removeToken(t.id); jetRefresh(); toast(`${c.name} prend : ${it.name}`); netTo(c.pid,{t:'given',g,item:it}); sync(); }
   else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
   else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
-    logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ);
+    CHR_NET=1; try{ logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ); }finally{ CHR_NET=0; }
     const R=Array.isArray(d.rolls)?d.rolls.slice(0,60).map(Number):[], n=R.length, rr=rollRes(R,+d.th||8); bubble(c.pid,rollHTML(0,rr.n,rr.e),'',c.name); send({t:'roll',who:c.name,label,succ,dn:n,e:rr.e,rn:rr.n,pid:c.pid}); }
   else if(d.t==='drop'&&c.pid&&+d.bastos>0){ const n=Math.min(1e9,Math.round(+d.bastos)), me=S.tokens.find(x=>x.owner===c.pid&&x.type==='player');
     const nm=`${n.toLocaleString('fr-FR')} ₿`, t=objItem({name:nm,bastos:n,weight:0,itemType:'misc'},'misc','player',c.name); delete t.src; delete t.who; t.note=''; if(me){ t.x=me.x+40; t.y=me.y; }
