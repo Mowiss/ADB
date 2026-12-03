@@ -3861,6 +3861,7 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .cpax.shl>div{display:flex;align-items:center;gap:6px}.cpax.shl>div.off .shn,.cpax.shl>div.off .shp{opacity:.4;text-decoration:line-through}.cpax.shl .shv{width:28px;height:28px;flex:0 0 auto}.cpax.shl>div.off .shv{color:var(--ink-soft)}
 .cpax.shl .shn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpax.shl .shp{color:#b8892a;font-weight:800;min-width:62px;text-align:right}
 .cpax.shl .shq{display:inline-flex;align-items:center;gap:2px}.cpax.shl .shq button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line,#ddd);background:#fff;font-weight:800;line-height:1;cursor:pointer;padding:0}.cpax.shl .shq b{min-width:20px;text-align:center}
+.bakd{margin:6px 0 10px}.bakd summary{cursor:pointer;font-weight:700;font-size:13px;padding:6px 0}.bakr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--rule)}.bakr b{display:block;font-size:13px}.bakr small{color:var(--ink-soft);font-size:12px}#bak-list{max-height:260px;overflow:auto}
 .hbtrash svg{width:24px;height:24px}.hbtrash.on{opacity:1;transform:none}.hbtrash.over{background:#d23b3b;border-color:#fff;transform:scale(1.12)}
 /* lumières des décors : halos, reflets d'objectif, néons, étoiles, lucioles */
 .hubt .hb-fade{position:absolute;left:-2px;right:-2px;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,7,0),rgba(5,5,7,.75) 55%,#050507 88%)}
@@ -11635,7 +11636,7 @@ function serialize(){ snapshot(); S.view={...V}; return JSON.stringify({format:'
 let lastBody='';
 function saveLocal(quiet,force){ if(isPlayer) return true; snapshot(); S.view={...V}; const body=JSON.stringify(S); if(!force&&body===lastBody) return true;
   const at=new Date().toISOString(), txt='{"format":"aldebaran-adb","kind":"mj","version":1,"savedAt":"'+at+'","table":'+body+'}'; lastBody=body;
-  const ok=ls.set(LS_TABLE,txt); if(!ok){ try{ localStorage.removeItem(LS_TABLE); }catch(e){} } kv.set('table',txt);
+  const ok=ls.set(LS_TABLE,txt); if(!ok){ try{ localStorage.removeItem(LS_TABLE); }catch(e){} } kv.set('table',txt); bakSnap(txt,at);
   if(!ok&&!quiet&&!saveLocal.warned){ saveLocal.warned=1; toast('Table volumineuse : sauvegardée dans la base du navigateur. Pensez aussi au fichier.'); } return true; }
 /* toute modification est rattrapée, même sans markDirty : on compare l'état toutes les 8 s */
 setInterval(()=>{ if(isPlayer||document.hidden) return; const b=lastBody; saveLocal(true); if(lastBody!==b&&b){ dirty=true; updateSaveState(); } },8000);
@@ -11645,6 +11646,15 @@ function fileBase(){ const sc=S.scenes[0]; return 'table_mj'+(sc&&sc.title?'_'+s
 function savePrefs(){ ls.set(LS_PREF,JSON.stringify(prefs)); }
 /* Dossier partagé avec les fiches Aventurier : la campagne (campagne.adb) va à côté des personnages */
 const CAMP='campagne.adb', LS_FILE='aldebaran.mj.fichier';
+/* historique horodaté : une copie de la table au plus toutes les 5 min (et à chaque ouverture), les 20 dernières, dans la base du navigateur */
+let BAK_T=0;
+async function bakSnap(txt,at,now){ if(isPlayer) return; const t=Date.now(); if(!now&&t-BAK_T<300000) return; BAK_T=t; try{ const idx=(await kv.get('bak-idx'))||[]; const id='bak:'+t, sc=(S.scenes[S.scene]||{}).title||'', n=S.tokens.length;
+    await kv.set(id,txt); idx.unshift({id,at:at||new Date().toISOString(),sc,n,kb:Math.round(txt.length/1024)}); const drop=idx.splice(20); for(const d of drop) await kv.op('readwrite',st=>st.delete(d.id)).catch(()=>{}); await kv.set('bak-idx',idx); }catch(e){} }
+async function bakList(){ const idx=(await kv.get('bak-idx'))||[], box=$('bak-list'); if(!box) return; const fm=a=>new Date(a).toLocaleString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  box.innerHTML=idx.length?idx.map(b=>`<div class="bakr"><span><b>${fm(b.at)}</b><small>${b.sc?esc(b.sc)+' · ':''}${b.n} éléments · ${b.kb} Ko</small></span><button class="mini" type="button" data-bak="${b.id}">Restaurer</button></div>`).join(''):'<p class="meta">Aucune copie pour l\'instant : la première sera faite dans quelques minutes.</p>';
+  box.querySelectorAll('[data-bak]').forEach(btn=>btn.onclick=async()=>{ const b=idx.find(x=>x.id===btn.dataset.bak); if(!b) return;
+    openDialog(`<h3>Restaurer cette sauvegarde ?</h3><p>La table reviendra à son état du <b>${fm(b.at)}</b>. Une copie de l'état actuel est faite avant, pour pouvoir revenir en arrière.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="bak-ok">Restaurer</button></div>`);
+    $('bak-ok').onclick=async()=>{ const txt=await kv.get(b.id); if(!txt){ toast('Copie introuvable',true); return; } dlg.close(); saveLocal(true,true); await bakSnap(serialize(),null,true); loadText(txt,null,null); toast('Sauvegarde restaurée'); }; }); }
 const kv={ op(mode,fn){ return new Promise((res,rej)=>{ let r; try{ r=indexedDB.open('aldebaran',1); }catch(e){ rej(e); return; }
     r.onupgradeneeded=()=>r.result.createObjectStore('kv');
     r.onsuccess=()=>{ try{ const tx=r.result.transaction('kv',mode), q=fn(tx.objectStore('kv')); tx.oncomplete=()=>res(q&&q.result); tx.onerror=()=>rej(tx.error); }catch(e){ rej(e); } };
@@ -11746,6 +11756,7 @@ function settings(){
     <div class="mstate" id="savestate"><i></i><span></span></div><div class="mstate" id="filestate" style="padding-left:14px"></div>
     <div class="kv"><label for="p-auto">Sauvegarde automatique</label><select class="line-in" id="p-auto">${[[0,'Désactivée'],[30,'Toutes les 30 s'],[60,'Toutes les minutes'],[120,'Toutes les 2 min'],[300,'Toutes les 5 min']].map(([v,l])=>`<option value="${v}" ${+prefs.autosave===v?'selected':''}>${l}</option>`).join('')}</select></div>
     <p class="meta" style="text-align:left">La campagne s'enregistre dans le même dossier que les fiches des aventuriers, sous le nom <b>campagne.adb</b> (modifiable). La sauvegarde automatique la garde dans ce navigateur et la réécrit dans le dossier.</p>
+    <details class="bakd"><summary>Historique des sauvegardes</summary><div id="bak-list"><p class="meta">Chargement…</p></div></details>
     <div class="subttl">Plateau</div>
     <label class="switch"><input type="checkbox" id="p-wake">Empêcher la mise en veille de l'écran</label>
     <div class="inst"><div><b>Partie locale</b><span id="loc-msg">${LOC_TXT}</span></div><button class="btn" type="button" id="p-srv" title="PC du MJ uniquement — Windows. Les joueurs n'installent rien." ${isWinPC()?'':'disabled'}>${IB('server')}Télécharger le serveur</button></div>
@@ -11754,7 +11765,7 @@ function settings(){
   $('p-open').onclick=()=>{ dlg.close(); openFile(); }; $('p-save').onclick=()=>{ dlg.close(); save(); }; $('p-saveas').onclick=()=>{ dlg.close(); saveAs(); };
   $('p-share').onclick=()=>{ dlg.close(); shareSave(serialize(),fileName||CAMP,()=>{ saveLocal(true); dirty=false; lastSaved=new Date(); updateSaveState(); }); };
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; savePrefs(); setupAutosave(); }; wakeBind();
-  $('p-srv').onclick=srvDownload; locMsg(); $('p-install').onclick=doInstall; $('p-guide').onclick=showGuide; if($('p-home')) $('p-home').onclick=()=>{ saveLocal(true); location.href=location.pathname; }; updateSaveState();
+  $('p-srv').onclick=srvDownload; locMsg(); { const d=document.querySelector('.bakd'); if(d) d.ontoggle=()=>{ if(d.open) bakList(); }; } $('p-install').onclick=doInstall; $('p-guide').onclick=showGuide; if($('p-home')) $('p-home').onclick=()=>{ saveLocal(true); location.href=location.pathname; }; updateSaveState();
 }
 function showGuide(){ const u=location.protocol.startsWith('http')?new URL('guide.html',location.href).href:'https://mowiss.github.io/ADB/guide.html';
   const w=window.open(u+'#mj','_blank'); if(w) w.opener=null; else location.href=u+'#mj'; }

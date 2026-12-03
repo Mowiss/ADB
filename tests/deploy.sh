@@ -5,7 +5,9 @@ MSG="$1"; [ -z "$MSG" ] && { echo "usage: tests/deploy.sh \"message\""; exit 1; 
 cd "$(dirname "$0")/.."
 ( cd ../mj && python3 build.py | tail -1 )
 cp ../mj/aldebaran.html index.html
-node tests/run.js | grep -E "✔|✘|test"
+node tests/run.js > /tmp/adb-tests.log 2>&1 && R=0 || R=$?
+grep -E "✔|✘|test" /tmp/adb-tests.log
+[ "$R" = 0 ] || { echo "Tests en échec : rien n'est mis en ligne."; exit 1; }
 V=$(grep -o "aldebaran-v[0-9]*" sw.js | grep -o "[0-9]*"); N=$((V+1)); sed -i "s/aldebaran-v$V/aldebaran-v$N/" sw.js
 git add -A && git commit -qm "$MSG
 
