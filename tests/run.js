@@ -36,8 +36,8 @@ test('MJ : contrôle des fiches (Bastos et objets hors MJ signalés)',async b=>{
     netTo('p5',{t:'bought',price:30,item:{name:'Bandage'}}); netIn(c,{t:'sheet',sheet:f(70,['Corde','Bandage'])});
     const clean=!(S.chrono||[]).some(e=>/⚠️/.test(e.text));
     netIn(c,{t:'sheet',sheet:f(5070,['Corde','Bandage','Laser divin'])});
-    const L=(S.chrono||[]).map(e=>e.text).join('|'); return {clean,b:/Bastos ajoutés par le joueur : \+5/.test(L),i:/ajoute lui-même Laser divin/.test(L)}; });
-  ok(r.clean,'achat légitime signalé à tort'); ok(r.b,'Bastos ajoutés non signalés'); ok(r.i,'objet ajouté non signalé'); noErr(p); });
+    const L=(S.chrono||[]).map(e=>e.text).join('|'); const sep=!chrList('chr').some(e=>/⚠️/.test(e.text))&&chrList('ctl').some(e=>/⚠️/.test(e.text)); chronoToggle(true); const badge=!document.getElementById('chr-ctln').hidden; return {sep,badge,clean,b:/Bastos ajoutés par le joueur : \+5/.test(L),i:/ajoute lui-même Laser divin/.test(L)}; });
+  ok(r.sep,'contrôle mélangé à la chronologie'); ok(r.badge,'pastille du contrôle absente'); ok(r.clean,'achat légitime signalé à tort'); ok(r.b,'Bastos ajoutés non signalés'); ok(r.i,'objet ajouté non signalé'); noErr(p); });
 test('MJ : fond importé stocké une seule fois, envoyé une fois au joueur',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(()=>{ const big='data:image/webp;base64,'+'A'.repeat(50000); S.decos=[{id:'zz',lbl:'X',deco:big,ar:2}]; S.dg=S.dg||hubDg(); S.dg.tbl={k:'p_zz',sol:'',ar:2}; hubRender(true);
     const shown=!!document.querySelector('.hubt .hb-deco.img'); const st=JSON.stringify(publicState()); const sent=[]; const c={open:true,pid:'q',send:m=>sent.push(m.t)}; netSendTo(c,publicState()); const n1=sent.length; netSendTo(c,publicState()); const n2=sent.length-n1;
