@@ -68,11 +68,19 @@ test('Accessibilité : animations réduites, contraste, légende, libellés',asy
 
 test('Paramètres en onglets (MJ)',async b=>{ const p=await page(b,'mj'); const n=await p.evaluate(()=>{ settings(); return document.querySelectorAll('#dlg-body .dtabs button').length; }); ok(n>=3,'onglets absents'); noErr(p); });
 
+test('Accueil : choix Aventurier puis chargement de la fiche',async b=>{ const ctx=await b.newContext({viewport:{width:1300,height:850},reducedMotion:'reduce'}); const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message));
+  await p.goto(`http://localhost:${PORT}/index.html`); await p.waitForSelector('.role[data-k="ply"]',{state:'visible',timeout:15000}); await p.click('.role[data-k="ply"]'); await p.waitForTimeout(3000);
+  ok(await p.evaluate(()=>typeof C==='object'&&!!C),'la fiche ne s\'ouvre pas depuis l\'accueil'); noErr(p); });
+test('Découpage : accueil léger, appli chargée à la demande, fiche vue par le MJ',async b=>{ const sz=fs.statSync(path.join(ROOT,'index.html')).size; ok(sz<400000,'accueil trop lourd : '+sz);
+  const p=await page(b,'mj'); const r=await p.evaluate(async()=>{ PL.set('p7',{pid:'p7',name:'Vue',online:true,sheet:{name:'Vue',full:{name:'Vue'}}}); toggleSheet('p7'); await new Promise(r=>setTimeout(r,2500)); return !!document.querySelector('#sp-body iframe'); });
+  ok(r,'fiche du joueur non chargée côté MJ'); noErr(p); });
+
 /* ---------- Joueur ---------- */
 test('Joueur : chargement sans erreur (PC et mobile)',async b=>{ for(const d of [null,'Pixel 7']){ const p=await page(b,'aventurier',d); ok(await p.evaluate(()=>typeof C==='object'&&!!C),'fiche absente'); noErr(p); } });
 test('Joueur : tous les livres se lisent',async b=>{ const p=await page(b,'aventurier','Pixel 7');
   const r=await p.evaluate(()=>BASE_CAT.filter(x=>x.g==='book').map(x=>{ bookRead({name:x.data.name,data:x.data}); const n=+document.querySelector('.bkn').textContent.split('/')[1]; document.querySelector('.bkov').remove(); return [x.data.name,n]; }));
   r.forEach(([n,k])=>ok(k>2,'livre vide : '+n)); noErr(p); });
+test('Joueur : le plateau (vue MJ) se charge',async b=>{ const p=await page(b,'aventurier'); const r=await p.evaluate(async()=>{ tbLive(); await new Promise(r=>setTimeout(r,3000)); return !!document.querySelector('.tb-frame'); }); ok(r,'plateau non chargé'); noErr(p); });
 test('Joueur : consommer un soin et jeter un objet (confirmation)',async b=>{ const p=await page(b,'aventurier');
   const r=await p.evaluate(()=>{ const g=n=>BASE_CAT.find(x=>x.data.name===n).data; C.inventory.unshift(Object.assign({id:901},g('Bandage'))); renderAll(); const it=C.inventory[0];
     consumeItem(it,C.inventory); const asked=!!document.getElementById('eat-ok'); document.getElementById('eat-ok').click(); return {asked,gone:!C.inventory.some(x=>x.id===901)}; });

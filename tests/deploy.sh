@@ -4,7 +4,7 @@ set -e
 MSG="$1"; [ -z "$MSG" ] && { echo "usage: tests/deploy.sh \"message\""; exit 1; }
 cd "$(dirname "$0")/.."
 ( cd ../mj && python3 build.py | tail -1 )
-cp ../mj/aldebaran.html index.html
+cp ../mj/aldebaran.html index.html; cp ../mj/app-ply.html ../mj/app-mj.html .
 node tests/run.js > /tmp/adb-tests.log 2>&1 && R=0 || R=$?
 grep -E "✔|✘|test" /tmp/adb-tests.log
 [ "$R" = 0 ] || { echo "Tests en échec : rien n'est mis en ligne."; exit 1; }
