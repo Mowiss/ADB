@@ -76,6 +76,9 @@ test('MJ : document sur la table, fin de partie, prologue',async b=>{ const p=aw
     PL.set('p9',{pid:'p9',name:'Kaëlle',online:true}); chronoAdd('Kaëlle','p9','💬 bonjour'); gameEnd(); document.getElementById('ge-ok').click(); const sm=mjNotes().find(x=>/Résumé/.test(x.title)); const end=S.chrono.some(e=>e.end);
     return [pro,el,txt,!document.getElementById('dcov'),!!sm&&/bonjour/.test(sm.content)&&!/🎲/.test(sm.content),end]; });
   ok(JSON.stringify(r)==='[true,true,true,true,true,true]','doc/fin : '+JSON.stringify(r)); noErr(p); });
+test('MJ : catalogue de PNJ (base + mes PNJ)',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(async()=>{ openLeft('lpnj'); const n=document.querySelectorAll('#lpnj .nprow').length; npcPlace(NPC_BASE[0][1][0]); const t=S.tokens.find(x=>x.type==='npc'&&/Berthe/.test(x.name)); npcSave(Object.assign({},t,{name:'Berthe bis'})); renderNpcPanel(); return [n>=20,!!t&&t.stats.FOR===5&&t.hpMax===9,npcMine().length===1,!!document.querySelector('#lpnj .bcat[data-g="npc:mine"]')]; });
+  ok(JSON.stringify(r)==='[true,true,true,true]','pnj : '+JSON.stringify(r)); noErr(p); });
 test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(1500);
   const f=p.frames().find(x=>x!==p.mainFrame()); ok(f,'cadre absent'); const k=await f.evaluate(()=>!!document.querySelector('.kbtab')); ok(k,'onglet clavier absent'); noErr(p); });
 test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>{ chronoAdd('MJ','','test'); chronoToggle(true); }); ok(await p.evaluate(()=>/test/.test(document.querySelector('#chrono').textContent)),'entrée non affichée');

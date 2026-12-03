@@ -321,7 +321,7 @@ input,textarea,select,[contenteditable],[contenteditable] *,.rg-txt,.rg-txt *,.n
 html:has(.drawer.open,dialog[open],#fpsprev.open,#card:not([hidden])) #covertip{display:none}
 @keyframes tipBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 html.noscene #b-scen{box-shadow:0 0 0 3px var(--c-per,#8e5bd6);border-radius:10px}
-html.noscene #rb-fond,html.noscene #rb-draw,html.noscene #rb-dgn,html.noscene #rb-jet,html.noscene #rb-item{opacity:.3;pointer-events:none}
+html.noscene #rb-fond,html.noscene #rb-draw,html.noscene #rb-dgn,html.noscene #rb-jet,html.noscene #rb-pnj,html.noscene #rb-item{opacity:.3;pointer-events:none}
 html.inhub #rb-fond{opacity:.3;pointer-events:none}
 #rb-table{display:none}html.inhub #rb-table{display:grid}html.inhub #rb-dgn{display:none}
 /* carte, 3D, exploration et DEX en veille */
@@ -1581,6 +1581,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
     <button class="rb" type="button" data-left="ltable" id="rb-table" title="Table de jeu" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="3.4" r="1.5"/><circle cx="12" cy="20.6" r="1.5"/><circle cx="3.4" cy="12" r="1.5"/><circle cx="20.6" cy="12" r="1.5"/></svg></button>
     <button class="rb" type="button" data-left="ldraw" id="rb-draw" title="Dessin (D)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="ljet" id="rb-jet" title="MOBs (J)" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="lpnj" id="rb-pnj" title="PNJ" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="litem" id="rb-item" title="Items (I)" aria-pressed="false"></button>
     <span class="hr"></span><span class="cap">Jeu</span>
     <button class="rb" type="button" data-left="notes" id="rb-notes" title="Notes du MJ" aria-pressed="false"></button>
@@ -1647,6 +1648,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 
 <aside class="drawer ldrawer" id="ljet" style="--tc:var(--danger)" aria-label="MOBs"><header><h3>MOBs</h3></header><div class="dscroll" id="ljet-body"></div></aside>
 <aside class="drawer ldrawer" id="ltable" style="--tc:var(--brown)" aria-label="Table de jeu"><header><h3>Table</h3></header><div class="dscroll" id="ltable-body"></div></aside>
+<aside class="drawer ldrawer" id="lpnj" style="--tc:var(--c-cha)" aria-label="PNJ"><header><h3>PNJ</h3></header><div class="dscroll" id="lpnj-body"></div></aside>
 <aside class="drawer ldrawer" id="litem" style="--tc:var(--brown)" aria-label="Items"><header><h3>Items</h3></header><div class="dscroll" id="litem-body"></div></aside>
 <aside class="drawer ldrawer" id="ldraw" style="--tc:var(--c-sav)" aria-label="Dessin"><header><h3>Dessin</h3></header><div class="dscroll" id="ldraw-body"></div></aside>
 <aside class="drawer ldrawer" id="lbest" style="--tc:var(--danger)" aria-label="Bestiaire"><header><h3>Bestiaire</h3></header><div class="dscroll" id="lbest-body"></div></aside>
@@ -4851,6 +4853,60 @@ function docFill(m){ const ov=document.getElementById('dcov'); if(!ov||ov.datase
 #dcov .dcpp h3{margin:0 0 14px;font:300 22px Bastos,'Josefin Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}#dcov .dcbody p{font:500 15px/1.6 Bastos,Quicksand,sans-serif;margin:0 0 12px}#dcov .dcbody img{display:block;max-width:100%;margin:6px auto 0;border-radius:3px}
 #dcov .dcwait{color:#8a8590}#dcov .dcf{display:inline-flex;align-items:center;gap:8px;font:700 14px Bastos,Quicksand,sans-serif;color:#2a2630}#dcov .dcf svg{width:18px;height:18px}
 #dcov .dctl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center}#dcov .dcb{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:rgba(20,17,24,.92);color:#f1ede4;font:700 14px Bastos,Quicksand,sans-serif;padding:10px 16px;cursor:pointer}#dcov .dcb svg{width:18px;height:18px}#dcov .dcb.x{padding:10px}`; document.head.appendChild(st); })();
+/* CATALOGUE DE PNJ (volet CRÉA) : des PNJ de base, codés en dur, + ceux que le MJ garde (S.npcs) */
+const NPC_BASE=[
+ ['Commerce & services',[
+  {name:'Grosse Berthe',role:'Barmaid troll',emo:'🍺',hp:9,st:[5,5,3,1,2,3],atk:[['Chope',0,1]],note:'Tient le comptoir à bout de bras. Sait qui doit de l\'argent à qui. Déteste les bagarres… qu\'elle n\'a pas commencées.'},
+  {name:'Ozzie Krank',role:'Marchand ambulant humain',emo:'🛒',hp:6,st:[2,2,5,3,2,4],atk:[],note:'Vend de tout, surtout ce qui est tombé d\'un camion. Toujours une « affaire du siècle » à proposer.'},
+  {name:'Mama Kretz',role:'Armurière troll (Mamytraillette)',emo:'🔫',hp:10,st:[5,4,2,3,3,4],atk:[['Fusil à pompe',5,2]],note:'Teste chaque arme qu\'elle vend, souvent à l\'intérieur. Fait crédit aux clients qu\'elle aime bien.'},
+  {name:'Docteure Ilyanë',role:'Cyber-chirurgienne elfe',emo:'🩺',hp:7,st:[2,3,3,5,4,3],atk:[['Scalpel laser',4,1]],note:'Clinique de rue, pas de questions. Pose des implants Cirius d\'occasion. Se fait payer d\'avance.'},
+  {name:'B0-LT',role:'Mécano droïde',emo:'🔧',hp:9,st:[4,5,2,3,3,2],atk:[['Clé à molette',0,1]],note:'Répare tout ce qui roule, vole ou flotte. Parle aux moteurs plus qu\'aux gens.'},
+  {name:'Sylve Pagemoussue',role:'Libraire trifide (Petite Ourse)',emo:'📚',hp:6,st:[1,2,4,5,2,5],atk:[],note:'Connaît chaque livre de la boutique par cœur, et les secrets de la moitié de ses clients.'},
+  {name:'Guichetier 7',role:'Employé droïde de la Quantum Bank',emo:'🏦',hp:8,st:[2,5,2,4,2,4],atk:[],note:'Poli, lent, incorruptible. Enfin, presque : il adore les compliments sur sa carrosserie.'}]],
+ ['Ordre & autorité',[
+  {name:'Agent Vasquez',role:'Milicienne humaine',emo:'👮',hp:8,st:[3,4,3,2,3,4],atk:[['Matraque',0,1],['Pistolet',5,1]],note:'Fait sa ronde, ferme les yeux contre un café… ou deux cents Bastos.'},
+  {name:'Capitaine Dorn',role:'Chef de milice humain',emo:'🎖️',hp:10,st:[4,5,3,4,3,4],atk:[['Revolver',5,2]],note:'Vétéran fatigué. Veut de l\'ordre dans son quartier, quel qu\'en soit le prix.'},
+  {name:'Zekhar',role:'Douanier démon',emo:'🛂',hp:8,st:[3,4,3,4,2,5],atk:[['Bâton électrique',0,1]],note:'Fouille tout, ne trouve que ce qu\'il veut trouver. Râle en narakéen quand on le presse.'},
+  {name:'Garde du corps',role:'Gorille troll',emo:'🛡️',hp:12,st:[6,6,2,1,2,3],atk:[['Poings',0,2]],note:'Ne parle pas. N\'en a pas besoin.'}]],
+ ['Rue & pègre',[
+  {name:'Nyx',role:'Informatrice elfe',emo:'🕵️',hp:6,st:[2,2,4,4,5,5],atk:[['Dague',4,1]],note:'Vend des rumeurs au poids. Toujours deux sorties dans chaque pièce.'},
+  {name:'Rico « Deux-Doigts »',role:'Contrebandier humain',emo:'📦',hp:7,st:[3,3,5,3,4,3],atk:[['Pistolet',5,1]],note:'Fait passer n\'importe quoi, n\'importe où. Ne pose jamais de questions sur le contenu.'},
+  {name:'Pépin',role:'Gamin des rues humain',emo:'🧒',hp:4,st:[1,2,3,2,5,4],atk:[],note:'Connaît toutes les ruelles. Un repas chaud suffit à acheter sa loyauté… pour la journée.'},
+  {name:'Grünt',role:'Racketteur troll',emo:'💪',hp:10,st:[6,5,1,1,2,2],atk:[['Batte',0,2]],note:'Collecte « la protection » pour un patron qu\'il n\'a jamais vu.'},
+  {name:'Madame Ashka',role:'Receleuse démone',emo:'💎',hp:7,st:[2,3,5,4,3,4],atk:[['Pistolet de poche',5,0]],note:'Achète tout à moitié prix, revend au double. Tient ses comptes en narakéen.'},
+  {name:'Glitch',role:'Pirate informatique droïde',emo:'💻',hp:6,st:[1,3,4,5,4,3],atk:[],note:'Ouvre n\'importe quelle porte électronique. Paie en données, accepte les Bastos.'}]],
+ ['Voyageurs & marges',[
+  {name:'Vieux Mahrrok',role:'Vieux démon conteur',emo:'👹',hp:7,st:[2,4,3,5,2,4],atk:[],note:'Parle encore le narakéen en patois. Raconte les légendes d\'avant… contre un verre.'},
+  {name:'Ermite Ronce',role:'Ermite trifide',emo:'🌿',hp:8,st:[2,4,2,6,2,5],atk:[['Bâton',0,1]],note:'Vit à l\'écart. Connaît les plantes qui soignent et celles qui tuent.'},
+  {name:'Cap\'taine Sola',role:'Pilote de navette humaine',emo:'🚀',hp:7,st:[2,3,4,3,5,4],atk:[['Blaster',5,1]],note:'Emmène n\'importe qui n\'importe où, tant que le réservoir est plein.'},
+  {name:'Kael Voss',role:'Chasseur de primes elfe',emo:'🎯',hp:9,st:[3,4,2,3,5,5],atk:[['Fusil',5,2],['Couteau',4,1]],note:'Toujours sur une piste. Peut-être la vôtre.'},
+  {name:'Frère Okun',role:'Prêtre itinérant humain',emo:'🕯️',hp:7,st:[2,3,5,4,2,4],atk:[],note:'Prêche sur les places, soigne gratuitement, écoute les confessions… et s\'en souvient.'},
+  {name:'Mercenaire',role:'Lame à louer',emo:'⚔️',hp:9,st:[4,4,2,2,4,3],atk:[['Épée',0,2],['Pistolet',5,1]],note:'Se bat pour le plus offrant. Ne trahit jamais pendant un contrat.'}]]];
+const NPC_STK=['FOR','RES','CHA','SAV','DEX','PER'];
+const npcTok=p=>({type:'npc',name:p.name,ico:'emoji',emo:p.emo||'🙂',img:p.img||null,hp:p.hp,hpMax:p.hp,pp:0,pa:1,pt:0,stats:Object.fromEntries(NPC_STK.map((k,i)=>[k,p.st[i]||0])),attacks:(p.atk||[]).map(a=>({name:a[0],stat:NPC_STK[a[1]],bonus:a[2]})),note:(p.role?p.role+'\n':'')+(p.note||'')});
+const npcMine=()=>Array.isArray(S.npcs)?S.npcs:(S.npcs=[]);
+const NPC_OPEN=new Set();
+function npcPlace(p,x,y){ const t=npcTok(p); if(x!=null){ t.x=Math.round(x); t.y=Math.round(y); } else { t.x=0; t.y=0; } const same=S.tokens.filter(z=>z.name===t.name||(z.name||'').startsWith(t.name+' ')).length; if(same) t.name+=' '+(same+1);
+  addToken(t); if(typeof chronoAdd==='function') chronoAdd('MJ','',`🙂 ${t.name} rejoint la table`); toast(`${t.name} rejoint la table`); }
+function renderNpcPanel(){ const box=$('lpnj-body'); if(!box) return; const q=normTxt(box.querySelector('#np-q')?box.querySelector('#np-q').value:'');
+  if(!box.querySelector('#np-q')) box.innerHTML='<div class="bsearch"><input class="line-in" id="np-q" placeholder="Rechercher un PNJ…" autocomplete="off"></div><div class="blist" id="np-list"></div>';
+  const fit=p=>!q||normTxt(p.name+' '+(p.role||'')).includes(q);
+  const row=(p,k)=>{ const op=NPC_OPEN.has(k); return `<div class="nprow${op?' op':''}" data-k="${esc(k)}"><div class="brow"><span class="bface">${faceHTML({type:'npc',ico:'emoji',emo:p.emo,img:p.img},'sm')}</span><b>${esc(p.name)}<small>${esc(p.role||'')}</small></b><span class="bv">${p.hp}</span><span class="bss">${NPC_STK.map((s,i)=>`<i style="--sc:${STAT_INFO[s].col}">${p.st[i]||0}</i>`).join('')}</span></div>${op?`<div class="npv">${p.note?`<p>${esc(p.note)}</p>`:''}${(p.atk||[]).length?`<p class="npa">${p.atk.map(a=>`${esc(a[0])} · ${NPC_STK[a[1]]}${a[2]?' +'+a[2]:''}`).join(' — ')}</p>`:''}<div class="npb"><button class="btn" type="button" data-np="put">${IB('plus',1.8)}Poser à la table</button>${k.startsWith('m:')?`<button class="btn ghost" type="button" data-np="del">${IB('bin',1.8)}Retirer du catalogue</button>`:''}</div></div>`:''}</div>`; };
+  const M=npcMine().map((p,i)=>[p,'m:'+i]).filter(([p])=>fit(p));
+  let h=M.length?bgrp('npc','mine','Mes PNJ',M.length,M.map(([p,k])=>row(p,k)).join(''),q):'';
+  NPC_BASE.forEach(([g,L],gi)=>{ const R=L.map((p,i)=>[p,'b:'+gi+':'+i]).filter(([p])=>fit(p)); if(R.length) h+=bgrp('npc',g,g,R.length,R.map(([p,k])=>row(p,k)).join(''),q); });
+  if(h) h=`<div class="bhead"><span></span><span></span><span class="bv">❤️</span><span class="bss">${NPC_STK.map(k=>`<i style="--sc:${STAT_INFO[k].col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${STAT_INFO[k].ico}</svg></i>`).join('')}</span></div>`+h;
+  $('np-list').innerHTML=h||'<p class="meta" style="text-align:left;padding:8px 4px">Aucun PNJ ne correspond.</p>';
+  $('np-q').oninput=renderNpcPanel;
+  const get=k=>{ const a=k.split(':'); return a[0]==='m'?npcMine()[+a[1]]:NPC_BASE[+a[1]][1][+a[2]]; };
+  $('np-list').querySelectorAll('.nprow').forEach(r=>{ const k=r.dataset.k, p=get(k); if(!p) return; const br=r.querySelector('.brow');
+    dragOut(br,()=>faceHTML({type:'npc',ico:'emoji',emo:p.emo,img:p.img}),(wx,wy)=>npcPlace(p,wx,wy),()=>{ NPC_OPEN.has(k)?NPC_OPEN.delete(k):NPC_OPEN.add(k); renderNpcPanel(); });
+    r.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>{ if(b.dataset.np==='put') npcPlace(p); else { npcMine().splice(+k.split(':')[1],1); NPC_OPEN.clear(); markDirty(); renderNpcPanel(); toast(`« ${p.name} » retiré du catalogue`); } }); }); }
+/* garder un PNJ posé (et retouché) dans « Mes PNJ » */
+function npcSave(t){ const p={name:String(t.name||'PNJ').replace(/\s+\d+$/,''),role:'',emo:t.emo||'🙂',img:t.img||null,hp:+t.hpMax||8,st:NPC_STK.map(k=>+(t.stats||{})[k]||0),atk:(t.attacks||[]).map(a=>[a.name,Math.max(0,NPC_STK.indexOf(a.stat)),+a.bonus||0]),note:t.note||''};
+  const L=npcMine(), i=L.findIndex(x=>x.name===p.name); if(i>=0) L[i]=p; else L.push(p); markDirty(); toast(`« ${p.name} » gardé dans Mes PNJ`); if($('lpnj')&&$('lpnj').classList.contains('open')) renderNpcPanel(); }
+(()=>{ const st=document.createElement('style'); st.textContent=`#np-list{--bh:30px}#lpnj .bhead{grid-template-columns:30px minmax(0,1fr) 22px auto;gap:6px;position:sticky;top:0;background:var(--paper);z-index:2}#lpnj .bhead .bss svg{width:13px;height:13px}#lpnj .bhead .bss i{width:16px}#lpnj .bface{width:30px;height:30px;--c:var(--c-cha);border-color:var(--c-cha)}#lpnj .brow{grid-template-columns:30px minmax(0,1fr) 22px auto;gap:6px;cursor:grab;touch-action:pan-y;user-select:none}#lpnj .brow b{display:flex;flex-direction:column;min-width:0}#lpnj .brow b small{font-weight:500;color:var(--ink-soft);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lpnj .bss i{width:16px;font-size:11.5px}
+#lpnj .nprow.op>.brow{background:var(--wash)}#lpnj .npv{padding:6px 8px 12px 42px;font:500 13px/1.45 var(--f-body)}#lpnj .npv p{margin:0 0 6px;white-space:pre-line}#lpnj .npa{color:var(--ink-soft);font-weight:700}#lpnj .npb{display:flex;gap:8px;flex-wrap:wrap}#lpnj .npb .btn{display:inline-flex;align-items:center;gap:6px}#lpnj .npb svg{width:16px;height:16px}`; document.head.appendChild(st); })();
 
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
@@ -5897,7 +5953,7 @@ function renderCard(){
       $('c-lr').oninput=e=>{ t.lr=+e.target.value; $('c-lrv').textContent=fmtMm(t.lr/PX_M); up(); }; $('c-lr').onchange=done; }
     const cs=$('c-s'); if(cs) cs.oninput=()=>{ t.s=+cs.value; $('c-sv').textContent=fmtMm(t.s); moveTokenEl(t); markDirty(); sendLater({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); }; cs.onchange=()=>placeCard(); return; }
   const head=`<div class="ch"><div class="av">${faceHTML(t,'sm')}</div><div class="t"><b>${esc(t.name||T.label)}</b><span>${t.kind==='vehicle'?'Véhicule':T.label}${t.scene?' · scène':''}</span></div>
-    ${t.kind==='shop'?'':`<button class="ib ${t.hidden?'on':''}" type="button" data-a="hide" title="${t.hidden?'Caché aux joueurs — cliquer pour montrer':'Visible des joueurs — cliquer pour cacher'}">${IB(t.hidden?'eyeoff':'eye')}</button>`}
+    ${t.type==='npc'?`<button class="ib" type="button" data-a="npcsave" title="Garder dans le catalogue des PNJ">${IB('book')}</button>`:''}${t.kind==='shop'?'':`<button class="ib ${t.hidden?'on':''}" type="button" data-a="hide" title="${t.hidden?'Caché aux joueurs — cliquer pour montrer':'Visible des joueurs — cliquer pour cacher'}">${IB(t.hidden?'eyeoff':'eye')}</button>`}
     ${t.type!=='light'?`<button class="ib" type="button" data-a="edit" title="Modifier">${IB('edit')}</button>`:''}
     <button class="ib" type="button" data-a="close" title="Fermer">${IB('x')}</button></div>`;
   let body='';
@@ -5947,6 +6003,7 @@ function renderCard(){
     if(b.dataset.eject){ const p=tok(b.dataset.eject); if(p){ ejectVeh(p,t,paxOf(t).length); renderCard(); markDirty(); sync(); } return; }
     if(b.dataset.vi){ const V=t.veh; V.integ=clamp(V.integ+(+b.dataset.vi),0,V.integMax); if(V.integ<=0){ vehBoom(t); return; } tokenEl(t); renderCard(); markDirty(); sync(); if(t.owner) netTo(t.owner,{t:'vinteg',v:V.integ}); return; }
     if(b.dataset.a==='close') closeCard();
+    else if(b.dataset.a==='npcsave'){ npcSave(t); }
     else if(b.dataset.a==='hide'){ t.hidden=!t.hidden; tokenEl(t); renderCard(); renderTracker(); renderFoW(); markDirty(); sync(); toast(t.hidden?'Caché aux joueurs':'Visible des joueurs'); }
     else if(b.dataset.a==='edit'){ entityDialog(t.type,t); }
     else if(b.dataset.a==='del') removeToken(t.id);
@@ -7872,7 +7929,7 @@ function renderDrawPanel(){ const box=$('ldraw-body'); if(!box) return; const on
 function closeLeft(){ if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); if(d.id==='ldraw'&&(tool==='map'||tool==='measure')) setTool(tool); if(d.id==='dgdrw'&&tool==='dgn') setTool('dgn'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
 function openLeft(id,force){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&['fond','ldraw','dgdrw'].includes(id)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft(); if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(was) return;
   $(id).classList.add('open'); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed','true')); drawerOpened(id);
-  if(id==='ldraw'){ if(tool!=='map') setTool('map'); renderDrawPanel(); } else if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='fond') renderFond(); else if(id==='taro') renderTaro(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); else if(id==='dgdrw'){ if(tool!=='dgn'&&!(S.dg&&S.dg.hub)) setTool('dgn'); renderDgPanel(); } }
+  if(id==='ldraw'){ if(tool!=='map') setTool('map'); renderDrawPanel(); } else if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='lpnj'){ renderNpcPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='fond') renderFond(); else if(id==='taro') renderTaro(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); else if(id==='dgdrw'){ if(tool!=='dgn'&&!(S.dg&&S.dg.hub)) setTool('dgn'); renderDgPanel(); } }
 function bestRows(q){ q=normTxt(q); const L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
   const row=x=>{ const m=x.m; return `<div class="brow" data-i="${x.i}" title="Glisser sur le plateau · cliquer pour ouvrir"><span class="bface">${faceHTML({...m,type:'mob'},'sm')}</span><b>${esc(m.name)}</b><span class="bv">${m.hpMax}</span><span class="bv">${m.pp||0}</span><span class="bss">${STATS.map(s=>`<i style="--sc:${STAT_INFO[s].col}" title="${s}">${m.stats&&m.stats[s]!=null?m.stats[s]:0}</i>`).join('')}</span>${m.cat?'<span class="nodel"></span>':`<button class="ib del" type="button" data-del="${x.i}" title="Retirer du bestiaire">${IB('bin')}</button>`}</div>`; };
   const cats=[...BEST_CATS,...new Set(L.map(x=>x.m.cat).filter(c=>c&&!BEST_CATS.includes(c)))], mine=L.filter(x=>!x.m.cat);
@@ -9033,7 +9090,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   // icônes de l'interface
   $('sc-ico').innerHTML=IB('film'); $('sc-prev').innerHTML=IB('left',2); $('sc-next').innerHTML=IB('right',2); $('sc-up').innerHTML=IB('up',2); $('sc-down').innerHTML=IB('down',2);
   $('b-player').innerHTML=IB('screen'); $('b-player').classList.add('icon'); $('b-net').insertAdjacentHTML('afterbegin',IB('table')); $('b-full').innerHTML=IB('full'); $('b-settings').insertAdjacentHTML('afterbegin',IB('gear'));
-  $('rb-draw').innerHTML=IB('pen'); $('rb-jet').innerHTML=IB('skull'); $('rb-item').innerHTML=IB('box'); $('rb-fond').innerHTML=IB('envir'); $('rb-dgn').innerHTML=dgI('dgn',1.7);
+  $('rb-draw').innerHTML=IB('pen'); $('rb-jet').innerHTML=IB('skull'); $('rb-pnj').innerHTML=IB('hood'); $('rb-item').innerHTML=IB('box'); $('rb-fond').innerHTML=IB('envir'); $('rb-dgn').innerHTML=dgI('dgn',1.7);
   $('rb-notes').innerHTML=IB('note'); $('rb-roll').innerHTML=D10ICO; $('rb-loot').innerHTML=IB('coins'); $('rb-taro').innerHTML=TARO_ICO; $('rb-nara').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14l3-7 3 7 2.3-4.6q2.2-4.4 4.5 0l1.5 4.6 3-8.4"/><circle cx="19.6" cy="18.6" r="1.7" fill="#e3262b" stroke="none"/></svg>'; $('rb-map').innerHTML=IB('map'); $('rb-regles').innerHTML=IB('book'); $('scn-ico').innerHTML=IB('scroll',1.5);
   document.querySelectorAll('[data-left]').forEach(b=>b.onclick=()=>openLeft(b.dataset.left));
   $('b-shuffle').innerHTML=IB('shuffle'); $('b-next').innerHTML=IB('next'); $('b-timer').innerHTML=IB('hourglass');
