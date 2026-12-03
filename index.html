@@ -11381,13 +11381,25 @@ function chronoNet(c,d){ const P=PL.get(c.pid), nm=(P&&P.name)||'Joueur', it=id=
   const T={roll:()=>chrDice(d.label||'Jet',d.rolls,d.th,d.succ), say:()=>`💬 ${String(d.text||'').slice(0,140)}`, use:()=>`💊 consomme ${d.name||'un objet'}`, buy:()=>{ const sh=tok(String(d.sid)); return `🛒 achète ${d.name||'un article'}${sh?` chez ${sh.name}`:''} (${(+d.price||0).toLocaleString('fr-FR')} ₿)`; },
     take:()=>`✋ prend ${it(d.id)}`, tgive:()=>{ const to=tok(String(d.to)); return `🤝 donne ${it(d.id)}${to?` à ${to.name}`:''}`; }, drop:()=>+d.bastos>0?`₿ lâche ${(+d.bastos).toLocaleString('fr-FR')} ₿ sur la table`:`📦 pose ${(d.item&&d.item.name)||'un objet'} sur la table`, shot:()=>`🔫 tire (${+d.n||1} bastos)`, tburn:()=>`🔥 ${it(d.id)} s'embrase` };
   if(T[d.t]&&c.pid) try{ chronoAdd(nm,c.pid,T[d.t]()); }catch(e){} }
+/* boîte noire : toutes les 1 s, on compare l'état des personnages (PV, états, mort, combat, tour) et on note ce qui a changé, quelle qu'en soit la source */
+const chrCol=pid=>!pid?'#e0b545':/^mob:/.test(pid)?'#d0675b':pcol(pid);
+const CHR_W={m:null,fight:null,turn:null};
+setInterval(()=>{ if(isPlayer||!S||!S.tokens) return; const M=new Map(), STL=Object.fromEntries((typeof STATUS!=='undefined'?STATUS:[]).map(x=>[x[0],x[1]]));
+  S.tokens.forEach(t=>{ if(t.hp==null||t.kind==='item'||t.kind==='shop') return; M.set(t.id,{hp:+t.hp,max:+t.hpMax,st:(typeof effSt==='function'?effSt(t):(t.st||[])).slice().sort(),name:t.name||'?',pid:t.owner||'',pl:t.type==='player'}); });
+  const P=CHR_W.m; CHR_W.m=M; if(!P) { CHR_W.fight=!!S.fight; CHR_W.turn=S.turn; return; }
+  M.forEach((n,id)=>{ const o=P.get(id); if(!o) return; const who=n.name, pid=n.pid||('mob:'+n.name);
+    if(n.hp!==o.hp){ const d=n.hp-o.hp; chronoAdd(who,pid,`${d<0?'💔':'💚'} ${d>0?'+':''}${d} PV (${n.hp}/${n.max})`);
+      const dead=x=>n.pl?x<0:x<=0; if(dead(n.hp)&&!dead(o.hp)) chronoAdd(who,pid,'💀 meurt'); else if(!dead(n.hp)&&dead(o.hp)) chronoAdd(who,pid,'✨ revient à la vie'); else if(n.pl&&n.hp===0&&o.hp>0) chronoAdd(who,pid,'😵 est sonné (0 PV)'); }
+    n.st.filter(k=>!o.st.includes(k)).forEach(k=>chronoAdd(who,pid,`➕ état : ${STL[k]||k}`)); o.st.filter(k=>!n.st.includes(k)).forEach(k=>chronoAdd(who,pid,`➖ fin d'état : ${STL[k]||k}`)); });
+  const f=!!S.fight; if(f!==CHR_W.fight){ CHR_W.fight=f; chronoAdd('MJ','',f?'⚔️ FIGHT ! Le combat commence':'🕊️ Fin du combat'); }
+  if(S.turn!==CHR_W.turn){ CHR_W.turn=S.turn; const c=S.turn>=0&&typeof orderToks==='function'?orderToks()[S.turn]:null; if(c&&f) chronoAdd(c.name||'?',c.owner||('mob:'+(c.name||'')),'👉 à son tour'); } },1000);
 function chronoPaint(){ const box=$('chrono'); if(!box||box.hidden) return; const L=S.chrono||[], hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  box.querySelector('.chl').innerHTML=L.length?L.slice().reverse().map(e=>e.sep?`<div class="chsep">/// ${esc(e.text)} ///</div>`:`<div class="che" style="--pc:${e.pid?pcol(e.pid):'#e0b545'}"><b>@${esc(e.who)}</b> <i>[${hm(e.t)}]</i> – ${esc(e.text)}</div>`).join(''):'<div class="che vide">Rien pour l\'instant.</div>'; }
+  box.querySelector('.chl').innerHTML=L.length?L.slice().reverse().map(e=>e.sep?`<div class="chsep">/// ${esc(e.text)} ///</div>`:`<div class="che" style="--pc:${chrCol(e.pid)}"><b>@${esc(e.who)}</b> <i>[${hm(e.t)}]</i> – ${esc(e.text)}</div>`).join(''):'<div class="che vide">Rien pour l\'instant.</div>'; }
 function chronoPdf(){ const L=S.chrono||[]; if(!L.length){ toast('La chronologie est vide'); return; } const hm=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Chronologie — ALDEBARAN</title><style>@page{size:A4;margin:14mm}body{font:10.5pt/1.5 Bastos,Quicksand,Arial,sans-serif;color:#222;margin:0}h1{font:300 22pt Bastos,'Josefin Sans',Arial,sans-serif;letter-spacing:.3em;margin:0 0 4px}.sub{color:#888;font-size:9pt;margin-bottom:14px}
   .e{margin:0 0 4px;break-inside:avoid}.e b{color:var(--pc)}.e i{font-style:normal;color:#888}.sep{margin:14px 0 6px;font-weight:800;letter-spacing:.14em;color:#a07a12;border-bottom:1px solid #e3d6a8;padding-bottom:2px;break-after:avoid}</style></head><body>
   <h1>CHRONOLOGIE</h1><div class="sub">ALDEBARAN · ${L.length} entrées · du ${hm(L[0].t)} au ${hm(L[L.length-1].t)}</div>
-  ${L.map(e=>e.sep?`<div class="sep">/// ${esc(e.text)} ///</div>`:`<div class="e" style="--pc:${e.pid?pcol(e.pid):'#a07a12'}"><b>@${esc(e.who)}</b> <i>[${hm(e.t)}]</i> – ${esc(e.text)}</div>`).join('')}</body></html>`;
+  ${L.map(e=>e.sep?`<div class="sep">/// ${esc(e.text)} ///</div>`:`<div class="e" style="--pc:${e.pid?chrCol(e.pid):'#a07a12'}"><b>@${esc(e.who)}</b> <i>[${hm(e.t)}]</i> – ${esc(e.text)}</div>`).join('')}</body></html>`;
   const w=window.open('','_blank'); if(!w){ toast('Fenêtre bloquée par le navigateur',true); return; } w.document.open(); w.document.write(html); w.document.close(); setTimeout(()=>w.print(),500); }
 function chronoToggle(on){ const box=$('chrono'), tb=$('chr-tab'); if(!box) return; on=on==null?box.hidden:on; box.hidden=!on; tb.classList.toggle('on',on); tb.setAttribute('aria-expanded',on); if(on){ box.querySelector('.chl').scrollTop=0; chronoPaint(); } }
 function sysMsg(text,priv){ const box=$('sysbox'); if(!box) return; const el=document.createElement('div'); el.className='sysm';
