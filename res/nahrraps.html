@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narakéen — Aldebaran</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='white'/%3E%3Cpath d='M4 19l4-9 4 9 3-6q3-6 6 0l2 6 4-11' fill='none' stroke='%232f3340' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='25' r='2.4' fill='%23e3262b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --ink:#4b505e; --ink-strong:#2f3340; --ink-soft:#8d92a2; --rule:#d3d6de; --faint:#eceef2;
+  --b-yel:#f6d65a; --b-blu:#8ec3ec; --b-gre:#9fd59a; --b-red:#f49a92; --b-pin:#f3a2cf; --b-vio:#b5a1e1;
+  --c-for:#c79600; --c-res:#2b79bd; --c-cha:#33964d; --c-sav:#d24c45; --c-dex:#c74990; --c-per:#7556c2;
+  --danger:#e3262b; --gold:#d19c00; --ok:#2f9a55;
+  --f-title:"Josefin Sans","Century Gothic","Avenir Next",sans-serif;
+  --f-body:"Quicksand","Nunito","Segoe UI",system-ui,sans-serif;
+  --script:#2f3340; --sheet:#ffffff; --acc:var(--c-per); --warn:var(--c-for);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
+a,a:hover{text-decoration:none}
+html,body{height:100%;background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--c-res);outline-offset:2px}
+.bands{display:flex;flex-direction:column;gap:2px;flex:none}
+.bands i{height:2px;opacity:.6}
+header{display:flex;align-items:center;gap:2px;padding:0 16px;height:56px;background:var(--paper);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:14px;font-family:var(--f-title);letter-spacing:.32em;font-size:17px;color:var(--ink-strong);white-space:nowrap}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block}
+.brand small{font-family:var(--f-body);letter-spacing:.08em;font-size:11px;color:var(--ink-soft);font-weight:600;text-transform:uppercase}
+.ib{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.ib:hover{border-color:var(--rule);background:var(--paper);color:var(--ink-strong)}
+.ib.on{border-color:var(--rule);background:var(--faint);color:var(--c-per)}
+.ib:disabled{opacity:.4;cursor:default}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sep{width:1px;height:22px;background:var(--rule);margin:0 4px}
+.grow{flex:1}
+#status{color:var(--ink-soft);font-size:12px;margin-right:6px;display:flex;align-items:center;gap:6px}
+#status i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+#status.dirty i{background:var(--gold)}
+main{flex:1;display:flex;min-height:0;border-top:1px solid var(--rule)}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0}
+.pane+.pane{border-left:1px solid var(--rule)}
+.ph{display:flex;align-items:center;gap:8px;padding:0 16px;height:40px;color:var(--ink-soft);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.ph b{font-family:var(--f-title);font-weight:400;font-size:14px;letter-spacing:.3em;color:var(--ink-strong)}
+.ph .ib{padding:3px 6px}
+textarea#fr{flex:1;resize:none;background:var(--paper);color:var(--ink-strong);border:0;padding:12px 22px 22px;font:500 17px/1.75 var(--f-body);outline:none}
+#stWrap{flex:1;overflow:auto;background:var(--sheet)}
+#st{display:block;color:var(--script)}
+
+.pr-rr{font-size:11px;color:var(--ink-soft);padding:0 16px 4px;letter-spacing:.02em}
+#pron{border-top:1px solid var(--rule);max-height:38%;display:flex;flex-direction:column;min-height:0}
+#pronL{overflow:auto;padding:4px 14px 12px}
+.pr-l{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.pr-l:last-child{border-bottom:0}
+.pr-l div{flex:1;min-width:0}
+.pr-l b{display:block;font-size:15px;color:var(--script);letter-spacing:.02em}
+.pr-ipa{display:block;font-style:normal;font-family:'Charis SIL','Doulos SIL','Gentium Plus','Noto Serif','Times New Roman',serif;font-size:14px;color:var(--ink-soft)}
+.pr-l small{display:block;font-size:12px;color:var(--ink-soft)}
+.pr-l .ib{flex:none}
+#st .w{cursor:pointer}
+#st .w:hover,#st .w.cur{color:var(--c-per)}
+.thumb,#compSvg,.key .gl{color:var(--script)}
+#kb{background:var(--paper);display:none;flex-direction:column;border-top:1px solid var(--rule)}
+#kb.open{display:flex}
+#comp{display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--rule);min-height:78px}
+#compSvg{min-width:96px;height:62px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:8px;padding:4px 10px}
+#compSvg svg{max-height:56px}
+#compCodes{font:600 12px/1.2 var(--f-body);letter-spacing:.2em;color:var(--ink-soft);min-width:110px}
+#cands{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.cand{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:5px 11px;font:600 15px var(--f-body);color:var(--ink-strong)}
+.cand:hover{border-color:var(--c-per)}
+.cand.sel{border-color:var(--c-per);color:var(--c-per);box-shadow:inset 3px 0 0 var(--c-per)}
+.cand.pre{color:var(--ink-soft)}
+.cand.fb{color:var(--c-for);font-style:italic}
+#keys{display:flex;flex-wrap:wrap;gap:12px 16px;padding:10px 16px 12px;max-height:46vh;overflow:auto}
+.kg{display:flex;flex-direction:column;gap:6px;--tc:var(--ink)}
+.kg>span{font-family:var(--f-title);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--tc)}
+.kg>div{display:grid;grid-template-columns:repeat(3,54px);gap:5px}
+.kg.v>div{grid-template-columns:repeat(4,54px)}
+.kg.act>div{grid-template-columns:repeat(4,64px)}
+.key{height:58px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px 3px;position:relative}
+.key:hover{border-color:var(--tc);box-shadow:inset 0 -3px 0 var(--tc)}
+.key .gl{flex:1;display:flex;align-items:center;justify-content:center}
+.key .gl svg{max-width:46px;max-height:32px}
+.key .lb{font-size:11px;font-weight:700;color:var(--tc)}
+.key .sc{position:absolute;top:2px;right:5px;font-size:10px;font-weight:600;color:var(--ink-soft)}
+.key.wide{flex-direction:row;justify-content:center;gap:6px;font-size:12px;font-weight:600}
+.key:active{background:var(--faint)}
+.ov{position:fixed;inset:0;background:rgba(47,51,64,.28);display:none;align-items:center;justify-content:center;z-index:20}
+.ov.open{display:flex}
+.md{background:var(--paper);border:1px solid var(--rule);border-radius:10px;width:min(900px,94vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;align-items:center;padding:12px 16px;gap:10px;font-family:var(--f-title);letter-spacing:.3em;text-transform:uppercase;font-size:15px;color:var(--ink-strong)}
+.mb{padding:14px 16px;overflow:auto}
+.tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--rule)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--ink-soft);padding:8px 10px;font-weight:600}
+.tab:hover{color:var(--ink-strong)}
+.tab.on{color:var(--tc);border-color:var(--tc)}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row label{width:230px;color:var(--ink)}
+input,select{background:var(--paper);color:var(--ink-strong);border:1px solid var(--rule);border-radius:6px;padding:5px 7px}
+input[type=range]{width:200px;padding:0;accent-color:var(--c-per)}
+input[type=color]{width:46px;height:28px;padding:1px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--c-per)}
+.btn{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;font-weight:600}
+.btn:hover{border-color:var(--c-per);color:var(--c-per)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--faint);padding:5px 6px;text-align:left;vertical-align:middle}
+th{color:var(--ink-soft);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+td input{width:64px}
+td input.w{width:140px}
+td input.wide,input.wide{width:260px}
+td input.cmd{width:100%;min-width:280px;font-size:12.5px}
+.thumb{width:64px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid var(--faint);border-radius:6px}
+.thumb svg{max-width:58px;max-height:38px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.acell{border:1px solid var(--rule);border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.acell .thumb{width:100%;height:64px;border:0}
+.acell .thumb svg{max-width:90%;max-height:56px}
+.acell b{font-size:14px;color:var(--tc,var(--ink-strong))}
+.acell small{color:var(--ink-soft);text-align:center}
+.agt{font-family:var(--f-title);letter-spacing:.3em;text-transform:uppercase;font-size:12px;margin:14px 0 8px;color:var(--tc,var(--ink-soft))}
+.mono{font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:5px 9px;font-size:12px;display:none;z-index:30}
+#tip b{font-size:15px;color:var(--ink-strong)}
+#tip span{color:var(--ink-soft);margin-left:8px;letter-spacing:.12em}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span id="brandName">NARAKÉEN</span><span class="dot"></span><small>Aldebaran</small></div>
+  <button class="ib" id="bNew" title="Nouveau"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg></button>
+  <button class="ib" id="bOpen" title="Ouvrir"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
+  <button class="ib" id="bSave" title="Enregistrer (Ctrl+S)"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h9v7"/></svg></button>
+  <button class="ib" id="bSaveAs" title="Enregistrer sous"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h10l3 3v6M5 3v18h7"/><path d="M8 3v5h7V3M15 17l3 3 4-4"/></svg></button>
+  <div class="sep"></div>
+  <button class="ib" id="bSvg" title="Exporter en SVG"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>SVG</button>
+  <button class="ib" id="bPng" title="Exporter en PNG"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PNG</button>
+  <button class="ib" id="bUni" title="Copier en Unicode Duployé"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Unicode</button>
+  <div class="sep"></div>
+  <button class="ib" id="bKb" title="Clavier sténo"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Clavier sténo</button>
+  <button class="ib" id="bAlpha" title="Alphabet"><svg class="i" viewBox="0 0 24 24"><path d="M4 19V8a3 3 0 0 1 6 0v11M4 13h6"/><path d="M14 5v14M14 5h4a3 3 0 0 1 0 6h-4M14 11h5a4 4 0 0 1 0 8h-5"/></svg>Alphabet</button>
+  <div class="grow"></div>
+  <span id="status"><i></i><span></span></span>
+  <button class="ib" id="bSet" title="Paramètres"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<div class="bands"><i style="background:var(--b-yel)"></i><i style="background:var(--b-blu)"></i><i style="background:var(--b-gre)"></i><i style="background:var(--b-red)"></i><i style="background:var(--b-pin)"></i><i style="background:var(--b-vio)"></i></div>
+
+<main>
+  <section class="pane">
+    <div class="ph"><b>Français</b><span class="grow"></span><span id="cnt"></span></div>
+    <textarea id="fr" spellcheck="true"></textarea>
+  </section>
+  <section class="pane">
+    <div class="ph"><b id="scriptName">Narakéen</b><span class="grow"></span>
+      <button class="ib" id="bZm" title="Réduire"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <span id="zv" class="mono" style="min-width:36px;text-align:center"></span>
+      <button class="ib" id="bZp" title="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+    <div id="stWrap"><svg id="st" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="pron"><div class="ph"><b>Prononciation</b><span class="grow"></span><button class="ib" id="bSayAll" title="Tout lire"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Tout lire</button></div><div id="pronL"></div></div>
+  </section>
+</main>
+
+<section id="kb"><div class="bands"><i style="background:var(--b-yel)"></i><i style="background:var(--b-blu)"></i><i style="background:var(--b-gre)"></i><i style="background:var(--b-red)"></i><i style="background:var(--b-pin)"></i><i style="background:var(--b-vio)"></i></div>
+  <div id="comp"><div id="compSvg"></div><div id="compCodes"></div><div id="cands"></div></div>
+  <div id="keys"></div>
+</section>
+
+<div class="ov" id="ovAlpha"><div class="md"><div class="mh"><span id="alphaTitle">Alphabet</span><span class="grow"></span><button class="ib" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="mb" id="alphaBody"></div></div></div>
+
+<div class="ov" id="ovSet"><div class="md"><div class="mh">Paramètres<span class="grow"></span><button class="ib" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="tabs"><button class="tab on" data-t="tAff" style="--tc:var(--c-res)">Affichage</button><button class="tab" data-t="tAlp" style="--tc:var(--c-per)">Signes</button><button class="tab" data-t="tLex" style="--tc:var(--c-cha)">Lexique</button><button class="tab" data-t="tSav" style="--tc:var(--c-for)">Sauvegarde</button></div>
+  <div class="mb">
+    <div id="tAff"></div>
+    <div id="tAlp" hidden></div>
+    <div id="tLex" hidden></div>
+    <div id="tSav" hidden></div>
+  </div>
+</div></div>
+
+<input type="file" id="fileIn" accept=".nrk,.dply,.json" hidden>
+<div id="tip"></div>
+
+<script>
+/* ===== Moteur Duployé — autonome, sans DOM (réutilisable dans d'autres applis) ===== */
+const Duploye = (() => {
+  // t: l=ligne (a=angle, l=longueur) · a=arc (a=tangente de départ, s=balayage, r=rayon) · o=cercle (r)
+  // d:1 = signe pointé ; tailles en unités (1 = longueur du P)
+  const DEF_SIGNS = [
+    {id:'P', lab:'P', g:'Consonnes', ex:'pa', t:'l', a:90, l:1, k:'p', u:0x1BC02},
+    {id:'T', lab:'T', g:'Consonnes', ex:'ta', t:'l', a:0, l:1, k:'t', u:0x1BC03},
+    {id:'F', lab:'F', g:'Consonnes', ex:'fa, ph', t:'l', a:60, l:1.05, k:'f', u:0x1BC04},
+    {id:'K', lab:'K', g:'Consonnes', ex:'ca, qu, k', t:'l', a:120, l:1.05, k:'k', u:0x1BC05},
+    {id:'L', lab:'L', g:'Consonnes', ex:'la', t:'l', a:-45, l:1.3, k:'l', u:0x1BC06},
+    {id:'B', lab:'B', g:'Consonnes', ex:'ba', t:'l', a:90, l:2, k:'b', u:0x1BC07},
+    {id:'D', lab:'D', g:'Consonnes', ex:'da', t:'l', a:0, l:2, k:'d', u:0x1BC08},
+    {id:'V', lab:'V', g:'Consonnes', ex:'va', t:'l', a:60, l:2.1, k:'v', u:0x1BC09},
+    {id:'G', lab:'G', g:'Consonnes', ex:'ga, gu', t:'l', a:120, l:2.1, k:'g', u:0x1BC0A},
+    {id:'R', lab:'R', g:'Consonnes', ex:'ra', t:'l', a:-45, l:2.6, k:'r', u:0x1BC0B},
+    {id:'M', lab:'M', g:'Arcs', ex:'ma', t:'a', a:180, s:-180, r:.62, k:'m', u:0x1BC19},
+    {id:'N', lab:'N', g:'Arcs', ex:'na', t:'a', a:0, s:180, r:.62, k:'n', u:0x1BC1A},
+    {id:'CH', lab:'CH', g:'Arcs', ex:'chat', t:'a', a:-90, s:180, r:.7, k:'c', u:0x1BC1B},
+    {id:'S', lab:'S', g:'Arcs', ex:'sa, ce, ç', t:'a', a:90, s:-180, r:.7, k:'s', u:0x1BC1C},
+    {id:'GN', lab:'GN', g:'Arcs', ex:'agneau', t:'a', a:0, s:180, r:.62, d:1, k:'h', u:0x1BC22},
+    {id:'JH', lab:'J', g:'Arcs', ex:'ja, ge', t:'a', a:-90, s:180, r:.7, d:1, k:'j', u:0x1BC23},
+    {id:'Z', lab:'Z', g:'Arcs', ex:'za, rose', t:'a', a:90, s:-180, r:.7, d:1, k:'z', u:0x1BC25},
+    {id:'A', lab:'A', g:'Voyelles', ex:'a, à', t:'o', r:.2, k:'a', u:0x1BC41},
+    {id:'O', lab:'O', g:'Voyelles', ex:'o, au, eau', t:'o', r:.3, k:'o', u:0x1BC44},
+    {id:'OU', lab:'OU', g:'Voyelles', ex:'ou', t:'o', r:.3, d:1, k:'w', u:0x1BC5B},
+    {id:'I', lab:'I', g:'Voyelles', ex:'i, y', t:'a', a:180, s:-180, r:.17, k:'i', u:0x1BC46},
+    {id:'E', lab:'É', g:'Voyelles', ex:'é, è, ai', t:'a', a:90, s:-180, r:.2, k:'e', u:0x1BC47},
+    {id:'U', lab:'U', g:'Voyelles', ex:'u', t:'a', a:90, s:-90, r:.5, k:'u', u:0x1BC51},
+    {id:'EU', lab:'EU', g:'Voyelles', ex:'eu, œu, e', t:'a', a:0, s:-90, r:.5, k:'y', u:0x1BC52},
+    {id:'AN', lab:'AN', g:'Nasales', ex:'an, en', t:'a', a:-90, s:90, r:.3, k:'1', u:0x1BC64},
+    {id:'ON', lab:'ON', g:'Nasales', ex:'on', t:'a', a:0, s:-90, r:.3, k:'2', u:0x1BC62},
+    {id:'IN', lab:'IN', g:'Nasales', ex:'in, ain', t:'a', a:0, s:90, r:.3, k:'3', u:0x1BC63},
+    {id:'UN', lab:'UN', g:'Nasales', ex:'un', t:'a', a:90, s:-90, r:.3, k:'4', u:0x1BC61},
+  ];
+  const N = (id, lab, g, ex, c, k) => ({id, lab, g, ex, t:'p', c, k});
+  const NARA_SIGNS = [
+    N('P','P','Lames','pa','r .3 -1; r .3 1','p'),
+    N('T','T','Lames','ta','r .3 1; r .3 -1','t'),
+    N('K','K','Lames','ca, qu','r .12 -1.5; r .45 1.5','k'),
+    N('B','B','Lames','ba','r .3 -1; t -90 .35; r .3 1','b'),
+    N('D','D','Lames','da','r .3 1; t 90 .35; r .3 -1','d'),
+    N('G','G','Lames','ga, gu','r .12 -1.5; t -60 .35; r .45 1.5','g'),
+    N('F','F','Croissants','fa, ph','c .3 -1.3 .6 0','f'),
+    N('S','S','Croissants','sa, ce','c .3 1.3 .6 0','s'),
+    N('CH','CH','Croissants','chat','c .2 -1.1 .4 0; c .2 1.1 .4 0','c'),
+    N('V','V','Croissants','va','c 0 -.65 .3 -.65; t -90 .35; c .3 0 .3 .65','v'),
+    N('Z','Z','Croissants','za, rose','c 0 .65 .3 .65; t 90 .35; c .3 0 .3 -.65','z'),
+    N('JH','J','Croissants','ja, ge','c .2 -1.1 .4 0; c .2 1.1 .4 0; t -40 .35','j'),
+    N('L','L','Boucles','la','r .15 0; a 0 -360 .3; r .45 0','l'),   /* sortie allongée : le signe suivant part après la boucle, pas dessus */
+    N('R','R','Boucles','ra','r .15 0; a 0 360 .3; r .45 0','r'),
+    N('M','M','Boucles','ma','r .1 -1.1; a -80 330 .16; r .12 1.1','m'),
+    N('N','N','Boucles','na','r .1 1.1; a 80 -330 .16; r .12 -1.1','n'),
+    N('GN','GN','Boucles','agneau','r .1 1.1; a 80 -330 .16; r .12 -1.1; d -90 .45','h'),
+    N('A','A','Voyelles','a, à','r .16 0; d -90 .5; r .16 0','a'),
+    N('E','É','Voyelles','é, è, ai','r .16 0; d 90 .5; r .16 0','e'),
+    N('I','I','Voyelles','i, y','r .16 0; t -90 .5; r .16 0','i'),
+    N('U','U','Voyelles','u','r .16 0; t 90 .5; r .16 0','u'),
+    N('EU','EU','Voyelles','eu, e','r .16 0; d -90 .5; d 90 .5; r .16 0','y'),
+    N('O','O','Voyelles','o, au','r .16 0; o .14 -90 .62; r .16 0','o'),
+    N('OU','OU','Voyelles','ou','r .16 0; o .14 90 .62; r .16 0','w'),
+    N('AN','AN','Nasales','an, en','r .16 0; t -65 .5; t -115 .5; r .16 0','1'),
+    N('ON','ON','Nasales','on','r .16 0; o .14 -90 .62; d -90 .62; r .16 0','2'),
+    N('IN','IN','Nasales','in, ain','r .16 0; t -90 .5; d -90 .78; r .16 0','3'),
+    N('UN','UN','Nasales','un','r .16 0; t 65 .5; t 115 .5; r .16 0','4'),
+  ];
+  const ALPHABETS = {nara:{nom:'Narakéen', signs:NARA_SIGNS}, duploye:{nom:'Duployé', signs:DEF_SIGNS}};
+  let SIGNS = NARA_SIGNS.map(s => ({...s}));
+  let SG = {};
+  const reindex = () => { SG = {}; SIGNS.forEach(s => SG[s.id] = s); };
+  reindex();
+  const VOWELS = new Set(['A','O','OU','I','E','EU','U','AN','ON','IN','UN']);
+
+  /* ---------- Phonétique française → codes ---------- */
+  const VW = 'aeiouyàâäéèêëîïôöûùüœæ';
+  const isV = ch => !!ch && VW.includes(ch);
+  const S_ = str => new Set(str.split(' '));
+  const EXC = {
+    'est':'E','et':'E','es':'E','les':'L E','des':'D E','mes':'M E','tes':'T E','ses':'S E','ces':'S E','ai':'E',
+    'eu':'U','eus':'U','eut':'U','eût':'U','femme':'F A M','femmes':'F A M','monsieur':'M EU S I EU','messieurs':'M E S I EU',
+    'oignon':'O GN ON','pays':'P E I','fils':'F I S','tous':'T OU','ville':'V I L','villes':'V I L','mille':'M I L',
+    'tranquille':'T R AN K I L','village':'V I L A JH','villages':'V I L A JH','hier':'I E R','million':'M I L I ON','millions':'M I L I ON','milliard':'M I L I A R','milliards':'M I L I A R','narakéen':'N A R A K E IN','narakéens':'N A R A K E IN','narakéenne':'N A R A K E E N','narakéennes':'N A R A K E E N','août':'OU T',
+    'examen':'E G Z A M IN','sept':'S E T','huit':'U I T','dix':'D I S','six':'S I S','cinq':'S IN K','neuf':'N EU F',
+    'vingt':'V IN','vingts':'V IN','cent':'S AN','cents':'S AN','second':'S EU G ON','seconde':'S EU G ON D',
+    'secondes':'S EU G ON D','temps':'T AN','corps':'K O R','sens':'S AN S','fait':'F E','faits':'F E',
+    'faisons':'F EU Z ON','faisait':'F EU Z E','faisaient':'F EU Z E','faisant':'F EU Z AN','oui':'OU I',
+    'ennui':'AN N U I','ennemi':'E N M I','ennemis':'E N M I','automne':'O T O N','clef':'K L E','nez':'N E',
+    'chez':'CH E','christ':'K R I S T','écho':'E K O','orchestre':'O R K E S T R','chœur':'K EU R','chorale':'K O R A L',
+    "aujourd'hui":'O JH OU R D U I','sud':'S U D','ouest':'OU E S T','net':'N E T','but':'B U T','bus':'B U S',
+    'os':'O S','ours':'OU R S','mars':'M A R S','plus':'P L U','œil':'EU I','oeil':'EU I','yeux':'I EU',
+    'solennel':'S O L A N E L','emmener':'AN M EU N E','eh':'E','ah':'A','oh':'O','un':'UN','une':'U N','qu':'K',
+    'fusil':'F U Z I','gentil':'JH AN T I','outil':'OU T I','persil':'P E R S I','sourcil':'S OU R S I',
+    'tabac':'T A B A','estomac':'E S T O M A','porc':'P O R','donc':'D ON K','doigt':'D OU A','doigts':'D OU A',
+    'respect':'R E S P E','aspect':'A S P E','instinct':'IN S T IN','album':'A L B O M','maximum':'M A K S I M O M',
+    'minimum':'M I N I M O M','parfum':'P A R F UN','femme':'F A M','sixième':'S I Z I E M','deuxième':'D EU Z I E M',
+    'second':'S EU G ON','monsieur':'M EU S I EU','pied':'P I E','pieds':'P I E',
+  };
+  const KEEP_SX = S_('bus os ours mars tennis bonus virus cactus sens hélas as jadis oasis maïs atlas iris express fils lys index lynx thorax box fax ibis lotus campus autobus rhinocéros albatros vis métis tournevis gratis biceps bis ananas plexus terminus');
+  const KEEP_T = S_('net but brut chut dot mat rapt transit zut scout internet déficit granit test contact direct correct exact intact compact strict district tact toast compost ouest est huit sept');
+  const KEEP_D = S_('sud david bled raid stand');
+  const KEEP_P = S_('cap cep stop top slip hip hop rap ketchup handicap gap scalp');
+  const KEEP_ER = S_('mer fer hier cher fier amer hiver enfer cancer super laser poster revolver éther master leader hamburger bitter cuiller ver');
+  const ENT_KEEP = S_('content parent président différent souvent présent accident argent comment client lent vent dent cent talent absent urgent évident excellent intelligent prudent récent violent patient agent serpent gent moment sergent incident adolescent innocent décent ardent résident équivalent permanent précédent accent continent couvent torrent régent compétent fréquent apparent transparent conscient coefficient orient occident dissident confident indifférent impatient insolent opulent succulent turbulent fervent adjacent latent pertinent éminent imminent parlement gouvernement événement élément segment ciment sent ment');
+  let LEXSET = new Set();
+  let USER = {}; // mot → "CODES ESPACÉS"
+
+  function endings(w) {
+    if (w.length > 2 && /[sx]$/.test(w) && !KEEP_SX.has(w)) w = w.slice(0, -1);
+    if (/aient$/.test(w)) return w.slice(0, -5) + 'è';
+    if (/[vt]ient$/.test(w) && !ENT_KEEP.has(w)) return w.slice(0, -1);
+    if (/ient$/.test(w) && ENT_KEEP.has(w)) return w.slice(0, -4) + 'ian';
+    if (/ent$/.test(w) && w.length >= 5 && !ENT_KEEP.has(w) && LEXSET.has(w.slice(0, -2))) return w.slice(0, -2);
+    if (/ez$/.test(w) && w.length > 2) return w.slice(0, -2) + 'é';
+    if (/er$/.test(w) && w.length >= 4 && !KEEP_ER.has(w)) return w.slice(0, -2) + 'é';
+    if (/ed$/.test(w) && w.length >= 3) return w.slice(0, -2) + 'é';
+    if (/et$/.test(w) && w.length >= 3 && !KEEP_T.has(w)) return w.slice(0, -2) + 'è';
+    if (/t$/.test(w) && !KEEP_T.has(w)) return w.slice(0, -1);
+    if (/d$/.test(w) && !KEEP_D.has(w)) return w.slice(0, -1);
+    if (/p$/.test(w) && !KEEP_P.has(w)) return w.slice(0, -1);
+    if (/[nur]g$/.test(w)) return w.slice(0, -1);
+    if (/nc$/.test(w)) return w.slice(0, -1);
+    if (/z$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+
+  function core(s) {
+    const out = [], n = s.length; let i = 0;
+    const P = (...c) => out.push(...c);
+    const nasal = j => { const c = s[j]; if (c !== 'n' && c !== 'm') return false; const d = s[j + 1];
+      if (d === undefined) return true; return !(isV(d) || d === 'n' || d === 'm' || d === 'h'); };
+    const soft = ch => !!ch && 'eiyéèêëîï'.includes(ch);
+    const CM = {p:'P',b:'B',t:'T',d:'D',f:'F',v:'V',l:'L',r:'R',m:'M',n:'N'};
+    while (i < n) {
+      const c = s[i], c1 = s[i + 1] || '', c2 = s[i + 2] || '', prev = s[i - 1] || '';
+      const at = x => s.startsWith(x, i);
+      if (at('eau')) { P('O'); i += 3; continue; }
+      if (at('aill')) { P('A','I'); i += 4; continue; }
+      if (at('ail') && i + 3 === n) { P('A','I'); i += 3; continue; }
+      if (at('eill')) { P('E','I'); i += 4; continue; }
+      if (at('eil') && i + 3 === n) { P('E','I'); i += 3; continue; }
+      if (at('ueill') || at('euill')) { P('EU','I'); i += 5; continue; }
+      if ((at('ueil') || at('euil')) && i + 4 === n) { P('EU','I'); i += 4; continue; }
+      if (at('ouill')) { P('OU','I'); i += 5; continue; }
+      if ((at('ain') || at('aim') || at('ein') || at('eim')) && nasal(i + 2)) { P('IN'); i += 3; continue; }
+      if (at('ay') && isV(c2)) { P('E','I'); i += 2; continue; }
+      if (at('ai') || at('aî') || at('ei') || at('eî') || at('ay') || at('ey')) { P('E'); i += 2; continue; }
+      if (at('au')) { P('O'); i += 2; continue; }
+      if (at('oin') && nasal(i + 2)) { P('OU','IN'); i += 3; continue; }
+      if (at('oy') && isV(c2)) { P('OU','A','I'); i += 2; continue; }
+      if (at('oi') || at('oî')) { P('OU','A'); i += 2; continue; }
+      if (at('ou') || at('où') || at('oû')) { P('OU'); i += 2; continue; }
+      if (at('œu') || at('eu') || at('eû')) { P('EU'); i += 2; continue; }
+      if (c === 'œ') { P('EU'); i++; continue; }
+      if (at('ienc')) { P('I','AN'); i += 3; continue; }
+      if (at('ien') && nasal(i + 2)) { P('I','IN'); i += 3; continue; }
+      if ((at('an') || at('am') || at('en') || at('em')) && nasal(i + 1)) { P('AN'); i += 2; continue; }
+      if ((at('on') || at('om')) && nasal(i + 1)) { P('ON'); i += 2; continue; }
+      if ((at('in') || at('im') || at('yn') || at('ym') || at('în')) && nasal(i + 1)) { P('IN'); i += 2; continue; }
+      if ((at('un') || at('um')) && nasal(i + 1)) { P('UN'); i += 2; continue; }
+      if (at('ill')) { if (i === 0) P('I','L'); else if (isV(prev)) P('I'); else P('I','I'); i += 3; continue; }
+      if (at('il') && i + 2 === n && isV(prev)) { P('I'); i += 2; continue; }
+      if (at('ch')) { P(c2 === 'r' || c2 === 'l' ? 'K' : 'CH'); i += 2; continue; }
+      if (at('ph')) { P('F'); i += 2; continue; }
+      if (at('th')) { P('T'); i += 2; continue; }
+      if (at('gn')) { P('GN'); i += 2; continue; }
+      if (at('qu')) { P('K'); i += 2; continue; }
+      if (at('gu') && soft(c2)) { P('G'); i += 2; continue; }
+      if (at('ge') && 'aoâôu'.includes(c2) && c2) { P('JH'); i += 2; continue; }
+      if (c === 'g') { P(soft(c1) ? 'JH' : 'G'); i += c1 === 'g' ? 2 : 1; continue; }
+      if (at('sc') && soft(c2)) { P('S'); i += 2; continue; }
+      if (at('ss')) { P('S'); i += 2; continue; }
+      if (c === 's') { P(isV(prev) && isV(c1) ? 'Z' : 'S'); i++; continue; }
+      if (at('cc') && soft(c2)) { P('K','S'); i += 2; continue; }
+      if (at('ck') || at('cc')) { P('K'); i += 2; continue; }
+      if (c === 'c') { P(soft(c1) ? 'S' : 'K'); i++; continue; }
+      if (c === 'ç') { P('S'); i++; continue; }
+      if (c === 'x') { if (i === 1 && prev === 'e' && isV(c1)) P('G','Z'); else P('K','S'); i++; continue; }
+      if (at('tion') && i > 0 && prev !== 's' && prev !== 'x') { P('S','I','ON'); i += 4; continue; }
+      if (c === 'h') { i++; continue; }
+      if (c === 'w') { P('OU'); i++; continue; }
+      if (c === 'j') { P('JH'); i++; continue; }
+      if (c === 'z') { P('Z'); i++; continue; }
+      if (c === 'k' || c === 'q') { P('K'); i++; continue; }
+      if (CM[c]) { P(CM[c]); i += c1 === c ? 2 : 1; continue; }
+      if ('éèêë'.includes(c)) { P('E'); i++; continue; }
+      if (c === 'e') {
+        if (i === n - 1) { P('@'); i++; continue; }
+        const a = s[i + 1], b = s[i + 2], cons = ch => !!ch && !isV(ch);
+        if (a === 'x') { P('E'); i++; continue; }
+        if (cons(a) && i + 2 === n) { P('E'); i++; continue; }
+        if (cons(a) && cons(b)) {
+          const pr = a + b;
+          if (['ch','ph','th','gn'].includes(pr) || ((b === 'r' || b === 'l') && a !== b && 'pbtdfvgkc'.includes(a))) P('@'); else P('E');
+          i++; continue;
+        }
+        P('@'); i++; continue;
+      }
+      if ('aàâä'.includes(c)) { P('A'); i++; continue; }
+      if ('oôö'.includes(c)) { P('O'); i++; continue; }
+      if ('iîïy'.includes(c)) { P('I'); i++; continue; }
+      if ('uûùü'.includes(c)) { P('U'); i++; continue; }
+      i++;
+    }
+    return out;
+  }
+
+  const PREF = {l:['L'], d:['D'], j:['JH'], m:['M'], t:['T'], s:['S'], c:['S'], n:['N'], qu:['K'],
+    jusqu:['JH','U','S','K'], lorsqu:['L','O','R','S','K'], puisqu:['P','U','I','S','K'], quelqu:['K','E','L','K']};
+  const cache = new Map();
+
+  function phon(word) {
+    let w = word.toLowerCase().replace(/’/g, "'");
+    if (USER[w]) return USER[w].split(/\s+/).filter(Boolean);
+    if (cache.has(w)) return cache.get(w).slice();
+    let res;
+    if (EXC[w]) res = EXC[w].split(' ');
+    else if (w.includes('-')) res = w.split('-').filter(Boolean).flatMap(p => phon(p));
+    else {
+      const m = w.match(/^(l|d|j|m|t|s|c|n|qu|jusqu|lorsqu|puisqu|quelqu)'(.+)$/);
+      if (m) res = [...PREF[m[1]], ...phon(m[2])];
+      else {
+        const raw = core(endings(w.replace(/'/g, '')));
+        const hasV = raw.some(c => VOWELS.has(c));
+        res = [];
+        let used = false;
+        raw.forEach(c => { if (c === '@') { if (!hasV && !used) { res.push('EU'); used = true; } } else res.push(c); });
+      }
+    }
+    cache.set(w, res);
+    return res.slice();
+  }
+
+  /* ---------- Lexique inversé ---------- */
+  let ENTRIES = [], IDX = new Map();
+  const EXTRA = {"c'est":5.5,"j'ai":19.5,"qu'il":29.5,"n'est":39.5,"d'un":59.5,"d'une":69.5,"qu'elle":89.5,"s'il":119.5,
+    "c'était":159.5,"s'est":139.5,"l'un":149.5,"qu'on":179.5,"l'on":199.5,"n'a":219.5,"aujourd'hui":249.5,"l'a":259.5,
+    "j'en":299.5,"m'a":329.5,"jusqu'à":349.5,"d'autres":399.5,"lorsqu'il":799.5};
+  function buildLexicon(words) {
+    LEXSET = new Set(words); cache.clear();
+    const all = words.map((w, i) => [w, i]).concat(Object.entries(EXTRA)).concat(Object.keys(USER).map(w => [w, -1]));
+    all.sort((a, b) => a[1] - b[1]);
+    ENTRIES = []; IDX = new Map(); const seen = new Set();
+    for (const [w, r] of all) {
+      if (seen.has(w)) continue; seen.add(w);
+      const k = phon(w).join(' '); if (!k) continue;
+      ENTRIES.push({w, k, r});
+      if (!IDX.has(k)) IDX.set(k, []); IDX.get(k).push(w);
+    }
+  }
+  const SPELL = {P:'p',B:'b',T:'t',D:'d',F:'f',V:'v',K:'k',G:'g',L:'l',R:'r',M:'m',N:'n',GN:'gn',CH:'ch',JH:'j',S:'s',Z:'z',
+    A:'a',O:'o',OU:'ou',I:'i',E:'é',EU:'eu',U:'u',AN:'an',ON:'on',IN:'in',UN:'un'};
+  const spell = codes => codes.map(c => SPELL[c] || '').join('');
+  function candidates(codes, max = 8) {
+    const k = codes.join(' ');
+    const exact = (IDX.get(k) || []).slice(0, max);
+    const res = exact.map(w => ({w, exact: true}));
+    if (res.length < max && k) {
+      const pre = k + ' ';
+      for (const e of ENTRIES) { if (res.length >= max) break; if (e.k.startsWith(pre) && !res.some(x => x.w === e.w)) res.push({w: e.w, exact: false}); }
+    }
+    return {exact: exact.length > 0, list: res, fallback: spell(codes)};
+  }
+
+  /* ---------- Géométrie ---------- */
+  const parseCmds = c => String(c || '').split(/[;\n]/).map(p => p.trim().split(/\s+/)).filter(p => p[0]).map(p => [p[0].toLowerCase(), +p[1], +p[2], +p[3], +p[4]]);
+  const rad = d => d * Math.PI / 180, dir = d => [Math.cos(rad(d)), Math.sin(rad(d))];
+  const f = v => Math.round(v * 100) / 100;
+  /* pas de signes qui se chevauchent : on dessine, on cherche une collision, on glisse une petite liaison avant le signe fautif, on recommence */
+  function geom(codes, U) {
+    const conn = {}; let g = geomCore(codes, U, conn);
+    for (let it = 0; it < 10; it++) { const k = geomHit(g, U); if (k < 0) break; conn[k] = (conn[k] || 0) + 1; if (conn[k] > 4) break; g = geomCore(codes, U, conn); }
+    return g;
+  }
+  function geomHit(g, U) {
+    const P = g.parts, near = (a, b, t) => { for (const p of a) for (const q of b) if ((p[0]-q[0])**2 + (p[1]-q[1])**2 < t*t) return true; return false; };
+    const keep = (pts, J, r) => pts.filter(p => Math.hypot(p[0]-J[0], p[1]-J[1]) > r);
+    for (let a = 1; a < P.length; a++) {
+      const A = P[a], J = A.pts[0];
+      for (let b = 0; b < a; b++) { const B = P[b], adj = b === a - 1;
+        const pa = keep(A.pts, J, adj ? .45*U : .2*U), pb = adj ? keep(B.pts, J, .45*U) : B.pts;
+        if (near(pa, pb, .32*U)) return A.i; } }
+    for (const C of g.circ) { const [cx, cy, r] = C.c;
+      for (const Pp of P) { if (Pp.i === C.pv || Pp.i === C.nx) continue; if (Pp.pts.some(p => Math.hypot(p[0]-cx, p[1]-cy) < r + .3*U)) return C.nx != null ? C.nx : Pp.i; }
+      for (const D of g.circ) if (D !== C && D.i > C.i) { const [dx, dy, dr] = D.c; if (Math.hypot(dx-cx, dy-cy) < r + dr + .1*U && Math.abs(D.i - C.i) > 1) return D.nx != null ? D.nx : -1; } }
+    return -1;
+  }
+  function geomCore(codes, U, conn) {
+    let x = 0, y = 0, d = 'M0 0';
+    const items = [], pts = [[0, 0]], circles = [], dots = [], parts = [], circ = [];
+    let ci = -1, sp = null; const sample = (x0, y0, x1, y1, n) => { for (let k = 0; k <= n; k++) sp.push([x0 + (x1-x0)*k/n, y0 + (y1-y0)*k/n]); };
+    for (const c of codes) { ci++;
+      const s = SG[c]; if (!s) continue;
+      if (s.t === 'o') { items.push({s, circle: true, ci}); continue; }
+      if (conn[ci]) { const L = .55 * U * conn[ci], nx = x + L * .94, ny = y - L * .34; d += ` L${f(nx)} ${f(ny)}`; pts.push([nx, ny]); x = nx; y = ny; }   /* liaison montante, comme une écriture cursive */
+      sp = []; parts.push({i: ci, pts: sp});
+      if (s.t === 'p') {
+        const x0 = x, y0 = y; let ta = null, tb = null;
+        for (const cm of parseCmds(s.c)) {
+          const [op, A, B, C] = cm;
+          if (op === 'l') { const [dx, dy] = dir(A), L = B * U; sample(x, y, x + dx * L, y + dy * L, 6); x += dx * L; y += dy * L; d += ` L${f(x)} ${f(y)}`; pts.push([x, y]); if (ta === null) ta = A; tb = A; }
+          else if (op === 'a') {
+            const r = C * U, cw = B > 0, [px, py] = dir(A + (cw ? 90 : -90)), cx = x + px * r, cy = y + py * r;
+            const a0 = A + (cw ? -90 : 90), steps = Math.max(1, Math.ceil(Math.abs(B) / 90 - 1e-9));
+            for (let k = 1; k <= steps; k++) { const ang = a0 + B * k / steps; x = cx + r * Math.cos(rad(ang)); y = cy + r * Math.sin(rad(ang)); d += ` A${f(r)} ${f(r)} 0 0 ${cw ? 1 : 0} ${f(x)} ${f(y)}`; }
+            for (let k = 0; k <= 12; k++) { const ang = a0 + B * k / 12, q = [cx + r * Math.cos(rad(ang)), cy + r * Math.sin(rad(ang))]; pts.push(q); sp.push(q); }
+            if (ta === null) ta = A; tb = A + B;
+          }
+          else if (op === 'r') { sample(x, y, x + A * U, y + B * U, 6); x += A * U; y += B * U; d += ` L${f(x)} ${f(y)}`; pts.push([x, y]); const an = Math.atan2(B, A) * 180 / Math.PI; if (ta === null) ta = an; tb = an; }
+          else if (op === 'c') {
+            const qx = x + A * U, qy = y + B * U, ex = x + C * U, ey = y + cm[4] * U;
+            for (let k = 1; k <= 10; k++) { const t = k / 10, u = 1 - t, q = [u*u*x + 2*u*t*qx + t*t*ex, u*u*y + 2*u*t*qy + t*t*ey]; pts.push(q); sp.push(q); }
+            d += ` Q${f(qx)} ${f(qy)} ${f(ex)} ${f(ey)}`;
+            const a1 = Math.atan2(qy - y, qx - x) * 180 / Math.PI, a2 = Math.atan2(ey - qy, ex - qx) * 180 / Math.PI;
+            if (ta === null) ta = a1; tb = a2; x = ex; y = ey;
+          }
+          else if (op === 't') { const [dx, dy] = dir(A), L = B * U, ex = x + dx * L, ey = y + dy * L; sample(x, y, ex, ey, 5); d += ` L${f(ex)} ${f(ey)} L${f(x)} ${f(y)}`; pts.push([ex, ey]); }
+          else if (op === 'o') { const r = A * U, an = isNaN(B) ? -90 : B, ds = isNaN(C) ? A : C, [dx, dy] = dir(an), c = [x + dx * ds * U, y + dy * ds * U]; circles.push([c[0], c[1], r]); pts.push([c[0] - r, c[1] - r], [c[0] + r, c[1] + r]); }
+          else if (op === 'd') { const [dx, dy] = dir(A), c = [x + dx * B * U, y + dy * B * U]; dots.push(c); pts.push(c); }
+        }
+        if (ta !== null) items.push({s, ci, x0, y0, x1: x, y1: y, ta, tb});
+        continue;
+      }
+      if (s.t === 'l') {
+        const [dx, dy] = dir(s.a), L = s.l * U, nx = x + dx * L, ny = y + dy * L;
+        sample(x, y, nx, ny, Math.max(4, Math.round(s.l * 5))); d += ` L${f(nx)} ${f(ny)}`; pts.push([nx, ny]);
+        items.push({s, ci, x0: x, y0: y, x1: nx, y1: ny, ta: s.a, tb: s.a}); x = nx; y = ny;
+      } else {
+        const r = s.r * U, cw = s.s > 0, [px, py] = dir(s.a + (cw ? 90 : -90)), cx = x + px * r, cy = y + py * r;
+        const a0 = s.a + (cw ? -90 : 90), steps = Math.max(1, Math.ceil(Math.abs(s.s) / 90 - 1e-9));
+        let ex = x, ey = y;
+        for (let k = 1; k <= steps; k++) {
+          const ang = a0 + s.s * k / steps; ex = cx + r * Math.cos(rad(ang)); ey = cy + r * Math.sin(rad(ang));
+          d += ` A${f(r)} ${f(r)} 0 0 ${cw ? 1 : 0} ${f(ex)} ${f(ey)}`;
+        }
+        for (let k = 0; k <= 12; k++) { const ang = a0 + s.s * k / 12, q = [cx + r * Math.cos(rad(ang)), cy + r * Math.sin(rad(ang))]; pts.push(q); sp.push(q); }
+        if (s.d) dots.push([cx, cy]);
+        items.push({s, ci, x0: x, y0: y, x1: ex, y1: ey, ta: s.a, tb: s.a + s.s}); x = ex; y = ey;
+      }
+    }
+    const strokes = items.filter(it => !it.circle);
+    items.forEach((it, i) => {
+      if (!it.circle) return;
+      let pv = null, nx = null, stack = 0;
+      for (let j = i - 1; j >= 0; j--) { if (!items[j].circle) { pv = items[j]; break; } stack++; }
+      for (let j = i + 1; j < items.length; j++) if (!items[j].circle) { nx = items[j]; break; }
+      const r = it.s.r * U; let P, o;
+      if (pv && nx) {
+        P = [pv.x1, pv.y1]; const a = dir(pv.tb), b = dir(nx.ta);
+        o = [a[0] - b[0], a[1] - b[1]];
+        if (Math.hypot(...o) < 0.15) o = [a[1], -a[0]];
+      } else if (nx) { P = [nx.x0, nx.y0]; const b = dir(nx.ta); o = [-b[0], -b[1]]; }
+      else if (pv) { P = [pv.x1, pv.y1]; const a = dir(pv.tb); o = [a[0], a[1]]; }
+      else { P = [0, 0]; o = [0, -1]; }
+      const m = Math.hypot(...o) || 1; o = [o[0] / m, o[1] / m];
+      let off = r;
+      for (let j = i - stack; j < i; j++) off += 2 * items[j].s.r * U;
+      const c = [P[0] + o[0] * off, P[1] + o[1] * off];
+      circles.push([c[0], c[1], r]); if (it.s.d) dots.push(c); circ.push({i: it.ci, c: [c[0], c[1], r], pv: pv && pv.ci, nx: nx && nx.ci});
+      pts.push([c[0] - r, c[1] - r], [c[0] + r, c[1] + r]);
+    });
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    pts.forEach(([a, b]) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a); y1 = Math.max(y1, b); });
+    return {d: d.length > 4 ? d : '', circles, dots, box: {x0, y0, x1, y1}, parts, circ};
+  }
+  function svgWord(codes, U, sw, color, pad = 4) {
+    const g = geom(codes, U), b = g.box, w = b.x1 - b.x0 + pad * 2, h = b.y1 - b.y0 + pad * 2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(b.x0 - pad)} ${f(b.y0 - pad)} ${f(w)} ${f(h)}" width="${f(w)}" height="${f(h)}">` + inner(g, sw, color) + '</svg>';
+  }
+  function inner(g, sw, color) {
+    let s = '';
+    if (g.d) s += `<path d="${g.d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g.circles.forEach(([x, y, r]) => s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="none" stroke="${color}" stroke-width="${sw}"/>`);
+    g.dots.forEach(([x, y]) => s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.max(sw * .9, 1.4))}" fill="${color}"/>`);
+    return s;
+  }
+  const unicode = codes => codes.map(c => SG[c] && SG[c].u ? String.fromCodePoint(SG[c].u) : '').join('');
+
+  return {
+    DEF_SIGNS, NARA_SIGNS, ALPHABETS, VOWELS, phon, geom, inner, svgWord, unicode, candidates, spell, buildLexicon,
+    get signs() { return SIGNS; }, get SG() { return SG; },
+    setSigns(arr) { const UP = {'r .15 0; a 0 360 .3; r .15 0':'r .15 0; a 0 360 .3; r .45 0','r .15 0; a 0 -360 .3; r .15 0':'r .15 0; a 0 -360 .3; r .45 0'}; SIGNS = arr.map(s => { const o = {...s}; if (UP[o.c]) o.c = UP[o.c]; return o; }); reindex(); },   /* anciennes boucles L/R enregistrées : sortie allongée */
+    setUser(u) { USER = {...u}; cache.clear(); },
+    get user() { return USER; },
+    entriesCount: () => ENTRIES.length,
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Duploye;
+
+</script>
+<script>
+const LEX = "de la le et à les est en des un que a pas une du il pour dans je qui au ce sur qu par ne plus avec mais se vous ça tu elle son y ai ou si sont tout fait nous comme être bien ils cette faire sa aux même ont était été mon ses lui aussi peut deux leur moi ces quand après suis très tous sans avoir non où va encore alors avait entre temps ans autres dit ma là peu autre france rien dire monde te fois faut toujours voir bon contre votre avant depuis donc notre sous jamais vie moins dont toi déjà quoi soit trop leurs ton toute chez gens juste oui vraiment ainsi as grand pays français mes beaucoup jour quelques comment es premier sera nos parce personne cela trois homme ici paris toutes vu cas chose doit partie car eu mal première bonne fin mieux pendant petit puis année cet ceux elles moment place plusieurs pourquoi ta ville jours mois vers histoire mort sais années fais nouveau nouvelle part travail compte merci prendre veut état aller cours peux politique reste veux vos ca celui chaque grande personnes femme nom prix également point seul vais eux lieu lors vrai droit selon coup mettre serait pense quelque tant avais groupe maintenant maison saint tête étaient aime aurait avons enfants famille parler suite assez besoin demande genre savoir société trouve celle côté passe pouvoir question raison sens ailleurs avez certains ci devant dis jeu soir souvent effet général jean ni partir surtout équipe choses dernier enfin font nombre parle porte seulement site eau ensemble hommes petite femmes mère passer près quel tes vois aucun loi parti pris père rapport dès peuvent pu trouver autant face fille fut gouvernement gros guerre niveau passé pourrait quatre semaine service seule accord article donne donner ligne problème président vient cause crois dieu début exemple fils jeune mis système air aucune bas centre façon heure heures loin possible projet conseil dernière idée notamment nuit vont étais argent tour vue êtes an aura dessus film meilleur corps ensuite forme haut plutôt arrive avaient chef europe fort public tard ayant main terre titre matin mise plan saison sait type afin ah aide belle choix française long minutes retour situation sommes vite yeux amour base journée nord devrait donné etc grâce moyen ordre prend école étant cinq manière mars pierre québec semble sujet truc agit enfant ministre nouvelles parfois quelle rue sud super sûr unis vidéo amis art beau compris gauche livre musique région entreprise jeunes longtemps match permet simple voilà voit chambre deuxième importe juin lorsque mai peur plein police septembre sécurité série ancien anglais certaines grands important jouer membres merde parmi peine presque services tellement époque allez doute force lire marché mot points recherche santé seront train voix écrit affaires autour avis cependant développement faites hier juillet millions nationale nombreux parents propre rendre vivre droite environ fond mec mesure ouais pourtant trouvé abord affaire envie gars laquelle nouveaux octobre pouvez siècle sortir terme viens voiture ait avril droits françois frère janvier jeux population questions roi venir action club culture cœur difficile existe laisse malgré milieu produit programme propos route états derrière direction doivent emploi feu marche mots mêmes période tel âge armée bois chance confiance croire date dix décembre laisser manque mode novembre petits plaisir produits rencontre résultats six vas août aurais blanc canada classe commence comprendre demain demander formation liste photo rôle attention bout conditions esprit espère garde internet intérieur intérêt mouvement noir origine présente regarde rouge sortie auteur bonjour février ii justice langue meilleure met occasion offre perdu politiques qualité risque scène sinon travaux voici appelle cadre changer entreprises grandes libre premiers production semaines vieux connais facile image lien mer photos pire rester sauf source troisième aider ami campagne coupe cour durant faisait objet oh partout plupart problèmes seconde valeur étude études chacun cher devient données dû etat hein hors joue lequel montre national particulier penser poste présent publique réponse réseau salle texte veulent appel celles certain contrôle dois message position république succès économique activité américain association carte chercher connu création devenir euros expérience filles fonction impression louis nature putain simplement travers allemagne annonce arrêter bientôt chemin demi différents directeur espace liberté mariage new organisation passage présence sein sort zone économie bureau compagnie entrée mains moyenne ok pied presse prise réalité social sorte université utiliser œuvre accès commission différentes dimanche départ générale lit marie mauvais numéro puisque regarder soient soleil taux travailler voie acheter afrique attendre bras charge ex finalement fini haute manger marque moyens perdre pièces pratique sociale victoire vérité ben cherche communauté domaine idées monsieur nombreuses payer peuple proche publié quant reçu répondre suivre administration auprès code demandé entendu faisant gagner honneur journal matière ouest permis rapidement retrouver résultat sept soirée sol sport téléphone version armes arriver arrivée coeur construction devoir double information midi mission moitié page particulièrement pièce pourra prochaine prêt rend technique union voyage énergie éviter arrête articles bord combien continue contraire courant derniers devait entendre faits faute fera finale heureux impossible joueur longue nécessaire paul porter pouvait samedi sang second style sérieux terrain villes église comprends créer décision défense désormais frais hôtel instant livres majorité modèle obtenir outre paix puisse rappelle solution tandis actuellement assemblée bande commencé commune comprend contrat faux forces groupes international morts note suffit total tôt vol voulu éléments avenir bons critique dehors dernières devenu directement discours dur explique forte fête informations joueurs maître personnel petites premières preuve prison propose vendredi éducation adresse apprendre attaque avance ceci court dos endroit essayer exactement grave huit lumière meilleurs médias retrouve régime toutefois activités arrière bonnes commencer commerce complètement faite films grosse habitants michel montrer physique quartier rendez telle territoire unique vente via vis appelé arrivé changement concernant connaître cul européenne lettre lieux lyon parole pieds principe prochain projets radio relations règles table vaut édition élections analyse arrêté assurer carrière chine commun couleur disent durée erreur espèce faible importante km large lundi mauvaise membre ministère montréal neuf objectif pro probablement relation rendu respect responsable secteur soutien tomber utilisé vacances actions al allait américaine change con concours couple course différence décidé fonds fou gestion juge mesures mme mètres normal ouverture poids réussi sert sociaux suivant suivi taille viennent village visite voulait voulez absolument bref ciel clair combat comité continuer dirait fallait mm mémoire ouvert protection revenir signe suisse tenir tient trucs york album ancienne anti attend bah cinéma crise david espagne expliquer garder généralement historique industrie maladie militaire mondiale médecin permettre philippe prends russie soi tiens valeurs vote vouloir écoute île animaux application banque chanson département environnement ferme final internationale macron maire opération parc parties pleine pose raisons seigneur sorti traitement visage véritable écrire anciens avion calme chien cool eh enquête envoyer facebook images italie ligue limite parfait port professeur seuls transport vitesse étranger américains charles cheveux dollars dossier hiver hôpital importance joué lutte marine ouvrir pression puissance religion st stade théâtre volonté vraie élèves évolution adore belgique camp drôle débat etats john oublier pauvre propres regard représente revient rêve science souhaite touche travaille utilisation voulais étudiants absence amérique angleterre blanche capable changé cité clients connaissance coups delà end habitude jacques poser principal publics royaume russe référence sciences secret tombe top totalement usage week émission auraient beaux chaîne chinois classique comptes concerne contact créé dame direct divers effets envers expression facilement fer fil froid frères futur gaz lignes malade nouvel pareil parlé privé procès rapide réseaux réunion révolution tableau tendance vingt vit atteint boulot bébé choisi communication côte familles fasse finir gagné goût humain lettres lois londres madame oublié parlement peau surface tels uniquement vendre venu victime écoles élection épisode équipes évidemment aimerais allemand appris arrêt avocat bonheur budget caractère certaine choisir compter connaît consommation cru dedans découvrir enseignement hollande laissé lendemain lu magnifique mari musée populaire prince province ps rentrer ressources retraite revenu sac secrétaire siège sources supérieur surprise vent acte bouche capacité centrale chaud contexte dessous disait extérieur faudra gueule hauteur naissance nicolas né opposition ouvre pages processus recevoir recherches rencontrer rire réalisé salut secondes servir sœur utilise victimes vin actuel approche candidat capitaine capitale croit désolé européen faveur front marseille mérite noms noël papier portes présenter prévu regardez sites sociétés tribunal télé accident courage dites entrer envoyé etre festival jeudi journaliste meme nul perte possibilité riche régions sainte seraient serais termes tuer unité établissement anniversaire belles bruxelles café chat chiffres coin couleurs el faudrait identité intéressant lance largement martin mets mi moindre parcours parfaitement partage partis pont protéger préfère remettre responsabilité scientifique somme sujets tirer titres vidéos violence voire élevé aimé appeler attends beauté bleu buts champ conférence cuisine côtés danger député foi football google intérêts lycée maisons mercredi milliards mourir objets opinion participer personnage places planète québécois retard savent sexe situé tenu théorie verre actuelle agence artiste artistes assurance autorité avions bus certainement citoyens clairement collection conscience content croissance célèbre davantage distance détails entier exposition extrême figure imagine influence lecture maman masse matchs moderne mur noire néanmoins pensée privée propriétaire propriété quitter quotidien risques soldats triste tué twitter vert vide âme échange élu énorme événements actes atteindre bizarre catégorie communes conseils contenu dommage découverte empire entièrement espoir existence exploitation fonctions malheureusement mardi offrir prennent religieux rome réserve section sent signifie sociales spectacle techniques algérie allons appareil auront britannique chargé château crédit disant découvert empêcher entretien furent gagne immédiatement incroyable jeunesse liens machine militaires méthode naturel opérations revue rose règle salon silence su sympa traité univers venez vice vision écran acteurs augmentation auteurs bretagne bruit classement conseiller docteur entend formes franchement génération héros mecs personnages pourraient raconte rappeler reine rejoindre ressemble roman régulièrement star structure textes tiers voitures économiques écouter étape ajouter avantage bataille boîte capital certes cheval client conséquences dangereux danse documents défendre exercice françaises institut intervention locaux logique milliers monter ouverte palais passant principalement proches reprendre revoir robert réaliser récemment savez sentiment soin statistiques statut sélection sûrement tente types vivant web zones étrangers arts baisse besoins candidats claude collège construire domicile efforts employés examen humaine max moteur officiel ouvrage partager participation patron permettant possède pourrais principaux préparer rentre revenus réduction réel réforme souvenir suit tenter test transports utile achat bordeaux bâtiment cerveau civile commentaires concept disposition députés envoie fortement humains indépendance japon justement lancer matériel montant nations nommé notes oublie paraît parles quatrième quitte réaction réduire répond sentir sourire tourner van agir alcool amie arme autrement battre cartes coût différent disponible fleurs iii indique intention jardin lac marc minute mondial obligé patrimoine pensez phase publiques rare soins sois supérieure séance séries thomas tv urgence vécu élève accepter agent agriculture allé améliorer attendant auto cancer championnat chasse complet complexe concert constitution déclaration développer essaie fn forcément gérer heureusement impact inscrit joie kilomètres laurent lesquels local michael métier nez obtenu occupe pensé prises profiter présenté revanche sauver savais scolaire spécial totale troupes trouvent télévision vieille événement accueil agents aimer aurai autorités bernard biens bordel cadeau cent chefs co colère condition conduit diverses dormir dépend eaux espèces excellent ferait foutre hasard http importants jaune jolie jésus longueur minimum moments morte musulmans numérique nécessaires permettent phrase pointe porté principale professionnel proposition publication secours sommet systèmes us électrique œil acheté acteur ajoute arabe assure augmenter bar blague champion chute complète compétition crime croix description devraient difficultés dure dépenses efficace essayé européens fiche garçon histoires interdit issue journalistes juifs mille pain paroles pensais perd plans pouvons pratiques quelles quels repas résistance soutenir suivante terminé vêtements échelle aimes appartient aéroport canal chier chiffre comte constitue contrairement défaut enfance estime gare glace hommage humanité info intéresse logement maximum meilleures nice piste plage policiers post pouvoirs procédure produire proximité précise prêts restent signé station stratégie telles terres tourne volume voyez égalité élus boire chômage claire clé comportement congrès critiques demeure discussion distribution division dr définition effort importantes langues mandat montagne médecine net noirs nourriture pape parlent phénomène portant portée précédent prête refuse rencontres reprise représentant répondu sale tenue toulouse œuvres amoureux animal appartement bateau bilan blancs cabinet cap classes considéré demandes devenue disparu donnent douleur décès démocratie emplois espagnol faim formule lait lancé lune marqué office ordres peinture printemps profit programmes rencontré restaurant retourner rues scientifiques seine température véhicule alain allemands andré apporter arrivent balle barre bibliothèque climat conflit difficulté essentiel euro exception extrêmement forêt frontière gratuit génie henri honte invité islam locale menace mettent mobile mouvements occuper orange pauvres payé présentation présidentielle quantité race rares reconnu réellement sarkozy solutions thème tours usine vincent aient ambiance anne annoncé aventure blessé central contient daniel dessin duc décide déclaré défaite empêche erreurs finances finit fous fédération huile inquiète israël james littérature messages min médecins métro nation oeuvre penses placé pq proposé rapports relativement rivière robe réalisation réponses salaire soeur toucher traduction tranquille trente vérifier écriture épreuve étoiles académie auparavant basse black brésil chaleur commande commentaire concurrence conduite denis discuter doigts détail essaye fit fruits haine heureuse humour informatique interne lesquelles légende magasin monte montré organisé parfaite pc pensent plaît postes préféré rang recours reprises retrouvé réflexion sentiments souvenirs tradition travailleurs veille verra vienne vive élément épouse établissements aiment alliance apparemment arbre aspect attendu auquel bac bel composé conception décisions engagement ennemi euh fonctionne fonctionnement impôt individus initiative inutile investissement maintenir maroc modèles naturelle objectifs papa passion pourront professionnels profil proposer préparation record remplacer respecter richard royal savait serai souviens sérieusement travaillé unités uns électricité apparaît avoue belge blog canadien centaines champs changements chapitre circulation conduire considère conversation correspond coucher crée devrais di entends entraîneur essai financement fr gentil infos institutions japonais jugement limites marcher monnaie murs nantes neige nucléaire peter pluie pote primaire promis reconnaissance riches rythme syrie tue ue uni vélo ya échec amitié associations bain chances construit conséquence dents devons dirais doux enceinte fans laissez langage lille légèrement mange original pen perso philosophie plateau pouvant principales professionnelle quasi remise russes récupérer réduit résidence salariés semblent située talent tombé tourisme traiter venait vendu venus vrais étrangères apprend archives arrêtez bravo chansons commandant commercial convention couche couverture dispose document domaines déteste empereur fier george grosses impôts italien lever mini méthodes option orient patrick plantes policier pp promotion précis présents quitté remarque règlement sacré scénario signes socialiste soyez spéciale surveillance tas technologie tort tournée trou venue voies voisins voter véhicules étudiant affiche ajouté allemande apporte arabes arbres cache caisse casse centres cm collectif compliqué condamné consiste couper effectivement essentiellement eut excuse exprimer fermer hausse joli journaux judiciaire libération mairie manuel million ministres mr officielle organisme passent passée personnalité princesse progrès prouver puissant quartiers représentants responsables retirer retourne reçoit réfléchir résumé suffisamment tire vaste voudrais youtube équilibre accepte alexandre attente by cercle cesse charges chiens connue courte dette doigt douce douze démocratique exemples fenêtre former fournir frappe grève ha imaginer inde jusque meurtre mises mélange normalement ombre personnelle pilote plat repris san servi surpris terrible tres établir étage actualité agréable asie avancer avantages bienvenue bête catholique champions chaussures chrétiens cible city devra donnée décider décrit endroits format génial installer jambes lieutenant live lié locales magazine marchés nulle oeil olivier partenaire particuliers patients performance plainte portable portrait prenez preuves rouges routes réussir rêves score sors superbe tiré tournoi ventes viande vierge washington étrange antoine attitude balles batterie chacune christ collaboration colonel commis composition contente convaincre copine courses devez diffusion différente dirigeants emmanuel entière essence fondation guide immobilier impose imposer invite jeter joseph liés normale nécessité officiellement ouvrages poisson populations posé propriétaires reconnaître représentation régler simples spécialiste stage suppose tom touché usa vivent évident acquis actif allais automne bloc chocolat collègues confirme extrait financière fixe foule fédéral gay grèce guillaume hauts immense immeuble interview inverse lol longues léger machines maladies ordinateur os outils pouvais principes précisément prépare pub pêche rarement re recettes rentrée souci soumis sports séjour taxe transfert turquie vigueur voient voile zéro allant apple aurez banques billets calcul caractéristiques chevaux choc civil clés connaissent disque décret désir déterminer enlever entraînement expériences fabrication fermé garçons georges harry iv lourd mener micro mont morale niveaux obligation officier poche prenant prénom regardé rock réelle solide tentative vallée égard émissions accepté agricole appliquer attaquer autorisation bases circuit courir débats déclare déjeuner délai efficacité employé ennemis experts fan feuilles go idéal individu intelligence loire luc mention mettant née offert organiser partenaires pause portent propositions quart remis resté ridicule réputation secondaire seules soucis studio sucre sénat tenté trafic utilisateurs venant violences voisin échanges électeurs étudier affirme angle appui attaques auras berlin big billet bière bâtiments cacher chère clubs compétences coupable culturel cérémonie debout disais drogue découvre détruire enfer européennes frontières gardien genève geste jack juger majeur meurt mène notion pardon participé possibles poursuivre pousse raconter relève règne récit salles sommeil suicide tome traces tâche ultra établi accueillir alpes associé atelier automobile charte christian cinquième circonstances communautés connaissances conserver deviennent donnant définitivement démarche foot gouverneur gratuitement incendie interprétation journées juges julien juridique leader love luxe man manifestation manifestations marques moral multiples municipal noter parlant particulière plait positif procureur prof pré pétrole repose show simon siècles strasbourg suivantes traite utilisés vague abus active aise anciennes appareils bat citoyen commissaire compagnies convient coopération degré disponibles dite drapeau détruit eric essais franc fuite gamme institution invités lunettes messieurs mine moscou news obligatoire op paradis potentiel pousser remarqué repos reprend royale sec semblait sondage standard trouvait trésor électronique évidence alerte architecture baiser bourse chambres comparaison conneries connus coûte crimes cycle destination dossiers douche explication exécution falloir fausse fonctionnaires formé fortes franco fêtes henry inscription ira libres lèvres madrid mail montrent offres oiseaux oreilles organisations outil paiement parisien parlait poissons profite profondeur précédente publicité publiée queue quinze refusé rejoint religieuse représentent régional résoudre réussite sexy situations souris sûre termine tests tir tonnes traduit témoin témoins utilisée échapper achète adultes alimentation apparition armées arrondissement artistique ballon bio branche caméra chercheurs combats conclusion contrats contrôler corse couronne curieux dialogue dispositif découvrez engagé etait excellente facteurs fameux feront fillon financier grec habite historiques humaines ingénieur laboratoire laissant lancement larmes libéral liquide lot lutter légère manqué matières mauvaises montpellier médicaments occupé olympique patient paye pensées positions prime prévenir puissent pur remplir rupture secrets ski solidarité sombre suivants suivent supporter supprimer temple territoires transition têtes vies voyons îles amélioration ange augmente australie bleus bouger bouteille catherine catégories considérer corée cou critères croyez destiné directe disons dizaines développé engager favorable feuille folle forts fortune horreur indiqué installé introduction jure liées logements magasins manche miss montage montagnes montée morceau morceaux navire océan perspective piscine poursuit pouvaient présidence rappel rapporte restera reviens résolution saisons signature street symbole tension thèse troubles trouvez utilisant ventre virus voler écrivain équivalent abri accompagné accusé adopté appels bureaux business cellules christophe combattre commencent coté couvert culte culturelle difficiles digne disparition dépôt faisaient fidèle graves hâte industriel installation internationales intégration job jury lis los lâche lève missions médaille ménage odeur participe peuples pitié plante portugal poésie priorité probable ramener refus rendent richesse révèle sachant sensible souffle soutient totalité trump vise éditions actrice aides aimez arc assuré attendent balance blessés causes charlie classiques comédie corruption croient crème degrés demandent dispositions extension fins folie forum féminin garantie honnête hypothèse industrielle indépendant licence manquer mexique naturellement normes oreille parallèle profondément provinces précision prêtre pure raté regrette rennes roy réalisée salaires sexuelle sportif spécialement spécifique structures technologies toit voté yves écart actifs adulte anglaise applique assis battu cf chemins chronique connait cons contribution copie cultures dessins destruction devaient diplôme enregistrement envoi espaces espérer existent extraordinaire faibles financiers fondé foyer frappé fruit guy horrible humeur immigration inconnu innovation jouent littéraire longs magique maintien malades marrant maîtrise mécanique pars participants paru permettra populaires publier pute remarquer remonter renseignements restauration romain réalise sable sarah sel supplémentaires suprême syndicat sérieuse terminer toile tourné transformation témoignage vainqueur vues énormément étoile évaluation évêque abandonné adaptation adjoint agissait alex appelée avenue axe boite calendrier canadienne champagne consacré convaincu conçu cousin différences drame durable dynamique déplacement expert fallu fermeture fondateur frank future galerie indice interdiction iran major mines nécessairement organismes organisée paie papiers pascal physiques pierres pis placer plaque pop privés profond qualités refaire réactions réalisateur rédaction sauvage scènes secteurs seuil signer solo supplémentaire team trace vins visible visiter voyages voyant épisodes abandonner accent animation annoncer aspects attirer bassin basé boutique canon carré carrément casser ch chapeau chris col courrier créée côtes destin discussions diversité dizaine déchets dépasse engage fout frédéric hyper intermédiaire intéressé logiciel loup marge maurice monaco médical métiers oncle parlementaire personnellement poète préciser rends réfugiés stop stress travaillent utilisent villages visant voulons élevée équipement accéder aille alliés amoureuse apprentissage assistance atmosphère attentat barcelone bombe cadeaux cadres capables charme cite com commerciale comporte copain coûts dimension dingue discipline défi effectuer expliqué facteur gagnant gouvernements hautes hey identifier intelligent italienne justifier kim leçon limiter liée mac majeure maria marre mit mystère méchant nationales opposé orientation originale origines paquet passes paysage pertes pistes pleurer potes prisonniers prouve provence présidente pôle quasiment recette reconnaît red remonte représenter retrait roger réception soldat victor visiteurs étions amende amener aménagement américaines applications atlantique atteinte autonomie autoroute campagnes capacités chanter chanteur chers chevalier commandes communiqué constater continent destinée diable dirige dise disparaître départements faisons ferais fleur francs free fusion gris juif lecteur luxembourg marins matériaux milieux militants modernes motif métal météo naturelles obligations obtient oubliez ouvriers passés pauvreté possession pratiquement provenant prévue refuser remplacement remporté retenir répartition sache scandale sncf suède taper terrains terrorisme terroristes thé titulaire tunisie verts video vivement équipage étrangère êtres absolue adam adversaire aidé albert apres associés audience autriche canadiens censé citer composée comprennent conflits conséquent contenant correspondant dates design documentaire enregistré explosion fac faculté faisais fiscale fondée formations gorge guerres généraux ignore indispensable intéressante investir joyeux magie modifier médicale nationaux nettement nuits open ordinaire paire personnels pleins pologne poursuite prit promesse registre relative rempli serez servent sortant souffrir soutenu suivez suppression tournage transformer trompe val voila voyageurs écrits émotions étapes accords alimentaire annuel apparence autrefois bill bob bruno bénéfice chaînes cherché clinique communiste concentration connaissez couteau dieux doucement dérange ed ferai fi file fleuve gras générations gérard hockey inscrire instruments internationaux intervenir intégrer intérieure lecteurs liaison limité mangé marketing migrants miroir nu officiers organise paraître partenariat performances plateforme procédé propriétés préfecture préfet présentent renforcer rené respecte rhône référendum régionale réservé sensation support syndicats séparation vend verte victoires voudrait écrite électriques élevés émotion étonnant acquisition africains agricoles amateurs apprécier arrivés attendais avocats bouge chargée cherchent choisis collective collègue constate couples couvre croyais dominique dommages défend désert déçu enjeux enseigne esprits feux frapper gardes gilles gloire héritage implique industriels inférieur instruction jugé julie jus kevin kg latin limitée livraison maillot mario mark marquer mettez moto oiseau olympiques onze parisienne parlez plastique plate privées prière producteurs profession profonde pseudo recrutement religieuses remplacé réponds réunis salope sauter signal sièges sortent souffre tableaux thierry toilettes tony tués unies universités vi villa volant ère éditeur accessible age ali ambassadeur autorisé caché carbone cellule chantier chapelle chinoise civils communications comparer connard conseillers conservateur constituent descendre devoirs dira due duo effectué entraîne estimé exclusivement familiale fc fixé flics forcé fédérale gamin global générales hop horizon hésite inspiré intitulé iphone joe maritime mignon nan normandie négociations parisiens passait pensait prochaines précieux quelconque rayon saisir scolaires semblant similaire stars steve subir terroriste tester transmission témoignages universitaire vertu wow écris équipements évoque accompagne accompagner adopter adoption apprécie assister aveugle baisser best beurre biais blessure boucle bulletin candidature catalogue chant coach consommateurs del der devais diriger dîner essayez excuses favoriser fiction finance financer fine flotte forcer froide fromage guère ile incapable installations inter investissements issus jette jo laissent lion marin marié masque massif mentionné milan monté moteurs musulman navires nomination observer occupation opéra ose partisans peintre personnelles pot présentée racisme remercie récente répète sage savons session sophie sortes souffrance supporters tarifs tempête tennis violent voulaient épreuves abbé acier adapté allée amateur amené angeles appartenant appellent apporté argument automatique cardinal chante chaude communiquer consulter coupé définir enseignants entré exemplaires fantastique fenêtres game géant indépendante islamique libertés légitime mensonge mike ontario orléans partagé perdue personnalités positive producteur précédemment prévention périodes real rentré reportage restes rio seras solaire sorties subi sénateur tapis taxes traités trouves viol accueille adapter affronter africain africaine ailes alsace arbitre arguments arthur attendait bandes banlieue blessures bleue bonus bouffe bénéfices camion camps ceinture cents charbon chats chrétien compétence confirmé conférences conseille considérée constitué couvrir da dan donnez dons décédé déplacer déposer développe entraîner environs express exprime flux fréquence instrument ivoire lumières législatives légumes maîtres mineurs minuit motifs nationalité nourrir poussé prendra progressivement préparé prévoit relais relever rond ronde références seins situe stations succession thèmes tiennent trains ump vaisseau valls visiblement volontaire voyager william économies églises étudié accidents administratif administrative admis analyses argentine ateliers augmenté avouer basée bateaux bijoux boulevard britanniques bénéficier casque chaise commandement concerts conducteur confirmer conservation couilles dames devenus dimensions douceur débuts décennies emplacement exact exécutif forment four fourni foutu francophone haha https ingénieurs inscrits inspiration king libéraux livrer mariée menaces mené métropole napoléon noires observation ondes opinions pacifique parent park patience piano possibilités publiés quarante quête restant riz récompense réformes réserves sauce scrutin spécialistes stable suivie tabac tendances terminée time tissu trône uniforme variété windows world énergétique éthique alternative amène android annuelle attendez attentats baie bains basket benoît bible californie carton catholiques chauffeur chimie cinquante comté congo continuent correctement crédits diminuer dirigé distinction dégâts dépasser excellence exceptionnel exercer fautes fidèles financières forêts golf grenoble gère habitudes habituellement hugo incident irak jules justin lentement littéralement légale marcel mary municipalité mères navigation norme oblige observe occident onu opportunité parait partant parvenir passagers passera photographe plaindre poitrine poudre professeurs prétexte qualifié raisonnable rassemblement recueil remarquable remercier respectivement ressort retrouvent retrouvez rive rois réagir sam smith sons stupide symptômes tape tenant tombée touristes traverser tromper urbain utilisateur utilisées volumes âgé électorale acide adversaires agression allaient appelait appelés attaché aussitôt auxquels belges bite bonsoir box caractères cd chrétienne cités conformément cote créateur diffusé donnera dose débit défenseur effectif entourage explications expédition faciliter fatigue forfait formidable fraude fumer gratuite inférieure inspecteur intentions irlande italiens jardins joint laval leçons listes marier master mentir menée merveilleux mince misère nancy naturels négatif ours ouverts permanente pollution portait poulet programmation promesses provoquer publications recul regardant remet responsabilités restait réveille sacs satisfait scott secondaires serveur signaler sixième suffisant survie sœurs taxi traditionnelle trait traverse tribune trouble veuillez vieilles élite éventuellement abandon abonnés accorde ambition anges appuie attaqué aube aventures blanches bouton bronze calais cannes catastrophe chair cherchez clan clip collectivités compromis compréhension conclusions diamètre dénonce exister facture façons félicitations habitant lee maternelle modification numéros néo offrent parts poil poutine prenne prie précédentes précédents présentes publie québécoise rage remporter répéter semi serge souveraineté statistique séances tva universel utiles utilité vocation voisine vs égal accorder achats actuelles admettre affirmer afp apparaître apprécié assumer bail banc bosser chanteuse chimiques civilisation colonne commerciaux constamment constante craint crier criminel césar danser devront domination dvd déclarations dépression existait exposé fesses genres girl gosse graphique gâteau indépendants infrastructures intellectuelle intense joindre las li libérer malheur mali manifestants marne marquée mathieu mien miracle modifications motivation noble optique ouvertes photographie plafond pomme porno procéder progression proportion présentant recommande rendus rouen roues rêver stéphane suspect talents toronto trajet trouvera ultime veste viendra vingtaine vols écologique éliminer épaule évoluer actuels agriculteurs appuyer armé baby baise bancaire bertrand boss boy caroline centrales climatique colle commerciales complexes conclure conserve contacts contemporain dictionnaire disney durer décor dédié délégation démission dénoncer ecole enlève entouré escalier externe faiblesse fierté fournit gardé globale grace indien informer jeanne management manager modes musicale méditerranée oppose options ordonnance originaire parking parlais permanence pilotes pommes ponts portugais poule pourrez promouvoir propagande protège préserver puissante quai quotidienne raciste raymond retenu retire robot romans roue récent régulière résume réunions rôles socialistes sondages soudain stratégique tirage tube var versailles visites volé votes voyait xavier épargne abonnement accusation aile aimait ampleur apparaissent arrivera attire barbe blonde bloqué boule calmer camarades cassé chicago choisit clientèle conclu conquête consultation costume crâne curiosité célibataire descente distingue doc duquel dépit employeur excès failli fausses fontaine fuir fumée féminine genoux guitare habitation hall hôpitaux impressionnant instance interdire internes jones jérôme livré location logo lâcher manifeste mathématiques menu monuments moyennes mécanisme occidentale parfum passages phrases pires polémique procédures prévoir pyrénées qualification rendement rivières réduite républicains révolutionnaire serre sexuel sms soigner soirées spécifiques stabilité statue suggère traitements usines vapeur vendeur épée abandonne ac aie anna arabie architecte assurances av bol centaine coalition collections combinaison concentrer connaissais contacter conte couches cris culturelles diagnostic didier dirai doutes dragon découvertes décrire démontrer esclaves espagnole fabrique familial fatigué fermée figaro flash futurs gain gestes grandi gêne imagination introduit inventé issu jambe jeté jérusalem louise lourde légal législation manquent ment mesurer metz monument municipale musiciens nés pile placée prenait prestation profs promet prononcé provisoire prévenu psychologique purement représenté retiré roche réalisés réveiller satisfaction sauvé similaires smartphone souligne spectacles spéciales surveiller sébastien séparer tarif trous ukraine unes urbaine volontaires vraies époux évaluer alimentaires altitude amuser animé anonyme arrestation arrêtés assise attentes automatiquement benjamin bloquer bosse brut caméras cardiaque carrefour cessé citation codes confort congé connaissait conservé contraintes cuir cv câble destinés directrice dirigeant donald dépassé dépense déposé encourager exige exigences fonctionner gosses herbe hé industries intervient intéresser invitation jazz lancée lorraine malheureux masculin microsoft mobiles modifié monstre netflix obama orchestre pattes pleinement pompiers productions racines ray remplace romaine romantique rugby senti sexuelles soupe spécialisé survivre symbolique synthèse tokyo tournant traditionnel vagues versions vivants accordé accuse acquérir aperçu assistant autonome baron barrage brillant béton camille canard case cathédrale causé cave changent chérie cirque commander compagnon comportements comprenant confusion contribuer contribué copains courts dignité diminution délit désigne encontre enquêtes esthétique extraits figures ford francophones french garantir germain identique indiens individuelle isabelle johnny league levée libéré louer marchand maréchal mentale mentionne meubles mienne montrant médiatique mépris nomme panne panneaux philosophe play prestations prononcer provoque présentés ramène rapides relatif relatives religions rendue reproche reproduction rigueur robin roses régionales réparer républicain satisfaire sauvages sensibles sols sonne spécialisée spéciaux supérieurs suspension sénégal tenait tendre troupe universelle étend œufs agences alice annonces asile assaut attaquant avancée bourgeois bourgogne canton chimique colombie communs condamnation connexion connues consacrée courants crainte demandant divorce donna doublé dramatique déclarer délire démonstration déroule désigné espagnols espoirs espérons expansion extérieure facilité finis fiscal foie gaulle ignorer imaginaire intensité intégré laver lucas majesté maritimes musulmane mémoires observations off oscar panique passées perception permanent physiquement pique placés plats pr proposent protocole préférence psg raconté rangs renault renseignement restée roule rouler roux réussit soixante stock susceptibles sévère sûreté tentatives touristique traditions variable vendus vengeance vif vus écologie édifice établie établit évite absolu ad afficher aimais amazon anglo appart arsenal avancé bd bouteilles brown bébés cameroun canapé chiant cimetière comptait connaitre considérés constaté constituer constructeur dangereuse demandez devint district défauts déficit démocrate désigner entrées etienne exceptionnelle exercices expertise fauteuil fragile from gabriel garage gravité géographique hamon hitler hélas illustre immeubles inclus interventions junior largeur latine ll lord malin miel mobilisation moche modeste musiques négocier opérateur organes panneau parlementaires partent passez pension pib piège plaire plaques pratiquer prisonnier protégé prévues psychologie quiconque rappelé reconnue regardes relevé remboursement romains rumeurs répression réveil révélé saura saut septième shirt souhaitent spectateurs sportive supporte tante temporaire transforme trimestre trompé tâches valable vents von écouté élevage épaules étendue étonne adn aix ambassade amies armés aérienne branches bénéficie censure cesser challenge charlotte chasseurs chaussée chemise chirurgie christine circonscription colis colonie commandé communautaire connerie contenus correspondance coupes dettes die donnait eglise emploie enlevé entrepreneur enveloppe explorer exploser fixer fière fièvre francis grille horaires imaginez indiquer informé installe insulte interprète jim librairie life loyer mobilité municipales neuve noblesse nuages nécessite occupée officiels parlons peint pleure porc portail pourcentage pourras poème préalable présidents puissants puits quoique restaurants rhin ryan réglementation résister révolte sacrée savoie sortis souvient sportifs strictement sèche tables taire températures tranquillement transformé triple vache valoir walter west white élever énormes albums alger algérien aliments assassinat assisté biologique blagues boîtes brevet brun caen caisses carlos cest compose concernés console constitutionnel contemporaine continu continuez contrainte croyait day difficilement débarrasser délégué désolée egypte emporter entretenir envisager esclavage exemplaire exprès fameuse fréquemment gang harcèlement hélène inconnue indices initiale insectes instructions jackson kong levé liban liège loisirs maires manières massacre matinée maxime maîtresse mineur musées nerveux neutre oeuvres opposer pantalon parcs pasteur peines perds planche plu plume poignée popularité portefeuille poster posté posée pouce primaires priori provenance refuge reposer représentations récentes répondent révision saints schéma sentent sincère sincèrement soyons supérieures sépare tim tirs traits tranche trio tristesse violente voulant écho étages étudiante abbaye adieu alentours amuse analyser antenne apprends artillerie bal blé breton brian brigade brise charger clos clément commerces compléter conscient consentement constat coucou critiquer deviendra dijon disposer douter dégage déplacements effectifs emma enseignant enthousiasme espérant etes examens extra fifa gendarmerie goûts généreux géographie high hong idiot immédiate imposé individuel insiste inspire intime jaloux joues kilos librement look manchester manteau matt messe mixte moulin ordonné ottawa pari plomb poches possèdent produite prouvé provient prétend rapproche rayons rebelles rendant renoncer retenue reçoivent rémunération réunir saisi salarié souverain suisses surprenant susceptible tragédie transmettre transparence travaillant tribunaux trophée universitaires énergies étendre aborder accueilli accusations actualités administrateur anime autorise auxquelles ayez bad blue bords briser bulle chaos classé clavier clôture coffre collecte colonisation complot conforme conservateurs contraint contribue contrôles corde criminels croissant densité dispute disques douleurs débile délais détention détermination edf emporte engagements enjeu faillite favorables florence gentille globe grecs guinée génétique habitat hectares historien house identification identifié immédiat inscriptions invasion josé lady lapin lourdes léon manches marchandises marquis mensonges milliard musical mythe ménages nettoyer négociation occasions payés perdent pic poussière problématique pères pétition qualifier quarts ranger rechercher recommandations reims reviennent roland ré réparation réunit révélation sir solidaire stephen subit tensions thread théories times tombent témoigne verras veuve xixe échantillon échappe égale actionnaires adhésion agenda aire antique arrêts back boston brisé brûler bu bâton bêtes cage caractéristique chargés chèque cigarette colonies considérablement continué correct craindre cri créatures célèbres deuil démontré dépendance entrepreneurs envoyés espérance façade fermes fichier fusil gamins goûter grandeur grossesse impliqué incluant inutiles jacob jouant laura lourds matches mental miami mohamed média naples nucléaires nue occidentaux occupent offensive ouvrier oxygène pacte parquet perspectives phénomènes pizza poils polonais prochains prétendre pâte rapprocher regards rembourser renouvellement repartir sensibilité signification situés soviétique substance surement taylor tend toulon traduire tunnel téléphones verres virer williams écoutez égypte électoral absent adresser aimerai annuler apport arrivait asseoir attache aurons avère azur ball brésilien campus chouette collier communistes comptent conclut confié considérant consommateur corriger courbe destinées dits dors dort défini dégager démontre embrasser entente examiner expositions fidélité filière fonctionnaire franchise francisco franck françoise fur gaffe globalement gré hebdomadaire hygiène hôtels initial initialement intéressés invention inviter jaunes johnson laïcité logiciels lyonnais manga manifester manquait maths militant monstres monétaire méritent nombres noté numériques obligés observatoire observé pareille partiellement parvient patrons perdus pme po poussée proposée remarques ressenti réalisées récolte réglé régulier rénovation répertoire réside semblable solides soumettre sympathique séquence tech terrasse terrestre testé tissus traversé variations varie venise étudie absurde adoptée alarme ancêtres angers anthony arnaud attiré baptiste barrière cc chauffage chercheur coins collaborateurs colonnes commissions condamnés confier consacrer considérable conversations correspondent courante criminelle crises céder céréales demandait descend distinguer décoration définitive engagée enregistrer entraîné exerce expose exprimé flammes foire fun good honnêtement horaire huitième hum injuste inquiétude inventaire invisible jason jonathan jouait juan juridiques label linguistique mademoiselle magnifiques majeurs majoritairement marches minorité mosquée mâle médailles médicament na nommer néerlandais offrant palestine particules pavillon paysages pensant permettrait plaine professionnelles provoqué prêter qualifiés racine rap rapporté refusent renaissance récents réels régiment régimes sagesse saoudite satellite soirs solde solitude stockage subventions surfaces suspendu testament texas tienne traditionnels transporter turc usages violents âmes échanger écrivains accompagnée accomplir administratives am amiral artisans assiette audio auguste bornes cahier calculer cannabis carburant certificat chroniques circulaire confirmation construite continuité croisé cuivre dc dent dessert diplomatique dirigée discret définit défis déterminé economie effacer efficaces embrasse engagés enseigner excuser exploiter filiale francais fêter golfe green générique hollywood hongrie individuelles inflation interdite interroger intégralité irai japonaise lave menacé nerfs nette neveu notice osé paroisse participent pompe poubelle pourrai prier produisent profité promo prophète préférée prêtres publiquement radical rater regardent rejet requête ressemblent retraites réclame récupéré répétition révéler samsung sanctions secrète solitaire soutiens steven suites supprimé suédois systématique séparés trentaine trouvée typique united verser vivante xv écrans allure american animateur asiatique assurée autrui aviez aérien bell boules carl carrés casino chaine christianisme chéri clef combattants concepts confie confondre constant constructions contenir conviction correction cotisations coton culturels deja digital doté démarches effectue empreinte exploration expressions fabricant fabriquer faciles faille faune fibre fred graines grecque havre hiérarchie home héritier hésitez hôte ia idéologie illégal inconnus innocent inégalités jet jordan justifie litres marbre maturité mette ms mètre mélenchon métrage nana norvège noyau paille panier partagent paysans people pl plages pouces poursuivi promenade prêté publiées pèse ressortir réaliste rétablir sain saurait servant souligner story successeur systématiquement séminaire territoriale urgent vancouver verbe visages visibilité visibles vocabulaire vole éric éteint étiez évolue évolué adoré affiches aimerait amendement amusant anneau approcher arrivant calculs championnats cherchant chou coco comique commerçants compare comparé considèrent couler célébrer danemark deviens diesel diffuser discrimination divisions dj drogues débute dédiée dés essentielle fichiers figurent flic general group guise handicap harmonie hot ignorance illusion index infection initiatives inspection installée intelligente investisseurs isolé issues judiciaires juive larges maintient malaise modalités municipalités mérité nommée négative obtenus opérateurs patrie payant porto pourri renvoie respecté ressentir restés reçois rumeur régionaux sachez salade sales samuel serment serons sexuels signée soif souffert symboles technologique tendu tolérance torture transmis tueur verrez vides vieil vivait volet volontairement véritablement âgées éclairage éloigner étiquette adorable alexis alternance antiquité appliqué assume attribué boisson canons cash changera chatte choisie commissariat concernent concevoir concurrents consensus coordination cordes coule courtes croise divine donnes donnés dormi défendu détriment education envoyez exclusion extrêmes fermés fiable filtre finissent fiscalité genou grandir géants géré hello indiquent infirmière installés intéressantes jeff jimmy karl lampe livret madagascar maquillage mariages massive mat mondes muscles nouveauté nôtre onde paragraphe parallèlement peintures pente permission phases plaintes porteur pourriez proprement prudence précisé puissances péché rattraper respirer resto ruines récits réflexions saisie soutiennent ss tenus tracé trahison urgences usagers vii voyais véritables wifi âgée éd adolescents affection affecté allié annexe annulé apparu archevêque arrives asiatiques assassiné associée attribution avertissement avignon bombes brest bye causer championne charité chasseur coller colline complément conversion costa couloir créations directeurs doctrine duré esclave estimation exclu extrémité filet finales fraîche goutte ho illustration instants insulter insultes intéressent investi island jane jolies libérale légion majoritaire maux merveille mettra morgan music mécanismes médicaux nier obstacles ordinateurs orientale pneus policière princes préfèrent prévus quinzaine races racistes rassurer recommencer reconnais relief renvoyer richesses rocher sacrifice sanction sauve simplicité soumise suffisante surprises terreur tragique vain vaisseaux weekend échappé échoué élaboration élue émis épaisseur évasion évènements accordée amsterdam angoisse appartiennent appliquée appétit arracher balade ban bars batteries boissons bond boutiques capitaux chantiers chelsea chômeurs clermont clichés clinton compagnons complexité composés comptable comptant concentre confortable coordonnées couché crie créés data davis demie devienne diminue distances dollar duel défilé dépôts détenus entretiens exclusif exil existant ferroviaire floride fournisseurs franchir gilbert heu historiens idem imaginé indiquant inquiéter insee intègre intéressants inventer islamistes lame localisation madeleine maximale media mystérieux nathalie nazis nick nintendo nuls oeufs officielles ouai partiel partielle permettait podium poing portraits positifs psy rapprochement ras rassembler reproduire requis robots réveillé saga saviez serpent serré serveurs sida spectre spécialité stand sublime tactique tentent tenues trans transactions treize triomphe trouvaient télécharger variétés violation échecs éditeurs élevées élimination éternel évêques accompli affirmé afghanistan agglomération airs allés assises avancées aviation basses battent bottes camions cauchemar certitude chasser cherches circuits civiles costumes croyances cuba dictature diego diffusée documentation décident défenseurs délicieux démocrates dépenser développée développés emprunter envoyée estomac favoris fiers foyers futures garanties grain humide intégrité irlandais juré lisez littéraires luis légitimité marathon marco mettait mn munich nuage opposants organe passeport phare pharmacie placement planches ports pressé productivité projection prononce quantités rachat raisonnement remplie retours revers réclamer réservée résolu réuni rêvé sanitaire seize sienne soutenue start sûrs thaïlande ticket timide touchant traitant tribu urbanisme valentin venaient vérification électroniques accessoires ado adolescent andrew appartements arrêtée bibliothèques blocs blues bonhomme bourg cdi cgt charmant chili cloche comparable conjoint contenter contributions coréen créant domestique domine durs déja fa fondamentaux frigo gardiens grade habitué hervé instagram introduire jay laine lisa louvre manuscrit mettons mobilier munitions nicole noix obligée ongles opposant ouvertement ouvrent pa pan pauline pdg posent prenons press privilège profitez proviennent pénal pénale quarantaine quatorze rappelons recommandé records regroupe remplis rendra reporter rer restez retourné retrouvée rural rédigé réelles régulation réplique scolarité sections seigneurs set signalé sociologie sortira souhaiter théorique trouvés tweet vaches vaincre valent victoria visa vraisemblablement écoutes éloigne évènement accompagnement affirmation ajoutant alan amant andy approuvé auriez autochtones axes bague barres bec bisous boutons bruits buteur camping capture caution chic cohérence commettre confédération considération consommer constituée contemporains contes courageux crever créateurs curé disaient discuté disparaît divisé douzaine décennie démon désire edward emmener emmène ennuie entité entrent eva exacte extérieurs fantôme fixée flamme flèche formés fric fréquente glisser gratuits id impatience intellectuel internautes invitée journalisme lent libye linge lionel lr manipulation marais marchands marguerite maïs menées monarchie more municipaux musicien méchants nuances obliger obstacle oise ong opérer orthographe otage otan ouf particulières party persuadé pirates poèmes priorités prochainement profits proie proposés présentées pâtes pékin recherché refait regretter rejeté remporte ressent revendications saute semblerait sex socio soeurs soie sonore souhaité sphère spécialisés studios sun supposé syndrome séduire sélectionné tablette traditionnelles traversée turcs urss valise veiller visé volontiers wilson xi young épouser équipé abattu accessibles activement adaptée alpha amont ap ascenseur athlète attacher aîné biologie bonnet boucher bouffer boys char chirurgien complicité complémentaires comprise concentré concrètement contiennent conçue coran coûté creux cœurs dalle discute disposent déception déclin démarre embauche exposer familiales fassent favori favorise formée gagnent gel gendarmes grandement héroïne infini instar insupportable intrigue jessica juridiction ken loups lâché mandats marion matériels mentionner meurent montres motion nelson nobel organisées organisés pensons posséder power pressions précises périmètre rapporter rassure reconnus reconstruction rires saine sauvetage sexualité siens sony spatiale stationnement stratégies substances séparé sérieuses tien tiendra tombes travaillait tri téléphonique vaisselle vladimir vêtement âgés écosse épais éteindre évacuation admet agissant amiens annulation antonio arbitrage athènes autel authentique autorisés ba bourré buzz carnet climatiques compagne concession consulté copies coque couvent crash cristal critère créature cure datant devise douloureux dérive effectués empêché encre envisage exécuter foncé fondamentale franche féministe fût galère gentils habiller habituel honoré ie imposition imprimé inclut infraction infrastructure innocence interroge jalousie jouets jusqu lambert manifestement mannequin may men meurtres miller moines mondiaux moutons notions nus om organique oubli pack palmarès paramètres pardonne per plaint portion procurer progresser provincial prudent prévisions put renforcement report ressource ri régie réservoir sensations sfr sien souhait statuts styles svp thermique transaction trouvais tubes und valérie variables vatican vedette vegas vietnam voudra xd xiii âges énerve épidémie évoqué ô allemandes aluminium améliore animale ann appartenance approbation associer augustin autobus autorisée bay beach bouches boxe brune brûle bâtir bénéficient bénévoles cahiers chants cherchait chirac clause cloud comble commenter concerné coupables cousine croyance crédible culpabilité dangers dominante débuté dégueulasse délicat déplace dévoile effectuée er expliquent explosé exportations exposés extraction femelle gains génocide gérant hautement hébergement identiques implication instances instinct intellectuels intégrale irais ironie little lou mensuel mortes multi nettoyage occidental occupés pair passionné photographies pi pompes potable poteau poursuites poétique prestige probabilité profondes protégés pédagogique péter racheter rassemble recruter relance remarquables remède reviendra rigole rotation roulant routine règlements récupération sauveur savaient semestre sergent situées socialisme souhaitez sourit suivis superficie surprendre sénateurs taches tchèque technicien trouverez témoigner unanimité valide venger visité wars xxe zoo étonné étroite achevé adolescence alternatives ambitieux amours annie approvisionnement arrange arrêtent artificielle ascension aériennes baseball berger bi cachée candidate centimètres chevaliers choqué citations claires compatible complice complémentaire conducteurs constructeurs croyant créent cycliste céline dead dernièrement dessiner diamant diane différemment dispositifs dissolution dé décharge définitif détresse emprunt encadrement encourage entendent escaliers essor exécuté fabriqué farine fiches filer finira fondamental fondateurs fraternité fuck gaza gouvernance grotte hard hubert humidité implantation impulsion incapacité industrielles julia leaders lits marocain maîtriser meurs missiles multitude mérites métaux nathan naître opposés oublions partagée participant plancher posez prisons prières préoccupations pâques rajouter ramené ravi reconnaissant rencontrent renouveler ressens revu reçus road réalisations réchauffement résidents résulte sentait signale signaux significative sombres spectateur spirituel sportives surnom suspects synonyme trouvant valait vivons çà éclat éclate élan élire étienne évoquer accroître agi agisse aidez algériens allah allusion blocage bracelet bruce camarade canaux cavalerie cellulaire cendres chapitres cibles composer compositeur compétitions consacre couverts creuse croiser crédibilité deviner diocèse dom domestiques doré doubles ds décalage décidément dégradation délicate dépose détient effectuées elizabeth employeurs entreprendre exceptions exploit factures flou fluide fournisseur félix glisse gravement grise hormis hélicoptère ier impériale injection intimité isolement jersey kelly lions locataire logistique légendaire maintenance masses monastère moque mécaniques médicales nobles nommés nuire occurrence opportunités orage ordonne ouvrant pardonner patrice pervers peste pirate politiciens porteurs potentiellement potentiels primes professions proposant protéines préjugés pénible péril raphaël rencontrés repousser représentée rompre routière scénarios semblables serrer short spa tantôt ter théologie ti tournois transferts travailleur ve vf xiv échantillons œuf abandonnée administratifs agressions aisément ajoutée algérienne amical appartenait appli approprié arnaque artistiques assurant atteints attraper audition bbc bis bloque brillante brûlé bâti cabine capitalisme cassation casting center champignons cigarettes collectivité combler compenser compliquée comprenez conseillé conventions couillard couverte croisés devriez drapeaux défaites dépendant détenu ei enlèvement entrevue essentiels estimer evidemment existé feraient ferrari financé flandre formant frein galeries garcia gps grammaire grenier guérir hotel immigrés imposant imprimer infanterie injustice interpréter jennifer jungle juppé kit légers magistrat maintenu mangent manif manœuvre mariés masculine mentalité mercedes modération monopole mortalité mortel motivé mutuelle métallique pakistan palestiniens pare peindre pensions perçu philosophique proposées protégée préférable puce qualifie rdv regret renaud renverser ressembler revues risquent roumanie récupère résidences sauvegarde silencieux singe soumission spécifiquement survécu techniquement touchent vaccin valence vendue vives vulgaire vérifie économiser éliminé éloigné émergence adopte adressé aires alberta alimenter angela annoncée apparente appelez appuyant athlètes attraction aurions automobiles autoriser auvergne avortement banquier barbara batman blesser cadavre caractérise choque coiffure colloque compensation compté constitutionnelle consultant contraste coureurs creuser dangereuses dave diminué directive disputer doctorat déroulement effondrement enchères ennui ensembles enterré essayant estiment ete extérieures fatiguée fines finie fiscaux frites full gants gary glaces gold grant grégoire guadeloupe habits harper hostile howard hypothèses illégale imposent incapables indicateurs ingénierie inscrite inspirer intermédiaires inédit jupe laser leclerc loyers mafia mails merveilleuse mix morales mouton mutation notoriété observateur obtention oral parker passions perfection plateaux plongée pluies poitiers portés promener prostitution pue qatar queen quentin rate rebelle remplaçant renommée renseigner reprocher routier réguliers républicaine santa satellites sculpture sentez servira successivement suffrages tirés tribus trés vaincu vitesses voleur voleurs éclater écrites équation étendu éternité aboutir accélérer acquise ados adresses alfred angles assiste assurent avoué bagages bibliographie billy biodiversité boit brave break brunswick chaussure chu circuler classification coca cochon compteur condamne condamner confirmée contacté contestation contradiction convictions dark demandais diplômé directions dominant doué dupont débattre démons départemental désirs détour employée enregistre escalade exiger fibres finlande fiscales fonctionnent fondre foudre fournis fox francfort games gaulois grippe gênant haïti hd homo horloge inauguration indication individuels intelligents interdits inévitable israélien itinéraire jugée kate kenya laboratoires lente lie limoges lisant liverpool légendes made marines martinique maudit mentions mercure mythique mêle nationaliste neutralité neuvième nid notaire nouveautés originalité originaux parcourir partit pelouse placard planètes portées poules progressive préjudice publicitaire pubs punir radar radicale rejoins représentés respire retraités reçue robes rébellion rédacteur réserver sentais simultanément slogan sonde sortez souffrent souligné talons tasse territoriales tigre toilette touches tournent ténèbres variation versé veuille violemment violer violet virage écraser édité abeilles abolition accuser administrations admirer affecte aiguille ajout arranger attribuer auberge australien boue bourses brute caire call cia ciné claque clark come commença configuration cuire célébration discrétion disparue distributeur dut définie démarrer ecoute emmerde entoure ep ethnique fabricants festivals filmer fonder fosse fume garonne grasse grenade habiter hamilton homosexualité humanitaire humble ian imposée indications influences inquiet inspirée interface intitulée ipad juliette lacs lectures lewis littoral luttes magistrats martine meeting mo mouche nasa nazi nba nigeria nique nourrit négatifs omar online orbite originales particularité pathétique pere peugeot pipe planter plastiques politiquement potter premiere prolonger préface péninsule pénétrer rappelant rat rats rayonnement recommandation reflète relancer relatifs rendait retrouvés revenue risqué rituel réalités réfléchi répondant révolutionnaires sentier servait smartphones sortait stanley supplément survivants tarte technologiques tgv thérapie titulaires traîne triangle turque utilisez viii viré volée xbox xvi équitable éventuelle évidente évolutions aborde aimée ajoutent ambitions apportent aquitaine ar bagarre bataillon boulogne bouquet budgets budgétaire cameron carter cession charmante cliniques coincé collines collèges comédien concernées confiée coude couture coûter critiqué croissante cuisiner demeurent dense descendants diplomatie diront déesse déménager déplacé désastre désespoir détente déterminée edouard elysée entrepris entretient externes food formules homosexuels impasse incidents informatiques insertion jadis lin lo loge loisir lumineux légalement magnétique mans marx menti monnaies nocturne otages papillon perdant planification préférés pull pêcheurs quotidiennement radios raid range recueillir reflet relevant renard renouvelables rentrant respiration rideau rit ross rude ruine réagit réparations résident sacrifier sanctuaire sanitaires school segment shopping space spirituelle sure sylvain tablettes terminal tirent tl tombés témoignent variés venezuela vider villeneuve virginie virtuelle visuel vœux wayne économiste établis étranges académique acceptation accroche accrocher accusés acheteur achève adhérents armement atteintes attendons audit austérité aéronautique bancaires bannière baptisé baptême bizarres bières bmw bordure bouclier bull bush calculé cat chauds cheville chèvre citron clara cliché comptoir comtesse confrontation cousins crains croisière cup cécile dessine directs dixième duchesse délégués démographique désaccord détaillé edition enseignements entourée entrain envergure explose expo exportation expulsion firme fondement forcée fossiles habitations happy herbes hill immunité incarne ingrédients interrogé intégrée irait jai laissait laissée larry line lucien légales législatif magazines maitre marée mc mers meuf miens miles module molécules nie now ordi ouvrière paires parrain pau perles piquer positives poussent privilèges privilégié profils précaution présentement punk rejeter rejette renforce retient rick risquer rousseau récolté réputé révélations sables sages secrétariat secte silva single soulever spectaculaire stratégiques tache techniciens trottoir tutelle vampire varier vendeurs vélos wall yo éclair éclaté africaines aidera allocation allumer anvers appellation appelles applicable architectes associe attribue augmentent baissé bank batailles battue battus biographie bizarrement bo bonbons brève burkina cadavres calibre carrières catalogne chanté chauffer chauve chêne chœur cinquantaine classés commencez comprenait comptabilité concret condamnée considérées contents convoi copier cross cède dakar dauphin derby dessinée disciplines disparus dispo distribuer divertissement divin débris décors désignation ego emporté emprisonnement enculé envoient essentielles expliquant familier flore fonde fragiles fréquent gagnants galaxie garanti gays gestionnaire gigantesque gr groupement guerrier hi historiquement idiots idéale inclure inconscient indienne jan justifié laissés levant levier linux locataires lycées léo majeures marteau masques matthieu merveilles michelle moine mp mâles mènent normaux occidentales offerte offerts oliver parvenu passager plateformes plumes poker pots profitent protecteur préfères présentait publicitaires qualifiée radicaux rappeur recommence reculer regrets renvoyé repérer restrictions rez reçues réfléchis singapour sommets souffrances staff stages stan standards stocks stopper subvention supermarché sydney sylvie tenez tirée trajectoire unesco urbains valider vends venues violentes voyageur xviiie zélande écossais élites équipés abattre accompagnés admission animée animés anneaux annoncent appliquent arrache attachement attachée bang barry basque bastia bidon bretons briques brièvement caq carnaval censée cercles chanceux chauffe chutes clefs cnrs collectifs comités commençait compassion composants concessions cruel cuisson damien demoiselle diffuse diplômes dir down dues dylan débarque décisive dépensé déploiement détendre détruite em enrichir entrant eugène fast fixes flanc funérailles girls gordon guerriers gâteaux géniale han hip honneurs honnêtes honteux hydrogène hymne hôtes impliquant indicateur indispensables informe interprété interruption islamiste jumeaux ki landes languedoc lausanne lgbt lisbonne logiquement london longuement mamie marqués minorités modifiée mohammed moselle multiplication nostalgie notable nov obligatoires olive opposent ordinaires passif paulo pete phil pie pistolet plonger portables possédait pourvoir poètes précieuse prés punition qualifications ratio recensement reconnaissent regardait reprennent respectent rochelle résistant salons sapin sara saveur sexes sommaire soulève subissent suffira supposer surplus sympathie tatouage teint touchée tuyau user vendent venons vertus vignes vital vogue vérifié édit élégance éternelle évacuer acceptable acceptent acides adrien affichage affreux ajoutez aléatoire app appelant argentin arte atout aval balcon battant bcp biologiques boom boucles bourbon brad bêtise cachés centimes chancelier chaussettes cheminée cie classée cliquez colons combattant composent confronté connecté conseillère contribuent convertir corporation croatie créativité cuit cyril céleste danois demandons devenant déco déménagement dénoncé dérivés désagréable détaillée détecter efficacement employer enfermé enregistrée enregistrés entiers entrainement equipe espionnage estimations ferons filmé fixation fouilles fracture fusillade gage générer générosité habitent habituelle hospitalier hydro hésiter illustré impliqués incertitude inciter incontournable indemnité jouez laissons low luke maigre manuscrits mar marchandise menton mitterrand mou natation niger night obscurité obtenue ombres opus organisateurs paiements partisan pertinence peser piqué plaisirs planté plq posture pourvu pratiqué prescription précoce prélèvement puni purée pénis rachel reconstruire regroupement représentait restreint revivre rhétorique rival roches répandu répartis résiste résumer sandwich saurais sauté sobre soldes souvenez stades stylo taxis tonne toxiques transféré trésors téléchargement validé vendée violé vitre voisines vomir vôtre économistes épousé étonner achetez ahmed alexander alias allier angel apprennent archipel bactéries balancer berne borne brigitte brosse caca cantons chrétiennes clairs clergé colin coloniale coma confession congés conquérir conservatoire contrepartie controverse cooper coutume crayon demandeurs descendant diplomatiques dorénavant doubler drôles défunt députée détourner développent engin entités estimée excellents exclusive exigence existantes extinction extraire fair fake fonte francophonie galaxy geneviève grains grammes honorable illustrations imprimerie inc indemnités indépendamment infiniment inquiétant intéressée ios ip jurisprudence laurence leo lignée limitation localité lucie lycéens maine manipuler manques marchent marianne matelas matins mesdames milles miracles missile molière mousse nationalistes naît nike nina occupant oeuf opère parade parceque payée pdf peintres perpignan philippines pilule pleines plutot produites préliminaire péchés rail randonnée rappellent renouveau rentabilité rentable renversé rétablissement révèlent saluer satan savon see significatif sky soudainement soudan square statues stone streaming surmonter tag tireur toiles touristiques transférer trêve usb vaux vertes viser voisinage yann écrivent électorales abraham accumulation accélération achever administrateurs ag agnès aident allen appuyé assistante attaquent attrapé audrey bayern blessée bouts cartons cavalier changes chanteurs chars chloé citoyenneté clown combiné commençant connaissons construits contrer coq cérémonies deal devenues disparaissent diviser dotée dragons dresse décisif déclarée déclencher décédée déposée dépêche désordre editions emprise emprunté enregistrements entendue entendus environnementale envisagé exclure financièrement first fossé fragments fréquentation furieux gouttes graisse gratte gratuites guérison gène habillé habitués harvey honnêteté hypocrisie hésité impérial indirectement insurrection ix jupiter jura kennedy light marina marocaine marquant marseillais mathématique mature matériau menant metal meurtrier modéré mourut mystérieuse méchante nièce optimiste oscars parcouru passa percer pin plaie platine plonge pokémon poli priver problématiques proportions publicités ramasser rapidité redonner rives ron rurale russell réalisme réunies salue sc sensiblement simone solaires supprime supériorité sursis taf tarder temporairement teneur terminale tete traditionnellement traitée traîner trudeau vainqueurs vannes vernis vire visée vivez walker watch who écarter épicerie abrite accouchement adaptés admiration aigle allocations amendes améliorations amélioré antisémitisme approuve aprés archéologie assassin autonomes ballons barrages benoit";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS = {get:(k,d)=>{try{const v=localStorage.getItem('narakeen.'+k);return v?JSON.parse(v):d}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem('narakeen.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- état ---------- */
+const DEF_SET = {alpha:'nara', U:24, sw:2, ink:'#2f3340', paper:'#ffffff', exInk:'#2f3340', exPaper:'#ffffff', lineGap:1.2, wordGap:0.9, gloss:true, punct:true, rule:false, backup:5};
+let SET = {...DEF_SET, ...LS.get('set', {})};
+let fileHandle = null, fileName = 'sans titre.nrk', dirty = false;
+const fr = $('#fr');
+const GCOL = {Lames:'--c-sav', Croissants:'--c-res', Boucles:'--c-cha', Voyelles:'--c-for', Nasales:'--c-per', Consonnes:'--c-sav', Arcs:'--c-res'};
+const gcol = g => `var(${GCOL[g] || '--ink'})`;
+function loadAlphabet(){
+  SET.alpha = 'nara';   /* un seul alphabet : le narakéen */
+  const A = Duploye.ALPHABETS[SET.alpha];
+  Duploye.setSigns(LS.get('signs.' + SET.alpha, null) || A.signs);
+  $('#brandName').textContent = A.nom.toUpperCase();
+  $('#scriptName').textContent = A.nom;
+  $('#alphaTitle').textContent = 'Alphabet ' + A.nom;
+  document.title = A.nom + ' — Aldebaran';
+  $('#bUni').hidden = SET.alpha !== 'duploye';
+}
+loadAlphabet();
+Duploye.setUser(LS.get('user', {}));
+Duploye.buildLexicon(LEX.split(' '));
+
+function applyColors(){ document.documentElement.style.setProperty('--script', SET.ink); document.documentElement.style.setProperty('--sheet', SET.paper); }
+applyColors();
+
+/* ---------- tokenisation ---------- */
+/* ---------- chiffres et symboles narakéens (unités de U, ligne de base y = 0, vers le haut = négatif) ----------
+   les chiffres ont tous un socle (trait sous la ligne) pour ne pas les confondre avec les lettres */
+const DIA = (x,y,r=.085) => `M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z`;
+const CIR = (x,y,r) => `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+/* chiffres : points et vagues (1 point = 1, une vague = 5), le zéro est une coquille */
+const DOT = (x,y) => CIR(x,y,.055);
+const MAYA = n => { if (n===0) return {w:.62,d:'M.06 -.32Q.31 .02 .56 -.32Q.31 -.66 .06 -.32ZM.18 -.32H.44'};
+  const bar = n>=5, k = n%5 || (bar?0:0), dots = n>=5 ? n-5 : n; let f = '', d = '';
+  if (bar) d += 'M.04 -.16Q.17 -.28 .31 -.16Q.45 -.04 .58 -.16';
+  const y = bar ? -.5 : -.22, sp = .62/(dots+1); for (let i=1;i<=dots;i++) f += DOT(+(i*sp).toFixed(3), y);
+  if (!bar && dots) d += 'M.04 .02H.58';   /* socle sous les points seuls */
+  return {w:.62, d, f, ff:1}; };
+const NK = {
+  '0':MAYA(0),'1':MAYA(1),'2':MAYA(2),'3':MAYA(3),'4':MAYA(4),'5':MAYA(5),'6':MAYA(6),'7':MAYA(7),'8':MAYA(8),'9':MAYA(9),
+  '.':{w:.26,f:DIA(.13,-.1)}, ',':{w:.26,f:DIA(.13,-.1),d:'M.18 -.04Q.22 .13 .05 .22'},
+  ';':{w:.26,f:DIA(.13,-.5)+DIA(.13,-.1),d:'M.18 -.04Q.22 .13 .05 .22'}, ':':{w:.26,f:DIA(.13,-.5)+DIA(.13,-.1)},
+  '!':{w:.28,d:'M.14 -.86L.14 -.32',f:DIA(.14,-.1)}, '?':{w:.46,d:'M.05 -.66Q.1 -.9 .3 -.83Q.47 -.7 .3 -.53Q.15 -.44 .17 -.3',f:DIA(.17,-.1)},
+  '…':{w:.7,f:DIA(.12,-.1)+DIA(.35,-.1)+DIA(.58,-.1)},
+  '«':{w:.56,d:'M.3 -.62L.1 -.4L.3 -.18M.5 -.62L.3 -.4L.5 -.18'}, '»':{w:.56,d:'M.06 -.62L.26 -.4L.06 -.18M.26 -.62L.46 -.4L.26 -.18'},
+  '"':{w:.38,d:'M.12 -.86V-.6M.28 -.86V-.6'},
+  '(':{w:.36,d:'M.3 -.94Q.0 -.42 .3 .14'}, ')':{w:.36,d:'M.06 -.94Q.36 -.42 .06 .14'},
+  '[':{w:.36,d:'M.3 -.94H.1V.14H.3'}, ']':{w:.36,d:'M.06 -.94H.26V.14H.06'},
+  '—':{w:1,d:'M.04 -.38Q.2 -.54 .36 -.38Q.52 -.22 .68 -.38Q.84 -.54 .98 -.38'}, '–':{w:.72,d:'M.04 -.38Q.2 -.54 .36 -.38Q.52 -.22 .7 -.38'},
+  '-':{w:.64,d:'M.32 -.58L.5 -.4L.32 -.22L.14 -.4Z'+'M.02 -.4H.08M.56 -.4H.62'},
+  '+':{w:.64,d:'M.32 -.58L.5 -.4L.32 -.22L.14 -.4Z'+'M.32 -.76V-.64M.32 -.16V-.04M.02 -.4H.08M.56 -.4H.62'}, '=':{w:.64,d:'M.04 -.62L.32 -.5L.6 -.62M.04 -.28L.32 -.16L.6 -.28'},
+  '×':{w:.64,d:'M.32 -.58L.5 -.4L.32 -.22L.14 -.4Z'+'M.12 -.64L.2 -.56M.52 -.64L.44 -.56M.12 -.16L.2 -.24M.52 -.16L.44 -.24'}, '÷':{w:.64,d:'M.32 -.58L.5 -.4L.32 -.22L.14 -.4Z'+'M.32 -.76V-.64M.32 -.16V-.04'},
+  '/':{w:.5,d:'M.06 .12Q.1 -.5 .44 -.9'}, '%':{w:.66,d:'M.06 0Q.33 -.25 .33 -.45Q.33 -.65 .6 -.9',f:DIA(.16,-.72,.08)+DIA(.5,-.16,.08)},
+  '<':{w:.5,d:'M.44 -.7L.08 -.4L.44 -.1',f:DIA(.34,-.4,.06)}, '>':{w:.5,d:'M.06 -.7L.42 -.4L.06 -.1',f:DIA(.16,-.4,.06)},
+  '*':{w:.56,d:'M.28 -.78V-.58M.28 -.22V-.02M.06 -.62L.18 -.5M.5 -.62L.38 -.5M.06 -.18L.18 -.3M.5 -.18L.38 -.3'+CIR(.28,-.4,.1)},
+  '#':{w:.64,d:'M.12 -.84Q.32 -.42 .12 0M.52 -.84Q.32 -.42 .52 0M.02 -.42H.62'},
+  '&':{w:.62,d:CIR(.24,-.64,.15)+'M.32 -.51L.06 0M.14 -.3Q.3 -.05 .58 0'},
+  '@':{w:.72,d:'M.36 -.4m-.06 0a.06 .06 0 1 1 .12 0a.14 .14 0 1 1 -.28 0a.22 .22 0 1 1 .44 0a.3 .3 0 1 1 -.6 0'},
+  '$':{w:.56,d:'M.28 -.72L.5 -.4L.28 -.08L.06 -.4ZM.28 -.92V.12'},
+  '€':{w:.6,d:'M.32 -.72L.54 -.4L.32 -.08L.1 -.4ZM.02 -.5H.2M.02 -.3H.2'}
+};
+const nkW = s => [...s].reduce((a,c) => a + (NK[c] ? NK[c].w + .08 : .55), 0) - .08;
+function nkSvg(s, U, sw, ink, x, y){ let o = '', cx = 0;
+  for (const c of s){ const g = NK[c];
+    if (g) o += `<g transform="translate(${(x+cx*U).toFixed(2)} ${y.toFixed(2)}) scale(${U})">${g.f?`<path d="${g.f}" fill="${ink}"/>`:''}${g.d?`<path d="${g.d}" fill="none" stroke="${ink}" stroke-width="${(sw/U).toFixed(4)}" stroke-linecap="round" stroke-linejoin="round"/>`:''}</g>`;
+    else o += `<text x="${(x+cx*U).toFixed(1)}" y="${y.toFixed(1)}" font-family="Quicksand,sans-serif" font-size="${(U*.9).toFixed(1)}" fill="${ink}">${esc(c)}</text>`;
+    cx += (g ? g.w + .08 : .55); }
+  return o; }
+const WRE = /([A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+)*)|(\n)|([0-9]+(?:[.,][0-9]+)*)|([.,;:!?…«»"()\[\]—–\-+=×÷\/%<>*#&@$€])/g;
+function tokenize(t){ const out=[]; let m; WRE.lastIndex=0;
+  while((m=WRE.exec(t))){ if(m[1]) out.push({t:'w',s:m[1],a:m.index,b:m.index+m[1].length}); else if(m[2]) out.push({t:'nl'}); else if(m[3]) out.push({t:'n',s:m[3],a:m.index,b:m.index+m[3].length}); else out.push({t:'p',s:m[4]}); }
+  return out; }
+
+/* ---------- rendu ---------- */
+let WORDS = [];
+/* Prononciation narakéenne : chaque son français devient un son narakéen (rotation à l'intérieur de chaque famille de signes).
+   Les nombres se lisent d'abord en français, puis passent par la même table. Table modifiable par le MJ (adb-nk-say) */
+const NK_SAY0={P:'k',T:'q',K:'t',B:'g',D:'b',G:'d',F:'th',S:'kh',CH:'s',V:'dh',Z:'v',JH:'z',L:'r',R:'l',M:'n',N:'m',GN:'ng',A:'o',E:'i',I:'é',U:'ou',EU:'aï',O:'a',OU:'u',AN:'ar',ON:'or',IN:'ir',UN:'ur'};
+const NK_FAM=[['Lames','sons durs',['P','T','K','B','D','G']],['Croissants','sons soufflés',['F','S','CH','V','Z','JH']],['Boucles','sons liquides',['L','R','M','N','GN']],['Voyelles','',['A','E','I','U','EU','O','OU']],['Nasales','',['AN','ON','IN','UN']]];
+function nkSayTab(){ let u={}; try{ u=JSON.parse(localStorage.getItem('adb-nk-say')||'{}')||{}; }catch(e){} return Object.assign({},NK_SAY0,u); }
+function nkNumFr(n){ n=Math.floor(n); if(!n) return 'zéro';
+  const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'], D=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  const c2=n=>{ if(n<17) return U[n]; if(n<20) return 'dix-'+U[n-10]; const d=Math.floor(n/10), u=n%10; if(d===7||d===9) return D[d]+(d===7&&u===1?'-et-':'-')+c2(10+u); if(!u) return D[d]+(d===8?'s':''); return D[d]+(u===1&&d<8?'-et-':'-')+U[u]; };
+  const c3=n=>{ const c=Math.floor(n/100), r=n%100; let s=c?(c>1?U[c]+'-cent':'cent')+(c>1&&!r?'s':''):''; if(r) s+=(s?'-':'')+c2(r); return s; };
+  let s=''; for(const [v,w] of [[1e9,'milliard'],[1e6,'million'],[1e3,'mille']]){ const q=Math.floor(n/v); if(q){ s+=(s?' ':'')+(v===1e3?(q>1?c3(q)+'-mille':'mille'):c3(q)+' '+w+(q>1?'s':'')); n%=v; } }
+  return n?s+(s?' ':'')+c3(n):s; }
+function nkSayWord(w,M){ M=M||nkSayTab(); return w.split('-').map(p=>Duploye.phon(p).map(c=>M[c]??'').join('')).join('-'); }
+function nkSay(t){ if(typeof nkInit==='function') nkInit(); const M=nkSayTab();
+  return String(t).replace(/([0-9]+)(?:[.,]([0-9]+))?|([A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+)*)/g,(m,n,dec,w)=>{
+    if(n) return (nkNumFr(+n)+(dec?' virgule '+nkNumFr(+dec):'')).split(' ').map(x=>nkSayWord(x,M)).join(' ');
+    const r=nkSayWord(w,M).replace(/r$/i,m=>m+m); return w[0]!==w[0].toLowerCase()?r.charAt(0).toUpperCase()+r.slice(1):r; }); }   /* R en fin de mot : roulé, écrit « rr » */
+/* écriture phonétique (alphabet phonétique international) de la prononciation narakéenne */
+const NK_IPA=[['rr','r'],['r','ʁ'],['kh','χ'],['th','θ'],['dh','ð'],['ng','ŋ'],['aï','aj'],['ou','u'],['ch','ʃ'],['gn','ɲ'],['é','e'],['è','ɛ'],['u','y'],['e','ə'],['g','ɡ'],['j','ʒ'],['y','j']];
+function nkIPA(s){ s=String(s).toLowerCase(); let o=''; for(let i=0;i<s.length;){ const m=NK_IPA.find(([a])=>s.startsWith(a,i)); if(m){ o+=m[1]; i+=m[0].length; } else { const c=s[i]; o+=c==='-'?'':c; i++; } } return '/'+o.replace(/[.,;:!?…«»"()]/g,' ').trim().replace(/\s+/g,' ')+'/'; }
+/* voix : la synthèse vocale de l'appareil lit la prononciation, réécrite pour une voix française, grave et lente */
+function nkVoice(s){ if(!('speechSynthesis' in window)){ (typeof toast==='function'?toast:alert)('Pas de synthèse vocale sur cet appareil',1); return; }
+  const t=s.toLowerCase().replace(/kh/g,'rr').replace(/dh/g,'z').replace(/th/g,'ss').replace(/q/g,'k').replace(/ng\b/g,'ngue').replace(/aï/g,'aille');
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=.82; u.pitch=.5; const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }
+
+const SPK='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+let PRT=0; function pronRender(){ clearTimeout(PRT); PRT=setTimeout(()=>{ const L=(fr.value.match(/[^.!?…\n]+[.!?…]*/g)||[]).map(s=>s.trim()).filter(s=>/[A-Za-zÀ-ÿ0-9]/.test(s));
+  const esc2=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('#pronL').innerHTML=L.map(s=>{ const p=nkSay(s); return `<div class="pr-l"><div><b>${esc2(p)}</b><i class="pr-ipa">${esc2(nkIPA(p))}</i><small>${esc2(s)}</small></div><button class="ib" data-say="${esc2(p)}" title="Lire">${SPK}</button></div>`; }).join(''); $('#bSayAll').disabled=!L.length; { const has=/rr/i.test($('#pronL').textContent); let n=$('#prRr'); if(has&&!n){ n=document.createElement('div'); n.id='prRr'; n.className='pr-rr'; n.textContent='rr = R roulé (fin de mot), comme en espagnol · r = R français'; $('#pronL').before(n); } if(n) n.hidden=!has; } },200); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b) nkVoice(b.dataset.say); if(e.target.closest('#bSayAll')) nkVoice(nkSay(fr.value)); });
+function render(){ pronRender();
+  const U = SET.U, sw = SET.sw, ink = 'currentColor';
+  const wrap = $('#stWrap'), W = Math.max(240, wrap.clientWidth - 8), M = 24;
+  const toks = tokenize(fr.value); WORDS = [];
+  const lines = []; let line = {items:[]}; lines.push(line); let x = M;
+  const gap = SET.wordGap * U;
+  for (const tk of toks){
+    if (tk.t === 'nl'){ line = {items:[], para:true}; lines.push(line); x = M; continue; }
+    let it;
+    if (tk.t === 'w'){ const codes = Duploye.phon(tk.s); const g = Duploye.geom(codes, U); it = {k:'w', tk, codes, g, w:g.box.x1-g.box.x0, y0:g.box.y0, y1:g.box.y1}; }
+    else if (tk.t === 'n'){ it = {k:'n', s:tk.s, tk, w:nkW(tk.s)*U, y0:-U*.95, y1:U*.3}; }
+    else { if(!SET.punct) continue; it = {k:'p', s:tk.s, w:(NK[tk.s]?NK[tk.s].w:.45)*U, y0:-U*.95, y1:U*.3}; }
+    const glossW = SET.gloss && it.k==='w' ? tk.s.length*7.2 : 0;
+    const cw = Math.max(it.w, glossW);
+    if (x + cw > W - M && line.items.length){ line = {items:[]}; lines.push(line); x = M; }
+    it.x = x + (cw - it.w)/2; it.cw = cw; it.cx = x; line.items.push(it); x += cw + (it.k==='p' ? gap*.6 : gap);
+  }
+  let y = M, out = '';
+  const glossH = SET.gloss ? 18 : 0;
+  for (const ln of lines){
+    let a = -U*.9, b = U*.3;
+    ln.items.forEach(it => { a = Math.min(a, it.y0); b = Math.max(b, it.y1); });
+    if (ln.para) y += U*.6;
+    const base = y - a;
+    if (SET.rule) out += `<line x1="${M/2}" x2="${W-M/2}" y1="${base}" y2="${base}" stroke="${ink}" stroke-opacity=".12" stroke-width="1"/>`;
+    for (const it of ln.items){
+      if (it.k === 'w'){
+        const g = it.g, tx = it.x - g.box.x0, idx = WORDS.length; WORDS.push({a:it.tk.a, b:it.tk.b, s:it.tk.s, codes:it.codes});
+        out += `<g class="w" data-i="${idx}" transform="translate(${tx.toFixed(2)} ${base.toFixed(2)})"><rect x="${g.box.x0-3}" y="${g.box.y0-3}" width="${it.w+6}" height="${g.box.y1-g.box.y0+6}" fill="transparent"/>${Duploye.inner(g, sw, ink)}</g>`;
+        if (SET.gloss) out += `<text x="${(it.cx+it.cw/2).toFixed(1)}" y="${(base+b+14).toFixed(1)}" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="600" font-size="11.5" fill="#8d92a2">${esc(it.tk.s)}</text>`;
+      } else {
+        out += `<g opacity="${it.k==='p'?.8:1}">${nkSvg(it.s, U, sw, ink, it.x, base)}</g>`;   /* chiffres et symboles en narakéen */
+        if (SET.gloss && it.k==='n') out += `<text x="${(it.cx+it.cw/2).toFixed(1)}" y="${(base+b+14).toFixed(1)}" text-anchor="middle" font-family="Quicksand,sans-serif" font-weight="600" font-size="11.5" fill="#8d92a2">${esc(it.s)}</text>`;
+      }
+    }
+    y = base + b + glossH + SET.lineGap*U;
+  }
+  const H = Math.max(y + M, wrap.clientHeight - 8);
+  const st = $('#st'); st.setAttribute('width', W); st.setAttribute('height', H); st.setAttribute('viewBox', `0 0 ${W} ${H}`); st.innerHTML = out;
+  $('#zv').textContent = SET.U;
+  const n = WORDS.length; $('#cnt').textContent = n + (n>1?' mots':' mot');
+  markCaret();
+}
+let rT = 0; const schedule = () => { clearTimeout(rT); rT = setTimeout(render, 50); };
+
+/* survol / sélection */
+const tip = $('#tip');
+$('#st').addEventListener('mousemove', e => { const g = e.target.closest('.w'); if(!g){tip.style.display='none';return;}
+  const w = WORDS[+g.dataset.i]; tip.innerHTML = `<b>${esc(w.s)}</b><span>${w.codes.join(' ')}</span>`; tip.style.display='block';
+  tip.style.left = Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8)+'px'; tip.style.top = (e.clientY+16)+'px'; });
+$('#st').addEventListener('mouseleave', () => tip.style.display='none');
+$('#st').addEventListener('click', e => { const g = e.target.closest('.w'); if(!g) return; const w = WORDS[+g.dataset.i]; fr.focus(); fr.setSelectionRange(w.a, w.b); markCaret(); });
+function markCaret(){ const p = fr.selectionStart; $$('#st .w.cur').forEach(g=>g.classList.remove('cur'));
+  if (document.activeElement !== fr) return;
+  const i = WORDS.findIndex(w => p >= w.a && p <= w.b); if (i >= 0){ const g = $(`#st .w[data-i="${i}"]`); g && g.classList.add('cur'); } }
+['keyup','click','select'].forEach(ev => fr.addEventListener(ev, markCaret));
+fr.addEventListener('input', () => { setDirty(true); schedule(); });
+addEventListener('resize', schedule);
+$('#bZm').onclick = () => { SET.U = Math.max(8, SET.U-2); LS.set('set',SET); render(); };
+$('#bZp').onclick = () => { SET.U = Math.min(60, SET.U+2); LS.set('set',SET); render(); };
+
+/* ---------- clavier sténo ---------- */
+let comp = [], cand = {list:[]}, sel = 0;
+const KEYMAP = () => { const m = {}; Duploye.signs.forEach(s => { if (s.k) m[s.k.toLowerCase()] = s.id; }); return m; };
+function thumb(id, U=16, sw=1.8, col='currentColor'){ return Duploye.svgWord([id], U, sw, col, 3); }
+function buildKeys(){
+  const groups = {}; Duploye.signs.forEach(s => (groups[s.g] = groups[s.g] || []).push(s));
+  let h = '';
+  for (const [g, arr] of Object.entries(groups)){
+    h += `<div class="kg" style="--tc:${gcol(g)}"><span>${esc(g)}</span><div style="grid-template-columns:repeat(${Math.ceil(arr.length/2)},54px)">`;
+    arr.forEach(s => h += `<button class="key" data-s="${s.id}" title="${esc(s.lab)} — ${esc(s.ex||'')}"><span class="gl">${thumb(s.id, s.t==='o'?26:16)}</span><span class="lb">${esc(s.lab)}</span></button>`);
+    h += `</div></div>`;
+  }
+  const nkKey = c => `<button class="key" data-ch="${esc(c)}" title="${esc(c)}"><span class="gl"><svg viewBox="-4 -26 ${Math.max(22,(NK[c].w*24+8)).toFixed(0)} 36" width="${Math.max(22,(NK[c].w*24+8)).toFixed(0)}" height="36">${nkSvg(c,24,2,'currentColor',0,0)}</svg></span><span class="lb">${esc(c)}</span></button>`;
+  h += `<div class="kg" style="--tc:var(--c-int,#3f7fbf)"><span>Chiffres</span><div style="grid-template-columns:repeat(5,54px)">${'0123456789'.split('').map(nkKey).join('')}</div></div>`;
+  const SYM = '+-×÷=%<>/*#&@$€()[]«»"—';
+  h += `<div class="kg" style="--tc:var(--ink)"><span>Symboles</span><div style="grid-template-columns:repeat(${Math.ceil(SYM.length/2)},54px)">${[...SYM].map(nkKey).join('')}</div></div>`;
+  h += `<div class="kg act"><span>Actions</span><div>
+    <button class="key wide" data-a="sp">Espace</button><button class="key wide" data-a="bs">Effacer</button>
+    <button class="key wide" data-a="nl">Ligne</button><button class="key wide" data-a="tab">Variante</button>
+    <button class="key wide" data-a=".">.</button><button class="key wide" data-a=",">,</button>
+    <button class="key wide" data-a="?">?</button><button class="key wide" data-a="!">!</button></div></div>`;
+  $('#keys').innerHTML = h;
+}
+$('#keys').addEventListener('mousedown', e => e.preventDefault());
+$('#keys').addEventListener('click', e => { const k = e.target.closest('.key'); if(!k) return; ensureFocus();
+  if (k.dataset.s) addSign(k.dataset.s); else if (k.dataset.ch){ commit(); insert(k.dataset.ch); } else action(k.dataset.a); });
+function ensureFocus(){ if (document.activeElement !== fr){ fr.focus(); } }
+function addSign(id){ comp.push(id); sel = 0; updComp(); }
+function updComp(){
+  cand = comp.length ? Duploye.candidates(comp, 9) : {list:[]};
+  $('#compSvg').innerHTML = comp.length ? Duploye.svgWord(comp, 22, 2, 'currentColor', 4) : '';
+  $('#compCodes').textContent = comp.join(' ');
+  const items = cand.list.map((c,i) => ({w:c.w, cls: c.exact ? '' : 'pre'}));
+  if (comp.length && !cand.exact) items.unshift({w:cand.fallback, cls:'fb'});
+  cand.items = items; if (sel >= items.length) sel = 0;
+  $('#cands').innerHTML = items.map((c,i) => `<button class="cand ${c.cls} ${i===sel?'sel':''}" data-i="${i}">${esc(c.w)}</button>`).join('');
+}
+$('#cands').addEventListener('mousedown', e => e.preventDefault());
+$('#cands').addEventListener('click', e => { const b = e.target.closest('.cand'); if(!b) return; sel = +b.dataset.i; commit(); });
+function needCap(){ const t = fr.value.slice(0, fr.selectionStart).replace(/[ \t]+$/,''); return t === '' || /[.!?…\n]$/.test(t); }
+function insert(str){ const a = fr.selectionStart, b = fr.selectionEnd; fr.setRangeText(str, a, b, 'end'); setDirty(true); schedule(); }
+function commit(){
+  if (!comp.length) return false;
+  let w = (cand.items && cand.items[sel]) ? cand.items[sel].w : Duploye.spell(comp);
+  if (needCap()) w = w.charAt(0).toUpperCase() + w.slice(1);
+  const before = fr.value.slice(0, fr.selectionStart);
+  const pre = before && !/[\s'’\-]$/.test(before) ? ' ' : '';
+  insert(pre + w + ' '); comp = []; sel = 0; updComp(); return true;
+}
+function punct(p){
+  commit();
+  const a = fr.selectionStart; let t = fr.value.slice(0, a);
+  const trimmed = t.replace(/[ \t]+$/, ''); fr.setSelectionRange(trimmed.length, fr.selectionEnd);
+  insert(('?!:;'.includes(p) ? ' ' : '') + p + ' ');
+}
+function action(a){
+  if (a === 'sp'){ if(!commit()) insert(' '); }
+  else if (a === 'bs'){ if (comp.length){ comp.pop(); sel = 0; updComp(); } else { const p = fr.selectionStart, q = fr.selectionEnd; if (p !== q) insert(''); else if (p > 0){ fr.setSelectionRange(p-1, p); insert(''); } } }
+  else if (a === 'nl'){ commit(); const a2 = fr.selectionStart; const t = fr.value.slice(0,a2).replace(/[ \t]+$/,''); fr.setSelectionRange(t.length, fr.selectionEnd); insert('\n'); }
+  else if (a === 'tab'){ if (cand.items && cand.items.length){ sel = (sel+1) % cand.items.length; updComp(); } }
+  else punct(a);
+}
+fr.addEventListener('keydown', e => {
+  if (!$('#kb').classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  /* le clavier physique écrit librement le français ; seuls les signes cliqués à l'écran se composent */
+  if (!comp.length) return;
+  if (k === ' '){ e.preventDefault(); action('sp'); return; }
+  if (k === 'Backspace' && comp.length){ e.preventDefault(); action('bs'); return; }
+  if (k === 'Enter'){ e.preventDefault(); action('nl'); return; }
+  if (k === 'Tab'){ e.preventDefault(); action('tab'); return; }
+  if (k === 'Escape'){ comp = []; updComp(); return; }
+  if ('.,?!:;'.includes(k) && k.length===1){ e.preventDefault(); punct(k); return; }
+  if (k.length === 1){ commit(); }
+});
+$('#bKb').onclick = () => { const o = $('#kb').classList.toggle('open'); $('#bKb').classList.toggle('on', o); LS.set('kb', o); if (o){ buildKeys(); updComp(); fr.focus(); } else { comp = []; } schedule(); };
+
+/* ---------- alphabet ---------- */
+function alphaHTML(){
+  const groups = {}; Duploye.signs.forEach(s => (groups[s.g] = groups[s.g] || []).push(s));
+  let h = '';
+  for (const [g, arr] of Object.entries(groups)){
+    h += `<div style="--tc:${gcol(g)}"><div class="agt">${esc(g)}</div><div class="agrid">`;
+    arr.forEach(s => h += `<div class="acell"><div class="thumb">${Duploye.svgWord([s.id], s.t==='o'?40:26, 2.2, 'currentColor', 4)}</div><b>${esc(s.lab)}</b><small>${esc(s.ex||'')}</small><small class="mono">${esc(s.k||'')}</small></div>`);
+    h += `</div></div>`;
+  }
+  const cell = (c, l) => `<div class="acell"><div class="thumb"><svg viewBox="-6 -40 ${(NK[c].w*38+12).toFixed(0)} 54" width="${(NK[c].w*38+12).toFixed(0)}" height="54">${nkSvg(c,38,2.2,'currentColor',0,0)}</svg></div><b>${esc(l||c)}</b></div>`;
+  h += `<div style="--tc:var(--c-int,#3f7fbf)"><div class="agt">Chiffres</div><div class="agrid">${'0123456789'.split('').map(c=>cell(c)).join('')}</div></div>`;
+  h += `<div style="--tc:var(--ink)"><div class="agt">Ponctuation</div><div class="agrid">${[['.','point'],[',','virgule'],[';','point-virgule'],[':','deux-points'],['!','exclamation'],['?','question'],['…','points de suspension'],['«','guillemet'],['»','guillemet'],['"','citation'],['(','parenthèse'],[')','parenthèse'],['[','crochet'],[']','crochet'],['—','tiret'],['-','trait d\'union']].map(([c,l])=>cell(c,l)).join('')}</div></div>`;
+  h += `<div style="--tc:var(--ink)"><div class="agt">Symboles</div><div class="agrid">${[['+','plus'],['-','moins'],['×','fois'],['÷','divisé'],['=','égal'],['%','pour cent'],['<','inférieur'],['>','supérieur'],['/','barre'],['*','étoile'],['#','dièse'],['&','et'],['@','arobase'],['$','dollar'],['€','euro']].map(([c,l])=>cell(c,l)).join('')}</div></div>`;
+  const demo = ['bonjour','aldebaran','étoile','monstre','maison'];
+  h += `<div class="agt">Mots</div><div class="agrid">` + demo.map(w => `<div class="acell"><div class="thumb">${Duploye.svgWord(Duploye.phon(w), 20, 2, 'currentColor', 4)}</div><b>${w}</b><small class="mono">${Duploye.phon(w).join(' ')}</small></div>`).join('') + `</div>`;
+  return h;
+}
+$('#bAlpha').onclick = () => { $('#alphaBody').innerHTML = alphaHTML(); $('#ovAlpha').classList.add('open'); };
+$$('[data-close]').forEach(b => b.onclick = () => b.closest('.ov').classList.remove('open'));
+$$('.ov').forEach(o => o.addEventListener('mousedown', e => { if (e.target === o) o.classList.remove('open'); }));
+
+/* ---------- paramètres ---------- */
+$$('.tab').forEach(t => t.onclick = () => { $$('.tab').forEach(x => x.classList.toggle('on', x===t)); ['tAff','tAlp','tLex','tSav'].forEach(id => $('#'+id).hidden = id !== t.dataset.t); });
+function rowR(lab, key, min, max, step){ return `<div class="row"><label>${lab}</label><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${SET[key]}"><span class="mono" data-v="${key}">${SET[key]}</span></div>`; }
+function rowC(lab, key){ return `<div class="row"><label>${lab}</label><input type="color" data-k="${key}" value="${SET[key]}"></div>`; }
+function rowB(lab, key){ return `<div class="row"><label>${lab}</label><input type="checkbox" data-k="${key}" ${SET[key]?'checked':''}></div>`; }
+function buildSettings(){
+  $('#tAff').innerHTML = rowR('Taille du tracé','U',8,60,1) + rowR('Épaisseur du trait','sw',.8,5,.1) + rowR('Interligne','lineGap',.4,3,.1) + rowR('Espace entre mots','wordGap',.3,2.5,.1)
+    + rowC('Encre','ink') + rowC('Feuille','paper') + rowC('Encre (export)','exInk') + rowC('Papier (export)','exPaper')
+    + rowB('Transcription sous les mots','gloss') + rowB('Ponctuation','punct') + rowB('Réglure','rule')
+    + `<div class="row"><label></label><button class="btn" id="resetAff">Valeurs par défaut</button></div>`;
+  $('#tAff').querySelectorAll('[data-k]').forEach(inp => inp.oninput = () => {
+    const k = inp.dataset.k; SET[k] = inp.type==='checkbox' ? inp.checked : inp.type==='color' ? inp.value : +inp.value;
+    const v = $('#tAff').querySelector(`[data-v="${k}"]`); if (v) v.textContent = SET[k];
+    LS.set('set', SET); applyColors(); schedule(); });
+  $('#resetAff').onclick = () => { const b = SET.backup; SET = {...DEF_SET, backup:b}; LS.set('set',SET); applyColors(); buildSettings(); render(); };
+  buildSignsTab(); buildLexTab(); buildSaveTab();
+}
+function buildSignsTab(){
+  const S = Duploye.signs;
+  let h = `
+    <table><tr><th></th><th>Signe</th><th>Tracé</th><th>Touche</th></tr>`;
+  S.forEach((s,i) => {
+    let f;
+    if (s.t === 'p') f = `<input class="cmd" data-f="c" value="${esc(s.c||'')}">`;
+    else f = `<select data-f="t"><option value="l" ${s.t==='l'?'selected':''}>trait</option><option value="a" ${s.t==='a'?'selected':''}>arc</option><option value="o" ${s.t==='o'?'selected':''}>cercle</option></select>
+      angle <input type="number" step="5" data-f="a" value="${s.a ?? 0}"> ${s.t==='l'?'long.':'rayon'} <input type="number" step=".05" data-f="${s.t==='l'?'l':'r'}" value="${s.t==='l'?s.l:s.r}">
+      ${s.t==='a'?`balayage <input type="number" step="15" data-f="s" value="${s.s ?? 0}">`:''} point <input type="checkbox" data-f="d" ${s.d?'checked':''}>`;
+    h += `<tr data-i="${i}"><td><div class="thumb">${thumb(s.id, s.t==='o'?30:18)}</div></td><td><b style="color:${gcol(s.g)}">${esc(s.lab)}</b></td><td>${f}</td><td><input data-f="k" maxlength="1" value="${esc(s.k||'')}" style="width:40px"></td></tr>`;
+  });
+  h += `</table>${SET.alpha==='nara'?`<div class="row mono" style="color:var(--ink-soft);font-size:12px">r dx dy · c cx cy x y · l angle long · a angle balayage rayon · t angle long · o rayon angle distance · d angle distance</div>`:''}
+    <div class="row"><button class="btn" id="resetSigns">Signes par défaut</button></div>`;
+  $('#tAlp').innerHTML = h;
+  $('#tAlp').querySelectorAll('tr[data-i]').forEach(tr => tr.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => {
+    const arr = Duploye.signs.map(s => ({...s})), s = arr[+tr.dataset.i], f = inp.dataset.f;
+    if (f === 't'){ s.t = inp.value; if (s.t==='l' && !s.l) s.l = 1; if (s.t!=='l' && !s.r) s.r = .5; if (s.t==='a' && !s.s) s.s = 180; }
+    else if (f === 'd') s.d = inp.checked ? 1 : 0;
+    else if (f === 'k' || f === 'c') s[f] = inp.value;
+    else s[f] = +inp.value;
+    Duploye.setSigns(arr); LS.set('signs.' + SET.alpha, arr); buildSignsTab(); if ($('#kb').classList.contains('open')) buildKeys(); render(); setDirty(true);
+  }));
+  $('#resetSigns').onclick = () => { LS.set('signs.' + SET.alpha, null); loadAlphabet(); buildSignsTab(); if ($('#kb').classList.contains('open')) buildKeys(); render(); };
+}
+function rebuildLex(){ Duploye.buildLexicon(LEX.split(' ')); }
+function buildLexTab(){
+  const U = Duploye.user;
+  let h = `<div class="row"><input class="w" id="lxW" placeholder="mot"><input class="wide mono" id="lxC" placeholder="${Duploye.phon('exemple').join(' ')}"><button class="btn" id="lxAdd">Ajouter</button></div>
+    <div class="row mono" style="color:var(--mut)">${Duploye.signs.map(s=>s.id).join(' · ')}</div>
+    <table><tr><th>Mot</th><th>Phonétique</th><th>Tracé</th><th></th></tr>`;
+  Object.entries(U).forEach(([w,c]) => h += `<tr><td><b>${esc(w)}</b></td><td class="mono">${esc(c)}</td><td><div class="thumb">${Duploye.svgWord(c.split(' '),14,1.8,'currentColor',3)}</div></td><td><button class="ib" data-del="${esc(w)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`);
+  h += `</table>`;
+  $('#tLex').innerHTML = h;
+  $('#lxW').oninput = () => { const w = $('#lxW').value.trim(); $('#lxC').value = w ? Duploye.phon(w).join(' ') : ''; };
+  $('#lxAdd').onclick = () => { const w = $('#lxW').value.trim().toLowerCase(), c = $('#lxC').value.trim().toUpperCase().split(/\s+/).filter(x => Duploye.SG[x]).join(' ');
+    if (!w || !c) return; const u = {...Duploye.user, [w]: c}; Duploye.setUser(u); LS.set('user', u); rebuildLex(); buildLexTab(); render(); setDirty(true); };
+  $('#tLex').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const u = {...Duploye.user}; delete u[b.dataset.del]; Duploye.setUser(u); LS.set('user', u); rebuildLex(); buildLexTab(); render(); setDirty(true); });
+}
+function buildSaveTab(){
+  const bk = LS.get('backup', null);
+  $('#tSav').innerHTML = `<div class="row"><label>Backup auto (minutes, 0 = off)</label><input type="number" min="0" max="120" id="bkMin" value="${SET.backup}" style="width:80px"></div>
+    <div class="row"><label>Dernier backup</label><span class="mono">${bk ? new Date(bk.at).toLocaleString('fr-FR') : '—'}</span>${bk ? '<button class="btn" id="bkRest">Restaurer</button>' : ''}</div>`;
+  $('#bkMin').onchange = () => { SET.backup = Math.max(0, +$('#bkMin').value || 0); LS.set('set', SET); startBackup(); };
+  if (bk) $('#bkRest').onclick = () => { loadDoc(bk.doc); $('#ovSet').classList.remove('open'); };
+}
+$('#bSet').onclick = () => { buildSettings(); $('#ovSet').classList.add('open'); };
+
+/* ---------- fichiers ---------- */
+function docObj(){ return {app:'narakeen', v:2, alpha:SET.alpha, text:fr.value, user:Duploye.user, signs:Duploye.signs}; }
+function loadDoc(d){
+  if (!d || (d.app !== 'narakeen' && d.app !== 'duploye')) { status('Fichier non reconnu'); return; }
+  SET.alpha = 'nara'; LS.set('set', SET); loadAlphabet();
+  if (d.signs && d.alpha !== 'duploye' && d.app !== 'duploye') { Duploye.setSigns(d.signs); LS.set('signs.' + SET.alpha, d.signs); }
+  if (d.user) { Duploye.setUser(d.user); LS.set('user', d.user); }
+  rebuildLex(); fr.value = d.text || ''; if ($('#kb').classList.contains('open')) buildKeys(); render(); setDirty(false);
+}
+function setDirty(v){ dirty = v; $('#status').classList.toggle('dirty', dirty); status(fileName); }
+function status(t){ $('#status span').textContent = t; }
+function download(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+async function save(as){
+  const data = JSON.stringify(docObj(), null, 1);
+  if (window.showSaveFilePicker){
+    try {
+      if (as || !fileHandle) fileHandle = await showSaveFilePicker({suggestedName:fileName, types:[{description:'Document Narakéen', accept:{'application/json':['.nrk']}}]});
+      const w = await fileHandle.createWritable(); await w.write(data); await w.close(); fileName = fileHandle.name; setDirty(false); return;
+    } catch(e){ if (e.name === 'AbortError') return; }
+  }
+  download(fileName, new Blob([data], {type:'application/json'})); setDirty(false);
+}
+$('#bSave').onclick = () => save(false);
+$('#bSaveAs').onclick = () => save(true);
+$('#bOpen').onclick = async () => {
+  if (window.showOpenFilePicker){
+    try { const [h] = await showOpenFilePicker({types:[{description:'Document Narakéen', accept:{'application/json':['.nrk','.dply','.json']}}]});
+      const f = await h.getFile(); fileHandle = h; fileName = f.name; loadDoc(JSON.parse(await f.text())); return; }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  $('#fileIn').click();
+};
+$('#fileIn').onchange = async e => { const f = e.target.files[0]; if (!f) return; fileHandle = null; fileName = f.name; try { loadDoc(JSON.parse(await f.text())); } catch(_) { status('Fichier illisible'); } e.target.value = ''; };
+let newArm = 0;
+$('#bNew').onclick = () => { if (dirty && Date.now() - newArm > 3000){ newArm = Date.now(); status('Nouveau ? Re-cliquer pour abandonner les modifications'); $('#bNew').style.color = 'var(--warn)'; setTimeout(() => { $('#bNew').style.color = ''; setDirty(dirty); }, 3000); return; } newArm = 0; $('#bNew').style.color = ''; fr.value = ''; fileHandle = null; fileName = 'sans titre.nrk'; render(); setDirty(false); fr.focus(); };
+addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); save(e.shiftKey); } });
+addEventListener('beforeunload', e => { LS.set('draft', docObj()); });
+
+let bkT = 0;
+function startBackup(){ clearInterval(bkT); if (SET.backup > 0) bkT = setInterval(() => LS.set('backup', {at:Date.now(), doc:docObj()}), SET.backup*60000); }
+startBackup();
+
+/* ---------- exports ---------- */
+function exportSVG(){
+  const st = $('#st').cloneNode(true);
+  st.querySelectorAll('rect').forEach(r => r.remove()); st.querySelectorAll('.cur').forEach(g => g.classList.remove('cur'));
+  let s = st.outerHTML.replace(/currentColor/g, SET.exInk);
+  const W = st.getAttribute('width'), H = st.getAttribute('height');
+  s = s.replace(/<svg([^>]*)>/, `<svg$1><rect width="${W}" height="${H}" fill="${SET.exPaper}"/>`);
+  if (!/xmlns=/.test(s)) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  return {s, W:+W, H:+H};
+}
+const baseName = () => fileName.replace(/\.[^.]+$/, '');
+$('#bSvg').onclick = () => { const {s} = exportSVG(); download(baseName()+'.svg', new Blob([s], {type:'image/svg+xml'})); };
+$('#bPng').onclick = () => { const {s, W, H} = exportSVG(), k = 2, img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = W*k; c.height = H*k; const x = c.getContext('2d'); x.scale(k,k); x.drawImage(img, 0, 0); c.toBlob(b => download(baseName()+'.png', b)); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); };
+$('#bUni').onclick = async () => {
+  const toks = tokenize(fr.value); let out = '';
+  toks.forEach(t => { if (t.t === 'nl') out = out.trimEnd() + '\n'; else if (t.t === 'w') out += Duploye.unicode(Duploye.phon(t.s)) + ' '; else if (t.t === 'p') out = out.trimEnd() + t.s + ' '; else out += t.s + ' '; });
+  try { await navigator.clipboard.writeText(out.trim()); status('Unicode copié'); setTimeout(() => setDirty(dirty), 1500); } catch(e){ status('Copie impossible'); }
+};
+
+/* ---------- démarrage ---------- */
+const draft = LS.get('draft', null);
+if (draft && draft.text != null) fr.value = draft.text;
+else fr.value = "Bienvenue sur Aldebaran, voyageur.\nIci on écrit comme on parle : chaque son devient un pic, un creux, une vague ou une boucle.";
+if (LS.get('kb', false)) { $('#kb').classList.add('open'); $('#bKb').classList.add('on'); buildKeys(); updComp(); }
+setDirty(false);
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

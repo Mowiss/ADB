@@ -38,6 +38,11 @@ test('MJ : contrôle des fiches (Bastos et objets hors MJ signalés)',async b=>{
     netIn(c,{t:'sheet',sheet:f(5070,['Corde','Bandage','Laser divin'])});
     const L=(S.chrono||[]).map(e=>e.text).join('|'); return {clean,b:/Bastos ajoutés par le joueur : \+5/.test(L),i:/ajoute lui-même Laser divin/.test(L)}; });
   ok(r.clean,'achat légitime signalé à tort'); ok(r.b,'Bastos ajoutés non signalés'); ok(r.i,'objet ajouté non signalé'); noErr(p); });
+test('MJ : fond importé stocké une seule fois, envoyé une fois au joueur',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(()=>{ const big='data:image/webp;base64,'+'A'.repeat(50000); S.decos=[{id:'zz',lbl:'X',deco:big,ar:2}]; S.dg=S.dg||hubDg(); S.dg.tbl={k:'p_zz',sol:'',ar:2}; hubRender(true);
+    const shown=!!document.querySelector('.hubt .hb-deco.img'); const st=JSON.stringify(publicState()); const sent=[]; const c={open:true,pid:'q',send:m=>sent.push(m.t)}; netSendTo(c,publicState()); const n1=sent.length; netSendTo(c,publicState()); const n2=sent.length-n1;
+    return {shown,small:st.length<40000,once:c.decos&&c.decos.has('zz')&&n2<n1}; });
+  ok(r.shown,'fond importé non affiché'); ok(r.small,'image recopiée dans chaque envoi'); ok(r.once,'image envoyée plusieurs fois'); noErr(p); });
 test('MJ : changement de scène',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(()=>{ if(S.scenes.length<2){ S.scenes.push(clone(S.scenes[0]||{title:'B'})); } loadScene(1); return (S.chrono||[]).some(e=>e.sep&&/SCÈNE N°2/.test(e.text)); });
   ok(r,'séparateur de scène absent'); noErr(p); });
