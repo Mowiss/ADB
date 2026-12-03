@@ -1,0 +1,58 @@
+/* Tests automatiques ALDEBARAN — à lancer avant chaque mise en ligne :  node tests/run.js
+   Sert le dossier du dépôt, ouvre l'appli MJ et la fiche joueur dans Chromium, et rejoue les parcours clés.
+   Chaque test échoue s'il y a une erreur JavaScript sur la page ou si un résultat attendu manque. */
+const http=require('http'), fs=require('fs'), path=require('path'), {chromium,devices}=require('playwright');
+const ROOT=path.resolve(__dirname,'..'), TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff':'font/woff'};
+const srv=http.createServer((q,r)=>{ let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0])); if(f.endsWith('/')) f+='index.html'; fs.readFile(f,(e,b)=>{ if(e){ r.writeHead(404); r.end(); return; } r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'}); r.end(b); }); });
+const T=[]; const test=(name,fn)=>T.push({name,fn});
+const ok=(c,msg)=>{ if(!c) throw new Error(msg); };
+
+async function page(b,mode,dev){ const ctx=await b.newContext(dev?devices[dev]:{viewport:{width:1300,height:850}}); await ctx.addInitScript(()=>{ try{ if(!sessionStorage.getItem('__t')){ localStorage.clear(); indexedDB.deleteDatabase&&0; sessionStorage.setItem('__t','1'); } }catch(e){} });
+  const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(`http://localhost:${PORT}/index.html?mode=${mode}`); await p.waitForTimeout(2500); return p; }
+const noErr=p=>ok(!p.errs.length,'erreur JS : '+p.errs.join(' | '));
+const mob=`addToken({type:'mob',name:'Gob',hp:5,hpMax:5,x:0,y:0,stats:{FOR:2,RES:1,CHA:0,SAV:0,DEX:2,PER:1}})`;
+
+/* ---------- MJ ---------- */
+test('MJ : chargement sans erreur',async b=>{ const p=await page(b,'mj'); ok(await p.evaluate(()=>typeof hubRender==='function'&&!!document.querySelector('.hubt')),'table absente'); noErr(p); });
+test('MJ : décor, MOB, état, mort, chronologie',async b=>{ const p=await page(b,'mj');
+  await p.evaluate(m=>{ const d=TB_DECOR.plaine; S.dg=S.dg||hubDg(); S.dg.tbl={k:'plaine',deco:d.deco,sol:'',ar:d.ar||2}; eval(m); hubRender(true); },mob); await p.waitForTimeout(1300);
+  await p.evaluate(()=>{ const t=S.tokens.find(x=>x.name==='Gob'); toggleSt(t,'terrifie'); t.hp=0; hubRender(true); }); await p.waitForTimeout(1400);
+  const r=await p.evaluate(()=>({dead:!!document.querySelector('.hubt .hs.dead'),ch:(S.chrono||[]).map(e=>e.text).join('|')}));
+  ok(r.dead,'MOB mort non affiché'); ok(/état : Terrifié/.test(r.ch),'état absent de la chronologie'); ok(/meurt/.test(r.ch),'mort absente de la chronologie'); noErr(p); });
+test('MJ : objet donné à un MOB, utilisé',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(m=>{ eval(m); const g=S.tokens.find(x=>x.name==='Gob'), c=OBJ_BOOK.find(x=>x.g==='care'); addToken({type:'prop',kind:'item',name:c.data.name,ico:'o_care',g:'care',data:c.data,x:0,y:0,hx:.1,hy:.1}); hubRender(true);
+    const it=S.tokens.find(x=>x.kind==='item'); hubGiveReq(it.id,g.id); return {inv:(g.inv||[]).length,left:S.tokens.some(x=>x.kind==='item')}; },mob);
+  ok(r.inv===1&&!r.left,'objet non transféré au MOB'); noErr(p); });
+test('MJ : boutique cachée par défaut, achat réseau',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(()=>{ shopDialog(); document.querySelector('#dlg-body [data-br="pharma"]').click(); const sh=S.tokens.find(t=>t.kind==='shop');
+    const pub0=publicState().tokens.find(t=>t.id===sh.id).shop.stock.length; const x=sh.shop.stock[0]; x.on=true; x.qty=3;
+    PL.set('p1',{pid:'p1',name:'Kaëlle',online:true}); netIn({pid:'p1',name:'Kaëlle'},{t:'buy',sid:sh.id,k:x.k,price:shopPrice(sh,x),name:x.data.name});
+    return {pub0,n:sh.shop.stock.length,qty:x.qty,ch:(S.chrono||[]).some(e=>/achète/.test(e.text))}; });
+  ok(r.pub0===0,'stock visible avant validation MJ'); ok(r.qty===2,'achat non décompté'); ok(r.ch,'achat absent de la chronologie'); noErr(p); });
+test('MJ : changement de scène',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(()=>{ if(S.scenes.length<2){ S.scenes.push(clone(S.scenes[0]||{title:'B'})); } loadScene(1); return (S.chrono||[]).some(e=>e.sep&&/SCÈNE N°2/.test(e.text)); });
+  ok(r,'séparateur de scène absent'); noErr(p); });
+test('MJ : sauvegarde puis rechargement',async b=>{ const p=await page(b,'mj');
+  await p.evaluate(()=>{ addToken({type:'mob',name:'Témoin-42',hp:3,hpMax:3,x:0,y:0,stats:{FOR:1,RES:1,CHA:1,SAV:1,DEX:1,PER:1}}); chronoAdd('MJ','','trace-77'); saveLocal(true,true); });
+  await p.reload(); await p.waitForTimeout(2500);
+  const r=await p.evaluate(()=>({t:S.tokens.some(t=>t.name==='Témoin-42'),c:(S.chrono||[]).some(e=>e.text==='trace-77')}));
+  ok(r.t,'MOB perdu au rechargement'); ok(r.c,'chronologie perdue au rechargement'); noErr(p); });
+test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(1500);
+  const f=p.frames().find(x=>x!==p.mainFrame()); ok(f,'cadre absent'); const k=await f.evaluate(()=>!!document.querySelector('.kbtab')); ok(k,'onglet clavier absent'); noErr(p); });
+test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>{ chronoAdd('MJ','','test'); chronoToggle(true); }); ok(await p.evaluate(()=>/test/.test(document.querySelector('#chrono').textContent)),'entrée non affichée');
+  await p.evaluate(()=>document.getElementById('chr-purge').click()); await p.waitForTimeout(200); ok(await p.evaluate(()=>(S.chrono||[]).length>0),'purge sans confirmation');
+  await p.evaluate(()=>document.getElementById('purge-ok').click()); ok(await p.evaluate(()=>(S.chrono||[]).length===0),'purge non appliquée'); noErr(p); });
+
+/* ---------- Joueur ---------- */
+test('Joueur : chargement sans erreur (PC et mobile)',async b=>{ for(const d of [null,'Pixel 7']){ const p=await page(b,'aventurier',d); ok(await p.evaluate(()=>typeof C==='object'&&!!C),'fiche absente'); noErr(p); } });
+test('Joueur : tous les livres se lisent',async b=>{ const p=await page(b,'aventurier','Pixel 7');
+  const r=await p.evaluate(()=>BASE_CAT.filter(x=>x.g==='book').map(x=>{ bookRead({name:x.data.name,data:x.data}); const n=+document.querySelector('.bkn').textContent.split('/')[1]; document.querySelector('.bkov').remove(); return [x.data.name,n]; }));
+  r.forEach(([n,k])=>ok(k>2,'livre vide : '+n)); noErr(p); });
+test('Joueur : consommer un soin et jeter un objet (confirmation)',async b=>{ const p=await page(b,'aventurier');
+  const r=await p.evaluate(()=>{ const g=n=>BASE_CAT.find(x=>x.data.name===n).data; C.inventory.unshift(Object.assign({id:901},g('Bandage'))); renderAll(); const it=C.inventory[0];
+    consumeItem(it,C.inventory); const asked=!!document.getElementById('eat-ok'); document.getElementById('eat-ok').click(); return {asked,gone:!C.inventory.some(x=>x.id===901)}; });
+  ok(r.asked&&r.gone,'consommation sans confirmation ou non appliquée'); noErr(p); });
+
+(async()=>{ await new Promise(r=>srv.listen(0,r)); global.PORT=srv.address().port; const b=await chromium.launch(); let bad=0;
+  for(const t of T){ const t0=Date.now(); try{ await t.fn(b); console.log('✔', t.name, `(${Date.now()-t0} ms)`); }catch(e){ bad++; console.log('✘', t.name, '—', e.message.split('\n')[0]); } }
+  await b.close(); srv.close(); console.log(bad?`\n${bad} test(s) en échec sur ${T.length}`:`\nTous les tests passent (${T.length})`); process.exit(bad?1:0); })();

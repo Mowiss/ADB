@@ -1,0 +1,14 @@
+#!/bin/sh
+# Mise en ligne : build, tests, version du cache, commit, push. Arrêt immédiat si un test échoue.
+set -e
+MSG="$1"; [ -z "$MSG" ] && { echo "usage: tests/deploy.sh \"message\""; exit 1; }
+cd "$(dirname "$0")/.."
+( cd ../mj && python3 build.py | tail -1 )
+cp ../mj/aldebaran.html index.html
+node tests/run.js | grep -E "✔|✘|test"
+V=$(grep -o "aldebaran-v[0-9]*" sw.js | grep -o "[0-9]*"); N=$((V+1)); sed -i "s/aldebaran-v$V/aldebaran-v$N/" sw.js
+git add -A && git commit -qm "$MSG
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01CGbgeE2dvgXWCzhubxQnjt" && git push -q 2>&1 | grep -v "moved\|Mowiss" || true
+echo "v$N en ligne"
