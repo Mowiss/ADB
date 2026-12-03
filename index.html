@@ -4956,7 +4956,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
   </div>
 </aside>
 <aside class="drawer ldrawer" id="famed" style="--tc:var(--c-dex)" aria-label="Fame"><header><h3>Fame</h3></header><div class="dscroll" id="fame-body"></div></aside>
-<aside class="drawer ldrawer" id="nara" style="--tc:var(--c-per)" aria-label="Nahrrap's"><header><h3>Nahrrap's</h3><span class="spacer"></span><button class="btn" type="button" id="nara-send">Envoyer aux joueurs</button></header><div class="nara-body" id="nara-body"></div></aside>
+<aside class="drawer ldrawer" id="nara" style="--tc:var(--c-per)" aria-label="Nahrrap's"><header><h3>Nahrrap's</h3><button class="btn" type="button" id="nara-send" style="margin-left:14px">Envoyer aux joueurs</button><span class="spacer"></span></header><div class="nara-body" id="nara-body"></div></aside>
 <aside class="drawer ldrawer" id="taro" style="--tc:var(--c-per)" aria-label="Tarot"><header><h3>Tarot</h3></header><div class="dscroll" id="taro-body"></div></aside>
 <aside class="drawer ldrawer" id="loot" style="--tc:var(--c-for)" aria-label="Butin">
   <header><h3>Butin</h3></header>
@@ -8735,7 +8735,29 @@ function renderFame(){ const B=$('fame-body'); if(!B) return; const ps=mnPlayers
 function fameResend(pid){ (S.fame||[]).forEach(f=>{ if((f.to||[]).includes(pid)) netTo(pid,{t:'fame',id:f.id,title:f.title,desc:f.desc,pe:f.pe,at:f.at,fr:f.fr,rot:f.rot,img:f.img,re:1}); }); }
 function naraSend(){ const f=$('nara-body').querySelector('iframe'), fr=f&&f.contentDocument&&f.contentDocument.getElementById('fr'), v=fr?fr.value.trim():''; if(!v){ toast('Rien à envoyer',true); return; }
   const i=$('mb-in'); i.value=`[nk]${v.replace(/\s*\n\s*/g,' ')}[/nk]`; closeLeft(); if(document.documentElement.classList.contains('tui')&&$('bb-msg')) $('bb-msg').click(); i.focus(); i.setSelectionRange(0,0); toast('Message prêt : ajoute @nom au début pour un seul joueur, puis Entrée'); }
-function naraOpen(){ if($('nara-send')) $('nara-send').onclick=naraSend; const b=$('nara-body'); if(!b||b.firstChild) return; const f=document.createElement('iframe'); f.title="Nahrrap's"; f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(NARA_B64),c=>c.charCodeAt(0))); b.appendChild(f); }
+/* Nahrrap's dans l'appli MJ : barre allégée (Enregistrer → SVG / PDF), clavier en onglet en bas, clavier plus compact */
+function naraSkin(D,W){ if(!D||D.getElementById('mjskin')) return; const st=D.createElement('style'); st.id='mjskin';
+  st.textContent=`#bNew,#bOpen,#bSave,#bSaveAs,#bSvg,#bPng,#bUni,#bAlpha,#bKb,header .sep{display:none!important}
+  header{height:44px}main{flex:1 1 auto}#kb{position:relative}
+  .kbtab{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 18px 7px;border:1px solid var(--rule);border-bottom:0;border-radius:12px 12px 0 0;background:var(--paper);font:600 12px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);cursor:pointer;box-shadow:0 -4px 14px rgba(20,24,40,.12)}
+  .kbtab svg{width:18px;height:18px}body.kbo .kbtab{bottom:var(--kbh,0px)}
+  #comp{min-height:0;padding:4px 12px;gap:10px}#compSvg{min-width:70px;height:42px}#compSvg svg{max-height:36px}
+  #keys{gap:8px 12px;padding:6px 12px 8px;max-height:34vh}.kg{gap:3px}.kg>span{font-size:9.5px;letter-spacing:.24em}
+  .kg>div{gap:3px!important}#kb>.bands{display:none}
+  .key{height:40px;padding:2px 1px 2px;border-radius:6px}.key .gl svg{max-width:32px;max-height:22px}.key .lb{font-size:9.5px}.key .sc{display:none}.key.wide{font-size:11px}
+  .savw{position:relative}.savm{position:absolute;top:100%;left:0;margin-top:4px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.18);padding:4px;display:none;flex-direction:column;z-index:40;min-width:140px}.savw.on .savm{display:flex}.savm button{justify-content:flex-start}`;
+  D.head.appendChild(st);
+  const dl='<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  const w=D.createElement('span'); w.className='savw'; w.innerHTML=`<button class="ib" type="button" id="bSaveX">${dl}Enregistrer</button><div class="savm"><button class="ib" type="button" data-x="svg">SVG</button><button class="ib" type="button" data-x="pdf">PDF</button></div>`;
+  const br=D.querySelector('header .brand'); br.after(w);
+  w.querySelector('#bSaveX').onclick=e=>{ e.stopPropagation(); w.classList.toggle('on'); }; D.addEventListener('click',()=>w.classList.remove('on'));
+  w.querySelector('[data-x="svg"]').onclick=()=>D.getElementById('bSvg').click();
+  w.querySelector('[data-x="pdf"]').onclick=()=>{ const sv=D.getElementById('st'), fr=D.getElementById('fr'), x=window.open('','_blank'); if(!x){ toast('Fenêtre bloquée par le navigateur',true); return; }
+    x.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Narakéen</title><style>@page{size:A4;margin:14mm}body{margin:0;font:11pt Bastos,Quicksand,Arial,sans-serif}svg{max-width:100%;height:auto}.fr{color:#666;font-size:9pt;margin-top:10mm;white-space:pre-wrap}</style></head><body>${sv.outerHTML}<div class="fr">${esc(fr?fr.value:'')}</div></body></html>`); x.document.close(); setTimeout(()=>x.print(),400); };
+  const kb=D.getElementById('kb'), t=D.createElement('button'); t.type='button'; t.className='kbtab'; t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Clavier</span>'; D.body.appendChild(t);
+  const sync=()=>{ const o=kb.classList.contains('open'); D.body.classList.toggle('kbo',o); D.body.style.setProperty('--kbh',o?kb.offsetHeight+'px':'0px'); };
+  t.onclick=()=>{ D.getElementById('bKb').click(); setTimeout(sync,30); }; const shrink=()=>D.querySelectorAll('#keys .kg>div[style]').forEach(g=>{ const v=g.getAttribute('style'); if(/54px/.test(v)) g.setAttribute('style',v.replace(/54px/g,'42px')); }); new W.MutationObserver(shrink).observe(D.getElementById('keys'),{childList:true}); shrink(); new W.MutationObserver(sync).observe(kb,{attributes:true,attributeFilter:['class']}); sync(); }
+function naraOpen(){ if($('nara-send')) $('nara-send').onclick=naraSend; const b=$('nara-body'); if(!b||b.firstChild) return; const f=document.createElement('iframe'); f.title="Nahrrap's"; f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(NARA_B64),c=>c.charCodeAt(0))); f.onload=()=>{ try{ naraSkin(f.contentDocument,f.contentWindow); }catch(e){} }; b.appendChild(f); }
 let gesture=null;
 function boardDown(e){
   if(isPlayer) return;
