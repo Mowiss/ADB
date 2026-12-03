@@ -2493,7 +2493,17 @@ function shellBurst(cost){
 /* soins et drogues : on les consomme (l'objet disparaît, la table est prévenue) */
 const isEat=it=>it&&(it.cat==='care'||it.cat==='drug');
 function consumeItem(it,list){ openDialog(`<h3>Consommer ?</h3><p><b>${esc(it.name||'Objet')}</b></p>${it.specialAbility?`<p class="hint">${esc(it.specialAbility)}</p>`:''}<div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="eat-ok">Consommer</button></div>`);
-  $('eat-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); toast(`${it.name||'Objet'} consommé`); if(typeof netUse==='function') netUse(it.name||'Objet',it.specialAbility||''); }; }
+  $('eat-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); const fx=eatFx(it); renderCards(); renderDerived(); markDirty(); dlg.close(); toast(`${it.name||'Objet'} consommé${fx?' · '+fx:''}`); if(typeof netUse==='function') netUse(it.name||'Objet',(it.specialAbility||'')+(fx?' → '+fx:'')); }; }
+/* effets appliqués seuls quand le texte est sans ambiguïté (PV, saignement, maladie, PE) ; le reste se gère à la main */
+function eatFx(it){ const t=String(it.specialAbility||''), out=[], d10=n=>{ let s=0; for(let k=0;k<n;k++) s+=1+Math.floor(Math.random()*10); return s; }, heal=n=>{ const o=C.pv; changePv(n); if(C.pv!==o) out.push(`${C.pv-o>0?'+':''}${C.pv-o} PV`); };
+  let m;
+  if((m=/R[ée]g[ée]n[èe]re\s*(\d+)\s*🎲\s*(?:\+\s*(\d+))?\s*PV/i.exec(t))) heal(d10(+m[1])+(+m[2]||0));
+  else if((m=/(\d+)\s*%\s*de vos PV max/i.exec(t))) heal(Math.ceil(derive(C).pvMax*(+m[1])/100));
+  if((m=/inflige\s*(\d+)\s*PV/i.exec(t))) heal(-(+m[1]));
+  if(/Stoppe le 🩸/.test(t)&&hasFx(C,'bleed')){ delFx('bleed'); out.push('saignement stoppé'); }
+  if(/toutes les maladies/i.test(t)&&hasFx(C,'sick')){ delFx('sick'); out.push('maladie soignée'); }
+  if((m=/Donne\s*(\d+)\s*PE/i.exec(t))){ C.pe=(+C.pe||0)+(+m[1]); out.push(`+${m[1]} PE`); }
+  return out.join(', '); }
 function useItem(it,fire){
   if(/grenad|explos|mine|dynamit|c4|bombe|roquet|missile|détonat|molotov/i.test(it.name||'')||it.cat==='explo'){   /* explosif : usage unique, boum à la table */
     openDialog(`<h3>Faire exploser ?</h3><p><b>${esc(it.name||'Explosif')}</b> est à usage unique.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="boom-ok">BOUM</button></div>`);
@@ -3189,6 +3199,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   else if(m.t==='endturn'&&netOpen()) NETP.conn.send({t:'endturn'});
   else if(m.t==='slate'&&netOpen()&&m.s) NETP.conn.send({t:'slate',s:m.s});
   else if(m.t==='slateclr'&&netOpen()) NETP.conn.send({t:'slateclr'});
+  else if(m.t==='docget'&&netOpen()) NETP.conn.send({t:'docget',id:String(m.id)});
   else if(m.t==='slatehold'&&netOpen()) NETP.conn.send({t:'slatehold',on:m.on?1:0});
   else if(m.t==='tburn'&&netOpen()) NETP.conn.send({t:'tburn',id:String(m.id)});
   else if(m.t==='tgive'&&netOpen()) NETP.conn.send({t:'tgive',id:String(m.id),to:String(m.to)});
