@@ -714,7 +714,7 @@ html.inhub #wx{z-index:31}html.inhub #flash{z-index:32}html.inhub #mapwx{z-index
 .chr-tab.on{visibility:hidden}
 .chrono .chx{position:absolute;left:-46px;top:12px;width:46px;height:46px;border:0;border-radius:24px 0 0 24px;background:rgb(14,12,18);opacity:.9;color:#e0b545;display:grid;place-items:center;cursor:pointer;padding:0}   /* l'onglet fait corps avec le volet */
 .chrono{position:fixed;right:0;top:var(--bar);z-index:13;width:min(380px,76vw);height:50vh;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(14,12,18,.9) 0,rgba(14,12,18,.9) 60px,rgba(14,12,18,.72) 70%,rgba(14,12,18,0));color:#eee;padding:12px 14px 0 16px;box-sizing:border-box;animation:chIn .25s ease-out}@keyframes chIn{from{transform:translateX(30px);opacity:0}}
-.chrono[hidden]{display:none}.chrono .chh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;min-height:46px;margin:0 0 6px}.chrono .chbt{margin-left:auto}.chrono .chpdf{border:1px solid #e0b545;background:transparent;color:#e0b545;border-radius:999px;padding:3px 12px;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.12em;cursor:pointer}.chrono .chbt{display:flex;gap:6px}#chr-purge{border-color:#c46a6a;color:#e39a9a}#chr-purge:hover{background:#c46a6a;color:#1b1820}
+.chrono[hidden]{display:none}.chrono .chh{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;height:46px;margin:0 0 6px}.chrono .chbt{margin-left:auto;flex:0 0 auto}.chrono .chpdf{width:30px;height:30px;display:grid;place-items:center;border:1px solid #e0b545;background:transparent;color:#e0b545;border-radius:50%;padding:0;font:700 11px Bastos,Quicksand,sans-serif;letter-spacing:.12em;cursor:pointer}.chrono .chbt{display:flex;gap:6px}#chr-purge{border-color:#c46a6a;color:#e39a9a}#chr-purge:hover{background:#c46a6a;color:#1b1820}
 .chrono .chpdf:hover{background:#e0b545;color:#1b1820}
 .chrono .chtabs{display:flex;gap:12px;flex:0 1 auto;min-width:0}.chrono .chtabs button{background:none;border:0;padding:4px 0;font:400 13px var(--f-title);letter-spacing:.2em;color:#8f8899;cursor:pointer;border-bottom:2px solid transparent;position:relative;white-space:nowrap}.chrono .chtabs button.on{color:#e0b545;border-bottom-color:#e0b545}
 .chrono .chtabs i{position:absolute;top:-4px;right:-14px;min-width:16px;height:16px;border-radius:8px;background:#d0675b;color:#fff;font:700 10px/16px Bastos,Quicksand,sans-serif;font-style:normal;letter-spacing:0;text-align:center;padding:0 4px}
@@ -1631,7 +1631,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 
 <div class="ptabs" id="ptabs"></div>
 <button type="button" class="chr-tab" id="chr-tab" title="Chronologie" aria-label="Chronologie" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button>
-<div class="chrono" id="chrono" hidden><button type="button" class="chx" id="chr-x" title="Fermer la chronologie" aria-label="Fermer la chronologie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button><div class="chh"><div class="chtabs" role="tablist"><button type="button" role="tab" data-ctab="chr" class="on">CHRONOLOGIE</button><button type="button" role="tab" data-ctab="ctl">CONTRÔLE<i id="chr-ctln" hidden></i></button></div><span class="chbt"><button type="button" class="chpdf" id="chr-purge" title="Effacer toute la chronologie">Purger</button><button type="button" class="chpdf" id="chr-pdf" title="Exporter la chronologie en PDF">PDF</button></span></div><div class="chl"></div></div>
+<div class="chrono" id="chrono" hidden><button type="button" class="chx" id="chr-x" title="Fermer la chronologie" aria-label="Fermer la chronologie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button><div class="chh"><div class="chtabs" role="tablist"><button type="button" role="tab" data-ctab="chr" class="on">CHRONOLOGIE</button><button type="button" role="tab" data-ctab="ctl">CONTRÔLE<i id="chr-ctln" hidden></i></button></div><span class="chbt"><button type="button" class="chpdf" id="chr-purge" title="Purger l'onglet affiché" aria-label="Purger"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button type="button" class="chpdf" id="chr-pdf" title="Exporter l'onglet affiché en PDF" aria-label="Exporter en PDF"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span></div><div class="chl"></div></div>
 <div id="sheetpanel" hidden><div class="sp-tab"><span class="pt-tok placed" id="sp-tok"></span><b id="sp-name"></b><button class="ib" type="button" id="sp-close" title="Fermer la fiche"></button></div><div id="sp-body"></div></div>
 
 <nav class="vtabs" id="vtabs" aria-label="Volets" hidden>
@@ -8302,8 +8302,9 @@ if(typeof IC==='object'&&IC){ IC.share=SHARE_I; IC.volume='<path d="M4 9v6h4l5 4
 function serialize(){ snapshot(); S.view={...V}; return JSON.stringify({format:'aldebaran-adb',kind:'mj',version:1,savedAt:new Date().toISOString(),table:S}); }
 /* sauvegarde locale : localStorage (rapide, ~5 Mo) + copie IndexedDB (sans limite pratique : fonds, photos, pièces jointes). Au démarrage, la plus récente gagne. */
 let lastBody='';
-function saveLocal(quiet,force){ if(isPlayer) return true; snapshot(); S.view={...V}; const body=JSON.stringify(S); if(!force&&body===lastBody) return true;
-  const at=new Date().toISOString(), txt='{"format":"aldebaran-adb","kind":"mj","version":1,"savedAt":"'+at+'","table":'+body+'}'; lastBody=body;
+var IMG_BOOT=false;
+function saveLocal(quiet,force){ if(isPlayer||IMG_BOOT) return true; snapshot(); S.view={...V}; const body=JSON.stringify(S); if(!force&&body===lastBody) return true;
+  const at=new Date().toISOString(), txt=imgPack('{"format":"aldebaran-adb","kind":"mj","version":1,"savedAt":"'+at+'","table":'+body+'}'); lastBody=body;
   const ok=ls.set(LS_TABLE,txt); if(!ok){ try{ localStorage.removeItem(LS_TABLE); }catch(e){} } kv.set('table',txt); bakSnap(txt,at);
   if(!ok&&!quiet&&!saveLocal.warned){ saveLocal.warned=1; toast('Table volumineuse : sauvegardée dans la base du navigateur. Pensez aussi au fichier.'); } return true; }
 /* toute modification est rattrapée, même sans markDirty : on compare l'état toutes les 8 s */
@@ -8315,14 +8316,27 @@ function savePrefs(){ ls.set(LS_PREF,JSON.stringify(prefs)); }
 /* Dossier partagé avec les fiches Aventurier : la campagne (campagne.adb) va à côté des personnages */
 const CAMP='campagne.adb', LS_FILE='aldebaran.mj.fichier';
 /* historique horodaté : une copie de la table au plus toutes les 5 min (et à chaque ouverture), les 20 dernières, dans la base du navigateur */
+/* IMAGES HORS DES SAUVEGARDES LOCALES : chaque image (photo, fond, avatar…) est rangée une seule fois dans la base du navigateur, sous son empreinte ;
+   la copie locale de la table et l'historique ne gardent que « idb:empreinte ». Le fichier .adb exporté et le réseau, eux, restent complets.
+   Garde-fou : tant qu'une image n'est pas confirmée en base, la sauvegarde garde l'image entière. */
+const IMG_RE=/"(data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]{4000,})"/g, IMG_OK=new Set(), IMG_ING=new Set();
+const imgHash=d=>{ let a=5381,b=52711; for(let i=0;i<d.length;i+=7){ const c=d.charCodeAt(i); a=(a*33)^c; b=(b*31+c)|0; } return (a>>>0).toString(36)+(b>>>0).toString(36)+d.length.toString(36); };
+function imgPack(txt){ let all=true; const out=txt.replace(IMG_RE,(m,d)=>{ const h=imgHash(d); if(IMG_OK.has(h)) return '"idb:'+h+'"';
+    all=false; if(!IMG_ING.has(h)){ IMG_ING.add(h); kv.get('img:'+h).then(x=>x===d?1:kv.set('img:'+h,d).then(()=>kv.get('img:'+h)).then(y=>y===d?1:0)).then(ok=>{ IMG_ING.delete(h); if(ok) IMG_OK.add(h); }); } return m; });
+  return out; }
+async function imgUnpack(txt){ if(!txt||txt.indexOf('"idb:')<0) return {txt,miss:0}; const H=[...new Set([...txt.matchAll(/"idb:([a-z0-9]+)"/g)].map(m=>m[1]))], M={}; let miss=0;
+  for(const h of H){ const d=await kv.get('img:'+h); if(d){ M[h]=d; IMG_OK.add(h); } else miss++; }
+  return {txt:txt.replace(/"idb:([a-z0-9]+)"/g,(m,h)=>M[h]?'"'+M[h]+'"':'""'),miss}; }
+async function imgGC(){ try{ const keep=new Set(), add=t=>{ if(t) for(const m of String(t).matchAll(/"idb:([a-z0-9]+)"/g)) keep.add(m[1]); }; add(ls.get(LS_TABLE)); add(await kv.get('table')); for(const b of ((await kv.get('bak-idx'))||[])) add(await kv.get(b.id)); IMG_OK.forEach(h=>keep.add(h));
+    const keys=await kv.op('readonly',st=>st.getAllKeys()); for(const k of (keys||[])) if(/^img:/.test(k)&&!keep.has(k.slice(4))) await kv.op('readwrite',st=>st.delete(k)).catch(()=>{}); }catch(e){} }
 let BAK_T=0;
 async function bakSnap(txt,at,now){ if(isPlayer) return; const t=Date.now(); if(!now&&t-BAK_T<300000) return; BAK_T=t; try{ const idx=(await kv.get('bak-idx'))||[]; const id='bak:'+t, sc=(S.scenes[S.scene]||{}).title||'', n=S.tokens.length;
-    await kv.set(id,txt); idx.unshift({id,at:at||new Date().toISOString(),sc,n,kb:Math.round(txt.length/1024)}); const drop=idx.splice(20); for(const d of drop) await kv.op('readwrite',st=>st.delete(d.id)).catch(()=>{}); await kv.set('bak-idx',idx); }catch(e){} }
+    await kv.set(id,imgPack(txt)); idx.unshift({id,at:at||new Date().toISOString(),sc,n,kb:Math.round(txt.length/1024)}); const drop=idx.splice(20); for(const d of drop) await kv.op('readwrite',st=>st.delete(d.id)).catch(()=>{}); await kv.set('bak-idx',idx); }catch(e){} }
 async function bakList(){ const idx=(await kv.get('bak-idx'))||[], box=$('bak-list'); if(!box) return; const fm=a=>new Date(a).toLocaleString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   box.innerHTML=idx.length?idx.map(b=>`<div class="bakr"><span><b>${fm(b.at)}</b><small>${b.sc?esc(b.sc)+' · ':''}${b.n} éléments · ${b.kb} Ko</small></span><button class="mini" type="button" data-bak="${b.id}">Restaurer</button></div>`).join(''):'<p class="meta">Aucune copie pour l\'instant : la première sera faite dans quelques minutes.</p>';
   box.querySelectorAll('[data-bak]').forEach(btn=>btn.onclick=async()=>{ const b=idx.find(x=>x.id===btn.dataset.bak); if(!b) return;
     openDialog(`<h3>Restaurer cette sauvegarde ?</h3><p>La table reviendra à son état du <b>${fm(b.at)}</b>. Une copie de l'état actuel est faite avant, pour pouvoir revenir en arrière.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="bak-ok">Restaurer</button></div>`);
-    $('bak-ok').onclick=async()=>{ const txt=await kv.get(b.id); if(!txt){ toast('Copie introuvable',true); return; } dlg.close(); saveLocal(true,true); await bakSnap(serialize(),null,true); loadText(txt,null,null); toast('Sauvegarde restaurée'); }; }); }
+    $('bak-ok').onclick=async()=>{ const txt=(await imgUnpack(await kv.get(b.id))).txt; if(!txt){ toast('Copie introuvable',true); return; } dlg.close(); saveLocal(true,true); await bakSnap(serialize(),null,true); loadText(txt,null,null); toast('Sauvegarde restaurée'); }; }); }
 const kv={ op(mode,fn){ return new Promise((res,rej)=>{ let r; try{ r=indexedDB.open('aldebaran',1); }catch(e){ rej(e); return; }
     r.onupgradeneeded=()=>r.result.createObjectStore('kv');
     r.onsuccess=()=>{ try{ const tx=r.result.transaction('kv',mode), q=fn(tx.objectStore('kv')); tx.oncomplete=()=>res(q&&q.result); tx.onerror=()=>rej(tx.error); }catch(e){ rej(e); } };
@@ -9709,9 +9723,11 @@ if(isPlayer){
   else { try{ const m=JSON.parse(ls.get(LS_SYNC)||'null'); if(m&&m.t==='state') receive(m); }catch(e){}
     const hello={t:'hello',from:'player'}; if(bc) bc.postMessage(hello); try{ localStorage.setItem(LS_SYNC+'.hello',Date.now()+''); }catch(e){} }
 } else {
-  let lsAt=''; try{ const o=JSON.parse(ls.get(LS_TABLE)||'null'); if(o&&o.table){ S=Object.assign(blankTable(),o.table); lsAt=o.savedAt||''; deDupDecos(); } }catch(e){}
+  let lsAt='', lsTxt=ls.get(LS_TABLE)||'', lsRef=lsTxt.indexOf('"idb:')>=0; IMG_BOOT=lsRef; try{ const o=JSON.parse(lsRef?'null':(lsTxt||'null')); if(o&&o.table){ S=Object.assign(blankTable(),o.table); lsAt=o.savedAt||''; deDupDecos(); } }catch(e){}
+  if(lsRef) imgUnpack(lsTxt).then(({txt,miss})=>{ IMG_BOOT=false; try{ const o=JSON.parse(txt); if(o&&o.table&&(o.savedAt||'')>=lsAt){ S=Object.assign(blankTable(),o.table); lsAt=o.savedAt||''; deDupDecos(); lastBody=JSON.stringify(S); renderAll(); if(S.view){ V={...S.view}; applyView(); } setTimeout(histInit,0); sync(); if(miss) toast(`${miss} image${miss>1?'s':''} introuvable${miss>1?'s':''} dans la base du navigateur`,true); } }catch(e){} });
+  setTimeout(imgGC,20000);
   renderAll(); if(S.view){ V={...S.view}; applyView(); } else fitBoard(); setTimeout(histInit,0); lastBody=JSON.stringify(S);
-  kv.get('table').then(t=>{ if(!t) return; try{ const o=JSON.parse(t); if(o&&o.table&&(o.savedAt||'')>lsAt){ S=Object.assign(blankTable(),o.table); deDupDecos(); lastBody=JSON.stringify(S); renderAll(); if(S.view){ V={...S.view}; applyView(); } setTimeout(histInit,0); sync(); } }catch(e){} });
+  kv.get('table').then(t=>imgUnpack(t)).then(r=>{ const t=r&&r.txt; if(!t) return; try{ const o=JSON.parse(t); if(o&&o.table&&(o.savedAt||'')>lsAt){ S=Object.assign(blankTable(),o.table); deDupDecos(); lastBody=JSON.stringify(S); renderAll(); if(S.view){ V={...S.view}; applyView(); } setTimeout(histInit,0); sync(); } }catch(e){} });
   setupAutosave(); updateSaveState(); fileName=ls.get(LS_FILE)||null;
   kv.get('dir').then(h=>{ if(h&&h.kind==='directory'){ dirHandle=h; updateSaveState(); } });
   if(S.netOpen){ S.netOpen=false; setTimeout(openTable,1200); }   // la table se rouvre avec le même code
