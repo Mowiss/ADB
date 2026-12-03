@@ -3182,6 +3182,8 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   else if(m.t==='open'&&netOpen()) NETP.conn.send({t:'open',id:String(m.id)});
   else if(m.t==='buy'&&netOpen()){ if((+C.bastos||0)<(+m.price||0)){ toast('Pas assez de Bastos.'); vehToFrame(); return; } if(+m.w>0&&derive(C).pc<+m.w){ toast(`Pas assez de place dans Stuff (il faut ${m.w} PC libres).`); vehToFrame(); return; } NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price}); }
   else if(m.t==='endturn'&&netOpen()) NETP.conn.send({t:'endturn'});
+  else if(m.t==='slate'&&netOpen()&&m.s) NETP.conn.send({t:'slate',s:m.s});
+  else if(m.t==='slateclr'&&netOpen()) NETP.conn.send({t:'slateclr'});
   else if(m.t==='tburn'&&netOpen()) NETP.conn.send({t:'tburn',id:String(m.id)});
   else if(m.t==='tgive'&&netOpen()) NETP.conn.send({t:'tgive',id:String(m.id),to:String(m.to)});
   else if(m.t==='tmove'&&netOpen()) NETP.conn.send({t:'tmove',id:String(m.id),hx:+m.hx||0,hy:+m.hy||0});

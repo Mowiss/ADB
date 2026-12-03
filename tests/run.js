@@ -62,6 +62,13 @@ test('MJ : historique horodaté et restauration',async b=>{ const p=await page(b
   await p.evaluate(async()=>{ addToken({type:'mob',name:'Avant',hp:3,hpMax:3,x:0,y:0,stats:{FOR:1,RES:1,CHA:1,SAV:1,DEX:1,PER:1}}); await bakSnap(serialize(),null,true); S.tokens=S.tokens.filter(t=>t.name!=='Avant'); renderAll(); settings(); document.querySelector('.bakd').open=true; await bakList(); });
   await p.waitForTimeout(300); await p.evaluate(()=>document.querySelector('[data-bak]').click()); await p.waitForTimeout(200); await p.evaluate(()=>document.getElementById('bak-ok').click()); await p.waitForTimeout(800);
   ok(await p.evaluate(()=>S.tokens.some(t=>t.name==='Avant')),'restauration sans effet'); noErr(p); });
+test('MJ : ardoise posée, dessinée par un joueur, ouverte, reprise',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(async()=>{ document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,1200)); const on=!!document.querySelector('.hubt .hslate');
+    PL.set('p3',{pid:'p3',name:'Kaëlle',online:true}); netIn({pid:'p3',name:'Kaëlle'},{t:'slate',s:{c:1,w:6,p:[100,100,500,500,900,200]}});
+    const n=slOf().s.length, pub=publicState().dg.sl.s.length; slOpen(); await new Promise(r=>setTimeout(r,900)); const ov=!!document.querySelector('#slov canvas');
+    document.querySelector('#slov [data-q]').click(); await new Promise(r=>setTimeout(r,800)); const gone=!document.getElementById('slov');
+    const chr=(S.chrono||[]).some(e=>/ardoise/.test(e.text)); document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,300)); return [on,n,pub,ov,gone,chr,!slOf()]; });
+  ok(JSON.stringify(r)==='[true,1,1,true,true,true,true]','ardoise : '+JSON.stringify(r)); noErr(p); });
 test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(1500);
   const f=p.frames().find(x=>x!==p.mainFrame()); ok(f,'cadre absent'); const k=await f.evaluate(()=>!!document.querySelector('.kbtab')); ok(k,'onglet clavier absent'); noErr(p); });
 test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>{ chronoAdd('MJ','','test'); chronoToggle(true); }); ok(await p.evaluate(()=>/test/.test(document.querySelector('#chrono').textContent)),'entrée non affichée');
