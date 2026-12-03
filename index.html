@@ -2015,7 +2015,7 @@ function renderTags(){
       T=t.col==='cyb'?(CYB_TYPES[t.it.type]||CYB_TYPES.particularity):(ITEM_TYPES[typeKey(t.it)]||ITEM_TYPES.misc),
       zones=t.col==='inv'&&isWeapon(t.it)?(handsOf(t.it).length===2?'Deux mains':handsOf(t.it)[0]):t.z.map(z=>z==='Combi'?'Tout le corps':z).join(' + ');
     return `<div class="islot" data-side="${t.col==='cyb'?'R':'L'}"><button type="button" class="iic" data-i="${i}" data-id="${t.it.id}" data-col="${t.col}" style="--c:${T.col};animation-delay:${-ct}ms" aria-label="${esc(t.it.name)}">${svgI(T.ico,T.col,1.9)}
-      <div class="iic-tip" role="tooltip"><b>${esc(t.it.name||'Sans nom')}</b><span class="st">${esc(T.label)} · ${esc(zones)}</span>
+      <div class="iic-tip" role="tooltip"><b>${esc(t.it.name||'Sans nom')}</b><span class="st">${esc(T.label)}${t.col==='cyb'||isWeapon(t.it)||t.it.itemType==='armor'?` · ${esc(zones)}`:''}</span>
         ${canRoll?`<span class="dd">${svgI('dice')}${d.stat} ${d.base}${d.bonus?` + ${d.bonus}`:''} = <b>${d.total} dés</b>${t.col==='inv'&&t.it.bastosCost&&t.it.bastosCost!=='-'?` · ${esc(t.it.bastosCost)} ₿ par tir`:''}</span>`:''}
         ${t.col==='inv'&&t.it.itemType==='armor'?`<span class="dd">${svgI('shield')}${+t.it.armorPoints||0} PP${t.it.stat&&+t.it.diceBonus?` · <b>${t.it.stat} ${+t.it.diceBonus>0?'+':''}${+t.it.diceBonus} D</b>`:''}</span>`:''}
         ${ds?`<span class="ds">${esc(ds)}</span>`:''}
@@ -3628,6 +3628,9 @@ html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.
 @media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){#b-full{display:none!important}}
 .scenenav .choice .soon{opacity:.45;cursor:not-allowed;filter:grayscale(1)}.choice .soon .soonico{font-style:normal;font-size:22px;line-height:1}
 /* Table de jeu : vue 3D isométrique, on tourne autour au doigt ou aux flèches */
+/* perf : sous la table, la carte cachée ne se peint plus ; les grands calques filtrés (décor, flou, lumières) ont chacun leur texture, rendue une seule fois */
+#board:has(>.hubt) #world{visibility:hidden}#board:has(>.hubt) #world *{animation-play-state:paused!important}
+.hubt .hb-deco.img.baked{filter:none}.hubt[data-wx=hot] .hb-deco.img.baked{filter:url(#fxw1)}
 .hubt{position:absolute;inset:0;z-index:29;overflow:hidden;background:#050507;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
 .hubt>div,.hubt>i,.hubt>svg{position:absolute}
 .hubt .hb-deco{inset:0 0 auto 0;height:62%;background:linear-gradient(180deg,#0b0b10,#050507) ;background-repeat:repeat-x;background-size:auto 100%;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent);pointer-events:none}
@@ -3769,9 +3772,9 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .hubt .tk.hfx .fx-brume{border-radius:50%;overflow:hidden;opacity:.55}.hubt .tk.hfx .fx-piteux{border-radius:50%;overflow:hidden}
 .hubt .hs.st-hypostasie .pf>*{filter:grayscale(1) contrast(1.15) brightness(.85)}
 .hubt .hs.st-frenesie .pf{animation:fxPulse .85s ease-in-out infinite}
-.hubt .hs.st-pompette .pf{filter:url(#fxw1);animation:fxWob 3s ease-in-out infinite}
-.hubt .hs.st-pinte .pf{filter:url(#fxw2);animation:fxWob2 2.2s ease-in-out infinite}
-.hubt .hs.st-eclate .pf{filter:url(#fxw3);animation:fxWob3 1.5s ease-in-out infinite}
+.hubt .hs.st-pompette .pf{will-change:transform;animation:fxWob 3s ease-in-out infinite}
+.hubt .hs.st-pinte .pf{will-change:transform;animation:fxWob2 2.2s ease-in-out infinite}
+.hubt .hs.st-eclate .pf{will-change:transform;animation:fxWob3 1.5s ease-in-out infinite}
 .hubt .hs.st-terrifie .pw{animation:fxTrem .11s linear infinite}
 .hubt .hs.st-encombre .pw{transform-origin:50% 100%;animation:hbSquash 1.6s ease-in-out infinite}.hubt .hs.st-encombre .pf{background-image:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 10%,rgba(0,0,0,.18) 10% 13%)}
 .hubt .hs.st-encombre .pf>*{mix-blend-mode:multiply}
@@ -6319,7 +6322,15 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const items=I.map(t=>`<div class="hi bx3 ${bxK(t)}" data-id="${t.id}"${hubBook(t)&&hubCover(t)?` style="--cov:url('${hubCover(t)}')"`:''}><div class="bxw"><i class="shd"></i><div class="bx"><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f fr"></i>${/^bx[cv]$/.test(bxK(t))?'<i class="f arm"></i><i class="f wl wb"></i><i class="f wl wf"></i><i class="f wl wl1"></i><i class="f wl wr"></i><i class="f gls"></i>':''}<i class="f tp">${bxK(t)?'':`<span class="lab">${faceHTML(t,'sm')}</span>`}</i></div></div><b>${esc(t.name||'Objet')}</b></div>`).join('');   /* loot : un carton 3D, étiquette blanche dessus */
   const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop${t.img?' brand':''}" data-id="${t.id}"><div class="if">${t.img?`<span class="sbub">${esc(t.name||'')}</span>`:''}<img class="reg" src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
-  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.deco&&TB_FX[tb.k]?`<div class="hb-fx">${hubFxHTML(tb.k)}</div>`:''}${tb.deco&&!tb.sol?'<div class="hb-fade"></div>':''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-ol"><path/></svg><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${pages}${items}${shops}${drinks}${seats}${keep}`; }
+  el.innerHTML=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.deco&&TB_FX[tb.k]?`<div class="hb-fx">${hubFxHTML(tb.k)}</div>`:''}${tb.deco&&!tb.sol?'<div class="hb-fade"></div>':''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-ol"><path/></svg><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${pages}${items}${shops}${drinks}${seats}${keep}`; el.querySelectorAll('.hb-deco.img').forEach(d=>hubBake(d,tb.deco,d.classList.contains('blur'))); }
+/* décor : les filtres (couleurs, flou du tilt-shift) sont cuits une fois dans une image, au lieu d'être recalculés à chaque image d'animation */
+const HB_BAKE=new Map();
+function hubBake(d,url,blur){ if(!url) return; const key=url+'|'+(blur?1:0), done=u=>{ if(d.isConnected&&u){ d.style.backgroundImage=`url('${u}')`; d.classList.add('baked'); } };
+  const c=HB_BAKE.get(key); if(typeof c==='string') return done(c); if(c) return c.then(done);
+  const pr=new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ try{ const sc=Math.min(1,2200/im.width), cv=document.createElement('canvas'); cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc); const g=cv.getContext('2d'); if(!('filter' in g)) return res(null);
+      const bpx=blur?Math.max(2,6*cv.width/Math.max(800,innerWidth)):0; g.filter=(blur?`blur(${bpx.toFixed(1)}px) saturate(1.3) contrast(1.05) brightness(.88)`:'saturate(1.3) contrast(1.08) brightness(.95)'); if(blur){ g.drawImage(im,-bpx*2,-bpx*2,cv.width+bpx*4,cv.height+bpx*4); } else g.drawImage(im,0,0,cv.width,cv.height);
+      cv.toBlob(b=>{ const u=b?URL.createObjectURL(b):null; HB_BAKE.set(key,u); res(u); },'image/webp',.86); }catch(e){ HB_BAKE.set(key,null); res(null); } }; im.onerror=()=>{ HB_BAKE.set(key,null); res(null); }; im.src=url; });
+  HB_BAKE.set(key,pr); pr.then(done); }
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
@@ -6337,12 +6348,13 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   const scK=isPlayer?(HB.scN||0):S.scene, scCh=HB.scK!==undefined&&scK!==HB.scK; HB.scK=scK; let snap=null;
   if(scCh&&el.childElementCount){ snap=el.cloneNode(true); snap.classList.add('hbsnap'); force=true; }   /* changement de scène : fondu de toute la table */
   const goneShops=[...el.querySelectorAll('.hshop')].filter(x=>!tok(x.dataset.id)).map(x=>{ const c=x.cloneNode(true); return c; });
-  if(force||sig!==HB.sig){ HB.sig=sig; const dk=(hubTbl().deco||'')+'|'+(S.weather||''), old=HB.dk!=null&&HB.dk.split('|')[0]!==(hubTbl().deco||'')?[...el.querySelectorAll('.hb-deco,.hb-fx,.hb-focus')].map(n=>n.cloneNode(true)):null; HB.dk=dk; hubBuild(el,L,I,cur,me);
+  if(force||sig!==HB.sig){ HB.sig=sig; HB.built=1; const dk=(hubTbl().deco||'')+'|'+(S.weather||''), old=HB.dk!=null&&HB.dk.split('|')[0]!==(hubTbl().deco||'')?[...el.querySelectorAll('.hb-deco,.hb-fx,.hb-focus')].map(n=>n.cloneNode(true)):null; HB.dk=dk; hubBuild(el,L,I,cur,me);
     goneShops.forEach(c=>{ el.appendChild(c); c.animate([{translate:'0 0'},{translate:'0 10px',scale:'1.15 .8',offset:.18},{translate:'0 -40px',scale:'.9 1.15',offset:.38},{translate:'0 -24px',scale:'1',offset:.5},{translate:'0 -120vh',scale:'.9 1.2',offset:1}],{duration:1100,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).onfinish=()=>c.remove(); });   /* les boutiques révoquées remontent dans un boing */
     if(snap){ board.appendChild(snap); snap.animate([{opacity:1},{opacity:0}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>snap.remove(); }
     else if(old&&old.length){ const anchor=el.querySelector('.hb-lamp'); old.forEach(n=>{ n.classList.add('xf'); el.insertBefore(n,anchor); n.animate([{opacity:1},{opacity:0}],{duration:1100,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>n.remove(); }); }   /* changement de décor : fondu */ S.tokens.filter(hubIsShop).forEach(t=>{ if(HB.shops.has(t.id)) return; HB.shops.add(t.id); if(!first) HB.fall=t.id; }); if(!isPlayer&&$('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); }
   if(!HB.bsig){ HB.bsig=1; const onT=b=>Math.hypot(b.x,b.y)<=98, g=el.querySelector('.hb-blood:not(.fl)'), gf=el.querySelector('.hb-blood.fl'); if(g) g.innerHTML=bb.filter(onT).map(bloodShape).join(''); if(gf) gf.innerHTML=bb.filter(b=>!onT(b)).map(bloodShape).join('');   /* sur le plateau / tombé au sol, plus bas */ hubShellJump(el); }
-  hubLayout(el); if(HB.fall){ const id=HB.fall; HB.fall=null; hubFall(el,id); } }
+  { const lk=[W,H,HB.yaw,HB.zoom,HB.sig.length,HB.bk].join('|'); if(force||lk!==HB.lyk||HB.built){ HB.lyk=lk; HB.built=0; hubLayout(el); } }   /* pas de remise en page si rien n'a bougé (le minuteur passe 4 fois par seconde) */
+  if(HB.fall){ const id=HB.fall; HB.fall=null; hubFall(el,id); } }
 /* placement de tout ce qui dépend de l'angle de vue */
 function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(board.scrollLeft||board.scrollTop){ board.scrollLeft=0; board.scrollTop=0; } const W=el.clientWidth, H=el.clientHeight; if(!W||!H) return;
   const L=hubChars(), n=Math.max(1,L.length), yaw=HB.yaw||0, k=HBK;
