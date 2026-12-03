@@ -65,10 +65,10 @@ test('MJ : historique horodaté et restauration',async b=>{ const p=await page(b
 test('MJ : ardoise posée, dessinée par un joueur, ouverte, reprise',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(async()=>{ document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,1200)); const on=!!document.querySelector('.hubt .hslate');
     PL.set('p3',{pid:'p3',name:'Kaëlle',online:true}); netIn({pid:'p3',name:'Kaëlle'},{t:'slate',s:{c:1,w:6,p:[100,100,500,500,900,200]}});
-    const n=slOf().s.length, pub=publicState().dg.sl.s.length; slOpen(); await new Promise(r=>setTimeout(r,900)); const ov=!!document.querySelector('#slov canvas');
-    document.querySelector('#slov [data-q]').click(); await new Promise(r=>setTimeout(r,800)); const gone=!document.getElementById('slov');
-    const chr=(S.chrono||[]).some(e=>/ardoise/.test(e.text)); document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,300)); return [on,n,pub,ov,gone,chr,!slOf()]; });
-  ok(JSON.stringify(r)==='[true,1,1,true,true,true,true]','ardoise : '+JSON.stringify(r)); noErr(p); });
+    const n=slOf().s.length, pub=publicState().dg.sl.s.length; slOpen(); await new Promise(r=>setTimeout(r,900)); const ov=!!document.querySelector('#slov canvas')&&slOf().by.pid==='MJ'; netIn({pid:'p3',name:'Kaëlle'},{t:'slatehold',on:1}); if(slOf().by.pid!=='MJ') return 'prise volée';
+    document.querySelector('#slov [data-q]').click(); await new Promise(r=>setTimeout(r,800)); const gone=!document.getElementById('slov')&&!slOf().by; netIn({pid:'p3',name:'Kaëlle'},{t:'slatehold',on:1}); if(!(slOf().by&&slOf().by.pid==='p3'&&document.querySelector('.hubt .hslb').disabled===false)) return 'prise joueur'; await new Promise(r=>setTimeout(r,400)); if(!document.querySelector('.hubt .hslb').disabled) return 'bouton non grisé'; netIn({pid:'p3',name:'Kaëlle'},{t:'slatehold',on:0});
+    const chr=(S.chrono||[]).some(e=>/ardoise/.test(e.text)); document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,300)); const off=!slOf(); document.getElementById('b-slate').click(); const kept=slOf().s.length, pr=/^data:image\/png/.test(slPrint()); return [on,n,pub,ov,gone,chr,off,kept,pr]; });
+  ok(JSON.stringify(r)==='[true,1,1,true,true,true,true,1,true]','ardoise : '+JSON.stringify(r)); noErr(p); });
 test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(1500);
   const f=p.frames().find(x=>x!==p.mainFrame()); ok(f,'cadre absent'); const k=await f.evaluate(()=>!!document.querySelector('.kbtab')); ok(k,'onglet clavier absent'); noErr(p); });
 test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>{ chronoAdd('MJ','','test'); chronoToggle(true); }); ok(await p.evaluate(()=>/test/.test(document.querySelector('#chrono').textContent)),'entrée non affichée');
@@ -76,7 +76,7 @@ test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj');
   await p.evaluate(()=>document.getElementById('purge-ok').click()); ok(await p.evaluate(()=>(S.chrono||[]).length===0),'purge non appliquée'); noErr(p); });
 
 test('Accessibilité : animations réduites, contraste, légende, libellés',async b=>{ const ctx=await b.newContext({viewport:{width:1300,height:850},reducedMotion:'reduce'}); const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(`http://localhost:${PORT}/index.html?mode=mj`); await p.waitForTimeout(2500);
-  const r=await p.evaluate(()=>{ hubRender(true); A11Y.P.hc=true; A11Y.apply(); return {rm:document.documentElement.classList.contains('rm'),hc:document.documentElement.classList.contains('hc'),leg:!!document.querySelector('.hubt .hleg-b')}; });
+  const r=await p.evaluate(()=>{ hubRender(true); A11Y.P.hc=true; A11Y.apply(); return {rm:document.documentElement.classList.contains('rm'),hc:document.documentElement.classList.contains('hc'),leg:!!document.querySelector('.hubt .hslb')}; });
   await p.waitForTimeout(600); const lab=await p.evaluate(()=>[...document.querySelectorAll('button[title]')].filter(b=>!b.textContent.trim()&&!b.getAttribute('aria-label')).length);
   ok(r.rm,'réglage système « réduire les animations » ignoré'); ok(r.hc,'contraste non appliqué'); ok(r.leg,'légende absente'); ok(lab===0,lab+' bouton(s)-icône sans libellé'); noErr(p); });
 
