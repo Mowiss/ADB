@@ -66,6 +66,8 @@ test('Accessibilité : animations réduites, contraste, légende, libellés',asy
   await p.waitForTimeout(600); const lab=await p.evaluate(()=>[...document.querySelectorAll('button[title]')].filter(b=>!b.textContent.trim()&&!b.getAttribute('aria-label')).length);
   ok(r.rm,'réglage système « réduire les animations » ignoré'); ok(r.hc,'contraste non appliqué'); ok(r.leg,'légende absente'); ok(lab===0,lab+' bouton(s)-icône sans libellé'); noErr(p); });
 
+test('Paramètres en onglets (MJ)',async b=>{ const p=await page(b,'mj'); const n=await p.evaluate(()=>{ settings(); return document.querySelectorAll('#dlg-body .dtabs button').length; }); ok(n>=3,'onglets absents'); noErr(p); });
+
 /* ---------- Joueur ---------- */
 test('Joueur : chargement sans erreur (PC et mobile)',async b=>{ for(const d of [null,'Pixel 7']){ const p=await page(b,'aventurier',d); ok(await p.evaluate(()=>typeof C==='object'&&!!C),'fiche absente'); noErr(p); } });
 test('Joueur : tous les livres se lisent',async b=>{ const p=await page(b,'aventurier','Pixel 7');
