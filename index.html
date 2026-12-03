@@ -2019,7 +2019,7 @@ function renderTags(){
         ${canRoll?`<span class="dd">${svgI('dice')}${d.stat} ${d.base}${d.bonus?` + ${d.bonus}`:''} = <b>${d.total} dés</b>${t.col==='inv'&&t.it.bastosCost&&t.it.bastosCost!=='-'?` · ${esc(t.it.bastosCost)} ₿ par tir`:''}</span>`:''}
         ${t.col==='inv'&&t.it.itemType==='armor'?`<span class="dd">${svgI('shield')}${+t.it.armorPoints||0} PP${t.it.stat&&+t.it.diceBonus?` · <b>${t.it.stat} ${+t.it.diceBonus>0?'+':''}${+t.it.diceBonus} D</b>`:''}</span>`:''}
         ${ds?`<span class="ds">${esc(ds)}</span>`:''}
-        <span class="bt">${canRoll?`<span class="mini" role="button" tabindex="0" data-tagroll>Utiliser</span>`:''}<span class="mini ghost" role="button" tabindex="0" data-tagx>Déséquiper</span></span></div></button></div>`; }).join('');
+        <span class="bt">${t.it.cat==='book'?`<span class="mini" role="button" tabindex="0" data-tagread>Lire</span>`:''}${isEat(t.it)?`<span class="mini" role="button" tabindex="0" data-tageat>Consommer</span>`:''}${canRoll?`<span class="mini" role="button" tabindex="0" data-tagroll>Utiliser</span>`:''}<span class="mini ghost" role="button" tabindex="0" data-tagx>Déséquiper</span></span></div></button></div>`; }).join('');
   placeItems();
 }
 function placeItems(){ const box=$('iorbit'), fig=$('figure'); if(!box||!fig) return;
@@ -2094,7 +2094,7 @@ function rowInv(it){
     <div class="r1"><button type="button" class="grip" data-drag title="Glisser sur le corps" aria-label="Glisser sur le corps">${GRIP}</button>
       <span class="tico" data-drag title="${T.label}">${svgI(T.ico,T.col)}</span>
       <input class="nm" data-f="name" value="${esc(it.name)}" aria-label="Nom" title="${T.label}">
-      ${zoneCell}<button type="button" class="ib info ${it.specialAbility||it.cat==='book'?'has':''} ${openDesc.has('inv'+it.id)?'on':''}" data-a="${it.cat==='book'?'read':'info'}" title="${it.cat==='book'?'Lire le livre':'Afficher ou masquer la description'}" aria-expanded="${openDesc.has('inv'+it.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
+      ${zoneCell}${isEat(it)?`<button type="button" class="ib eat" data-a="eat" title="Consommer" aria-label="Consommer">${svgI('pill','#c0392b',1.8)}</button>`:''}<button type="button" class="ib info ${it.specialAbility||it.cat==='book'?'has':''} ${openDesc.has('inv'+it.id)?'on':''}" data-a="${it.cat==='book'?'read':'info'}" title="${it.cat==='book'?'Lire le livre':'Afficher ou masquer la description'}" aria-expanded="${openDesc.has('inv'+it.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
     <div class="r2">${f.join('')}</div>
     <input class="ds" data-f="specialAbility" value="${esc(it.specialAbility)}" placeholder="Effets & description" aria-label="Effets et description" ${openDesc.has('inv'+it.id)?'':'hidden'}>
   </div>`;
@@ -2241,6 +2241,8 @@ document.addEventListener('click',e=>{
   const fe=e.target.closest('[data-fxedit]'); if(fe){ fxDialog(C.effects.find(x=>x.id===+fe.dataset.fxedit)); return; }
   const hl=e.target.closest('[data-heal]'); if(hl){ toggleFracture(hl.dataset.heal); return; }
   const tg=e.target.closest('.tagp,.iic,#itip');
+  if(tg&&(e.target.closest('[data-tagread]')||e.target.closest('[data-tageat]'))){ closeItemTips(); const list=listOf(tg.dataset.col), it=list.find(x=>x.id===+tg.dataset.id); if(!it) return;
+    if(e.target.closest('[data-tagread]')) bookRead(it); else consumeItem(it,list); return; }
   if(tg&&(e.target.closest('[data-tagx]')||e.target.closest('[data-tagroll]'))){ closeItemTips(); const list=listOf(tg.dataset.col), it=list.find(x=>x.id===+tg.dataset.id); if(!it) return;
     if(e.target.closest('[data-tagroll]')){ tg.dataset.col==='inv'?useItem(it,true):rollItem(it.name||'Capacité',it.stat,it.diceBonus,it.successThreshold); return; }
     if(C.tagPos) delete C.tagPos[tg.dataset.col+it.id];
@@ -2250,6 +2252,7 @@ document.addEventListener('click',e=>{
   if(a){ const {list,it,card}=findCard(a); if(!it) return;
     if(a.dataset.a==='del'){ openDialog(`<h3>Êtes-vous sûr ?!</h3><p>Supprimer <b>${esc(it.name||'cet élément')}</b> ?</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="del-ok">Supprimer</button></div>`);
       $('del-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); }; return; }
+    else if(a.dataset.a==='eat'){ consumeItem(it,list); return; }
     else if(a.dataset.a==='read'){ bookRead(it,()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); toast(`${it.name} s'est désintégré entre vos doigts.`); }); }
     else if(a.dataset.a==='info'){ const k=card.dataset.col+it.id, on=!openDesc.has(k); on?openDesc.add(k):openDesc.delete(k);
       const ds=card.querySelector('.ds'); ds.hidden=!on; a.classList.toggle('on',on); a.setAttribute('aria-expanded',on); if(on) ds.focus(); return; }
@@ -2400,6 +2403,10 @@ function shellBurst(cost){
   src.animate([{transform:'scale(1)'},{transform:'scale(.86)',color:'var(--danger)'},{transform:'scale(1)'}],{duration:520});
   return 1450+n*110;
 }
+/* soins et drogues : on les consomme (l'objet disparaît, la table est prévenue) */
+const isEat=it=>it&&(it.cat==='care'||it.cat==='drug');
+function consumeItem(it,list){ openDialog(`<h3>Consommer ?</h3><p><b>${esc(it.name||'Objet')}</b></p>${it.specialAbility?`<p class="hint">${esc(it.specialAbility)}</p>`:''}<div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="eat-ok">Consommer</button></div>`);
+  $('eat-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); toast(`${it.name||'Objet'} consommé`); if(typeof netUse==='function') netUse(it.name||'Objet',it.specialAbility||''); }; }
 function useItem(it,fire){
   if(it.bastosCost!==''&&it.bastosCost!=='-'&&!isNaN(it.bastosCost)){ const cost=parseInt(it.bastosCost); if((+C.bastos||0)<cost){ toast('Pas assez de Bastos pour utiliser cet objet.'); return; } C.bastos-=cost; renderDerived(); markDirty(); if(cost>0&&isWeapon(it)&&typeof netShot==='function') netShot(cost);   /* douilles à la table */
   if(cost>0&&fire&&isWeapon(it)&&handsOf(it).length){ const w=shellBurst(cost); if(w){ setTimeout(()=>rollItem(it.name||'Objet',it.stat,it.diceBonus,it.successThreshold),w); return; } } }
@@ -3097,6 +3104,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
     if(!fits){ tbToFrame({t:'full',id:t.id}); toast('Plus de place dans l\'inventaire'); return; }
     NETP.conn.send({t:'take',id:String(t.id)}); } });
 function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain'}); }
+function netUse(name,eff){ if(netOpen()) NETP.conn.send({t:'use',name:String(name).slice(0,60),eff:String(eff||'').slice(0,160)}); }
 function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1))}); }
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
 function netDropBastos(n){ n=Math.round(+n)||0; if(n<1||!netOpen()) return false; NETP.conn.send({t:'drop',bastos:n}); return true; }
@@ -12447,6 +12455,7 @@ function netIn(c,d){ if(!d||typeof d!=='object') return;
     const n=t.noteId&&mjNotes().find(x=>x.id===t.noteId);
     if(n){ removeToken(t.id); jetRefresh(); if(!(n.to||[]).includes(c.pid)) n.to=[...(n.to||[]),c.pid]; netTo(c.pid,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); toast(`${c.name} prend le document : ${n.title||'note'}`); renderMjNotes(); markDirty(); sync(); return; }   /* document : la note rejoint son bloc-notes */
     const it=itemData(t), g=t.g||'misc'; removeToken(t.id); jetRefresh(); toast(`${c.name} prend : ${it.name}`); netTo(c.pid,{t:'given',g,item:it}); sync(); }
+  else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
   else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
     logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ);
     const R=Array.isArray(d.rolls)?d.rolls.slice(0,60).map(Number):[], n=R.length, rr=rollRes(R,+d.th||8); bubble(c.pid,rollHTML(0,rr.n,rr.e),'',c.name); send({t:'roll',who:c.name,label,succ,dn:n,e:rr.e,rn:rr.n,pid:c.pid}); }
