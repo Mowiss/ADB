@@ -29,6 +29,13 @@ test('MJ : boutique cachée par défaut, achat réseau',async b=>{ const p=await
     PL.set('p1',{pid:'p1',name:'Kaëlle',online:true}); netIn({pid:'p1',name:'Kaëlle'},{t:'buy',sid:sh.id,k:x.k,price:shopPrice(sh,x),name:x.data.name});
     return {pub0,n:sh.shop.stock.length,qty:x.qty,ch:(S.chrono||[]).some(e=>/achète/.test(e.text))}; });
   ok(r.pub0===0,'stock visible avant validation MJ'); ok(r.qty===2,'achat non décompté'); ok(r.ch,'achat absent de la chronologie'); noErr(p); });
+test('MJ : salle d\'attente, acceptation, expulsion',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(async()=>{ const sent=[]; const c={peer:'x9',open:true,send:m=>sent.push(m.t),close(){ this.open=false; }}; NET.conns.add(c);
+    netIn(c,{t:'join',pid:'p9',sheet:{name:'Intrus'}}); const waited=!c.pid&&sent.includes('wait')&&!!document.querySelector('#nwait [data-nw="ok"]');
+    document.querySelector('#nwait [data-nw="ok"]').click(); const inside=c.pid==='p9'&&PL.has('p9');
+    netKick('p9'); document.getElementById('cf-ok').click(); await new Promise(r=>setTimeout(r,700));
+    return {waited,inside,kicked:sent.includes('kick'),ok:(S.netOk||[]).includes('p9'),code:newCode().length}; });
+  ok(r.waited,'pas de salle d\'attente'); ok(r.inside,'joueur accepté non entré'); ok(r.kicked&&!r.ok,'expulsion sans effet'); ok(r.code>=6,'code trop court'); noErr(p); });
 test('MJ : changement de scène',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(()=>{ if(S.scenes.length<2){ S.scenes.push(clone(S.scenes[0]||{title:'B'})); } loadScene(1); return (S.chrono||[]).some(e=>e.sep&&/SCÈNE N°2/.test(e.text)); });
   ok(r,'séparateur de scène absent'); noErr(p); });

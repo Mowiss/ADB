@@ -3147,6 +3147,9 @@ setInterval(()=>{ if(NETP.want&&netOpen()&&Date.now()-(NETP.seen||Date.now())>15
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&NETP.want&&!netOpen()){ NETP.retry=0; tbRetry(); } });
 const CK=new Map();
 function tbIn(d){ if(!d||typeof d!=='object') return;
+  if(d.t==='wait'){ tbStatus('wait','En attente du maître du destin…'); if(!tbIn.w){ tbIn.w=1; toast('Le maître du destin doit accepter votre arrivée'); } return; }
+  if(d.t==='kick'){ tbIn.w=0; NETP.want=false; const c=NETP.conn; NETP.conn=null; try{ c&&c.close(); }catch(e){} tbStatus('off','Hors ligne'); tbShowJoin(); tbMsg(d.why==='refus'?'Le maître du destin n\'a pas accepté votre arrivée à la table.':'Le maître du destin vous a retiré de la table.'); return; }
+  if(d.t==='state') tbIn.w=0;
   if(d.t==='ck'){ let e=CK.get(d.id); if(!e){ e={n:d.n,p:[],got:0,at:Date.now()}; CK.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; }
     if(e.got>=e.n){ CK.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) tbIn(o); }
     CK.forEach((v,k)=>{ if(Date.now()-v.at>60000) CK.delete(k); }); return; }
@@ -3267,6 +3270,7 @@ document.addEventListener('pointerdown',()=>{ if(!PW_HAS()&&pwOn()&&NETP.want) p
 { const _sj=tbShowJoin, _lv=tbLive; tbShowJoin=function(){ _sj.apply(this,arguments); pwApply(); }; tbLive=function(){ _lv.apply(this,arguments); pwApply(); }; }
 $('tb-code').value=ls.get('aldebaran.joueur.table')||'';
 tbStatus('off','Hors ligne');
+if(window.__adbSrv){ try{ const u=new URL(window.__adbSrv); localStorage.setItem('aldebaran.peer',JSON.stringify({host:u.hostname,port:u.port?+u.port:(u.protocol==='https:'?443:80),path:u.pathname&&u.pathname!=='/'?u.pathname:'/',secure:u.protocol==='https:'})); }catch(e){} window.__adbSrv=null; }
 if(window.__adbRelay){ try{ localStorage.setItem('aldebaran.turn',window.__adbRelay); }catch(e){} window.__adbRelay=null; }
 if(window.__adbJoin){ const code=window.__adbJoin; window.__adbJoin=null; setTimeout(()=>{ openDrawer('tabledrw'); tbJoin(code); },1200); }
 
@@ -4094,7 +4098,8 @@ html.inhub #wx{z-index:31}html.inhub #flash{z-index:32}html.inhub #mapwx{z-index
 .mock.smart{background:#1f5fa8;color:#fff}.mock.smart .lk{color:#cfe3ff}.mock .bt{border:1px solid currentColor;border-radius:4px;padding:3px 10px;align-self:flex-end}.mock .bt.hl{box-shadow:0 0 0 3px #f2c94c}
 .mock.fw{background:#fff;color:#222;border:1px solid var(--rule)}.mock.fw span:not(.bt){display:flex;align-items:center;gap:6px}.mock .ck{width:13px;height:13px;border:1.5px solid #1f5fa8;background:#1f5fa8;border-radius:2px;box-shadow:inset 0 0 0 2px #fff}
 .nqr img,.nqr canvas{width:150px!important;height:150px!important}
-.nplayers{display:flex;flex-direction:column}
+.nplayers{display:flex;flex-direction:column}.nplayers .np{display:flex;align-items:center;gap:8px}
+.nwait{position:fixed;left:50%;top:calc(var(--bar) + 10px);transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:6px}.nwait>div{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:8px 10px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;animation:chIn .25s ease-out}.nwait .btn{padding:6px 12px}
 .np{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dashed var(--rule)}
 .np i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .np b{flex:1;color:var(--ink-strong)}
@@ -12617,7 +12622,7 @@ async function openRelayIce(){ try{ const user=(Math.floor(Date.now()/1000)+12*3
   return [{urls:[`turn:${h}:80`,`turn:${h}:80?transport=tcp`,`turn:${h}:443`,`turns:${h}:443?transport=tcp`],username:user,credential:cred}]; }catch(e){ return []; } }
 async function iceOpts(){ const o=peerOpts(); if(o.config) return o; let ice=ICE_BASE.concat(await openRelayIce()); const u=relayUrl(); if(u){ try{ ice=ice.concat(await relayIce(u)); }catch(e){ toast('Serveur relais injoignable : connexion sans relais',true); } } o.config={iceServers:ice}; return o; }
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const newCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+const newCode=()=>Array.from({length:6},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 const peerId=code=>'aldebaran-'+String(code).toLowerCase();
 const NET={peer:null,lpeer:null,lon:false,local:null,conns:new Set(),pending:new Set(),status:'off',code:null};
 const netUp=()=>!!(NET.peer||NET.lpeer);
@@ -12682,8 +12687,22 @@ function closeTable(){ if(typeof hubNow==='function'&&hubNow()&&S.tokens.some(t=
 
 /* messages reçus des joueurs */
 function netIn(c,d){ CHR_NET=1; try{ return netIn0(c,d); }finally{ CHR_NET=0; } }
+/* SALLE D'ATTENTE : un joueur inconnu attend que le MJ l'accepte ; un joueur déjà accepté sur cette table entre directement */
+const NWAIT=new Map();
+function netAdmit(c,d){ const pid=String(d.pid||c.peer); S.netOk=S.netOk||[]; if(S.netAuto||S.netOk.includes(pid)||PL.has(pid)||S.tokens.some(t=>t.owner===pid)){ if(!S.netOk.includes(pid)) S.netOk.push(pid); return true; }   /* déjà venu à cette table : il entre directement */
+  const nm=String((d.sheet&&d.sheet.name)||'Aventurier').slice(0,40), was=NWAIT.has(pid); NWAIT.set(pid,{c,d,nm}); try{ c.send({t:'wait'}); }catch(e){}
+  if(!was){ chronoAdd('MJ','',`🚪 ${nm} demande à rejoindre la table`); netAsk(); } return false; }
+function netAsk(){ let w=$('nwait'); if(!NWAIT.size){ if(w) w.remove(); return; } if(!w){ w=document.createElement('div'); w.id='nwait'; w.className='nwait'; document.body.appendChild(w); }
+  w.innerHTML=[...NWAIT].map(([pid,x])=>`<div><span>🚪 <b>${esc(x.nm)}</b> veut rejoindre la table</span><button class="btn ghost" type="button" data-nw="no" data-pid="${esc(pid)}">Refuser</button><button class="btn" type="button" data-nw="ok" data-pid="${esc(pid)}">Accepter</button></div>`).join('');
+  w.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{ const x=NWAIT.get(b.dataset.pid); NWAIT.delete(b.dataset.pid); netAsk(); if(!x) return;
+    if(b.dataset.nw==='ok'){ S.netOk=S.netOk||[]; if(!S.netOk.includes(b.dataset.pid)) S.netOk.push(b.dataset.pid); markDirty(); chronoAdd('MJ','',`✅ ${x.nm} est accepté à la table`); if(x.c.open) netIn(x.c,x.d); }
+    else { chronoAdd('MJ','',`⛔ ${x.nm} est refusé`); try{ x.c.send({t:'kick',why:'refus'}); }catch(e){} setTimeout(()=>{ try{ x.c.close(); }catch(e){} },400); } }); }
+function netKick(pid){ const P=PL.get(pid), nm=(P&&P.name)||'Ce joueur';
+  confirmDialog('Expulser',`${nm} sera déconnecté et devra être de nouveau accepté pour revenir.`,'Expulser',()=>{ S.netOk=(S.netOk||[]).filter(x=>x!==pid); markDirty();
+    NET.conns.forEach(c=>{ if(c.pid===pid){ try{ c.send({t:'kick',why:'kick'}); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },400); } }); chronoAdd('MJ','',`⛔ ${nm} est expulsé de la table`); toast(`${nm} expulsé`); setTimeout(()=>{ if(typeof renderNetBody==='function') renderNetBody(); },600); }); }
 function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET=0; chronoNet(c,d); CHR_NET=1; }
   if(d.t==='ck'){ const K=c.ck||(c.ck=new Map()); let e=K.get(d.id); if(!e){ e={n:d.n,p:[],got:0}; K.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; } if(e.got>=e.n){ K.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) netIn(c,o); } return; }
+  if(d.t==='join'&&!c.pid&&!netAdmit(c,d)) return;   /* salle d'attente : le MJ accepte chaque nouveau joueur */
   if(d.t==='join'||d.t==='sheet'){ if(d.t==='join'){ c.pid=String(d.pid||c.peer); NET.conns.forEach(x=>{ if(x!==c&&x.pid===c.pid){ NET.conns.delete(x); try{ x.close(); }catch(e){} } }); clearTimeout((PL.get(c.pid)||{}).bye); } if(!c.pid) return;
     const sh=d.sheet||{}, first=!PL.has(c.pid)||!PL.get(c.pid).online;
     const P=Object.assign(PL.get(c.pid)||{pid:c.pid},{name:String(sh.name||'Aventurier').slice(0,40),sheet:sh,online:true});
@@ -12852,7 +12871,7 @@ function localWire(b){
   const d=b.querySelector('#loc-dl'); if(d) d.onclick=srvDownload; }
 
 /* fenêtre « Table en ligne » */
-function netLink(){ if(!location.protocol.startsWith('http')||!NET.code) return ''; const u=relayUrl(); return location.origin+location.pathname+'?table='+NET.code+(u?'&relay='+encodeURIComponent(u):''); }
+function netLink(){ if(!location.protocol.startsWith('http')||!NET.code) return ''; const u=relayUrl(); const sv=(localStorage.getItem('aldebaran.peer')||'').trim(); return location.origin+location.pathname+'?table='+NET.code+(u?'&relay='+encodeURIComponent(u):'')+(sv?'&srv='+encodeURIComponent(sv):''); }
 function netDialog(){ if(netUp()&&!NET.lpeer&&isWinPC()) localOpen(true).then(ok=>{ if(ok) renderNetBody(); });
   if(NET.lpeer) localProbe().then(i=>{ if(i&&JSON.stringify(i.ips)!==JSON.stringify(NET.local&&NET.local.ips)){ NET.local=i; renderNetBody(); } });
   openDialog(`<h3>Table en ligne</h3><div id="net-body" style="display:flex;flex-direction:column;gap:14px"></div>`,'var(--ok)'); renderNetBody(); }
@@ -12868,15 +12887,23 @@ function renderNetBody(){ const b=$('net-body'); if(!b||!dlg.open) return;
       ${link?`<div class="nlink"><input readonly value="${esc(link)}" aria-label="Lien d'invitation"><button class="mini" type="button" id="net-copy">${IB('copy')}Copier</button></div><div class="nqr" id="net-qr"></div>`
         :'<p class="meta">Ouvrez l\'appli depuis son adresse en ligne (GitHub Pages) pour obtenir un lien et un QR code à partager.</p>'}
       <div class="subttl">Joueurs connectés</div>${NET.pending.size?`<p class="meta" style="text-align:left">${NET.pending.size} joueur${NET.pending.size>1?'s':''} en cours de connexion…</p>`:''}
-      <div class="nplayers">${L.length?L.map(c=>{ const t=S.tokens.find(x=>x.owner===c.pid&&x.kind!=='vehicle'); return `<div class="np"><i></i><b>${esc(c.name)}</b><small>${t?`${t.hp} / ${t.hpMax} PV`:''}</small></div>`; }).join(''):'<p class="meta" style="text-align:left">Personne pour l\'instant.</p>'}</div>
+      <div class="nplayers">${L.length?L.map(c=>{ const t=S.tokens.find(x=>x.owner===c.pid&&x.kind!=='vehicle'); return `<div class="np"><i></i><b>${esc(c.name)}</b><small>${t?`${t.hp} / ${t.hpMax} PV`:''}</small><button class="mini danger" type="button" data-kick="${esc(c.pid)}" style="margin-left:auto">Expulser</button></div>`; }).join(''):'<p class="meta" style="text-align:left">Personne pour l\'instant.</p>'}</div>
+      <label class="switch" style="margin:8px 0"><input type="checkbox" id="net-auto" ${S.netAuto?'checked':''}>Accepter les nouveaux joueurs sans me demander</label>
       ${localHTML()}
       <div class="actions"><button class="btn ghost" type="button" id="net-new" style="margin-right:auto" title="Changer le code de la table">Nouveau code</button><button class="btn danger" type="button" id="net-close">Fermer la table</button><button class="btn" type="button" data-close>OK</button></div>`;
     $('net-close').onclick=()=>{ const k=players().length; confirmDialog('Fermer la table',`La table en ligne sera fermée${k?` et ${k} joueur${k>1?'s':''} déconnecté${k>1?'s':''}`:''}. Vous pourrez la rouvrir avec le même code.`,'Fermer la table',()=>{ closeTable(); toast('Table fermée'); }); };
     $('net-new').onclick=()=>{ confirmDialog('Nouveau code','La table est fermée puis rouverte sous un nouveau code : les joueurs connectés devront se reconnecter avec ce code.','Changer de code',()=>{ closeTable(); S.netCode=newCode(); markDirty(); openTable().then(netDialog); }); };
-    localWire(b);
+    localWire(b); b.querySelectorAll('[data-kick]').forEach(x=>x.onclick=()=>netKick(x.dataset.kick)); if($('net-auto')) $('net-auto').onchange=e=>{ S.netAuto=e.target.checked; markDirty(); };
     if(link){ $('net-copy').onclick=()=>{ (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{ b.querySelector('.nlink input').select(); document.execCommand('copy'); toast('Lien copié'); }); };
       loadScript(['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js']).then(()=>{ const q=$('net-qr'); if(q&&!q.firstChild&&window.QRCode) new QRCode(q,{text:link,width:300,height:300,colorDark:'#2f3340',colorLight:'#ffffff'}); }).catch(()=>{}); }
   }
+  { const sv=(()=>{ try{ return JSON.parse(localStorage.getItem('aldebaran.peer')||'null'); }catch(e){ return null; } })(), txt=sv&&sv.host?`${sv.secure===false?'http':'https'}://${sv.host}${sv.port?':'+sv.port:''}${sv.path||''}`:'';
+  b.insertAdjacentHTML('beforeend',`<details class="nrelay"><summary>Serveur de rendez-vous${txt?' · personnel':' · public'}</summary>
+    <p class="meta" style="text-align:left">Par défaut, les joueurs se retrouvent via le serveur public gratuit de PeerJS. S'il est en panne ou saturé, vous pouvez utiliser votre propre serveur PeerJS (ou celui d'un ami) : collez son adresse, par exemple https://monserveur.fr:9000/aldebaran. Elle part dans le lien d'invitation et le QR code ; laissez vide pour revenir au serveur public.</p>
+    <div class="nlink"><input id="srv-in" placeholder="https://monserveur.fr:9000/aldebaran" value="${esc(txt)}"><button class="mini" type="button" id="srv-ok">Garder</button></div></details>`);
+  $('srv-ok').onclick=()=>{ const v=$('srv-in').value.trim(); if(!v){ localStorage.removeItem('aldebaran.peer'); toast('Serveur public PeerJS'); } else { let u; try{ u=new URL(v); }catch(e){ toast('Adresse invalide',true); return; }
+      localStorage.setItem('aldebaran.peer',JSON.stringify({host:u.hostname,port:u.port?+u.port:(u.protocol==='https:'?443:80),path:u.pathname&&u.pathname!=='/'?u.pathname:'/',secure:u.protocol==='https:'})); toast('Serveur personnel enregistré'); }
+    if(NET.peer){ closeTable(); openTable(); } else renderNetBody(); }; }
   b.insertAdjacentHTML('beforeend',`<details class="nrelay"${relayUrl()?'':''}><summary>Serveur relais${relayUrl()?' · activé':''}</summary>
     <p class="meta" style="text-align:left">Si un joueur reste bloqué sur « Connexion directe… » (téléphone en 4G/5G, réseau d'entreprise), la connexion doit passer par un relais. Créez un compte gratuit sur metered.ca (Open Relay, 20 Go/mois), puis collez ici l'adresse « TURN credentials » (https://…metered.live/api/v1/turn/credentials?apiKey=…). Elle est transmise aux joueurs par le lien et le QR code.</p>
     <div class="nlink"><input id="relay-in" placeholder="https://votre-appli.metered.live/api/v1/turn/credentials?apiKey=…" value="${esc(relayUrl())}"><button class="mini" type="button" id="relay-ok">Tester et garder</button></div></details>`);
@@ -13294,7 +13321,7 @@ function render(t){
   let started=false;
   const start=()=>{
     const role=q.get('role'), mode=(q.get('mode')||'').toLowerCase();
-    const table=(q.get('table')||'').trim(); if(table){ window.__adbJoin=table; window.__adbRelay=(q.get('relay')||'').trim()||null; $('splash').hidden=true; launch('ply'); return; }
+    const table=(q.get('table')||'').trim(); if(table){ window.__adbJoin=table; window.__adbRelay=(q.get('relay')||'').trim()||null; window.__adbSrv=(q.get('srv')||'').trim()||null; $('splash').hidden=true; launch('ply'); return; }
     if(role==='player'||mode==='mj'||mode==='mdd'){ $('splash').hidden=true; launch('mj'); return; }
     if(mode==='aventurier'||mode==='joueur'){ $('splash').hidden=true; launch('ply'); return; }
     /* rechargement pour une mise à jour : le logo a déjà été joué, on passe directement au choix */
