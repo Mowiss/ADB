@@ -2408,6 +2408,9 @@ const isEat=it=>it&&(it.cat==='care'||it.cat==='drug');
 function consumeItem(it,list){ openDialog(`<h3>Consommer ?</h3><p><b>${esc(it.name||'Objet')}</b></p>${it.specialAbility?`<p class="hint">${esc(it.specialAbility)}</p>`:''}<div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="eat-ok">Consommer</button></div>`);
   $('eat-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); toast(`${it.name||'Objet'} consommé`); if(typeof netUse==='function') netUse(it.name||'Objet',it.specialAbility||''); }; }
 function useItem(it,fire){
+  if(/grenad|explos|mine|dynamit|c4|bombe|roquet|missile|détonat|molotov/i.test(it.name||'')||it.cat==='explo'){   /* explosif : usage unique, boum à la table */
+    openDialog(`<h3>Faire exploser ?</h3><p><b>${esc(it.name||'Explosif')}</b> est à usage unique.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="boom-ok">BOUM</button></div>`);
+    $('boom-ok').onclick=()=>{ dlg.close(); const L=listOf('inv'), i=L.indexOf(it); if(i>=0) L.splice(i,1); renderCards(); renderDerived(); markDirty(); if(typeof netBoom==='function') netBoom(); if(typeof netUse==='function') netUse(it.name||'Explosif','💥 explosion'); rollItem(it.name||'Explosif',it.stat,it.diceBonus,it.successThreshold); }; return; }
   if(it.bastosCost!==''&&it.bastosCost!=='-'&&!isNaN(it.bastosCost)){ const cost=parseInt(it.bastosCost); if((+C.bastos||0)<cost){ toast('Pas assez de Bastos pour utiliser cet objet.'); return; } C.bastos-=cost; renderDerived(); markDirty(); if(cost>0&&isWeapon(it)&&typeof netShot==='function') netShot(cost);   /* douilles à la table */
   if(cost>0&&fire&&isWeapon(it)&&handsOf(it).length){ const w=shellBurst(cost); if(w){ setTimeout(()=>rollItem(it.name||'Objet',it.stat,it.diceBonus,it.successThreshold),w); return; } } }
   rollItem(it.name||'Objet',it.stat,it.diceBonus,it.successThreshold);
@@ -3104,6 +3107,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
     if(!fits){ tbToFrame({t:'full',id:t.id}); toast('Plus de place dans l\'inventaire'); return; }
     NETP.conn.send({t:'take',id:String(t.id)}); } });
 function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain'}); }
+function netBoom(){ if(netOpen()) NETP.conn.send({t:'boom'}); }
 function netUse(name,eff){ if(netOpen()) NETP.conn.send({t:'use',name:String(name).slice(0,60),eff:String(eff||'').slice(0,160)}); }
 function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1))}); }
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
@@ -3742,6 +3746,17 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .hbtrash{position:absolute;right:16px;bottom:16px;z-index:960;display:flex;align-items:center;gap:8px;padding:14px 18px;border-radius:16px;border:2px dashed rgba(255,255,255,.6);background:rgba(20,18,24,.75);color:#fff;font:800 13px Bastos,Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:translateY(20px) scale(.9);transition:all .2s;pointer-events:none}
 .hubt .hshell{position:absolute;z-index:940;pointer-events:none;border-radius:2px;background:linear-gradient(90deg,#a9781e 0 22%,#f2c757 22% 70%,#d9a634 70%);box-shadow:0 0 0 1px #6b4a10;will-change:transform}
 .minv .atk{display:flex;align-items:center;gap:6px}.minv .mic{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center}.minv .mic>*{max-width:26px;max-height:26px}.minv b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hboom{position:absolute;z-index:960;width:0;height:0;pointer-events:none}
+.hboom .fl{position:absolute;left:0;top:0;width:calc(var(--R)*2);height:calc(var(--R)*2);margin:calc(var(--R)*-1) 0 0 calc(var(--R)*-1);border-radius:50%;background:radial-gradient(circle,#fff 0,#fff6c0 12%,#ffb32e 30%,#ff5a12 50%,rgba(140,30,0,.5) 66%,transparent 72%);mix-blend-mode:screen;animation:bmFl .9s ease-out forwards}
+.hboom .sw{position:absolute;left:0;top:0;width:calc(var(--R)*2.6);height:calc(var(--R)*1.04);margin:calc(var(--R)*-.52) 0 0 calc(var(--R)*-1.3);border-radius:50%;border:6px solid rgba(255,240,200,.8);animation:bmSw .6s ease-out forwards}
+.hboom .fb{position:absolute;left:0;top:0;width:calc(var(--R)*1.4);height:calc(var(--R)*1.6);margin:calc(var(--R)*-1.5) 0 0 calc(var(--R)*-.7);border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 60%,rgba(70,60,55,.9),rgba(40,34,30,.7) 50%,transparent 70%);filter:blur(4px);animation:bmSm 2.4s ease-out forwards}
+.hboom b{position:absolute;left:0;top:0;width:calc(8px*var(--s));height:calc(8px*var(--s));background:#2a2018;border-radius:2px;box-shadow:0 0 6px #ff8a1a;animation:bmDb .9s cubic-bezier(.2,.8,.4,1) forwards}
+.hboom u{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#ffd36a;box-shadow:0 0 8px #ff7a1a;text-decoration:none;opacity:0;animation:bmEm 1.6s ease-out forwards}
+@keyframes bmFl{0%{transform:scale(.1);opacity:1}25%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes bmSw{0%{transform:scale(.1);opacity:1}100%{transform:scale(1.3);opacity:0}}
+@keyframes bmSm{0%{transform:scale(.3) translateY(30%);opacity:0}20%{opacity:1}100%{transform:scale(1.5) translateY(-30%);opacity:0}}
+@keyframes bmDb{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(calc(var(--x)*var(--R)*1.4),calc(var(--y)*var(--R)*1.4)) rotate(540deg);opacity:0}}
+@keyframes bmEm{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--x)*var(--R)),calc(var(--R)*-1.6))}}
 .shtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.shtop b{min-width:54px;text-align:center;font-weight:800;color:#b8892a}.shtop .sp{flex:1}
 .cpax.shl>div{display:flex;align-items:center;gap:6px}.cpax.shl>div.off .shn,.cpax.shl>div.off .shp{opacity:.4;text-decoration:line-through}.cpax.shl .shv{width:28px;height:28px;flex:0 0 auto}.cpax.shl>div.off .shv{color:var(--ink-soft)}
 .cpax.shl .shn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpax.shl .shp{color:#b8892a;font-weight:800;min-width:62px;text-align:right}
@@ -7871,6 +7886,11 @@ const BRANDS=[
   {k:'ourse',name:'Éditions de la Petite Ourse',g:'book',lbl:'Livres',logo:'res/marques/petite-ourse.png'}];
 const isExplo=x=>/grenad|explos|mine|dynamit|c4|bombe|roquet|missile|lance-?roquette|détonat|molotov|charge/i.test(String((x.data&&x.data.name)||x.name||''));
 const isExploI=x=>(x.data&&x.data.cat==='explo')||isExplo(x);
+/* explosif à usage unique : boum au centre de la table, chez tout le monde */
+function hubBoom(){ const el=board.querySelector('.hubt'); if(!el||!HB.geo) return; const G=HB.geo, cx=G.cx, cy=G.cy, b=document.createElement('div'); b.className='hboom'; b.style.cssText=`left:${cx}px;top:${cy}px;--R:${Math.round(G.TR*.75)}px`;
+  b.innerHTML='<i class="fl"></i><i class="sw"></i><i class="fb"></i>'+Array.from({length:16},(_,k)=>{ const a=Math.random()*Math.PI*2, d=.5+Math.random()*.9; return `<b style="--x:${(Math.cos(a)*d).toFixed(2)};--y:${(Math.sin(a)*d*.6-.35).toFixed(2)};--s:${(.6+Math.random()).toFixed(2)};animation-delay:${(Math.random()*.08).toFixed(2)}s"></b>`; }).join('')+Array.from({length:6},(_,k)=>`<u style="--x:${(Math.random()*1.2-.6).toFixed(2)};animation-delay:${(.15+k*.06).toFixed(2)}s"></u>`).join('');
+  el.appendChild(b); el.animate([{transform:'translate(0,0)'},{transform:'translate(-9px,6px)'},{transform:'translate(8px,-7px)'},{transform:'translate(-6px,-4px)'},{transform:'translate(4px,5px)'},{transform:'translate(0,0)'}],{duration:520,easing:'ease-out'});
+  setTimeout(()=>b.remove(),2600); if(!isPlayer&&typeof send==='function') send({t:'boom'}); }
 function brandStock(B){ const L=invAll().filter(x=>x.src==='book'||x.src==='mj'); return B.g==='explo'?L.filter(isExploI):L.filter(x=>x.g===B.g&&!isExploI(x)); }
 function shopDialog(){ openDialog(`<h3>Ouvrir une boutique</h3><div class="brgrid">${BRANDS.map(B=>`<button type="button" data-br="${B.k}"><img src="${B.logo}" alt="" draggable="false"><b>${esc(B.name)}</b><small>${esc(B.lbl)} · ${brandStock(B).length} articles</small></button>`).join('')}
     <button type="button" data-br=""><span class="brx">${IB('shop',1.6)}</span><b>Commerçant libre</b><small>Stock vide, à garnir dans Items</small></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
@@ -8996,6 +9016,7 @@ function renderCard(){
     else if(b.dataset.hp){ t.hp=clamp(t.hp+(+b.dataset.hp),-1,t.hpMax); tokenEl(t); renderCard(); renderTracker(); markDirty(); sync(); if(t.owner) netTo(t.owner,{t:'pv',v:t.hp}); }
     else if(b.dataset.roll){ const s=b.dataset.roll; showRoll(`${t.name||TYPES[t.type].label} · ${STAT_INFO[s].name}`,effStat(t,s)); }
     else if(b.dataset.minv){ const x=(t.inv||[]).find(y=>y.k===b.dataset.minv); if(!x) return; const d=x.data||{}, m=b.dataset.mia;
+      if(m==='use'&&isExploI({data:d,name:x.name})){ showRoll(`${t.name||'Monstre'} · ${x.name}`,effStat(t,d.stat)+(+d.diceBonus||0)); t.inv=t.inv.filter(y=>y!==x); hubBoom(); chronoAdd(t.name||'?','mob:'+(t.name||''),`💥 fait exploser ${x.name}`); renderCard(); markDirty(); sync(); return; }
       if(m==='use'){ showRoll(`${t.name||'Monstre'} · ${x.name}`,effStat(t,d.stat)+(+d.diceBonus||0)); if(d.bastosCost&&!isNaN(d.bastosCost)&&+d.bastosCost>0&&typeof hubShells==='function') hubShells(t,+d.bastosCost); return; }
       if(m==='read'){ bookRead({name:x.name,img:x.img,data:d}); return; }
       t.inv=t.inv.filter(y=>y!==x);
@@ -11323,6 +11344,7 @@ function receive(m){ if(!m) return; if(m.t==='test'&&isPlayer){ dgTestLoad(); re
   if(m.t==='veh'){ VEHME=m; if(typeof FPS!=='undefined'){ if(m.per!=null){ FPS.per=+m.per; fpsLater(); } fpsHands(); } if(m.purse!=null){ PURSE=m.purse; const w=$('shopdlg'); if(w&&w.dataset.id) shopDlg(w.dataset.id); } vehBtnPaint(); return; }
   if(m.t==='bg'){ S.bg=m.data||''; S.bgKind=m.kind||''; renderBoard(); return; }
   if(m.t==='full'){ noRoom(m.id); return; }
+  if(m.t==='boom'){ if(typeof hubBoom==='function') hubBoom(); return; }
   if(m.t==='sys'&&m.priv){ sysMsg(m.text,true); return; }
   if(m.t==='say'&&m.priv){ bubble(m.pid,`<span><small class="to">${m.pid===ME?'→ '+esc(m.to||''):'Message privé'}</small>${esc(m.text||'')}</span>`,'say priv',m.who); return; }
   if(m.t==='closed'){ followMe.closed=1; $('pwait').classList.add('gone'); S.tokens=[]; S.order=[]; renderAllBoard(); followMe(); return; }   /* table fermée : NO SIGNAL */
@@ -11394,7 +11416,7 @@ function chronoAdd(who,pid,text,sep){ if(isPlayer||!S) return; const L=S.chrono=
 const chrDice=(label,rolls,th,succ)=>{ const R=(rolls||[]).map(Number).filter(x=>x>0); th=+th||8; if(!R.length) return `🎲 ${label} : ${+succ||0} réussite${+succ>1?'s':''}`; const ok=R.filter(r=>r>=th).length, cr=R.filter(r=>r===10).length, ko=R.length-ok, un=R.filter(r=>r===1).length;
   return `🎲 ${label} · ${R.length}D10 [${R.join(' ')}] seuil ${th} → ${ok} réussite${ok>1?'s':''}${cr?` dont ${cr} critique${cr>1?'s':''}`:''} · ${ko} échec${ko>1?'s':''}${un?` dont ${un} fumble${un>1?'s':''}`:''}`; };
 function chronoNet(c,d){ const P=PL.get(c.pid), nm=(P&&P.name)||'Joueur', it=id=>{ const t=tok(String(id)); return t?(t.name||(t.data&&t.data.name)||'objet'):'objet'; };
-  const T={roll:()=>chrDice(d.label||'Jet',d.rolls,d.th,d.succ), say:()=>`💬 ${String(d.text||'').slice(0,140)}`, use:()=>`💊 consomme ${d.name||'un objet'}`, buy:()=>{ const sh=tok(String(d.sid)); return `🛒 achète ${d.name||'un article'}${sh?` chez ${sh.name}`:''} (${(+d.price||0).toLocaleString('fr-FR')} ₿)`; },
+  const T={roll:()=>chrDice(d.label||'Jet',d.rolls,d.th,d.succ), say:()=>`💬 ${String(d.text||'').slice(0,140)}`, use:()=>/💥/.test(d.eff||'')?`💥 fait exploser ${d.name||'un explosif'}`:`💊 consomme ${d.name||'un objet'}${d.eff?' · '+d.eff:''}`, buy:()=>{ const sh=tok(String(d.sid)); return `🛒 achète ${d.name||'un article'}${sh?` chez ${sh.name}`:''} (${(+d.price||0).toLocaleString('fr-FR')} ₿)`; },
     take:()=>`✋ prend ${it(d.id)}`, tgive:()=>{ const to=tok(String(d.to)); return `🤝 donne ${it(d.id)}${to?` à ${to.name}`:''}`; }, drop:()=>+d.bastos>0?`₿ lâche ${(+d.bastos).toLocaleString('fr-FR')} ₿ sur la table`:`📦 pose ${(d.item&&d.item.name)||'un objet'} sur la table`, shot:()=>`🔫 tire (${+d.n||1} bastos)`, tburn:()=>`🔥 ${it(d.id)} s'embrase` };
   if(T[d.t]&&c.pid) try{ chronoAdd(nm,c.pid,T[d.t]()); }catch(e){} }
 /* boîte noire : toutes les 1 s, on compare l'état des personnages (PV, états, mort, combat, tour) et on note ce qui a changé, quelle qu'en soit la source */
@@ -12526,6 +12548,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     const n=t.noteId&&mjNotes().find(x=>x.id===t.noteId);
     if(n){ removeToken(t.id); jetRefresh(); if(!(n.to||[]).includes(c.pid)) n.to=[...(n.to||[]),c.pid]; netTo(c.pid,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); toast(`${c.name} prend le document : ${n.title||'note'}`); renderMjNotes(); markDirty(); sync(); return; }   /* document : la note rejoint son bloc-notes */
     const it=itemData(t), g=t.g||'misc'; removeToken(t.id); jetRefresh(); toast(`${c.name} prend : ${it.name}`); netTo(c.pid,{t:'given',g,item:it}); sync(); }
+  else if(d.t==='boom'&&c.pid){ hubBoom(); }
   else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
   else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
     CHR_NET=1; try{ logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ); }finally{ CHR_NET=0; }
