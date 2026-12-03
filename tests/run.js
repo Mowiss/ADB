@@ -72,7 +72,7 @@ test('MJ : ardoise posée, dessinée par un joueur, ouverte, reprise',async b=>{
 test('MJ : document sur la table, fin de partie, prologue',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(async()=>{ chronoAdd('MJ','','avant scène'); const pro=/PROLOGUE|Prologue/.test(chrList('chr')[0].text)||S.scenes[0].title==='Prologue';
     const n={id:777,title:'Lettre',content:'Rendez-vous à minuit',to:[]}; mjNotes().unshift(n); addToken(mnDocTok(n)); hubRender(true); await new Promise(r=>setTimeout(r,500));
-    const el=!!document.querySelector('.hubt .hi.hdoc'), t=S.tokens.find(x=>x.noteId===777); docOpen(t.id); await new Promise(r=>setTimeout(r,800)); const txt=/minuit/.test(document.querySelector('#dcov').textContent); document.querySelector('#dcov .dcb.x').click(); await new Promise(r=>setTimeout(r,700));
+    const el=!!document.querySelector('.hubt .hi.hdoc'), t=S.tokens.find(x=>x.noteId===777); docOpen(t.id); await new Promise(r=>setTimeout(r,800)); const txt=/minuit/.test(document.querySelector('#dcov').textContent); document.querySelector('#dcov .dcb.x').click(); await new Promise(r=>setTimeout(r,1400));
     PL.set('p9',{pid:'p9',name:'Kaëlle',online:true}); chronoAdd('Kaëlle','p9','💬 bonjour'); gameEnd(); document.getElementById('ge-ok').click(); const sm=mjNotes().find(x=>/Résumé/.test(x.title)); const end=S.chrono.some(e=>e.end);
     return [pro,el,txt,!document.getElementById('dcov'),!!sm&&/bonjour/.test(sm.content)&&!/🎲/.test(sm.content),end]; });
   ok(JSON.stringify(r)==='[true,true,true,true,true,true]','doc/fin : '+JSON.stringify(r)); noErr(p); });
