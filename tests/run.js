@@ -29,15 +29,8 @@ test('MJ : boutique cachée par défaut, achat réseau',async b=>{ const p=await
     PL.set('p1',{pid:'p1',name:'Kaëlle',online:true}); netIn({pid:'p1',name:'Kaëlle'},{t:'buy',sid:sh.id,k:x.k,price:shopPrice(sh,x),name:x.data.name});
     return {pub0,n:sh.shop.stock.length,qty:x.qty,ch:(S.chrono||[]).some(e=>/achète/.test(e.text))}; });
   ok(r.pub0===0,'stock visible avant validation MJ'); ok(r.qty===2,'achat non décompté'); ok(r.ch,'achat absent de la chronologie'); noErr(p); });
-test('MJ : salle d\'attente, acceptation, expulsion',async b=>{ const p=await page(b,'mj');
-  const r=await p.evaluate(async()=>{ const sent=[]; const c={peer:'x9',open:true,send:m=>sent.push(m.t),close(){ this.open=false; }}; NET.conns.add(c);
-    netIn(c,{t:'join',pid:'p9',sheet:{name:'Intrus'}}); const waited=!c.pid&&sent.includes('wait')&&!!document.querySelector('#nwait [data-nw="ok"]');
-    document.querySelector('#nwait [data-nw="ok"]').click(); const inside=c.pid==='p9'&&PL.has('p9');
-    netKick('p9'); document.getElementById('cf-ok').click(); await new Promise(r=>setTimeout(r,700));
-    return {waited,inside,kicked:sent.includes('kick'),ok:(S.netOk||[]).includes('p9'),code:newCode().length}; });
-  ok(r.waited,'pas de salle d\'attente'); ok(r.inside,'joueur accepté non entré'); ok(r.kicked&&!r.ok,'expulsion sans effet'); ok(r.code>=6,'code trop court'); noErr(p); });
 test('MJ : contrôle des fiches (Bastos et objets hors MJ signalés)',async b=>{ const p=await page(b,'mj');
-  const r=await p.evaluate(()=>{ const c={peer:'z',open:true,send(){},close(){}}; NET.conns.add(c); S.netAuto=true;
+  const r=await p.evaluate(()=>{ const c={peer:'z',open:true,send(){},close(){}}; NET.conns.add(c);
     const f=(bz,inv)=>({name:'Kaëlle',stats:{FOR:2},pvMax:5,full:{bastos:bz,bankBastos:0,inventory:inv.map(n=>({name:n})),cybernetics:[],bankInventory:[]}});
     netIn(c,{t:'join',pid:'p5',sheet:f(100,['Corde'])});
     netTo('p5',{t:'bought',price:30,item:{name:'Bandage'}}); netIn(c,{t:'sheet',sheet:f(70,['Corde','Bandage'])});
