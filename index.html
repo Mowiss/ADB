@@ -3998,7 +3998,7 @@ html.inhub #wx{z-index:31}html.inhub #flash{z-index:32}html.inhub #mapwx{z-index
 .np i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .np b{flex:1;color:var(--ink-strong)}
 .np small{font-size:11.5px;color:var(--ink-soft)}
-.chr-tab{position:fixed;right:0;top:calc(var(--bar) + 12px);z-index:14;width:46px;height:46px;border-radius:24px 0 0 24px;border:1px solid var(--rule);border-right:0;background:var(--paper);color:var(--ink-strong);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(20,24,40,.22);transition:right .25s}
+.chr-tab{position:fixed;right:0;top:calc(var(--bar) + 12px);z-index:14;width:46px;height:46px;border-radius:24px 0 0 24px;border:0;background:rgba(14,12,18,.9);color:#e0b545;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(20,24,40,.22);transition:right .25s}
 .chr-tab.on{visibility:hidden}
 .chrono .chx{position:absolute;left:-46px;top:12px;width:46px;height:46px;border:0;border-radius:24px 0 0 24px;background:rgb(14,12,18);opacity:.9;color:#e0b545;display:grid;place-items:center;cursor:pointer;padding:0}   /* l'onglet fait corps avec le volet */
 .chrono{position:fixed;right:0;top:var(--bar);z-index:13;width:min(380px,76vw);height:50vh;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(14,12,18,.9) 0,rgba(14,12,18,.9) 60px,rgba(14,12,18,.72) 70%,rgba(14,12,18,0));color:#eee;padding:12px 14px 0 16px;box-sizing:border-box;animation:chIn .25s ease-out}@keyframes chIn{from{transform:translateX(30px);opacity:0}}
@@ -11283,15 +11283,15 @@ function timerDialog(){
     <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="tm-go">${IB('hourglass')}Démarrer</button></div>`,'var(--gold)');
   bindSteppers($('dlg-body'));
   $('dlg-body').querySelectorAll('.tm-p').forEach(b=>b.onclick=()=>{ const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); });
-  $('tm-go').onclick=()=>{ const m=Math.max(.1,parseFloat($('tm-m').value)||5); timers.push({id:nid(),label:$('tm-l').value.trim()||'Sablier',total:m*60000,rem:m*60000,paused:false,pids:[...$('dlg-body').querySelectorAll('.tm-p[aria-pressed="true"]')].map(b=>b.dataset.pid)}); dlg.close(); renderTimers(); };
+  $('tm-go').onclick=()=>{ const m=Math.max(.1,parseFloat($('tm-m').value)||5); timers.push({id:nid(),label:$('tm-l').value.trim()||'Sablier',total:m*60000,rem:m*60000,paused:false,pids:[...$('dlg-body').querySelectorAll('.tm-p[aria-pressed="true"]')].map(b=>b.dataset.pid)}); { const T=timers[timers.length-1], who=(T.pids||[]).map(pid=>(PL.get(pid)||{}).name).filter(Boolean); chronoAdd('MJ','',`⏳ sablier « ${T.label} » lancé · ${m} min${who.length?' → '+who.join(', '):''}`); } dlg.close(); renderTimers(); };
 }
 function fmt(ms){ const s=Math.ceil(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 function renderTimers(){ $('timers').innerHTML=(timers.length?'':'<span class="tim-empty">Sabliers</span>')+timers.map(t=>`<div class="timer ${t.rem<=0?'done':''} ${t.paused?'paused':''}" data-id="${t.id}"><div class="r1"><span title="${esc(t.label)}${(t.pids||[]).length?' → '+t.pids.map(p=>(PL.get(p)||{}).name||'?').join(', '):''}">${(t.pids||[]).length?`<i class="tm-n">${t.pids.length}</i>`:''}${esc(t.label)}</span><b>${fmt(t.rem)}</b>
   <button class="tb" type="button" data-tp title="${t.paused?'Reprendre':'Pause'}">${IB(t.paused?'play':'pause',2)}</button><button class="tb" type="button" data-tx title="Supprimer">${IB('x',2)}</button></div><div class="bar"><i style="width:${t.rem/t.total*100}%"></i></div></div>`).join(''); }
-setInterval(()=>{ let ch=false; timers.forEach(t=>{ if(t.paused||t.rem<=0) return; t.rem-=1000; ch=true; if(t.rem<=0){ t.rem=0; toast(`Temps écoulé : ${t.label}`,true); (t.pids||[]).forEach(pid=>netTo(pid,{t:'sys',text:`⏳ ${t.label}`,priv:1,vib:1})); } });
+setInterval(()=>{ let ch=false; timers.forEach(t=>{ if(t.paused||t.rem<=0) return; t.rem-=1000; ch=true; if(t.rem<=0){ t.rem=0; toast(`Temps écoulé : ${t.label}`,true); chronoAdd('MJ','',`⌛ sablier « ${t.label} » écoulé`); (t.pids||[]).forEach(pid=>netTo(pid,{t:'sys',text:`⏳ ${t.label}`,priv:1,vib:1})); } });
   if(ch) timers.forEach(t=>{ const el=document.querySelector(`.timer[data-id="${t.id}"]`); if(!el) return; el.querySelector('b').textContent=fmt(t.rem); el.querySelector('.bar i').style.width=(t.rem/t.total*100)+'%'; el.classList.toggle('done',t.rem<=0); }); },1000);
 $('timers').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const id=b.closest('.timer').dataset.id, t=timers.find(x=>x.id===id);
-  if(b.hasAttribute('data-tx')) timers=timers.filter(x=>x.id!==id); else if(t&&t.rem>0) t.paused=!t.paused; renderTimers(); };
+  if(b.hasAttribute('data-tx')){ if(t&&t.rem>0) chronoAdd('MJ','',`✖️ sablier « ${t.label} » annulé`); timers=timers.filter(x=>x.id!==id); } else if(t&&t.rem>0){ t.paused=!t.paused; const r=Math.ceil(t.rem/1000), mm=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`; chronoAdd('MJ','',`${t.paused?'⏸️':'▶️'} sablier « ${t.label} » ${t.paused?'en pause':'relancé'} (reste ${mm})`); } renderTimers(); };
 
 /* =========================================================
    Volets latéraux : un seul ouvert à la fois
