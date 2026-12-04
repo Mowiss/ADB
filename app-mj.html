@@ -2023,27 +2023,30 @@ function dlgTabs(key){ const B=document.getElementById('dlg-body')||document.que
   if(!document.getElementById('dtabs-css')){ const st=document.createElement('style'); st.id='dtabs-css'; st.textContent=`.dtabs{display:flex;gap:4px;border-bottom:1px solid var(--rule,#ddd);margin:4px 0 14px;overflow-x:auto;scrollbar-width:none}.dtabs button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px 7px;font:600 12px var(--f-title,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft,#888);cursor:pointer;margin-bottom:-1px}.dtabs button.on{color:var(--ink-strong,#222);border-bottom-color:currentColor}.dpane{min-height:260px}@media (max-width:600px){.dtabs button{letter-spacing:.05em;padding:8px 8px 7px;font-size:11.5px}}`; document.head.appendChild(st); } }
 
 /* ADB MAP : la carte d'Aldébaran (vectorielle), façon appli de cartes.
-   Côté joueur : neige « NO SIGNAL » tant que le MJ n'a pas activé son GPS ; GPS actif = la carte + « Vous êtes ici ».
-   Côté MJ : GPS par joueur, position du groupe (toucher la carte), et tout le reste de la carte. */
+   Joueur : neige « NO SIGNAL » tant que le MJ n'a pas activé le GPS ; sinon la carte, « VOUS ÊTES ICI », 5 épingles mémoire, la règle, recentrer.
+   MJ : interrupteur GPS, pion du groupe et 5 épingles à glisser depuis la barre du bas (grisés une fois posés ; un clic sur un grisé le reprend). */
 const ADMAP={ SRC:'res/map/aldebaran.svg', W:7680, H:4320,
   PLACES:[['Edenia',4288,1912],['Naraka',4800,2144],['Tartaros',4872,1696],['Tenoktitlan',4112,2488],['Viridania',4732,2768],['Cryos',4792,1136],['Le Pilier',3784,1420],
     ['Kryptopia',2884,1700],['Le Levant',2416,2048],['Rimland',2724,3188],['Eastern',5956,1856],['Nebula',5680,3260]],
-  LAYERS:[['Nomenclature','Noms'],['Routes','Routes'],['Ruelles_et_sentiers','Sentiers'],['Batiments','Bâtiments']] };
+  LAYERS:[['Nomenclature','Noms'],['Routes','Routes'],['Ruelles_et_sentiers','Sentiers'],['Batiments','Bâtiments']],
+  KM:2500/Math.hypot(4882-4181,1882-1784),   /* étalon : la ville de la côte (Edenia) → la ville du désert (Tartaros) = 2 500 km */
+  PCOL:['#e8433a','#f08a24','#e6b800','#2fa84f','#8a4fd8'] };
 let ADM_TXT=null;
 const admLoad=()=>ADM_TXT||(ADM_TXT=fetch(ADMAP.SRC).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).catch(e=>{ ADM_TXT=null; throw e; }));
 const ADM_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.5" r="2.8" fill="#fff"/></svg>';
 const ADM_I={ q:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>', ly:'<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 16.8 9.5 5 9.5-5"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
-  me:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/>', grp:'<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c0-3 2.5-5.3 5.5-5.3s5.5 2.3 5.5 5.3M14.5 14.2c3 0 6 1.8 6 4.8"/>' };
+  me:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/>', ru:'<path d="M3 16.5 16.5 3 21 7.5 7.5 21z"/><path d="M7 13l1.8 1.8M9.8 10.2l1.8 1.8M12.6 7.4l1.8 1.8"/>', grp:'<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c0-3 2.5-5.3 5.5-5.3s5.5 2.3 5.5 5.3M14.5 14.2c3 0 6 1.8 6 4.8"/>' };
 const admIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ADM_I[k]}</svg>`;
 /* o : { mj, gps:()=>({on,pos,label}), onSetPos:(x,y)=>{}, panel:html (MJ) } */
 function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return host._adm; }
   host.innerHTML=`<div class="adm"><div class="adm-v"></div><div class="adm-pins"></div><canvas class="adm-snow" hidden></canvas><div class="adm-ns" hidden><b>NO SIGNAL</b><span>GPS désactivé par le maître du destin</span></div>
     <div class="adm-top"><div class="adm-bar"><span class="adm-logo">${ADM_PIN}<b>ADB</b> MAP</span><input class="adm-q" placeholder="Rechercher un lieu…" autocomplete="off" aria-label="Rechercher un lieu"><span class="adm-qi">${admIco('q')}</span></div><div class="adm-res" hidden></div></div>
     <div class="adm-side"><button type="button" class="adm-b" data-a="ly" aria-label="Calques">${admIco('ly')}</button><div class="adm-ly" hidden>${ADMAP.LAYERS.map(([k,l])=>`<label><input type="checkbox" data-ly="${k}" checked>${l}</label>`).join('')}</div>
-      <button type="button" class="adm-b" data-a="me" aria-label="${o.mj?'Groupe':'Ma position'}">${admIco(o.mj?'grp':'me')}</button><button type="button" class="adm-b" data-a="in" aria-label="Zoomer">${admIco('plus')}</button><button type="button" class="adm-b" data-a="out" aria-label="Dézoomer">${admIco('minus')}</button></div>
-    ${o.panel||''}</div>`;
+      <button type="button" class="adm-b" data-a="me" aria-label="Recentrer sur le groupe">${admIco('me')}</button><button type="button" class="adm-b" data-a="ru" aria-label="Mesurer une distance" aria-pressed="false">${admIco('ru')}</button><button type="button" class="adm-b" data-a="in" aria-label="Zoomer">${admIco('plus')}</button><button type="button" class="adm-b" data-a="out" aria-label="Dézoomer">${admIco('minus')}</button></div>
+    <svg class="adm-ms"></svg><div class="adm-dock">${o.mj?`<button type="button" class="adm-dk grp" data-k="grp" aria-label="Pion du groupe">${admIco('grp')}</button>`:''}${ADMAP.PCOL.map((c,i)=>`<button type="button" class="adm-dk" data-k="${i}" style="color:${c}" aria-label="Épingle ${i+1}">${ADM_PIN}<b>${i+1}</b></button>`).join('')}${o.dock||''}</div></div>`;
   const R=host.querySelector('.adm'), Vw=R.querySelector('.adm-v'), PN=R.querySelector('.adm-pins'), SN=R.querySelector('.adm-snow'), NS=R.querySelector('.adm-ns');
-  let svg=null, V={x:ADMAP.W*.58,y:ADMAP.H*.5,z:.2}, V0=null, cT=0, W=0, H=0, raf=0, place=null, snowOn=false;
+  let svg=null, V={x:ADMAP.W*.58,y:ADMAP.H*.5,z:.2}, V0=null, cT=0, W=0, H=0, raf=0, place=null, snowOn=false, meas=null, drag=null; const MS=R.querySelector('.adm-ms'), DK=R.querySelector('.adm-dock');
+  const pinsOf=()=>(o.getPins&&o.getPins())||{grp:null,p:[]};
   const zMin=()=>Math.max(W/ADMAP.W,H/ADMAP.H), zMax=()=>3.2;
   const clampV=()=>{ V.z=Math.max(zMin(),Math.min(zMax(),V.z)); const hw=W/2/V.z, hh=H/2/V.z; V.x=Math.max(hw,Math.min(ADMAP.W-hw,V.x)); V.y=Math.max(hh,Math.min(ADMAP.H-hh,V.y)); };   /* bloqué aux bords de la carte : jamais de vide autour */
   /* rendu : la carte est dessinée avec une marge (×2) ; pendant un geste on ne fait que la déplacer, on la redessine net quand le doigt s'arrête */
@@ -2052,28 +2055,43 @@ function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return h
     pins(); clearTimeout(cT); cT=setTimeout(commit,140); };
   const draw=()=>{ clampV(); if(!raf) raf=requestAnimationFrame(apply); };
   const toScr=(x,y)=>[(x-V.x)*V.z+W/2,(y-V.y)*V.z+H/2], toMap=(sx,sy)=>[(sx-W/2)/V.z+V.x,(sy-H/2)/V.z+V.y];
-  function pins(){ const g=o.gps?o.gps():null, L=[]; if(g&&g.pos&&(o.mj||g.on)) L.push({x:g.pos.x,y:g.pos.y,cls:'me',t:o.mj?'Groupe':'Vous êtes ici'}); if(place) L.push({x:place[1],y:place[2],cls:'pl',t:place[0]});
-    PN.innerHTML=L.map(p=>{ const [sx,sy]=toScr(p.x,p.y); return `<div class="adm-pin ${p.cls}" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px">${p.cls==='me'?'<i></i>':ADM_PIN}<span>${p.t}</span></div>`; }).join(''); }
+  function pins(){ const S0=pinsOf(), L=[]; if(S0.grp) L.push({x:S0.grp.x,y:S0.grp.y,cls:'me',k:o.mj?'grp':'',t:o.mj?'Groupe':'VOUS ÊTES ICI'}); (S0.p||[]).forEach((q,i)=>{ if(q) L.push({x:q.x,y:q.y,cls:'mm',k:String(i),c:ADMAP.PCOL[i],n:i+1}); }); if(place) L.push({x:place[1],y:place[2],cls:'pl',t:place[0]});
+    if(drag&&drag.on&&drag.mx!=null) L.forEach(p=>{ if(p.k===drag.k){ p.x=drag.mx; p.y=drag.my; } });
+    PN.innerHTML=L.map(p=>{ const [sx,sy]=toScr(p.x,p.y); return `<div class="adm-pin ${p.cls}"${p.k!==undefined&&p.k!==''?` data-k="${p.k}"`:''} style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px${p.c?';color:'+p.c:''}">${p.cls==='me'?'<i></i>':ADM_PIN}${p.n?`<b>${p.n}</b>`:''}${p.t?`<span>${p.t}</span>`:''}</div>`; }).join('');
+    DK.querySelectorAll('.adm-dk').forEach(b=>{ const k=b.dataset.k, on=k==='grp'?!!S0.grp:!!(S0.p||[])[+k]; b.classList.toggle('used',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+    if(meas&&meas.length){ const P2=meas.map(m=>toScr(m.x,m.y)); let h=''; if(P2.length>1){ const km=Math.hypot(meas[1].x-meas[0].x,meas[1].y-meas[0].y)*ADMAP.KM, mx=(P2[0][0]+P2[1][0])/2, my=(P2[0][1]+P2[1][1])/2; h=`<line x1="${P2[0][0]}" y1="${P2[0][1]}" x2="${P2[1][0]}" y2="${P2[1][1]}"/><g transform="translate(${mx},${my})"><rect x="-58" y="-14" width="116" height="28" rx="14"/><text text-anchor="middle" dy="5">${km<10?km.toFixed(1):Math.round(km).toLocaleString('fr-FR')} km</text></g>`; } MS.innerHTML=h+P2.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6"/>`).join(''); } else MS.innerHTML=''; }
   function size(){ const r=R.getBoundingClientRect(); W=r.width; H=r.height; if(svg){ svg.style.left=(-W/2)+'px'; svg.style.top=(-H/2)+'px'; svg.setAttribute('width',W*2); svg.setAttribute('height',H*2); } SN.width=Math.max(1,W/3|0); SN.height=Math.max(1,H/3|0); clampV(); commit(); pins(); }
   function fly(x,y,z){ const a={...V}, b={x,y,z:z||Math.max(V.z,.45)}, t0=performance.now(); const st=now=>{ const k=Math.min(1,(now-t0)/650), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; V.x=a.x+(b.x-a.x)*e; V.y=a.y+(b.y-a.y)*e; V.z=a.z*Math.pow(b.z/a.z,e); clampV(); apply(); if(k<1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
   /* neige NO SIGNAL */
   function snow(){ if(!snowOn||!R.isConnected) return; const x=SN.getContext('2d'), d=x.createImageData(SN.width,SN.height), a=d.data; for(let i=0;i<a.length;i+=4){ const v=Math.random()*255|0; a[i]=a[i+1]=a[i+2]=v; a[i+3]=255; } x.putImageData(d,0,0); setTimeout(()=>requestAnimationFrame(snow),60); }
-  function refresh(){ const g=o.gps?o.gps():null, off=!o.mj&&!(g&&g.on); NS.hidden=!off; SN.hidden=!off; R.classList.toggle('off',off); if(off&&!snowOn){ snowOn=true; snow(); } if(!off) snowOn=false; pins(); }
+  function refresh(){ const off=!o.mj&&!(o.gpsOn&&o.gpsOn()); NS.hidden=!off; SN.hidden=!off; R.classList.toggle('off',off); if(off&&!snowOn){ snowOn=true; snow(); } if(!off) snowOn=false; pins(); }
   /* gestes : glisser, pincer, molette */
   const P=new Map(); let g0=null;
-  Vw.parentNode.addEventListener('pointerdown',e=>{ if(e.target.closest('.adm-top,.adm-side,.adm-gps,.adm-pin')) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{ R.setPointerCapture(e.pointerId); }catch(er){} g0={V:{...V},P:new Map([...P].map(([k,v])=>[k,{...v}])),t:performance.now(),moved:false}; });
-  R.addEventListener('pointermove',e=>{ if(!P.has(e.pointerId)||!g0) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); const A=[...P.values()], B=[...g0.P.values()]; if(A.length!==B.length){ g0={V:{...V},P:new Map([...P].map(([k,v])=>[k,{...v}])),t:g0.t,moved:g0.moved}; return; }
+  /* épingles : depuis la barre (glisser) ou déjà posées (déplacer) ; un clic sur un pion grisé le reprend */
+  const pinDown=(e,k,fromDock)=>{ e.preventDefault(); e.stopPropagation(); drag={k,fromDock,sx:e.clientX,sy:e.clientY,on:false,id:e.pointerId}; try{ R.setPointerCapture(e.pointerId); }catch(er){} };
+  DK.addEventListener('pointerdown',e=>{ const b=e.target.closest('.adm-dk'); if(!b) return; pinDown(e,b.dataset.k,true); });
+  PN.addEventListener('pointerdown',e=>{ const p=e.target.closest('.adm-pin[data-k]'); if(!p) return; pinDown(e,p.dataset.k,false); });
+  R.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6) return; drag.on=true; const r=R.getBoundingClientRect(); [drag.mx,drag.my]=toMap(e.clientX-r.left,e.clientY-r.top);
+    let gh=R.querySelector('.adm-gh'); if(drag.fromDock){ if(!gh){ gh=document.createElement('div'); gh.className='adm-gh'; const b=DK.querySelector(`[data-k="${drag.k}"]`); gh.innerHTML=b?b.innerHTML:''; gh.style.color=b?b.style.color:''; R.appendChild(gh); } gh.style.left=(e.clientX-r.left)+'px'; gh.style.top=(e.clientY-r.top)+'px'; } else pins(); },true);
+  const pinUp=e=>{ if(!drag||e.pointerId!==drag.id) return false; const d=drag; drag=null; const gh=R.querySelector('.adm-gh'); if(gh) gh.remove(); const r=R.getBoundingClientRect(), inMap=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom&&!document.elementFromPoint(e.clientX,e.clientY)?.closest('.adm-dock,.adm-top,.adm-side');
+    const S0=pinsOf(), placed=d.k==='grp'?!!S0.grp:!!(S0.p||[])[+d.k];
+    if(!d.on){ if(d.fromDock&&placed) o.setPin&&o.setPin(d.k,null); pins(); return true; }   /* clic sur un pion grisé : on le reprend */
+    if(e.type==='pointerup'&&inMap){ const [x,y]=toMap(e.clientX-r.left,e.clientY-r.top); o.setPin&&o.setPin(d.k,{x:Math.round(x),y:Math.round(y)}); } pins(); return true; };
+  R.addEventListener('pointerup',e=>{ if(pinUp(e)) e.stopImmediatePropagation(); },true); R.addEventListener('pointercancel',e=>{ if(pinUp(e)) e.stopImmediatePropagation(); },true);
+  Vw.parentNode.addEventListener('pointerdown',e=>{ if(drag||e.target.closest('.adm-top,.adm-side,.adm-gps,.adm-pin,.adm-dock')) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{ R.setPointerCapture(e.pointerId); }catch(er){} g0={V:{...V},P:new Map([...P].map(([k,v])=>[k,{...v}])),t:performance.now(),moved:false}; });
+  R.addEventListener('pointermove',e=>{ if(drag||!P.has(e.pointerId)||!g0) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); const A=[...P.values()], B=[...g0.P.values()]; if(A.length!==B.length){ g0={V:{...V},P:new Map([...P].map(([k,v])=>[k,{...v}])),t:g0.t,moved:g0.moved}; return; }
     const c=p=>[p.reduce((s,q)=>s+q.x,0)/p.length,p.reduce((s,q)=>s+q.y,0)/p.length], [ax,ay]=c(A), [bx,by]=c(B); let z=g0.V.z;
     if(A.length>1){ const d=(p)=>Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); z=g0.V.z*d(A)/Math.max(20,d(B)); }
     if(Math.hypot(ax-bx,ay-by)>4) g0.moved=true; const r=R.getBoundingClientRect(), [mx,my]=[(bx-r.left-W/2)/g0.V.z+g0.V.x,(by-r.top-H/2)/g0.V.z+g0.V.y];
     V.z=z; V.x=mx-(ax-r.left-W/2)/z; V.y=my-(ay-r.top-H/2)/z; draw(); });
-  const up=e=>{ if(!P.has(e.pointerId)) return; P.delete(e.pointerId); if(!P.size&&g0){ const tap=!g0.moved&&performance.now()-g0.t<500; g0=null; if(tap&&o.mj&&R.classList.contains('setpos')){ const r=R.getBoundingClientRect(), [x,y]=toMap(e.clientX-r.left,e.clientY-r.top); R.classList.remove('setpos'); o.onSetPos&&o.onSetPos(Math.round(x),Math.round(y)); pins(); } } else if(g0) g0={V:{...V},P:new Map([...P].map(([k,v])=>[k,{...v}])),t:g0.t,moved:true}; };
+  const up=e=>{ if(!P.has(e.pointerId)) return; P.delete(e.pointerId); if(!P.size&&g0){ const tap=!g0.moved&&performance.now()-g0.t<500; g0=null; if(tap&&meas){ const r=R.getBoundingClientRect(), [x,y]=toMap(e.clientX-r.left,e.clientY-r.top); if(meas.length>=2) meas=[]; meas.push({x,y}); pins(); } }   /* règle : deux touches = une distance */ else if(g0) g0={V:{...V},P:new Map([...P].map(([k,v])=>[k,{...v}])),t:g0.t,moved:true}; };
   R.addEventListener('pointerup',up); R.addEventListener('pointercancel',up);
-  R.addEventListener('wheel',e=>{ if(e.target.closest('.adm-res,.adm-ly,.adm-gps')) return; e.preventDefault(); const r=R.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top, [mx,my]=toMap(sx,sy); V.z*=Math.pow(1.0015,-e.deltaY); clampV(); V.x=mx-(sx-W/2)/V.z; V.y=my-(sy-H/2)/V.z; draw(); },{passive:false});
+  R.addEventListener('wheel',e=>{ if(e.target.closest('.adm-res,.adm-ly,.adm-gps,.adm-dock')) return; e.preventDefault(); const r=R.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top, [mx,my]=toMap(sx,sy); V.z*=Math.pow(1.0015,-e.deltaY); clampV(); V.x=mx-(sx-W/2)/V.z; V.y=my-(sy-H/2)/V.z; draw(); },{passive:false});
   /* boutons, calques, recherche */
   R.querySelector('.adm-side').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
     if(a==='in'){ fly(V.x,V.y,V.z*1.6); } else if(a==='out'){ fly(V.x,V.y,V.z/1.6); } else if(a==='ly'){ const l=R.querySelector('.adm-ly'); l.hidden=!l.hidden; }
-    else if(a==='me'){ const g=o.gps?o.gps():null; if(g&&g.pos) fly(g.pos.x,g.pos.y,Math.max(V.z,.6)); } });
+    else if(a==='me'){ const g=pinsOf().grp; if(g) fly(g.x,g.y,Math.max(V.z,.6)); }
+    else if(a==='ru'){ meas=meas?null:[]; b.classList.toggle('on',!!meas); b.setAttribute('aria-pressed',meas?'true':'false'); R.classList.toggle('meas',!!meas); pins(); } });
   R.querySelector('.adm-ly').addEventListener('change',e=>{ const k=e.target.dataset.ly; if(!svg||!k) return; const gg=svg.querySelector('#'+CSS.escape(k)); if(gg) gg.style.display=e.target.checked?'':'none'; });
   const q=R.querySelector('.adm-q'), res=R.querySelector('.adm-res'), norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   q.addEventListener('input',()=>{ const k=norm(q.value.trim()); const L=k?ADMAP.PLACES.filter(p=>norm(p[0]).includes(k)):[]; res.hidden=!L.length; res.innerHTML=L.map((p,i)=>`<button type="button" data-i="${ADMAP.PLACES.indexOf(p)}">${ADM_PIN}<span>${p[0]}</span></button>`).join(''); });
@@ -2082,7 +2100,8 @@ function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return h
   admLoad().then(t=>{ Vw.innerHTML=t.replace(/<title>[\s\S]*?<\/title>/,''); svg=Vw.querySelector('svg'); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('preserveAspectRatio','xMidYMid meet'); svg.style.position='absolute'; svg.style.transformOrigin='0 0'; size(); V0={...V}; refresh(); })
     .catch(()=>{ Vw.innerHTML='<p class="adm-err">Carte introuvable.</p>'; });
   const ro=new ResizeObserver(()=>size()); ro.observe(R);
-  host._adm={ refresh, fly, R }; requestAnimationFrame(()=>{ size(); refresh(); }); return host._adm; }
+  ['pointerdown','wheel'].forEach(ev=>DK.addEventListener(ev,e=>{ if(ev==='wheel') e.stopPropagation(); },{passive:true}));
+  host._adm={ refresh, fly, R, pins }; requestAnimationFrame(()=>{ size(); refresh(); }); return host._adm; }
 (()=>{ const st=document.createElement('style'); st.textContent=`
 .adm{position:relative;width:100%;height:100%;min-height:320px;overflow:hidden;background:#163356;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Bastos,Quicksand,sans-serif}
 .adm-v{position:absolute;inset:0}.adm-v svg{will-change:transform}.adm-err{color:#fff;padding:20px}
@@ -2102,7 +2121,15 @@ function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return h
 .adm-snow{position:absolute;inset:0;width:100%;height:100%;z-index:5;image-rendering:pixelated}
 .adm-ns{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none}.adm-ns b{font:700 30px Bastos,'Josefin Sans',sans-serif;letter-spacing:.35em;color:#fff;background:rgba(0,0,0,.65);padding:8px 18px}.adm-ns span{font:600 13px Bastos,Quicksand,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:4px 10px}
 .adm.off .adm-top,.adm.off .adm-side{display:none}
-.adm.setpos{cursor:crosshair}
+.adm.meas{cursor:crosshair}.adm-b.on{background:#2f7cf6;color:#fff}
+.adm-ms{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.adm-ms line{stroke:#fff;stroke-width:3;stroke-dasharray:8 6;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.adm-ms circle{fill:#2f7cf6;stroke:#fff;stroke-width:3}.adm-ms rect{fill:#fff;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}.adm-ms text{font:700 13px Bastos,Quicksand,sans-serif;fill:#1d1b22}
+.adm-pins .adm-pin[data-k]{pointer-events:auto;cursor:grab;touch-action:none}.adm-pin.mm b{position:absolute;top:6px;left:50%;transform:translateX(-50%);font:800 11px Bastos,Quicksand,sans-serif;color:#1d1b22}
+.adm-dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);border-radius:999px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+.adm-dk{position:relative;width:40px;height:40px;flex:0 0 auto;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:grab;touch-action:none;padding:0}.adm-dk svg{width:30px;height:30px}.adm-dk.grp{color:#2f7cf6}.adm-dk.grp svg{width:26px;height:26px}.adm-dk b{position:absolute;top:7px;left:50%;transform:translateX(-50%);font:800 11px Bastos,Quicksand,sans-serif;color:#1d1b22}
+.adm-dk.used{filter:grayscale(1);opacity:.35;cursor:pointer}
+.adm-gh{position:absolute;z-index:9;transform:translate(-50%,-100%);pointer-events:none;width:40px;height:40px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}.adm-gh svg{width:40px;height:40px}.adm-gh b{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:800 12px Bastos,Quicksand,sans-serif;color:#1d1b22}
+.adm-sw{display:flex;align-items:center;gap:8px;margin-left:6px;padding-left:10px;border-left:1px solid #ddd;font:700 12.5px Bastos,Quicksand,sans-serif;color:#1d1b22;white-space:nowrap;cursor:pointer;border-top:0;border-right:0;border-bottom:0;background:none}.adm-sw i{width:38px;height:22px;border-radius:11px;background:#c9c4ba;position:relative;transition:background .2s}.adm-sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}.adm-sw.on i{background:#2fa84f}.adm-sw.on i::after{left:19px}
+.adm.off .adm-dock{display:none}
 .adm-gps{position:absolute;left:12px;bottom:12px;z-index:3;background:rgba(255,255,255,.96);border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35);font:600 13px Bastos,Quicksand,sans-serif;color:#1d1b22;max-width:calc(100% - 24px)}
 .adm-gps h4{margin:0 0 8px;font:700 11px Bastos,'Josefin Sans',sans-serif;letter-spacing:.2em;color:#6b6f7d}.adm-gps .gl{display:flex;flex-wrap:wrap;gap:6px}.adm-gps .gl button{border:1.5px solid #c9c4ba;background:#fff;border-radius:999px;padding:5px 11px;font:700 12.5px Bastos,Quicksand,sans-serif;cursor:pointer;color:#6b6f7d}.adm-gps .gl button.on{border-color:#2f7cf6;background:#2f7cf6;color:#fff}
 .adm-gps .ga{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.adm-gps .ga button{border:0;background:#2f3340;color:#fff;border-radius:999px;padding:6px 12px;font:700 12.5px Bastos,Quicksand,sans-serif;cursor:pointer}.adm-gps .ga button.arm{background:#e8433a}
@@ -8406,21 +8433,15 @@ document.addEventListener('click',e=>{ const h=e.target.closest('.ldrawer .subtt
 new MutationObserver(ms=>{ const S2=new Set(); ms.forEach(m=>{ const b=m.target.closest&&m.target.closest('.ldrawer .dscroll'); if(b) S2.add(b); }); S2.forEach(b=>foldify(b.firstElementChild&&b.firstElementChild.classList.contains('subttl')||b.querySelector(':scope>.subttl')?b:b.querySelector('.subttl')?.parentElement)); })
   .observe(document.body,{childList:true,subtree:true});
 function openDrawer(id,force){ if(!id){ closeLeft(); return; } openLeft(id,force); }
-/* ADB MAP côté MJ : GPS des joueurs (sinon neige NO SIGNAL chez eux) et position du groupe */
-const gpsSt=()=>S.gps=S.gps||{on:{},pos:null};
-function gpsSend(pid,ping){ const G=gpsSt(), on=!!G.on[pid]; netTo(pid,{t:'gps',on,pos:on?G.pos:null,ping:ping?1:0}); }
-function gpsSendAll(){ mnPlayers().forEach(P=>gpsSend(P.pid)); }
-function gpsPanel(){ const G=gpsSt(), ps=mnPlayers(); return `<div class="adm-gps"><h4>GPS DES JOUEURS</h4><div class="gl">${ps.length?ps.map(P=>`<button type="button" data-gp="${esc(P.pid)}" class="${G.on[P.pid]?'on':''}" aria-pressed="${!!G.on[P.pid]}">📡 ${esc(P.name||'Aventurier')}</button>`).join(''):'<span style="color:#6b6f7d">Aucun joueur</span>'}</div>
-  <div class="ga">${ps.length?`<button type="button" data-ga="all">${ps.every(P=>G.on[P.pid])?'Tout couper':'Tout activer'}</button>`:''}<button type="button" data-ga="pos">Placer le groupe</button>${G.pos?'<button type="button" data-ga="clr">Retirer</button>':''}</div><small>Sans GPS, le joueur voit la neige « NO SIGNAL ».</small></div>`; }
-function gpsOpen(){ const w=$('mapwrap'); if(w._adm){ const old=w._adm.R.querySelector('.adm-gps'); if(old) old.outerHTML=gpsPanel(); w._adm.refresh(); gpsWire(w); return; }
-  admMount(w,{mj:true,gps:()=>({on:true,pos:gpsSt().pos}),panel:gpsPanel(),onSetPos:(x,y)=>{ gpsSt().pos={x,y}; markDirty(); gpsSendAll(); chronoAdd('MJ','','📍 position du groupe sur ADB MAP'); gpsOpen(); }}); gpsWire(w); }
-function gpsWire(w){ const p=w.querySelector('.adm-gps'); if(!p) return; ['pointerdown','wheel'].forEach(ev=>p.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
-  p.onclick=e=>{ const G=gpsSt(), b=e.target.closest('[data-gp],[data-ga]'); if(!b) return;
-    if(b.dataset.gp){ const k=b.dataset.gp; G.on[k]=!G.on[k]; gpsSend(k,G.on[k]); chronoAdd('MJ','',`📡 GPS ${G.on[k]?'activé':'coupé'} pour ${(PL.get(k)||{}).name||'?'}`); }
-    else if(b.dataset.ga==='all'){ const ps=mnPlayers(), all=ps.every(P=>G.on[P.pid]); ps.forEach(P=>{ G.on[P.pid]=!all; gpsSend(P.pid,!all); }); chronoAdd('MJ','',`📡 GPS ${all?'coupé':'activé'} pour tous`); }
-    else if(b.dataset.ga==='pos'){ w._adm.R.classList.add('setpos'); toast('Touchez la carte pour placer le groupe'); return; }
-    else if(b.dataset.ga==='clr'){ G.pos=null; gpsSendAll(); }
-    markDirty(); gpsOpen(); }; }
+/* ADB MAP côté MJ : interrupteur GPS (sinon neige NO SIGNAL chez les joueurs), pion du groupe et 5 épingles mémoire */
+const gpsSt=()=>{ let G=S.gps; if(!G||typeof G.on==='object'){ const o=G||{}; G=S.gps={on:!!(o.on&&Object.values(o.on).some(Boolean)),grp:o.pos||o.grp||null,p:o.p||[]}; } if(!Array.isArray(G.p)) G.p=[]; return G; };
+function gpsSend(pid,ping){ const G=gpsSt(); netTo(pid,{t:'gps',on:!!G.on,pos:G.on?G.grp:null,ping:ping?1:0}); }
+function gpsSendAll(ping){ mnPlayers().forEach(P=>gpsSend(P.pid,ping)); }
+function gpsOpen(){ const w=$('mapwrap'), G=gpsSt(); if(w._adm){ const b=w.querySelector('.adm-sw'); if(b) b.classList.toggle('on',!!G.on); w._adm.refresh(); return; }
+  admMount(w,{mj:true,getPins:()=>({grp:gpsSt().grp,p:gpsSt().p}),
+    setPin:(k,pos)=>{ const G=gpsSt(); if(k==='grp'){ G.grp=pos; gpsSendAll(); if(pos) chronoAdd('MJ','','📍 groupe déplacé sur ADB MAP'); } else G.p[+k]=pos; markDirty(); w._adm&&w._adm.pins(); },
+    dock:`<button type="button" class="adm-sw${G.on?' on':''}" aria-label="GPS des joueurs">GPS joueurs<i></i></button>`});
+  const b=w.querySelector('.adm-sw'); b.addEventListener('pointerdown',e=>e.stopPropagation()); b.onclick=e=>{ e.stopPropagation(); const G=gpsSt(); G.on=!G.on; b.classList.toggle('on',G.on); gpsSendAll(G.on); markDirty(); chronoAdd('MJ','',`📡 GPS des joueurs ${G.on?'activé':'coupé'}`); toast(G.on?'GPS activé pour les joueurs':'GPS coupé : neige NO SIGNAL chez les joueurs'); }; }
 function drawerOpened(id){ {
     if(id==='regles') rgRender();
     if(id==='mapdrw') gpsOpen(); } }
