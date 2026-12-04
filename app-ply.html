@@ -660,10 +660,17 @@ dialog::backdrop{background:rgba(47,51,64,.42)}
 .drawer{transform:translateX(calc(100% + 42px))}
 .drawer.open{transform:none}
 .bankin{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.bk-bal{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ink-soft);padding-bottom:8px}
-.bk-bal > div:first-child{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.bk-bal b{font-family:var(--f-title);font-size:34px;font-weight:400;color:var(--ink-strong);font-variant-numeric:tabular-nums}
-.bk-bal .cur{color:var(--gold);font-weight:700}
+.bk-bal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-c{display:flex;flex-direction:column;gap:6px;border:1px solid var(--faint);border-radius:12px;padding:12px 14px;background:var(--paper);min-width:0}
+.bk-c .cap{margin:0}
+.bk-v{display:flex;align-items:baseline;gap:6px;min-width:0}
+.bk-v b{font-family:var(--f-title);font-size:30px;line-height:1;font-weight:400;color:var(--ink-strong);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-v i,.bk-amt i{font-style:normal;color:var(--gold);font-weight:700;font-size:18px;line-height:1}
+.bk-c.w .bk-v b{font-size:22px;color:var(--ink-soft)}.bk-c.w .bk-v i{font-size:14px}
+.bk-amt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:var(--paper)}
+.bk-amt:focus-within{border-color:var(--ink-strong)}
+.bk-amt input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:18px;color:var(--ink-strong);text-align:right;font-variant-numeric:tabular-nums;padding:0}
+.bk-move .btn{height:44px}
 .bk-move{display:flex;gap:8px;align-items:center}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}.bk-move input{flex:1;min-width:0;font-size:18px}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -848,8 +855,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 <aside class="drawer bank-drawer" id="bank" style="--tc:var(--c-res)" aria-label="Bank">
   <header><h3>Bank</h3><span class="spacer"></span></header>
   <div class="bankin">
-    <div class="bk-bal"><div><span class="cap">Solde en banque</span><b id="bank-val">0</b><span class="cur">₿</span></div><div class="cap" id="bank-wallet"></div></div>
-    <div class="bk-move"><input class="line-in" type="number" min="0" id="bank-amt" placeholder="Montant" aria-label="Montant">
+    <div class="bk-bal"><div class="bk-c"><span class="cap">En banque</span><span class="bk-v"><b id="bank-val">0</b><i>₿</i></span></div><div class="bk-c w"><span class="cap">Portefeuille</span><span class="bk-v"><b id="bank-wallet">0</b><i>₿</i></span></div></div>
+    <div class="bk-move"><label class="bk-amt"><input type="number" min="0" inputmode="numeric" id="bank-amt" placeholder="Montant" aria-label="Montant"><i>₿</i></label>
       <button class="btn" type="button" id="bank-wd" title="De la banque vers le portefeuille">Retirer</button></div>
     <div class="bk-head"><div class="subttl">Objets en coffre</div><button class="sq-add droptgt" type="button" id="bank-invdrop" title="Lâcher ici pour remettre dans l'inventaire" aria-label="Remettre dans l'inventaire" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5L12 13l8.5-3.5"/><path d="M3.5 9.5V18l8.5 3.5 8.5-3.5V9.5"/><path d="M12 13v8.5"/><path d="M3.5 9.5L1.5 6 10 2.8l2 3.6M20.5 9.5l2-3.5L14 2.8l-2 3.6"/><path d="M12 6.4L3.5 9.5M12 6.4l8.5 3.1"/></svg></button></div>
     <p class="meta bk-hint">Pour déposer un objet, glissez-le depuis l'inventaire sur l'icône du coffre (ou sur cet onglet). Pour le récupérer, glissez-le ici sur l'icône de l'inventaire. Au coffre, il ne pèse plus sur la charge.</p>
@@ -2930,7 +2937,7 @@ function bankMeta(it){ const m=[]; if(isWeapon(it)&&it.stat) m.push(`${it.stat}$
 function renderBank(){
   if(!Array.isArray(C.bankInventory)) C.bankInventory=[];
   $('bank-val').textContent=(+C.bankBastos||0).toLocaleString('fr-FR'); renderGarage();
-  $('bank-wallet').textContent=`Portefeuille : ${(+C.bastos||0).toLocaleString('fr-FR')} ₿`;
+  $('bank-wallet').textContent=(+C.bastos||0).toLocaleString('fr-FR');
   $('bank-list').innerHTML=C.bankInventory.length?C.bankInventory.map(it=>{ const T=it._col==='cyb'?(CYB_TYPES[it.type]||CYB_TYPES.cybernetic):(ITEM_TYPES[typeKey(it)]||ITEM_TYPES.misc);
     return `<div class="bk-it row bk-row" data-id="${it.id}" data-col="bank"><button type="button" class="grip" data-drag title="Glisser vers l'inventaire" aria-label="Glisser vers l'inventaire">${GRIP}</button><span class="tico" data-drag>${svgI(T.ico,T.col)}</span><div class="t"><b>${esc(it.name||'Sans nom')}</b><i>${esc(T.label+(bankMeta(it)?' · '+bankMeta(it):''))}</i></div></div>`; }).join('')
     :`<div class="bk-empty">Le coffre est vide.</div>`;
