@@ -3399,6 +3399,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   else if(m.t==='slateclr'&&netOpen()) NETP.conn.send({t:'slateclr'});
   else if(m.t==='docget'&&netOpen()) NETP.conn.send({t:'docget',id:String(m.id)});
   else if(m.t==='slatehold'&&netOpen()) NETP.conn.send({t:'slatehold',on:m.on?1:0});
+  else if(m.t==='mqmv'&&netOpen()) NETP.conn.send({t:'mqmv',id:String(m.id),x:+m.x,y:+m.y});
   else if(m.t==='tburn'&&netOpen()) NETP.conn.send({t:'tburn',id:String(m.id)});
   else if(m.t==='tgive'&&netOpen()) NETP.conn.send({t:'tgive',id:String(m.id),to:String(m.to)});
   else if(m.t==='tmove'&&netOpen()) NETP.conn.send({t:'tmove',id:String(m.id),hx:+m.hx||0,hy:+m.hy||0});
