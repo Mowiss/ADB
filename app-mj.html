@@ -3270,11 +3270,10 @@ const HB_DECO=window.HB_DECO=window.HB_DECO||{};
 const hubTbl=()=>{ const t=(S.dg&&S.dg.tbl)||{}; if(t.k&&TB_DECOR[t.k]) return Object.assign({},t,TB_DECOR[t.k]);
   if(t.k&&/^p_/.test(t.k)&&!t.deco){ const id=t.k.slice(2), d=(S.decos||[]).find(x=>x.id===id); const u=d?d.deco:HB_DECO[id]; if(u) return Object.assign({},t,{deco:u}); } return t; };
 /* table d'accueil (vide) : quelques dés, stylos, douilles et taches de sang tirés au hasard, une fois par session */
-const DEC_DE=7, DEC_ST=16;
+const DEC_DE=7;
 function hubDecGen(){ if(HB.dec) return HB.dec; const R=Math.random, I=[], B=[], pick=(n)=>1+Math.floor(R()*n), spot=()=>{ const a=R()*Math.PI*2, r=.25+R()*.55; return [Math.cos(a)*r,Math.sin(a)*r]; };
-  const nd=2+Math.floor(R()*3), ns=1+Math.floor(R()*3);
+  const nd=2+Math.floor(R()*3);
   for(let i=0;i<nd;i++){ const [u,v]=spot(); I.push({k:'d',src:`res/hub/deco/de${pick(DEC_DE)}.webp`,u,v}); }
-  for(let i=0;i<ns;i++){ const [u,v]=spot(); I.push({k:'p',src:`res/hub/deco/stylo${pick(DEC_ST)}.webp`,u,v,rot:Math.round(R()*360),fl:R()<.5}); }
   const nb=R()<.7?1+Math.floor(R()*2):0, nc=1+Math.floor(R()*5);
   for(let i=0;i<nb;i++){ const [u,v]=spot(); B.push({x:u*90,y:v*90,r:6+R()*9,n:1+Math.floor(R()*9999)}); }
   for(let i=0;i<nc;i++){ const [u,v]=spot(); B.push({k:'c',x:u*90,y:v*90,r:2.2,n:1+Math.floor(R()*9999)}); }
