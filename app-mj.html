@@ -2039,7 +2039,7 @@ const ADM_I={ q:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>', 
 const admIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ADM_I[k]}</svg>`;
 /* o : { mj, gps:()=>({on,pos,label}), onSetPos:(x,y)=>{}, panel:html (MJ) } */
 function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return host._adm; }
-  host.innerHTML=`<div class="adm"><div class="adm-v"></div><div class="adm-pins"></div><canvas class="adm-snow" hidden></canvas><div class="adm-ns" hidden><b>NO SIGNAL</b><span>C.A.R.T.E recherche votre position<i>.</i><i>.</i><i>.</i></span></div><div class="adm-crt" hidden></div>
+  host.innerHTML=`<div class="adm"><div class="adm-v"></div><div class="adm-pins"></div><canvas class="adm-snow" hidden></canvas><div class="adm-ns" hidden><b>NO SIGNAL</b><span>C.A.R.T.E recherche votre position<i>.</i><i>.</i><i>.</i></span></div><div class="adm-crt" hidden></div><div class="adm-tv" hidden><i class="adm-gb"></i></div>
     <svg class="adm-ms"></svg><div class="adm-dock"><div class="adm-dg">${o.mj?`<button type="button" class="adm-dk grp" data-k="grp" aria-label="Pion du groupe">${admIco('grp')}</button>`:''}${ADMAP.PCOL.map((c,i)=>`<button type="button" class="adm-dk" data-k="${i}" style="color:${c}" aria-label="Épingle ${i+1}">${ADM_PIN}</button>`).join('')}</div><div class="adm-dg adm-tools"><button type="button" class="adm-b" data-a="me" aria-label="Recentrer sur le groupe">${admIco('me')}</button><button type="button" class="adm-b" data-a="ru" aria-label="Mesurer une distance" aria-pressed="false">${admIco('ru')}</button><button type="button" class="adm-b" data-a="out" aria-label="Dézoomer">${admIco('minus')}</button><button type="button" class="adm-b" data-a="in" aria-label="Zoomer">${admIco('plus')}</button></div>${o.dock?`<div class="adm-dg">${o.dock}</div>`:''}</div></div>`;   /* une seule barre en bas, pleine largeur, avec toutes les options */
   const R=host.querySelector('.adm'), Vw=R.querySelector('.adm-v'), PN=R.querySelector('.adm-pins'), SN=R.querySelector('.adm-snow'), NS=R.querySelector('.adm-ns');
   let svg=null, V={x:ADMAP.W*.58,y:ADMAP.H*.5,z:.2}, V0=null, cT=0, W=0, H=0, raf=0, place=null, snowOn=false, meas=null, drag=null; const MS=R.querySelector('.adm-ms'), DK=R.querySelector('.adm-dock');
@@ -2062,9 +2062,16 @@ function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return h
   /* neige NO SIGNAL */
   function snow(){ if(!snowOn||!R.isConnected) return; const x=SN.getContext('2d'), d=x.createImageData(SN.width,SN.height), a=d.data; for(let i=0;i<a.length;i+=4){ const v=Math.random()*255|0; a[i]=a[i+1]=a[i+2]=v; a[i+3]=255; } x.putImageData(d,0,0); setTimeout(()=>requestAnimationFrame(snow),60); }
   let wasOff=null;
-  function refresh(){ const off=!o.mj&&!(o.gpsOn&&o.gpsOn()); NS.hidden=!off; SN.hidden=!off; R.querySelector('.adm-crt').hidden=!off; R.classList.toggle('off',off); if(off&&!snowOn){ snowOn=true; snow(); } if(!off) snowOn=false;
+  function refresh(){ const off=!o.mj&&!(o.gpsOn&&o.gpsOn()); NS.hidden=!off; SN.hidden=!off; R.querySelector('.adm-crt').hidden=!off; R.querySelector('.adm-tv').hidden=off||!!o.mj; if(!off&&!o.mj) tvGlitch(); R.classList.toggle('off',off); if(off&&!snowOn){ snowOn=true; snow(); } if(!off) snowOn=false;
     if(wasOff===true&&!off) intro(); wasOff=off; pins(); }
   /* ouverture du GPS (joueur) : le logo C.A.R.T.E — le cercle, le satellite qui arrive comme l'astéroïde de l'ouverture — puis les bandes de couleur ferment l'écran et s'ouvrent sur la carte */
+  let tvT=0; function tvGlitch(){ if(tvT||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const go=()=>{ tvT=0; if(!R.isConnected) return; const tv=R.querySelector('.adm-tv'); if(tv.hidden) return;
+      if(!document.hidden&&R.offsetParent){ const gb=tv.firstElementChild, big=Math.random()<.3;
+        gb.style.top=(Math.random()*85)+'%'; gb.style.height=(2+Math.random()*(big?18:6))+'%'; R.classList.remove('gl','gl2'); void R.offsetWidth; R.classList.add(big?'gl2':'gl');
+        setTimeout(()=>R.classList.remove('gl','gl2'),big?380:200); }
+      tvT=setTimeout(go,3500+Math.random()*9000); };
+    tvT=setTimeout(go,2500+Math.random()*4000); }
   function intro(){ if(o.mj||R.querySelector('.adm-in')) return; const I=document.createElement('div'); I.className='adm-in';
     I.innerHTML=`<div class="ai-l"><img class="ai-rf" src="res/gps/ringfull.png?v=657" alt=""><img class="ai-r" src="res/gps/ring.png?v=657" alt=""><img class="ai-s" src="res/gps/sat.png?v=657" alt=""></div><div class="ai-t">${'C.A.R.T.E'.split('').map((c,i)=>`<span style="--d:${(1.45+i*.07).toFixed(2)}s">${c}</span>`).join('')}</div><div class="ai-st">Calculateur Automatique de Repérage Terrestre et Extraterrestre</div><div class="ai-b">${['--c-for,#c79600','--c-res,#2b79bd','--c-cha,#33964d','--c-sav,#d24c4c','--c-dex,#d2569a','--c-per,#7a5cc9'].map((c,i)=>`<i style="--bc:var(${c});--k:${i}"></i>`).join('')}</div>`;
     R.appendChild(I); const done=()=>{ if(!I.isConnected) return; I.classList.add('out'); setTimeout(()=>I.remove(),900); };
@@ -2121,6 +2128,15 @@ function admMount(host,o){ o=o||{}; if(host._adm){ host._adm.refresh(); return h
 .adm-b{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#2f3340;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;padding:0}.adm-b svg{width:22px;height:22px}
 .adm-ly{background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;font:600 13px Bastos,Quicksand,sans-serif;color:#1d1b22}.adm-ly label{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .adm-snow{position:absolute;inset:0;width:100%;height:100%;z-index:5;image-rendering:pixelated}
+.adm-tv{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(ellipse 80% 75% at 50% 50%,transparent 48%,rgba(0,0,0,.35) 78%,rgba(0,0,0,.85) 100%);animation:admTvF 5.3s steps(1) infinite}
+.adm-tv::after{content:'';position:absolute;left:0;right:0;height:22%;top:-25%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.10) 45%,rgba(0,0,0,.07) 60%,transparent);animation:admRoll 6.5s linear infinite}
+@keyframes admRoll{to{top:105%}}@keyframes admTvF{0%{opacity:1}31%{opacity:.82}32%{opacity:1}77%{opacity:.9}78%{opacity:1}}
+.adm-gb{position:absolute;left:0;right:0;opacity:0;background:repeating-linear-gradient(90deg,rgba(255,0,70,.32) 0 3px,rgba(0,210,255,.32) 3px 6px,transparent 6px 11px);backdrop-filter:hue-rotate(120deg) saturate(2.5) brightness(1.25)}
+.adm.gl .adm-gb,.adm.gl2 .adm-gb{animation:admGb .2s steps(3) 1}
+@keyframes admGb{0%{opacity:1;transform:translateX(-8px)}50%{opacity:.7;transform:translateX(12px)}100%{opacity:0;transform:none}}
+.adm.gl2 .adm-v,.adm.gl2 .adm-pins{animation:admJit .38s steps(4) 1}
+@keyframes admJit{0%{translate:0 0;filter:none}25%{translate:-5px 2px;filter:drop-shadow(3px 0 rgba(255,0,60,.55)) drop-shadow(-3px 0 rgba(0,200,255,.55))}50%{translate:6px -3px;filter:brightness(1.35) contrast(1.2)}75%{translate:-2px 0;filter:drop-shadow(-2px 0 rgba(255,0,60,.5))}100%{translate:0 0;filter:none}}
+@media (prefers-reduced-motion:reduce){.adm-tv,.adm-tv::after{animation:none}.adm-tv::after{display:none}}
 .adm-crt{position:absolute;inset:0;z-index:7;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse 75% 70% at 50% 50%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 78%,#000 100%);animation:admFlk 3.2s steps(1) infinite}
 @keyframes admFlk{0%,100%{opacity:1}47%{opacity:.86}49%{opacity:1}73%{opacity:.92}}
 .adm-ns span i{font-style:normal;animation:admDot 1.4s infinite}.adm-ns span i:nth-child(2){animation-delay:.2s}.adm-ns span i:nth-child(3){animation-delay:.4s}@keyframes admDot{0%,60%,100%{opacity:.15}30%{opacity:1}}
