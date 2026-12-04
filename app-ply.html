@@ -318,6 +318,12 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 .mini{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ink-strong);background:var(--ink-strong);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700}
 .mini svg{width:13px;height:13px}
 .mini.ghost{background:transparent;color:var(--ink-strong);border-color:var(--rule)}
+:root:not(.sheetview) .pvbar{display:none!important}
+.pvbar{display:flex;align-items:center;gap:10px;margin-top:14px}
+.pvb-b{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--ink-strong);font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.pvb-t{position:relative;flex:1;height:26px;border-radius:999px;background:var(--faint);overflow:hidden}
+.pvb-t i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .3s,background .3s}
+.pvb-t span{position:relative;display:block;text-align:center;line-height:26px;font-size:12.5px;font-weight:700;color:var(--ink-strong);font-variant-numeric:tabular-nums}
 .fx-list{display:flex;flex-direction:column;gap:0;margin-top:2px}
 #orbit{position:absolute;left:50%;top:53%;width:0;height:0;pointer-events:none;z-index:3;animation:orb 150s linear infinite}
 .oslot{position:absolute;left:0;top:0;width:0;height:0}
@@ -790,6 +796,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
           <div class="field"><label class="cap" for="f-race">Race</label><div class="racerow"><select id="f-race" class="line-in"></select><button type="button" class="sexsw" id="f-sexe" title="Homme (toucher pour changer)">♂</button></div></div>
         </div>
       </div>
+      <div class="pvbar fade"><button type="button" class="pvb-b" data-pm="pv" data-d="-1" aria-label="Retirer 1 PV">−</button><div class="pvb-t"><i id="pvb-f"></i><span id="pvb-v">– / – PV</span></div><button type="button" class="pvb-b" data-pm="pv" data-d="1" aria-label="Ajouter 1 PV">+</button></div>
     </section>
     <div class="hr"></div>
     <section class="blk">
@@ -1071,7 +1078,7 @@ const Store={ // point d'entrée unique : Firebase prendra le relais ici
   saveCat(){ return ls.set(LS_CAT,catSerialize()); },
   loadCat(){ try{ const d=JSON.parse(ls.get(LS_CAT)||'null'); return d&&Array.isArray(d.items)?d.items:[]; }catch(e){ return []; } }
 };
-if(window.__ADB_SHEET_VIEW){ document.documentElement.classList.add('sheetview'); ['keydown','beforeinput','paste','drop','dragstart','contextmenu'].forEach(t=>document.addEventListener(t,e=>{ if(t==='keydown'&&e.key==='Escape') return; e.preventDefault(); e.stopPropagation(); },true)); document.addEventListener('focusin',e=>{ if(e.target.matches&&e.target.matches('input,textarea,select')) e.target.blur(); },true); Store.saveLocal=()=>true; Store.saveCat=()=>true; Store.loadLocal=()=>{ try{ return window.__ADB_SHEET_DATA&&window.__ADB_SHEET_DATA.stats?normalize(JSON.parse(JSON.stringify(window.__ADB_SHEET_DATA))):null; }catch(e){ return null; } };
+if(window.__ADB_SHEET_VIEW){ document.documentElement.classList.add('sheetview'); ['keydown','beforeinput','paste','drop','dragstart','contextmenu'].forEach(t=>document.addEventListener(t,e=>{ if(t==='keydown'&&e.key==='Escape') return; if(e.target&&e.target.closest&&e.target.closest('#dlg')) return; e.preventDefault(); e.stopPropagation(); },true)); document.addEventListener('focusin',e=>{ if(e.target.matches&&e.target.matches('input,textarea,select')&&!e.target.closest('#dlg')) e.target.blur(); },true); Store.saveLocal=()=>true; Store.saveCat=()=>true; Store.loadLocal=()=>{ try{ return window.__ADB_SHEET_DATA&&window.__ADB_SHEET_DATA.stats?normalize(JSON.parse(JSON.stringify(window.__ADB_SHEET_DATA))):null; }catch(e){ return null; } };
   window.addEventListener('message',e=>{ if(e.source!==parent||!e.data||!e.data.__adbSheet) return; try{ const d=e.data.__adbSheet; if(d&&d.stats){ C=normalize(JSON.parse(JSON.stringify(d))); renderAll(); } }catch(err){} }); }
 let lsaveT=null; function markDirty(){ dirty=true; syncCat(); updateSaveState(); clearTimeout(lsaveT); lsaveT=setTimeout(()=>Store.saveLocal(),1500); }
 function updateSaveState(){
@@ -2132,6 +2139,7 @@ function encSync(){   /* Encombré se pose et s'enlève tout seul selon la charg
   if(over>0&&i<0){ C.effects.push(Object.assign(presetFx('encumbered'),{auto:true})); toast(`Encombré : −${over} DEX`); return true; }
   if(over<=0&&i>=0&&C.effects[i].auto){ C.effects.splice(i,1); return true; } return false; }
 function renderDerived(){
+  { const D0=derive(C), f=$('pvb-f'); if(f){ const q=D0.pvMax?Math.max(0,Math.min(1,C.pv/D0.pvMax)):0; f.style.width=(q*100).toFixed(1)+'%'; f.style.background=q>.5?'#9ad18b':q>.25?'#f0c05a':'#e8746a'; $('pvb-v').textContent=`${C.pv} / ${D0.pvMax} PV`; } }   /* barre de vie sous le personnage */
   if(encSync()&&typeof renderFx==='function'){ try{ renderFx(); renderFxList(); }catch(e){} }
   const D=derive(C);
   $('v-pv').innerHTML=`${C.pv}<small> / ${D.pvMax}</small>`; $('d-pv').classList.toggle('alert',C.pv<=4);
@@ -2493,11 +2501,13 @@ const findCard=el=>{ const card=el.closest('.row:not(.head)'); if(!card) return 
 
 document.addEventListener('click',e=>{
   const pm=e.target.closest('[data-pm]');
+  if(pm&&window.__ADB_SHEET_VIEW){ if(pm.dataset.pm==='pv') parent.postMessage({__adbPv:+pm.dataset.d},'*'); return; }
   if(pm){ const k=pm.dataset.pm,d=+pm.dataset.d; const dl=drunkLvl(); if(!dl) C.ptAbs=0; if(k==='pt'&&d>0&&dl&&(+C.ptAbs||0)<dl){ C.ptAbs=(+C.ptAbs||0)+1; toast(`🍷 Point de Tourment absorbé par l'ivresse (${C.ptAbs}/${dl})`); markDirty(); return; }   /* Pompette I/II/III absorbe 1/2/3 PT */
     if(k==='pv') changePv(d); else C[k]=Math.max(0,(+C[k]||0)+d); if(k==='pt') clampPv(); renderDerived(); renderCards(); markDirty(); return; }
   const rl=e.target.closest('[data-roll]'); if(rl){ rollItem(STAT_INFO[rl.dataset.roll].name,rl.dataset.roll,0,8); return; }
   const z=e.target.closest('#zones .zone'); if(z){ toggleFracture(z.dataset.zone); return; }
-  const fd=e.target.closest('[data-fxdel]'); if(fd){ C.effects=C.effects.filter(x=>x.id!==+fd.dataset.fxdel); clampPv(); renderDerived(); renderCards(); markDirty(); return; }
+  const fd=e.target.closest('[data-fxdel]'); if(fd&&window.__ADB_SHEET_VIEW){ parent.postMessage({__adbFx:{del:+fd.dataset.fxdel}},'*'); return; }
+  if(fd){ C.effects=C.effects.filter(x=>x.id!==+fd.dataset.fxdel); clampPv(); renderDerived(); renderCards(); markDirty(); return; }
   const fe=e.target.closest('[data-fxedit]'); if(fe){ fxDialog(C.effects.find(x=>x.id===+fe.dataset.fxedit)); return; }
   const hl=e.target.closest('[data-heal]'); if(hl){ toggleFracture(hl.dataset.heal); return; }
   const tg=e.target.closest('.tagp,.iic,#itip');
@@ -2735,12 +2745,13 @@ function fxDialog(edit){
       <label class="full">Description<textarea id="fx-desc">${esc(e.desc)}</textarea></label>
     </div>
     <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="fx-ok">${edit?'Enregistrer':'Ajouter'}</button></div>`);
-  $('dlg-body').querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ addFx(b.dataset.preset); dlg.close(); clampPv(); renderDerived(); renderCards(); markDirty(); });
+  $('dlg-body').querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ if(window.__ADB_SHEET_VIEW){ parent.postMessage({__adbFx:{key:b.dataset.preset,on:true}},'*'); dlg.close(); return; } addFx(b.dataset.preset); dlg.close(); clampPv(); renderDerived(); renderCards(); markDirty(); });
   $('fx-ok').onclick=()=>{
     const name=$('fx-name').value.trim(); if(!name){ $('fx-name').focus(); toast('Donnez un nom à l\'effet.'); return; }
     const t=$('fx-turns').value.replace(/\D/g,''), m=parseInt($('fx-mod').value.replace('−','-').replace(/[^\d-]/g,''))||0;
     const o=edit||{id:Date.now(),key:'custom'};
     Object.assign(o,{name,kind:$('fx-kind').value,turns:t===''?null:+t,stat:$('fx-stat').value,mod:m,desc:$('fx-desc').value.trim()});
+    if(window.__ADB_SHEET_VIEW){ parent.postMessage({__adbFx:edit?{edit:o}:{add:o}},'*'); dlg.close(); return; }   /* fiche vue par le MJ : l'effet part sur la fiche du joueur */
     if(!edit) C.effects.push(o);
     dlg.close(); clampPv(); renderDerived(); renderCards(); markDirty();
   };
@@ -3349,11 +3360,17 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
     renderNotes(); markDirty(); return; }
   if(d.t==='unnote'&&d.id){ const k=(C.notes||[]).length; C.notes=(C.notes||[]).filter(x=>x.mjId!==d.id); if(C.notes.length!==k){ renderNotes(); markDirty(); } return; }
   if(d.t==='pvmax'){ const n=Math.round(+d.d)||0; if(n){ C.pvMaxLoss=Math.max(0,(+C.pvMaxLoss||0)+n); clampPv(); renderAll(); markDirty(); toast(`PV max ${n>0?'−':'+'}${Math.abs(n)} (météo)`); } return; }
+  if(d.t==='pv'&&d.v==null&&Number.isFinite(+d.d)){ changePv(+d.d); renderAll(); markDirty(); return; }
   if(d.t==='pv'){ const v=Math.round(+d.v); if(Number.isFinite(v)&&v!==C.pv){ C.pv=v; renderAll(); markDirty(); toast(`PV : ${v} (maître du destin)`); } return; }
   if(d.t==='given'&&d.item&&+d.item.bastos>0){ const v=Math.round(+d.item.bastos); C.bastos=(+C.bastos||0)+v; renderDerived(); markDirty(); toast(`+${v.toLocaleString('fr-FR')} ₿`); return; }
   if(d.t==='given'&&d.item){ const it=Object.assign(JSON.parse(JSON.stringify(d.item)),{id:Date.now()});
     if(d.g==='cyb'){ it.bodyPart=''; C.cybernetics.unshift(it); } else { it.zone=''; it.equipped=false; C.inventory.unshift(it); }
     renderCards(); renderDerived(); markDirty(); toast(`${it.name||'Objet'} ajouté à l'inventaire`); return; }
+  if(d.t==='fx'&&(d.add||d.edit||d.del!=null)){ const ok=o=>o&&typeof o==='object', K=['name','kind','turns','stat','mod','desc'], pick=o=>{ const r={}; K.forEach(k=>{ if(o[k]!==undefined) r[k]=o[k]; }); r.name=String(r.name||'Effet').slice(0,60); r.desc=String(r.desc||'').slice(0,400); r.mod=+r.mod||0; return r; };
+    if(ok(d.add)){ C.effects.push(Object.assign({id:Date.now()+Math.floor(Math.random()*1000),key:'custom'},pick(d.add))); toast(`${String(d.add.name||'Effet')} : ajouté par le maître du destin`); }
+    else if(ok(d.edit)){ const e=C.effects.find(x=>x.id===+d.edit.id); if(e) Object.assign(e,pick(d.edit)); }
+    else { const e=C.effects.find(x=>x.id===+d.del); C.effects=C.effects.filter(x=>x.id!==+d.del); if(e) toast(`${e.name} : retiré par le maître du destin`); }
+    clampPv(); renderAll(); markDirty(); return; }
   if(d.t==='fx'&&typeof STATUS==='object'&&STATUS[d.key]){ if(d.on){ if(/^pompette/.test(d.key)) ['pompette1','pompette2','pompette3'].forEach(delFx); addFx(d.key); } else delFx(d.key);
     renderAll(); markDirty(); toast(`${STATUS[d.key].name} : ${d.on?'ajouté':'retiré'} par le maître du destin`); return; }
   if(d.t==='gps'){ NETP.gps={on:!!d.on,pos:d.pos&&isFinite(d.pos.x)?{x:+d.pos.x,y:+d.pos.y}:null}; const w=$('mapwrap'); if(w&&w._adm) w._adm.refresh(); if(d.on&&d.ping) toast('📡 GPS activé : ADB MAP est disponible'); return; }
