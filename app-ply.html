@@ -680,6 +680,14 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .bk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
 .bk-it .t{display:flex;flex-direction:column;min-width:0}.bk-it b{font-size:13.5px;color:var(--ink-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bk-it i{font-style:normal;font-size:11.5px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-grp{border:1px solid var(--faint);border-radius:10px;background:var(--paper);overflow:hidden}
+.bk-grp summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}
+.bk-grp summary::-webkit-details-marker{display:none}
+.bk-grp summary b{flex:1;font-size:13.5px;color:var(--ink-strong);letter-spacing:.02em}
+.bk-grp summary em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-soft);background:var(--faint);border-radius:20px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.bk-grp .chev{width:16px;height:16px;color:var(--ink-soft);transition:transform .2s}
+.bk-grp[open] .chev{transform:rotate(90deg)}
+.bk-gl{display:flex;flex-direction:column;gap:6px;padding:0 8px 8px}
 .bk-empty{border:1px dashed var(--rule);border-radius:10px;padding:18px;text-align:center;color:var(--ink-soft);font-size:13px}
 .map-drawer{width:min(980px,100vw - 40px)}
 .mapwrap{flex:1;min-height:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--wash)}
@@ -2934,12 +2942,15 @@ function renderGarage(){ const L=C.bankVehicles||[]; if(!$('bank-veh')) return;
   $('bank-veh').querySelectorAll('[data-vout]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.vout, v=C.bankVehicles[i]; C.bankVehicles.splice(i,1); if(C.vehicle) C.bankVehicles.unshift(C.vehicle); C.vehicle=v; markDirty(); renderGarage(); toast(`${v.name||'Véhicule'} sorti du garage`); }); }
 /* Quantum Bank : Bastos et objets mis au coffre (hors charge) */
 function bankMeta(it){ const m=[]; if(isWeapon(it)&&it.stat) m.push(`${it.stat}${+it.diceBonus?' +'+it.diceBonus+'D':''}`); if(it.itemType==='armor') m.push(`${+it.armorPoints||0} PP`); if(+it.weight) m.push(`${it.itemType==='backpack'?'+':'−'}${it.weight} PC`); if(it.specialAbility) m.push(it.specialAbility); return m.join(' · '); }
+const BK_OPEN=new Set();   /* intercalaires du coffre ouverts (affichage seulement) */
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('bk-grp')){ d.open?BK_OPEN.add(d.dataset.g):BK_OPEN.delete(d.dataset.g); } },true);
 function renderBank(){
   if(!Array.isArray(C.bankInventory)) C.bankInventory=[];
   $('bank-val').textContent=(+C.bankBastos||0).toLocaleString('fr-FR'); renderGarage();
   $('bank-wallet').textContent=(+C.bastos||0).toLocaleString('fr-FR');
-  $('bank-list').innerHTML=C.bankInventory.length?C.bankInventory.map(it=>{ const T=it._col==='cyb'?(CYB_TYPES[it.type]||CYB_TYPES.cybernetic):(ITEM_TYPES[typeKey(it)]||ITEM_TYPES.misc);
-    return `<div class="bk-it row bk-row" data-id="${it.id}" data-col="bank"><button type="button" class="grip" data-drag title="Glisser vers l'inventaire" aria-label="Glisser vers l'inventaire">${GRIP}</button><span class="tico" data-drag>${svgI(T.ico,T.col)}</span><div class="t"><b>${esc(it.name||'Sans nom')}</b><i>${esc(T.label+(bankMeta(it)?' · '+bankMeta(it):''))}</i></div></div>`; }).join('')
+  const G=new Map(); C.bankInventory.forEach(it=>{ const T=it._col==='cyb'?(CYB_TYPES[it.type]||CYB_TYPES.cybernetic):(ITEM_TYPES[typeKey(it)]||ITEM_TYPES.misc); if(!G.has(T.label)) G.set(T.label,{T,L:[]}); G.get(T.label).L.push(it); });
+  $('bank-list').innerHTML=C.bankInventory.length?[...G.values()].sort((a,b)=>a.T.label.localeCompare(b.T.label,'fr')).map(({T,L})=>`<details class="bk-grp" data-g="${esc(T.label)}"${BK_OPEN.has(T.label)?' open':''}><summary><span class="tico">${svgI(T.ico,T.col)}</span><b>${esc(T.label)}</b><em>${L.length}</em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><div class="bk-gl">${L.sort((a,b)=>(a.name||'').localeCompare(b.name||'','fr')).map(it=>
+    `<div class="bk-it row bk-row" data-id="${it.id}" data-col="bank"><button type="button" class="grip" data-drag title="Glisser vers l'inventaire" aria-label="Glisser vers l'inventaire">${GRIP}</button><span class="tico" data-drag>${svgI(T.ico,T.col)}</span><div class="t"><b>${esc(it.name||'Sans nom')}</b>${bankMeta(it)?`<i>${esc(bankMeta(it))}</i>`:''}</div></div>`).join('')}</div></details>`).join('')
     :`<div class="bk-empty">Le coffre est vide.</div>`;
 }
 function bankDeposit(it,col='inv'){ const L=listOf(col); L.splice(L.indexOf(it),1); if(col==='cyb'){ it.bodyPart=''; it._col='cyb'; } else { it.zone=''; it.equipped=false; delete it._col; } if(C.tagPos) delete C.tagPos[col+it.id];
