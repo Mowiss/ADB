@@ -3358,7 +3358,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(
     el.querySelectorAll('.hb-deco.img').forEach(d=>{ d.style.bottom=port?'auto':''; d.style.height=port?(Hp+28)+'px':''; }); { const fd=el.querySelector('.hb-fade'); if(fd){ const t0=Math.round(Hp*.38), e=Hp+4-t0;   /* noir plein un peu avant le bas du décor : plus de limite visible */
       fd.style.cssText=port?`top:${t0}px;bottom:0;background:linear-gradient(180deg,rgba(5,5,7,0) 0px,rgba(5,5,7,.18) ${(e*.3)|0}px,rgba(5,5,7,.5) ${(e*.55)|0}px,rgba(5,5,7,.82) ${(e*.78)|0}px,rgba(5,5,7,.96) ${(e*.92)|0}px,#050507 ${e}px)`:'display:none'; } }
     const fx=el.querySelector('.hb-fx'); if(fx&&tbx.ar){ const Wd=W+28, Hd=(port?Hp:H)+28, DW=Math.max(Wd,Hd*tbx.ar), DH=DW/tbx.ar, px=50+Math.sin(yaw)*7, py=84+Math.cos(yaw)*2;
-      const sc=1.08, ox=-14+Wd/2, oy=-14+Hd/2, ix=-14+(Wd-DW)*px/100, iy=-14+(Hd-DH)*py/100;   /* même échelle (1,08) que le décor, autour de son centre */
+      const sc=fp?Math.max(1.04,1.08*Math.pow(1.6/FOV,.45)/Math.pow(1.6,.45)*1.25):1.08, ox=-14+Wd/2, oy=-14+Hd/2, ix=-14+(Wd-DW)*px/100+(fp?(HB.fpx||0)*.3:0), iy=-14+(Hd-DH)*py/100;   /* même échelle (1,08) que le décor, autour de son centre */
       const bx=ox+(ix-ox)*sc, by=oy+(iy-oy)*sc, bw=DW*sc, bh=DH*sc, m=Math.min(W,H); fx.style.cssText=`left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;width:${bw.toFixed(1)}px;height:${bh.toFixed(1)}px`;
       fx.querySelectorAll('.fl').forEach(f=>{ const X=bx+(+f.dataset.x)/100*bw, Y=by+(+f.dataset.y)/100*bh, vx=W/2-X, vy=H*.55-Y, ang=Math.atan2(vy,vx)*180/Math.PI, id=f.dataset.f;
         const sk=fx.querySelector(`.sk[data-of="${id}"]`); if(sk) sk.style.cssText=`--c:${sk.style.getPropertyValue('--c')};left:${X-bx}px;top:${Y-by}px;width:${(m*1.3).toFixed(0)}px;transform:translate(-50%,-50%) rotate(${ang.toFixed(1)}deg)`;
@@ -5052,7 +5052,9 @@ function npcSave(t){ const p={name:String(t.name||'PNJ').replace(/\s+\d+$/,''),r
 #lpnj .nprow.op>.brow{background:var(--wash)}#lpnj .npv{padding:6px 8px 12px 42px;font:500 13px/1.45 var(--f-body)}#lpnj .npv p{margin:0 0 6px;white-space:pre-line}#lpnj .npa{color:var(--ink-soft);font-weight:700}#lpnj .npb{display:flex;gap:8px;flex-wrap:wrap}#lpnj .npb .btn{display:inline-flex;align-items:center;gap:6px}#lpnj .npb svg{width:16px;height:16px}`; document.head.appendChild(st); })();
 
 try{ HB.fp=localStorage.getItem('adb-hbfp')==='1'; }catch(e){}
-(()=>{ const st=document.createElement('style'); st.textContent=`.hubt .hfpb{position:absolute;left:12px;bottom:64px;z-index:1600;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);color:#e8e2d6;display:grid;place-items:center;cursor:pointer;padding:0}.hubt .hfpb svg{width:24px;height:24px}.hubt .hfpb.on{background:#e8e2d6;color:#1d1b22}
+(()=>{ const st=document.createElement('style'); st.textContent=`.hubt .hfpb{position:absolute;left:12px;bottom:64px;z-index:1600;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);color:#e8e2d6;display:grid;place-items:center;cursor:pointer;padding:0}.hubt .hfpb svg{width:24px;height:24px}
+.hubt .hfpb{left:auto;right:78px;bottom:20px}
+.hubt:has(.hfpb) .hslb{left:auto;right:130px;bottom:20px}.hubt .hfpb.on{background:#e8e2d6;color:#1d1b22}
 .hubt .hb-hands{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:min(140%,120vh);max-width:none;z-index:1500;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 -4px 10px rgba(0,0,0,.35))}`; document.head.appendChild(st); })();
 
 /* vue à sa place : la caméra se tourne seule vers l'action (qui parle, un objet lâché, le tour d'initiative), puis revient devant soi */
