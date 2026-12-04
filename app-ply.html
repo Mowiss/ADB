@@ -1315,7 +1315,7 @@ function dlgTabs(key){ const B=document.getElementById('dlg-body')||document.que
 const ADMAP={ SRC:'res/map/aldebaran.svg', W:7680, H:4320,
   PLACES:[['Edenia',4288,1912],['Naraka',4800,2144],['Tartaros',4872,1696],['Tenoktitlan',4112,2488],['Viridania',4732,2768],['Cryos',4792,1136],['Le Pilier',3784,1420],
     ['Kryptopia',2884,1700],['Le Levant',2416,2048],['Rimland',2724,3188],['Eastern',5956,1856],['Nebula',5680,3260]],
-  LAYERS:[['Nomenclature','Noms'],['Routes','Routes'],['Ruelles_et_sentiers','Sentiers'],['Batiments','Bâtiments'],['Graticules','Grille']] };
+  LAYERS:[['Nomenclature','Noms'],['Routes','Routes'],['Ruelles_et_sentiers','Sentiers'],['Batiments','Bâtiments']] };
 let ADM_TXT=null;
 const admLoad=()=>ADM_TXT||(ADM_TXT=fetch(ADMAP.SRC).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).catch(e=>{ ADM_TXT=null; throw e; }));
 const ADM_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.5" r="2.8" fill="#fff"/></svg>';
