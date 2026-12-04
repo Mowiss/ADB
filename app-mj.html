@@ -5119,7 +5119,7 @@ function mqDust(el,x,y,w,n){ for(let i=0;i<(n||30);i++){ const p=document.create
 function mqSync(el){ const M=mqOf(), cur=el.querySelector('.hmaq:not(.gone)');
   if(M&&!cur){ const fresh=HB.mqK!==M.k; HB.mqK=M.k; const d=document.createElement('div'); d.className='hmaq'+(fresh?' rise':''); d.title='Entrer dans la carte';
     const IM='<img class="mq-t" src="res/hub/maq/tour.webp" alt="" draggable="false"><img class="mq-v" src="res/hub/maq/ville.webp" alt="" draggable="false"><img class="mq-p" src="res/hub/maq/pont.webp" alt="" draggable="false">';
-    d.innerHTML=`<div class="hmq-in hmq-sh" aria-hidden="true">${IM}</div><div class="hmq-in hmq-c">${IM}</div>`;   /* son ombre portée sur la table, puis la maquette */ el.appendChild(d); hubLayout(el);
+    d.innerHTML=`<div class="hmq-in hmq-sh" aria-hidden="true">${IM}</div><div class="hmq-in hmq-c"><div class="hmq-r">${IM}</div></div>`;   /* son ombre portée sur la table, puis la maquette */ el.appendChild(d); hubLayout(el);
     if(fresh&&HB.mqXY){ const [x,y,w]=HB.mqXY; mqDust(el,x,y,w,34); } }
   else if(!M&&cur){ HB.mqK=null; cur.classList.add('gone'); cur.classList.remove('rise'); if(HB.mqXY){ const [x,y,w]=HB.mqXY; mqDust(el,x,y,w,30); } setTimeout(()=>cur.remove(),1900); }
   if(MQ.open){ if(!M) mqLeave(); else mqDraw(); } }
@@ -5187,17 +5187,18 @@ function mqWire(v){ const PT=new Map(); let pin=null;
 .hubt .hmaq{position:absolute;transform:translate(-50%,-92%);cursor:pointer;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
 .hubt .hmq-in{position:relative;transform-origin:50% 100%}
 .hubt .hmq-in img{display:block;height:auto;pointer-events:none;image-rendering:pixelated}
-.hubt .hmq-in .mq-v{position:relative;z-index:1;width:60%;margin:0 auto;transform:translateX(calc(var(--px,0) * 4%))}
-.hubt .hmq-in .mq-t{position:absolute;z-index:0;width:26%;left:-4%;bottom:20%;filter:brightness(.62) saturate(.8);transform:translateX(calc(var(--px,0) * -14%))}
-.hubt .hmq-in .mq-p{position:absolute;z-index:2;width:52%;right:-14%;bottom:-20%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5));transform:translateX(calc(var(--px,0) * 18%))}
+.hubt .hmq-in .mq-v{position:relative;z-index:1;width:60%;margin:0 auto 11%;transform:translateX(calc(var(--px,0) * 4%))}
+.hubt .hmq-in .mq-t{position:absolute;z-index:0;width:26%;left:-4%;bottom:30%;filter:brightness(.62) saturate(.8);transform:translateX(calc(var(--px,0) * -14%))}
+.hubt .hmq-in .mq-p{position:absolute;z-index:2;width:52%;right:-14%;bottom:0;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5));transform:translateX(calc(var(--px,0) * 18%))}
 .hubt .hmq-c{filter:sepia(.28) saturate(.72) brightness(.88) contrast(1.05) hue-rotate(-8deg)}
 .hubt .hmaq:hover .hmq-c{filter:sepia(.2) saturate(.85) brightness(1.02) contrast(1.05) hue-rotate(-8deg)}
 .hubt .hmq-sh{position:absolute!important;left:0;right:0;bottom:0;transform:translateY(1px) scaleY(-.32) skewX(38deg)!important;transform-origin:50% 100%;filter:brightness(0) blur(1.5px);opacity:.5;pointer-events:none}
 .hubt .hmq-sh .mq-p{filter:none}
-.hubt .hmaq.rise .hmq-c{animation:mqRise 2.6s cubic-bezier(.3,.1,.3,1) both}.hubt .hmaq.rise .hmq-sh{animation:mqShIn 2.6s ease-in both}@keyframes mqShIn{0%{opacity:0}100%{opacity:.5}}
-.hubt .hmaq.gone{pointer-events:none}.hubt .hmaq.gone .hmq-c{animation:mqSink 1.8s cubic-bezier(.6,0,.8,.4) forwards}.hubt .hmaq.gone .hmq-sh{animation:mqShIn 1.6s ease-in reverse forwards}
-@keyframes mqRise{0%{clip-path:inset(100% -40% -40% -40%);transform:translateY(18%)}10%{transform:translate(-1.5px,16%)}20%{transform:translate(1.5px,14%)}30%{transform:translate(-1px,12%)}40%{transform:translate(1.5px,9%)}50%{transform:translate(-1.5px,7%)}60%{transform:translate(1px,5%)}70%{transform:translate(-1px,3%)}80%{transform:translate(1px,1.5%)}90%{transform:translate(-.5px,.5%)}100%{clip-path:inset(-30% -40% -40% -40%);transform:none}}
-@keyframes mqSink{0%{clip-path:inset(-30% -40% -40% -40%);transform:none}15%{transform:translate(1.5px,2%)}30%{transform:translate(-1.5px,5%)}50%{transform:translate(1px,9%)}70%{transform:translate(-1px,13%)}100%{clip-path:inset(100% -40% -40% -40%);transform:translateY(18%)}}
+.hubt .hmq-c{clip-path:inset(-200% -60% 0 -60%)}.hubt .hmq-r{position:relative}
+.hubt .hmaq.rise .hmq-r{animation:mqRise 2.8s cubic-bezier(.25,.1,.3,1) both}.hubt .hmaq.rise .hmq-sh{animation:mqShIn 2.6s ease-in both}@keyframes mqShIn{0%{opacity:0}100%{opacity:.5}}
+.hubt .hmaq.gone{pointer-events:none}.hubt .hmaq.gone .hmq-r{animation:mqSink 2s cubic-bezier(.55,0,.75,.4) forwards}.hubt .hmaq.gone .hmq-sh{animation:mqShIn 1.6s ease-in reverse forwards}
+@keyframes mqRise{0%{transform:translateY(102%)}8%{transform:translate(-1.5px,92%)}16%{transform:translate(1.5px,82%)}24%{transform:translate(-1.5px,71%)}32%{transform:translate(1.5px,60%)}40%{transform:translate(-1px,49%)}48%{transform:translate(1.5px,39%)}56%{transform:translate(-1.5px,29%)}64%{transform:translate(1px,20%)}72%{transform:translate(-1px,12%)}80%{transform:translate(1px,6%)}90%{transform:translate(-.5px,2%)}100%{transform:none}}
+@keyframes mqSink{0%{transform:none}10%{transform:translate(1.5px,4%)}25%{transform:translate(-1.5px,14%)}40%{transform:translate(1.5px,30%)}55%{transform:translate(-1.5px,48%)}70%{transform:translate(1px,66%)}85%{transform:translate(-1px,84%)}100%{transform:translateY(102%)}}
 #mq-black{position:absolute;inset:0;z-index:2600;background:#000;pointer-events:none}
 #mqv{position:absolute;inset:0;z-index:2500;overflow:hidden;background:#16151b;touch-action:none;user-select:none}
 #mqv canvas{position:absolute;inset:0;width:100%;height:100%}
