@@ -3338,7 +3338,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(
   const Z=HB.zoom, TR0=Math.max(60,Math.min(TRh,TRv,Math.min(W,H)*.5)), A0=HB_SEAT*TR0*k, lo0=10+A0+ps*1.05+40, hi0=H-10-Math.max(A0+ps*.25,TR0*k*1.12), cy0=clamp(lo0+(hi0-lo0)*.5,lo0,Math.max(lo0,hi0)); let TR=TR0*Z;   /* centre fixe : le zoom se fait autour du centre de la table, sans glissement */ ps=Math.min(ps*Math.min(1.25,Math.sqrt(Z)),2*Math.PI*TR*HB_SEAT*k/n*1.25,TR*.42);
   const FOV=fp?clamp(HB.fov||1,.6,1.8):1, PS=fp?.11+.32*(FOV-.6):.11;   /* vue à sa place : le champ de vision (pincer). Large : on voit plus de table, ce qui est proche grossit, le loin rapetisse */
   if(fp) TR=Math.min(H*.19/k,W*1.25)/Math.pow(FOV,.75);
-  const A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=fp?H+30-HB_SEAT*TR*k:cy0, cx=W/2+(fp?(HB.fpx=clamp(HB.fpx||0,-TR*.9,TR*.9)):0), th=Math.max(6,TR*.065), lg=TR*.42, is=clamp(TR*.17,30,54);
+  const A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=fp?H+30+H*.06-HB_SEAT*TR*k:cy0, cx=W/2+(fp?(HB.fpx=clamp(HB.fpx||0,-TR*.9,TR*.9)):0), th=Math.max(6,TR*.065), lg=TR*.42, is=clamp(TR*.17,30,54);
   HB.geo={cx,cy,TR,k,yaw}; const deg=yaw*180/Math.PI, P=(u,v,r)=>{ const [x,y]=hubRotP(u*r,v*r,yaw); return [cx+x*TR,cy+y*TR*k,y]; };
   const put=(sel,css)=>{ const e=el.querySelector(sel); if(e) for(const k in css){ if(k.startsWith('--')) e.style.setProperty(k,css[k]); else e.style[k]=css[k]; } };
   put('.hb-tab',{left:cx+'px',top:cy+'px',width:TR*2+'px',height:TR*2+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
