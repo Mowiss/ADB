@@ -1592,7 +1592,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
     <button class="rb" type="button" data-left="taro" id="rb-taro" title="Tarot" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="famed" id="rb-fame" title="Fame : attribuer des succès" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg></button>
     <button class="rb" type="button" data-left="nara" id="rb-nara" title="Nahrrap's — traducteur de Narakéen" aria-pressed="false"></button>
-    <button class="rb" type="button" data-left="mapdrw" id="rb-map" title="Carte du monde" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="mapdrw" id="rb-map" title="GPS — ADB MAP" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="regles" id="rb-regles" title="Règles d'Aldebaran" aria-pressed="false"></button>
   </nav>
 <div class="stage" id="stage">
@@ -1644,7 +1644,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
   <button type="button" class="vtab" data-drawer="notes" style="--tc:var(--c-cha)"><span>Notes</span></button>
   <button type="button" class="vtab" data-drawer="roller" style="--tc:var(--c-sav)"><span>Jet libre</span></button>
   <button type="button" class="vtab" data-drawer="loot" style="--tc:var(--c-for)"><span>Butin</span></button>
-  <button type="button" class="vtab" data-drawer="mapdrw" style="--tc:var(--c-res)"><span>Map</span></button>
+  <button type="button" class="vtab" data-drawer="mapdrw" style="--tc:var(--c-res)"><span>GPS</span></button>
   <button type="button" class="vtab" data-drawer="regles" style="--tc:var(--c-int,var(--c-per))"><span>Règles</span></button>
 </nav>
 
@@ -1696,8 +1696,8 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
   <header><h3>Environnement</h3></header>
   <div class="dscroll" id="fond-body"></div>
 </aside>
-<aside class="drawer ldrawer map-drawer" id="mapdrw" style="--tc:var(--c-res)" aria-label="Carte du monde">
-  <header><h3>Map</h3></header>
+<aside class="drawer ldrawer map-drawer" id="mapdrw" style="--tc:var(--c-res)" aria-label="GPS — ADB MAP">
+  <header><h3>GPS</h3></header>
   <div class="mapwrap" id="mapwrap"></div>
 </aside>
 
@@ -9202,11 +9202,11 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   $('sc-ico').innerHTML=IB('film'); $('sc-prev').innerHTML=IB('left',2); $('sc-next').innerHTML=IB('right',2); $('sc-up').innerHTML=IB('up',2); $('sc-down').innerHTML=IB('down',2);
   $('b-player').innerHTML=IB('screen'); $('b-player').classList.add('icon'); $('b-net').insertAdjacentHTML('afterbegin',IB('table')); $('b-full').innerHTML=IB('full'); $('b-settings').insertAdjacentHTML('afterbegin',IB('gear'));
   $('rb-draw').innerHTML=IB('pen'); $('rb-jet').innerHTML=IB('skull'); $('rb-pnj').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M14.5 3.5h6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1h-3.3L15.5 11V9.1h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/></svg>'; $('rb-item').innerHTML=IB('box'); $('rb-fond').innerHTML=IB('envir'); $('rb-dgn').innerHTML=dgI('dgn',1.7);
-  $('rb-notes').innerHTML=IB('note'); $('rb-roll').innerHTML=D10ICO; $('rb-loot').innerHTML=IB('coins'); $('rb-taro').innerHTML=TARO_ICO; $('rb-nara').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14l3-7 3 7 2.3-4.6q2.2-4.4 4.5 0l1.5 4.6 3-8.4"/><circle cx="19.6" cy="18.6" r="1.7" fill="#e3262b" stroke="none"/></svg>'; $('rb-map').innerHTML=IB('map'); $('rb-regles').innerHTML=IB('book'); $('scn-ico').innerHTML=IB('scroll',1.5);
+  $('rb-notes').innerHTML=IB('note'); $('rb-roll').innerHTML=D10ICO; $('rb-loot').innerHTML=IB('coins'); $('rb-taro').innerHTML=TARO_ICO; $('rb-nara').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14l3-7 3 7 2.3-4.6q2.2-4.4 4.5 0l1.5 4.6 3-8.4"/><circle cx="19.6" cy="18.6" r="1.7" fill="#e3262b" stroke="none"/></svg>'; $('rb-map').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7.5l3.5 3.5-5.5 5.5L7.5 13z"/><path d="M6.8 10.3 3 6.5l2.8-2.8 3.8 3.8M13.7 17.2l3.8 3.8 2.8-2.8-3.8-3.8"/><path d="M10.5 15.8a3.5 3.5 0 0 1-2.3 2.3M12.6 18.6a6 6 0 0 1-3.9 3"/></svg>'; $('rb-regles').innerHTML=IB('book'); $('scn-ico').innerHTML=IB('scroll',1.5);
   document.querySelectorAll('[data-left]').forEach(b=>b.onclick=()=>openLeft(b.dataset.left));
   $('b-shuffle').innerHTML=IB('shuffle'); $('b-next').innerHTML=IB('next'); $('b-timer').innerHTML=IB('hourglass');
   $('bin').innerHTML=IB('bin'); $('sc-pdf').innerHTML=IB('print'); $('sc-new').innerHTML=IB('plus'); $('sc-clean').innerHTML=IB('eraser'); $('sc-wipe').innerHTML=IB('bin'); $('sc-save').innerHTML=IB('save');
-  const VT={scenario:IB('scroll'),notes:IB('note'),roller:D10ICO,loot:IB('coins'),fond:IB('planet'),mapdrw:IB('map'),regles:IB('book')};
+  const VT={scenario:IB('scroll'),notes:IB('note'),roller:D10ICO,loot:IB('coins'),fond:IB('planet'),mapdrw:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7.5l3.5 3.5-5.5 5.5L7.5 13z"/><path d="M6.8 10.3 3 6.5l2.8-2.8 3.8 3.8M13.7 17.2l3.8 3.8 2.8-2.8-3.8-3.8"/><path d="M10.5 15.8a3.5 3.5 0 0 1-2.3 2.3M12.6 18.6a6 6 0 0 1-3.9 3"/></svg>',regles:IB('book')};
   $('rg-print').innerHTML=IB('print'); $('rg-print').onclick=rgPrint;
   try{ $('rg-tr').checked=localStorage.getItem('adb.tranche')==='1'; $('rg-bl').checked=localStorage.getItem('adb.bleed')==='1'; }catch(e){} $('rg-bl').onchange=e=>{ try{ localStorage.setItem('adb.bleed',e.target.checked?'1':'0'); }catch(_){} }; $('rg-tr').onchange=e=>{ try{ localStorage.setItem('adb.tranche',e.target.checked?'1':'0'); }catch(_){} };   /* tranche ajoutée en dernière page du livret */
   $('rg-imp').innerHTML=IB('upload'); $('rg-imp').onclick=()=>$('rg-file').click(); $('rg-file').onchange=e=>{ rgImport([...e.target.files]); e.target.value=''; }; rgWire();
