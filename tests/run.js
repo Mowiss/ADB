@@ -79,6 +79,11 @@ test('MJ : document sur la table, fin de partie, prologue',async b=>{ const p=aw
 test('MJ : catalogue de PNJ (base + mes PNJ)',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(async()=>{ openLeft('lpnj'); const n=document.querySelectorAll('#lpnj .nprow').length===NPC_BASE.reduce((a,g)=>a+g[1].length,0); npcSave({name:'Berthe',emo:'🍺',hpMax:9,stats:{FOR:5,RES:5},attacks:[]}); npcPlace(npcMine()[0]); const t=S.tokens.find(x=>x.type==='npc'&&/Berthe/.test(x.name)); renderNpcPanel(); return [n,!!t&&t.stats.FOR===5&&t.hpMax===9,npcMine().length===1,!!document.querySelector('#lpnj .bcat[data-g="npc:mine"]')]; });
   ok(JSON.stringify(r)==='[true,true,true,true]','pnj : '+JSON.stringify(r)); noErr(p); });
+test('ADB MAP : GPS du MJ, neige chez le joueur sans GPS',async b=>{ const p=await page(b,'mj');
+  const r=await p.evaluate(async()=>{ PL.set('pG',{pid:'pG',name:'Testeur',online:true}); openLeft('mapdrw'); await new Promise(r=>setTimeout(r,2500)); const svg=!!document.querySelector('#mapwrap .adm-v svg'); document.querySelector('[data-gp="pG"]').click(); return [svg,!!gpsSt().on.pG]; });
+  ok(JSON.stringify(r)==='[true,true]','mj : '+JSON.stringify(r)); noErr(p);
+  const q=await page(b,'aventurier'); const r2=await q.evaluate(async()=>{ openDrawer('mapdrw'); await new Promise(r=>setTimeout(r,2000)); const off=!document.querySelector('#mapwrap .adm-ns').hidden; NETP.gps={on:true,pos:{x:4300,y:1950}}; $('mapwrap')._adm.refresh(); return [off,document.querySelector('#mapwrap .adm-ns').hidden]; });
+  ok(JSON.stringify(r2)==='[true,true]','joueur : '+JSON.stringify(r2)); noErr(q); });
 test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(1500);
   const f=p.frames().find(x=>x!==p.mainFrame()); ok(f,'cadre absent'); const k=await f.evaluate(()=>!!document.querySelector('.kbtab')); ok(k,'onglet clavier absent'); noErr(p); });
 test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>{ chronoAdd('MJ','','test'); chronoToggle(true); }); ok(await p.evaluate(()=>/test/.test(document.querySelector('#chrono').textContent)),'entrée non affichée');
