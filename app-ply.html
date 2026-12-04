@@ -984,6 +984,7 @@ function blankCharacter(){
 }
 const isWeapon=it=>it.itemType==='weapon';
 const hasFx=(c,k)=>(c.effects||[]).some(e=>e.key===k);
+const hasFxD=(c,k)=>hasFx(c,k)||(k==='encumbered'&&derive(c).enc);   /* effets, encombré automatique compris */
 const KIND={buff:'Bonus',malus:'Malus',etat:'État'};
 function presetFx(k){ const S=STATUS[k]; return {id:Date.now()+Math.floor(Math.random()*1000),key:k,name:S.name,desc:S.desc,kind:S.kind||'etat',turns:null,stat:'',mod:0}; }
 function addFx(k){ if(!hasFx(C,k)) C.effects.push(presetFx(k)); }
@@ -1008,8 +1009,9 @@ function derive(c){
   (c.cybernetics||[]).forEach(x=>{ if(x.type==='cybernetic'&&!x.bodyPart) pcItems-=+x.weight||0; });   // cybernétique non implantée : elle se porte
   const pcMax=(r.FOR+3)+(c.race==='elfe'?2:0);
   if(hasFx(c,'soaked')) r.DEX=Math.max(0,r.DEX-1);   /* trempé : DEX −1 */
-  if(hasFx(c,'encumbered')) r.DEX=Math.max(0,r.DEX-Math.max(1,-(pcMax+pcItems)));   /* encombré : −1 DEX par PC en trop (au moins −1) */
-  return {r,halved,ptRed,pc:pcMax+pcItems,pcMax,pvMax:Math.max(1,r.RES+5-(+c.pvMaxLoss||0)),pa:Math.max(1,Math.ceil(r.DEX/3)),pp:(c.race==='droide'?1:0)+ppItems};
+  const over=Math.max(0,-(pcMax+pcItems)), overMax=Math.max(1,r.DEX), enc=over>0||hasFx(c,'encumbered');   /* surcharge permise : jusqu'à DEX PC au-delà de la limite (au moins 1) */
+  if(enc) r.DEX=Math.max(0,r.DEX-Math.max(1,over));   /* encombré (automatique dès qu'on dépasse) : −1 DEX par PC en trop (au moins −1) */
+  return {r,halved,ptRed,pc:pcMax+pcItems,pcMax,over,overMax,enc,room:pcMax+pcItems+overMax,pvMax:Math.max(1,r.RES+5-(+c.pvMaxLoss||0)),pa:Math.max(1,Math.ceil(r.DEX/3)),pp:(c.race==='droide'?1:0)+ppItems};
 }
 
 /* =========================================================
@@ -2125,7 +2127,12 @@ function renderIdentity(){
   $('f-race').value=C.race; sexPaint();
 }
 function handName(h){ const it=C.inventory.find(i=>handsOf(i).includes(h)); return it?(it.name||'Arme'):''; }
+function encSync(){   /* Encombré se pose et s'enlève tout seul selon la charge */
+  const i=(C.effects||[]).findIndex(e=>e.key==='encumbered'), over=derive(Object.assign({},C,{effects:(C.effects||[]).filter(e=>e.key!=='encumbered')})).over;
+  if(over>0&&i<0){ C.effects.push(Object.assign(presetFx('encumbered'),{auto:true})); toast(`Encombré : −${over} DEX`); return true; }
+  if(over<=0&&i>=0&&C.effects[i].auto){ C.effects.splice(i,1); return true; } return false; }
 function renderDerived(){
+  if(encSync()&&typeof renderFx==='function'){ try{ renderFx(); renderFxList(); }catch(e){} }
   const D=derive(C);
   $('v-pv').innerHTML=`${C.pv}<small> / ${D.pvMax}</small>`; $('d-pv').classList.toggle('alert',C.pv<=4);
   $('v-pc').textContent=D.pc; $('c-pc').textContent=`max ${D.pcMax}`; $('d-pc').classList.toggle('alert',D.pc<0);
@@ -3369,7 +3376,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   if(m.t==='ready'){ NETP.ready=true; if(NETP.test){ vehToFrame(); tbToFrame({t:'test'}); return; } tbToFrame({t:'me',id:NETP.pid}); vehToFrame(); if(NETP.last.bg) tbToFrame(NETP.last.bg); if(NETP.last.state) tbToFrame(NETP.last.state); else if(netOpen()) NETP.conn.send({t:'resync'});   /* l'état n'est pas encore là : on le redemande */ if(NETP.cast) tbToFrame({t:'cast',on:true}); }
   else if(m.t==='ptr'&&netOpen()) NETP.conn.send({t:'ptr',x:m.x,y:m.y,end:m.end?1:0});
   else if(m.t==='open'&&netOpen()) NETP.conn.send({t:'open',id:String(m.id)});
-  else if(m.t==='buy'&&netOpen()){ if((+C.bastos||0)<(+m.price||0)){ toast('Pas assez de Bastos.'); vehToFrame(); return; } if(+m.w>0&&derive(C).pc<+m.w){ toast(`Pas assez de place dans Stuff (il faut ${m.w} PC libres).`); vehToFrame(); return; } NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price}); }
+  else if(m.t==='buy'&&netOpen()){ if((+C.bastos||0)<(+m.price||0)){ toast('Pas assez de Bastos.'); vehToFrame(); return; } if(+m.w>0&&derive(C).room<+m.w){ toast(`Trop lourd : même en vous surchargeant, il faudrait ${m.w} PC.`); vehToFrame(); return; } NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price}); }
   else if(m.t==='endturn'&&netOpen()) NETP.conn.send({t:'endturn'});
   else if(m.t==='slate'&&netOpen()&&m.s) NETP.conn.send({t:'slate',s:m.s});
   else if(m.t==='slateclr'&&netOpen()) NETP.conn.send({t:'slateclr'});
@@ -3385,7 +3392,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   else if(m.t==='dmove'&&netOpen()) NETP.conn.send({t:'dmove',x:+m.x,y:+m.y,dir:+m.dir|0});
   else if(m.t==='say'&&netOpen()) NETP.conn.send({t:'say',text:String(m.text||'').slice(0,140)});
   else if(m.t==='take'&&netOpen()){ const st=NETP.last.state, t=st&&(st.tokens||[]).find(x=>x.id===m.id); if(!t||!t.item) return; const d=t.data||{}, w=+d.weight||0;
-    const fits=d.itemType==='backpack'||(t.g==='cyb'&&d.type!=='cybernetic')||derive(C).pc-w>=0;
+    const fits=d.itemType==='backpack'||(t.g==='cyb'&&d.type!=='cybernetic')||derive(C).room-w>=0;
     if(!fits){ tbToFrame({t:'full',id:t.id}); toast('Plus de place dans l\'inventaire'); return; }
     NETP.conn.send({t:'take',id:String(t.id)}); } });
 function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain'}); }
