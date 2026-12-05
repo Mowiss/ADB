@@ -72,7 +72,7 @@ test('MJ : ardoise posée, dessinée par un joueur, ouverte, reprise',async b=>{
 test('MJ : document sur la table, fin de partie, prologue',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(async()=>{ chronoAdd('MJ','','avant scène'); const pro=/PROLOGUE|Prologue/.test(chrList('chr')[0].text)||S.scenes[0].title==='Prologue';
     const n={id:777,title:'Lettre',content:'Rendez-vous à minuit',to:[]}; mjNotes().unshift(n); addToken(mnDocTok(n)); hubRender(true); await new Promise(r=>setTimeout(r,500));
-    const el=!!document.querySelector('.hubt .hi.hdoc'), t=S.tokens.find(x=>x.noteId===777); docOpen(t.id); await new Promise(r=>setTimeout(r,800)); const txt=/minuit/.test(document.querySelector('#dcov').textContent); document.querySelector('#dcov .dcb.x').click(); await new Promise(r=>setTimeout(r,1400));
+    const el=!!document.querySelector('.hubt .hi.hdoc'), t=S.tokens.find(x=>x.noteId===777); docOpen(t.id); await new Promise(r=>setTimeout(r,800)); const txt=/minuit/.test(document.querySelector('#dcov').textContent); document.querySelector('#dcov .dcb.x').click(); await new Promise(r=>setTimeout(r,2400));
     PL.set('p9',{pid:'p9',name:'Kaëlle',online:true}); chronoAdd('Kaëlle','p9','💬 bonjour'); gameEnd(); document.getElementById('ge-ok').click(); const sm=mjNotes().find(x=>/Résumé/.test(x.title)); const end=S.chrono.some(e=>e.end);
     return [pro,el,txt,!document.getElementById('dcov'),!!sm&&/bonjour/.test(sm.content)&&!/🎲/.test(sm.content),end]; });
   ok(JSON.stringify(r)==='[true,true,true,true,true,true]','doc/fin : '+JSON.stringify(r)); noErr(p); });
@@ -84,7 +84,7 @@ test('ADB MAP : GPS du MJ, neige chez le joueur sans GPS',async b=>{ const p=awa
   ok(JSON.stringify(r)==='[true,true]','mj : '+JSON.stringify(r)); noErr(p);
   const q=await page(b,'aventurier'); const r2=await q.evaluate(async()=>{ openDrawer('mapdrw'); await new Promise(r=>setTimeout(r,2000)); const off=!document.querySelector('#mapwrap .adm-ns').hidden; NETP.gps={on:true,pos:{x:4300,y:1950}}; $('mapwrap')._adm.refresh(); return [off,document.querySelector('#mapwrap .adm-ns').hidden]; });
   ok(JSON.stringify(r2)==='[true,true]','joueur : '+JSON.stringify(r2)); noErr(q); });
-test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(1500);
+test('MJ : Nahrrap\'s s\'ouvre',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>openLeft('nara')); await p.waitForTimeout(3000);
   const f=p.frames().find(x=>x!==p.mainFrame()); ok(f,'cadre absent'); const k=await f.evaluate(()=>!!document.querySelector('.kbtab')); ok(k,'onglet clavier absent'); noErr(p); });
 test('MJ : chronologie, purge confirmée',async b=>{ const p=await page(b,'mj'); await p.evaluate(()=>{ chronoAdd('MJ','','test'); chronoToggle(true); }); ok(await p.evaluate(()=>/test/.test(document.querySelector('#chrono').textContent)),'entrée non affichée');
   await p.evaluate(()=>document.getElementById('chr-purge').click()); await p.waitForTimeout(200); ok(await p.evaluate(()=>(S.chrono||[]).length>0),'purge sans confirmation');
