@@ -40,7 +40,7 @@
 .dot-sold{margin:10px 0 4px;font-size:13px;color:var(--ink-soft)}.dot-sold b{font-size:18px;color:var(--ink-strong)}
 .dot-it{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--rule)}.dot-it .t{min-width:0}.dot-it .t b{display:block;font-weight:600}.dot-it .t i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-soft)}.dot-it .pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.dot-it .btn:disabled{opacity:.35}
 .bp-n{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 4px}.bp-n b{font-size:26px;min-width:90px;text-align:center}.bp-t{text-align:center;font-weight:700;font-size:16px;margin:0 0 6px}
-.ntabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin:0 0 12px}.ntabs button{border:0;background:none;padding:8px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-family:var(--f-title);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;gap:6px}.ntabs button.on{color:var(--ink-strong);border-bottom-color:var(--ink-strong)}.ntabs em{font-style:normal;font-family:var(--f-body);letter-spacing:0;font-size:11px}
+.ntabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin:0 0 12px}.ntabs .note+.note{}.ntabs button{border:0;background:none;padding:8px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-family:var(--f-title);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;gap:6px}.ntabs button.on{color:var(--ink-strong);border-bottom-color:var(--ink-strong)}.ntabs em{font-style:normal;font-family:var(--f-body);letter-spacing:0;font-size:11px}
 .ndocs{margin-top:10px}.ndocs-l{display:grid;gap:10px;padding:4px 0 10px}
 </style>
 <script>document.documentElement.classList.add("booting")</script>
@@ -2493,18 +2493,16 @@ function fameSwingWire(B){ if(B._sw) return; B._sw=1; let ly=B.scrollTop, lt=per
 function bookNote(it){ C.notes=Array.isArray(C.notes)?C.notes:[]; C.notes.unshift({id:Date.now()+Math.floor(Math.random()*1e5),title:it.name||'Livre',content:'',book:it}); renderNotes(); }
 let NT_TAB='notes', NT_DOC=true;   /* journal : onglet Notes / Livres ; documents du MJ sous un séparateur repliable */
 function renderNotes(){
-  const L=C.notes||[], books=L.filter(n=>n.book), docs=L.filter(n=>!n.book&&n.mjId), own=L.filter(n=>!n.book&&!n.mjId); if(!books.length) NT_TAB='notes';
+  const L=C.notes||[], books=L.filter(n=>n.book), docs=L.filter(n=>!n.book&&n.mjId), own=L.filter(n=>!n.book&&!n.mjId); if((NT_TAB==='books'&&!books.length)||(NT_TAB==='docs'&&!docs.length)) NT_TAB='notes';
   const bookH=n=>`<div class="note mj book" data-id="${n.id}"><div class="top"><span class="mjt">${esc(n.title||'Livre')}<small>Livre</small></span><button class="mini" type="button" data-a="noteread">Lire</button><button class="ib" type="button" data-a="delnote" title="Retirer le livre">${svgI('x')}</button></div></div>`;
   const docH=n=>`<div class="note mj" data-id="${n.id}"><div class="top"><span class="mjt">${esc(n.title||'')}<small>Maître du destin</small></span></div><div class="mjc">${esc(n.content||'')}</div>${attHTML(n.att).replace(/<button[^>]*data-a="attdel"[\s\S]*?<\/button>/,'')}</div>`;
   const ownH=n=>`<div class="note" data-id="${n.id}"><div class="top"><input class="line-in" data-nf="title" value="${esc(n.title)}" aria-label="Titre"><button class="ib" type="button" data-a="noteatt" title="Joindre un fichier">${MN_CLIP}</button><button class="ib" type="button" data-a="delnote" title="Supprimer l'entrée">${svgI('x')}</button></div><textarea data-nf="content" aria-label="Contenu">${esc(n.content)}</textarea>${attHTML(n.att)}</div>`;
-  const tabs=books.length?`<div class="ntabs" role="tablist"><button type="button" role="tab" data-nt="notes" class="${NT_TAB==='notes'?'on':''}">Notes</button><button type="button" role="tab" data-nt="books" class="${NT_TAB==='books'?'on':''}">Livres<em>${books.length}</em></button></div>`:'';
-  let body;
-  if(NT_TAB==='books') body=books.map(bookH).join('');
-  else body=(own.length?own.map(ownH).join(''):(docs.length?'':`<p class="empty-note">Le journal est vide. Ajoutez une entrée pour noter un indice, un contact ou une dette.</p>`))
-    +(docs.length?`<details class="bk-grp ndocs"${NT_DOC?' open':''}><summary><b>Documents</b><em>${docs.length}</em></summary><div class="ndocs-l">${docs.map(docH).join('')}</div></details>`:'');
+  const tb=(k,l,n)=>`<button type="button" role="tab" data-nt="${k}" class="${NT_TAB===k?'on':''}">${l}${n?`<em>${n}</em>`:''}</button>`;
+  const tabs=(books.length||docs.length)?`<div class="ntabs" role="tablist">${tb('notes','Notes',own.length)}${books.length?tb('books','Livres',books.length):''}${docs.length?tb('docs','Documents',docs.length):''}</div>`:'';
+  const body=NT_TAB==='books'?books.map(bookH).join(''):NT_TAB==='docs'?docs.map(docH).join('')
+    :(own.length?own.map(ownH).join(''):`<p class="empty-note">Le journal est vide. Ajoutez une entrée pour noter un indice, un contact ou une dette.</p>`);
   $('notes').innerHTML=tabs+body;
-  const dd=$('notes').querySelector('.ndocs'); if(dd) dd.ontoggle=()=>{ NT_DOC=dd.open; };
-  $('b-addnote').style.visibility=NT_TAB==='books'?'hidden':'';
+  $('b-addnote').style.visibility=NT_TAB==='notes'?'':'hidden';
 }
 $('notes').addEventListener('click',e=>{ const b=e.target.closest('[data-nt]'); if(!b) return; NT_TAB=b.dataset.nt; renderNotes(); });
 function renderAll(){ renderFameP(); renderIdentity(); renderCards(); renderDerived(); renderNotes(); }
