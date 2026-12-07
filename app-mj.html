@@ -42,6 +42,7 @@
 .hubt .hbtrash{right:0;bottom:0;width:190px;height:190px;padding:0;border:0;border-radius:0;background:none;display:block;transform-origin:100% 100%;transform:scale(.7)}.hubt .hbtrash.on{transform:none}.hubt .hbtrash.over{background:none;transform:scale(1.08)}
 .hubt .hbtrash svg{width:100%;height:100%;overflow:visible}.hbtrash .tzf{fill:rgba(20,18,24,.55);transition:fill .2s}.hbtrash .tzl{fill:none;stroke:#ffd21f;stroke-width:9;stroke-dasharray:20 13;stroke-linecap:butt}
 .hbtrash .tzt{fill:#ffd21f;font:800 17px Bastos,Quicksand,sans-serif;letter-spacing:.22em}.hbtrash .tzb{stroke:#ffd21f}.hbtrash.over .tzf{fill:rgba(210,59,59,.85)}.hbtrash.over .tzl{stroke:#fff}.hbtrash.over .tzt{fill:#fff}.hbtrash.over .tzb{stroke:#fff}
+.catsw{margin:10px 0 4px;font-size:13px}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
@@ -6338,10 +6339,11 @@ function renderCard(){
   if(t.type==='prop') body+=`<span class="cap">${t.kind==='item'?'Description':'Note secrète (MJ)'}</span><textarea class="cnote" id="c-note" placeholder="Ce que cache ce décor…">${esc(t.note||'')}</textarea>`;
   if(t.type==='mob'||t.type==='npc') body+=typeof mobNoteHTML==='function'?mobNoteHTML(t):'';   /* lecture seule : on n'écrit les notes qu'à la création du MOB */
   if(t.type==='light') body+=`<span class="cap">Halo de lumière</span><div class="crange"><input type="range" min="50" max="1000" step="10" value="${t.r||150}" id="c-r"><b id="c-rv">${(((t.r||150)/CELL)*CELL_M).toFixed(1).replace('.',',')} m</b></div>`;
+  if(t.type==='player'&&t.owner&&!isPlayer){ const P=PL.get(t.owner); body+=`<label class="switch catsw"><input type="checkbox" id="c-cat"${P&&P.catOk?' checked':''}>Catalogue d'objets ouvert à ce joueur</label>`; }   /* le MJ ouvre ou ferme le catalogue du joueur */
   if(t.type==='player'&&!(typeof MAP_OFF!=='undefined'&&MAP_OFF)) body+=`<span class="cap">Vision dans le noir</span><div class="crange"><input type="range" min="0" max="1000" step="10" value="${t.r??250}" id="c-r"><b id="c-rv">${((t.r??250)/CELL*CELL_M).toFixed(1).replace('.',',')} m</b></div>`;
   if(t.type!=='light'&&!(typeof MAP_OFF!=='undefined'&&MAP_OFF)) body+=`<span class="cap">Taille du jeton</span><div class="crange"><input type="range" min="0.5" max="5" step="0.1" value="${t.s||1}" id="c-s"><b id="c-sv">${fmtMm(t.s||1)}</b></div>`;
   body+=`<div class="cfoot"><span></span><button class="mini" type="button" data-a="del">${IB('bin')}Retirer</button></div>`;
-  c.innerHTML=head+body; if($('c-box')) $('c-box').onchange=e=>setInbox(t,e.target.checked); c.querySelectorAll('.ctpick [data-ct]').forEach(b=>b.onclick=()=>{ t.ct=b.dataset.ct; renderCard(); markDirty(); sync(); });
+  c.innerHTML=head+body; if($('c-cat')) $('c-cat').onchange=e=>{ const P=PL.get(t.owner); if(!P) return; P.catOk=e.target.checked; markDirty(); if(P.online) netTo(t.owner,{t:'catok',on:P.catOk}); toast(P.catOk?`Catalogue ouvert à ${P.name||'ce joueur'}`:`Catalogue fermé à ${P.name||'ce joueur'}`); }; if($('c-box')) $('c-box').onchange=e=>setInbox(t,e.target.checked); c.querySelectorAll('.ctpick [data-ct]').forEach(b=>b.onclick=()=>{ t.ct=b.dataset.ct; renderCard(); markDirty(); sync(); });
   c.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(performance.now()-cardAt<450) return;
     if(b.hasAttribute('data-lvr')){ t.lv=1+Math.floor(Math.random()*10); renderCard(); markDirty(); return; }
     if(b.dataset.bomb&&t.bomb){ const a=b.dataset.bomb; if(a==='arm') t.bomb.end=Date.now()+Math.max(0,+t.bomb.sec||0)*1000; else if(a==='stop') t.bomb.end=null; else { bombBoom(t.id); return; } renderCard(); markDirty(); sync(); return; }
@@ -9973,7 +9975,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     if(!t&&d.t==='join'&&typeof hubNow==='function'&&hubNow()) setTimeout(()=>{ if(!S.tokens.some(x=>x.owner===c.pid&&x.type==='player')){ placePlayer(c.pid,2.5*CELL,2.5*CELL); markDirty(); sync(); } },50);   /* table de jeu : l'aventurier qui arrive s'assoit tout seul */
     if(first&&d.t==='join') toast(typeof hubNow==='function'&&hubNow()?`${P.name} s'assoit à la table`:`${P.name} rejoint la table : glissez son jeton depuis son onglet`);
     renderPtabs(); if(sheetPid===c.pid) sheetRefresh(); netStatus(NET.status);
-    if(d.t==='join') setTimeout(()=>{ mnResend(c.pid); fameResend(c.pid); if(typeof gpsSend==='function') gpsSend(c.pid); },800);
+    if(d.t==='join') setTimeout(()=>{ { const P=PL.get(c.pid); netTo(c.pid,{t:'catok',on:!!(P&&P.catOk)}); } mnResend(c.pid); fameResend(c.pid); if(typeof gpsSend==='function') gpsSend(c.pid); },800);
     if(d.t==='join'){ c.bgId=null; const st=publicState(); st.n=Date.now()*100+(seq++%100); st.from='mj'; netSendTo(c,st); } }
   else if(d.t==='ptr'&&c.pid){ const m={t:'ptr',pid:c.pid,name:c.name,color:pcol(c.pid),x:Math.round(+d.x||0),y:Math.round(+d.y||0),end:d.end?1:0}; showPtr(m); send(m); }
   else if(d.t==='open'&&c.pid){ const t=tok(String(d.id)); if(!t||!t.inbox) return; t.inbox=false; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty();

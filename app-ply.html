@@ -2807,13 +2807,20 @@ function fxDialog(edit){
   };
 }
 document.addEventListener('click',e=>{ if(e.target.closest('#b-addfx')) fxDialog(); });
+/* Catalogue d'objets : fermé par défaut. Hors table, il s'ouvre dans les Paramètres ; à une table, c'est le MJ qui l'ouvre. La dotation de départ reste toujours possible. */
+let CATOK=false;
+const catPref=()=>{ try{ return localStorage.getItem('aldebaran.joueur.cat')==='1'; }catch(e){ return false; } };
+const atTable=()=>!!(typeof NETP!=='undefined'&&NETP.conn&&NETP.conn.open);
+const canAdd=()=>atTable()?CATOK:catPref();
+function addLocked(){ openDialog(`<h3>Ajouter</h3><p class="meta" style="text-align:left;margin:0">${atTable()?'Le catalogue d\'objets est fermé : les objets viennent du maître du destin (achats, butin, dons). Il peut vous l\'ouvrir.':'Le catalogue d\'objets est fermé : les objets viennent du maître du destin (achats, butin, dons). Hors table, il s\'ouvre dans les Paramètres, rubrique Fiche.'}</p><div class="actions"><button class="btn ghost" type="button" data-close>Fermer</button></div>`); }
 /* Ajouter : deux choix seulement — le catalogue, ou créer un objet (puis choix du type) */
 function addDialog(target){ ADD_T=target||null;
+  if(!(C.dotation&&ADD_T!=='hold')&&!canAdd()) return addLocked();
   const nCat=catAll().length;
   const dot=C.dotation&&ADD_T!=='hold';   /* nouvelle fiche : la dotation de départ du livre de règles remplace le catalogue */
-  openDialog(`<h3>${ADD_T==='hold'?'Ajouter à la soute':'Ajouter'}</h3><div class="addgrid"><button type="button" class="cat-tile" id="open-cat">${svgI('book','#fff')}${dot?`<b>Dotation de départ</b><span>${(+C.bastos||0).toLocaleString('fr-FR')} ₿ à dépenser · objets du livre de règles</span>`:`<b>Catalogue</b><span>${nCat} objet${nCat>1?'s':''} prêts à l'emploi</span>`}</button><button type="button" id="open-new">${svgI('pen')}<b>Créer un objet</b><span>Arme, armure, soin, cybernétique…</span></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
+  openDialog(`<h3>${ADD_T==='hold'?'Ajouter à la soute':'Ajouter'}</h3><div class="addgrid"><button type="button" class="cat-tile" id="open-cat">${svgI('book','#fff')}${dot?`<b>Dotation de départ</b><span>${(+C.bastos||0).toLocaleString('fr-FR')} ₿ à dépenser · objets du livre de règles</span>`:`<b>Catalogue</b><span>${nCat} objet${nCat>1?'s':''} prêts à l'emploi</span>`}</button>${dot&&!canAdd()?'':`<button type="button" id="open-new">${svgI('pen')}<b>Créer un objet</b><span>Arme, armure, soin, cybernétique…</span></button>`}</div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
   $('open-cat').onclick=()=>dot?dotDialog():catDialog();
-  $('open-new').onclick=()=>newItemDialog();
+  if($('open-new')) $('open-new').onclick=()=>newItemDialog();
   if($('open-spell')) $('open-spell').onclick=()=>{ dlg.close(); spellNew(); };
 }
 $('b-additem').onclick=()=>addDialog(null);
@@ -2954,7 +2961,7 @@ function vehMeta(x){ return `Facteur ${x.factor} · ${x.kind||facLbl(x.factor)} 
 function engPick(){ const B=$('eng-body');
   B.innerHTML=`<div class="eg-empty">Aucun véhicule en service.${C.bankVehicles.length?`<br>${C.bankVehicles.length} au garage (Bank).`:''}<br><br><button class="btn" type="button" id="eng-add">Ajouter un véhicule</button></div>`;
   $('eng-add').onclick=engAddDialog; }
-function engAddDialog(){ const n=VEH_CAT.length+vehCatMine().length;
+function engAddDialog(){ if(!canAdd()) return addLocked(); const n=VEH_CAT.length+vehCatMine().length;
   openDialog(`<h3>Ajouter un véhicule</h3><div class="addgrid"><button type="button" class="cat-tile" id="veh-cat">${svgI('book','#fff')}<b>Catalogue</b><span>${n} véhicules prêts à l'emploi</span></button><button type="button" id="veh-new">${svgI('pen')}<b>Créer un véhicule</b><span>Monture, voiture, aéronef, astronef…</span></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
   $('veh-new').onclick=()=>{ dlg.close(); C.vehicle=vehFrom({name:'',factor:2,mot:2,seats:2,soute:10,integMax:10}); markDirty(); renderEngin(); setTimeout(()=>{ const n=$('eg-name'); if(n) n.focus(); },30); };
   $('veh-cat').onclick=engCatDialog; }
@@ -3154,12 +3161,14 @@ $('b-settings').onclick=()=>{
     <div class="inst avinst camcard"><span class="avprev camprev">${IB('<path d="M3 7h12v10H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>')}</span><div><b>Webcam à la table</b><span>On vous voit en direct, fond détouré automatiquement. L'image est détourée sur cet appareil et envoyée en petites images au maître du destin, qui la renvoie aux joueurs.</span></div>
       <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Activer la webcam</label></div>
     <div class="subttl">Fiche</div>
+    <div class="inst"><div><b>Catalogue d'objets</b><span>${atTable()?'À une table, c\'est le maître du destin qui ouvre ou ferme le catalogue.':'Fermé par défaut : les objets viennent du maître du destin. Ouvert, vous pouvez ajouter vous-même des objets (catalogue et création).'}</span></div><label class="switch"><input type="checkbox" id="p-cat"${(atTable()?CATOK:catPref())?' checked':''}${atTable()?' disabled':''}>Ouvert</label></div>
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
   $('p-install').onclick=doInstall; $('p-avatar').onclick=()=>{ dlg.close(); avatarOpen(); }; if($('p-cam')) $('p-cam').onchange=e=>{ CAMP.setPref(e.target.checked); e.target.checked?camStart():camStop(); }; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
+  if($('p-cat')) $('p-cat').onchange=e=>{ try{ localStorage.setItem('aldebaran.joueur.cat',e.target.checked?'1':'0'); }catch(er){} toast(e.target.checked?'Catalogue d\'objets ouvert':'Catalogue d\'objets fermé'); };
   $('b-new').onclick=newDialog; $('b-open').onclick=()=>{ dlg.close(); openFile(); }; $('b-save').onclick=()=>{ dlg.close(); save(); }; $('b-saveas').onclick=()=>{ dlg.close(); saveAs(); };
   $('b-share').onclick=()=>{ dlg.close(); shareSave(serialize(),fileBase()+'.adb',()=>{ Store.saveLocal(); dirty=false; lastSaved=new Date(); updateSaveState(); }); };
   $('p-guide').onclick=showGuide; wakeBind(); $('p-home').onclick=()=>{ Store.saveLocal(); location.href=location.pathname; }; $('p-print').onclick=()=>{ dlg.close(); setTimeout(printSheet,150); }; updateSaveState();
@@ -3472,6 +3481,7 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
   if(d.t==='ck'){ let e=CK.get(d.id); if(!e){ e={n:d.n,p:[],got:0,at:Date.now()}; CK.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; }
     if(e.got>=e.n){ CK.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) tbIn(o); }
     CK.forEach((v,k)=>{ if(Date.now()-v.at>60000) CK.delete(k); }); return; }
+  if(d.t==='catok'){ const was=CATOK; CATOK=!!d.on; if(was!==CATOK) toast(CATOK?'Le maître du destin vous ouvre le catalogue d\'objets':'Le maître du destin ferme le catalogue d\'objets'); return; }
   if(d.t==='sys'&&d.vib){ try{ navigator.vibrate&&navigator.vibrate([300,120,300,120,500]); }catch(e){} }
   if(d.t==='vinteg'){ const v=Math.round(+d.v); if(C.vehicle&&Number.isFinite(v)&&v!==C.vehicle.integ){ C.vehicle.integ=Math.max(0,Math.min(C.vehicle.integMax,v)); if($('engin').classList.contains('open')) renderEngin(); markDirty(); toast(`Intégrité du véhicule : ${C.vehicle.integ}`); } return; }
   if(d.t==='frac'&&FRACTURE_STAT[d.zone]){ const has=C.fractures.includes(d.zone); if(d.on&&!has) C.fractures.push(d.zone); if(!d.on&&has) C.fractures.splice(C.fractures.indexOf(d.zone),1); clampPv(); renderAll(); markDirty(); toast(`Fracture ${d.zone} : ${d.on?'infligée':'soignée'} par le maître du destin`); return; }
