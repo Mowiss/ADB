@@ -68,7 +68,7 @@ input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
 <section class="scr on" id="s-cam">
   <div class="title" id="cam-title">FACE · 1/2</div>
   <div class="crt">
-    <video id="video" playsinline muted autoplay hidden></video>
+    <video id="video" playsinline muted autoplay style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none"></video>
     <canvas id="vf" width="96" height="96"></canvas>
     <svg class="sil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs><mask id="hole"><rect width="100" height="100" fill="#fff"/><path id="silp" fill="#000"/></mask></defs>
@@ -142,8 +142,17 @@ function cutout(src,tol=12){const g=src.getContext('2d'), D=g.getImageData(0,0,P
   const med=arr=>{const s=Float32Array.from(arr).sort();return s[s.length>>1];};
   const mL=med(samp.map(i=>L[i])),mA=med(samp.map(i=>A[i])),mB=med(samp.map(i=>B[i]));
   const dist=i=>Math.hypot((L[i]-mL)*.5,A[i]-mA,B[i]-mB);   /* la luminosité compte moins : les ombres portées restent du fond */
-  const ds=samp.map(dist).sort((a,b)=>a-b), noise=ds[Math.floor(ds.length*.9)]||4, th=noise*1.15+tol;
+  const ds=samp.map(dist).sort((a,b)=>a-b), noise=ds[Math.floor(ds.length*.9)]||4, th=Math.min(noise*1.15,22)+tol;   /* fond pas tout à fait uni : seuil plafonné */
   let fg=new Uint8Array(n);for(let i=0;i<n;i++)fg[i]=inS[i]&&dist(i)>th?1:0;
+  /* fond chargé : couleurs du joueur (cœur de la silhouette) contre couleurs du fond (hors silhouette) */
+  {const bin=i=>Math.min(10,Math.max(0,L[i]/10|0))*484+Math.min(21,Math.max(0,(A[i]+128)/12|0))*22+Math.min(21,Math.max(0,(B[i]+128)/12|0));
+   let core=silMask(P,0);const er=m=>{const o=new Uint8Array(n);for(let y=1;y<P-1;y++)for(let x=1;x<P-1;x++){const i=y*P+x;o[i]=m[i]&&m[i-1]&&m[i+1]&&m[i-P]&&m[i+P]?1:0;}return o;};for(let k=0;k<16;k++)core=er(core);
+   const hf=new Float32Array(5324).fill(.5),hb=new Float32Array(5324).fill(.5);let nf=0,nb=0;
+   for(let i=0;i<n;i++){if(core[i]){hf[bin(i)]++;nf++;}else if(!inS[i]){hb[bin(i)]++;nb++;}}
+   const sm=h=>{const o=new Float32Array(h.length);for(let i=0;i<h.length;i++){let v=h[i]*2;if(i%22)v+=h[i-1];if(i%22<21)v+=h[i+1];if(i>=22)v+=h[i-22];if(i+22<h.length)v+=h[i+22];o[i]=v;}return o;};
+   const F=sm(hf),G=sm(hb), k=Math.exp((tol-12)/7);
+   if(nf>200&&nb>200){const pal=new Uint8Array(n);for(let i=0;i<n;i++)if(inS[i]){const b=bin(i);pal[i]=F[b]/nf>G[b]/nb*k?1:0;}
+     let a=0,c=0;for(let i=0;i<n;i++){a+=fg[i];c+=pal[i];}if(c>a)fg=pal;}}
   const morph=(m,keep)=>{const o=new Uint8Array(n);for(let y=0;y<P;y++)for(let x=0;x<P;x++){let c=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const yy=y+j,xx=x+k;if(yy>=0&&yy<P&&xx>=0&&xx<P)c+=m[yy*P+xx];else c+=keep?1:0;}
     o[y*P+x]=keep?(c>=9?1:0):(c>0?1:0);}return o;};   /* keep=1 : érosion, sinon dilatation */
   fg=morph(morph(fg,0),1);fg=morph(morph(fg,1),0);           /* fermeture puis ouverture */
@@ -157,6 +166,9 @@ function cutout(src,tol=12){const g=src.getContext('2d'), D=g.getImageData(0,0,P
   const seen=new Uint8Array(n);let h=0,t=0;for(let x=0;x<P;x++){[x,(P-1)*P+x,x*P,x*P+P-1].forEach(i=>{if(!fg[i]&&!seen[i]){seen[i]=1;Q[t++]=i;}});}
   while(h<t){const i=Q[h++];const x=i%P,y=(i/P)|0;[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].forEach(([a,b])=>{if(a<0||b<0||a>=P||b>=P)return;const j=b*P+a;if(!fg[j]&&!seen[j]){seen[j]=1;Q[t++]=j;}});}
   for(let i=0;i<n;i++)if(!fg[i]&&!seen[i])fg[i]=1;
+  /* détourage raté (fond chargé, contre-jour) : on garde tout ce qui est dans la silhouette */
+  const sil0=silMask(P,0);let a=0,b=0;for(let i=0;i<n;i++){a+=fg[i];b+=sil0[i];}
+  if(a<b*.25)return sil0;
   return fg;}
 
 /* palette par coupe médiane */
@@ -227,7 +239,9 @@ let AC=null;function beep(f,ms){try{AC=AC||new (window.AudioContext||window.webk
 async function shoot(){if(busy||!stream)return;busy=true;
   for(let n=timer;n>0;n--){$('count').textContent=n;$('count').classList.add('on');beep(880,70);await new Promise(r=>setTimeout(r,1000));}
   $('count').classList.remove('on');beep(1320,120);const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
-  shots[step]=ADBPhoto.grab(video,video.videoWidth,video.videoHeight,facing==='user');busy=false;edit();}
+  let c=null;for(let k=0;k<6;k++){c=ADBPhoto.grab(video,video.videoWidth,video.videoHeight,facing==='user');if(!dark(c))break;await new Promise(r=>setTimeout(r,180));}
+  shots[step]=c;busy=false;edit();}
+function dark(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=64)s+=d[i]+d[i+1]+d[i+2];return s/(d.length/64)<12;}
 function edit(){stopCam();show('s-edit');$('edit-title').textContent=(step==='face'?'FACE':'DOS')+' · DÉTOURAGE';$('edit-cap').textContent=step==='face'?'FACE':'DOS';syncOpts();render();}
 const outN={face:64,dos:64};
 function render(){const r=$('res'), g=r.getContext('2d');outN[step]=opt.N;out[step]=ADBPhoto.process(shots[step],opt);g.clearRect(0,0,r.width,r.height);g.imageSmoothingEnabled=false;g.drawImage(out[step],0,0,r.width,r.height);}
