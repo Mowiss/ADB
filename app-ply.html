@@ -39,6 +39,7 @@
 .inst.avinst{display:grid;grid-template-columns:auto 1fr;gap:10px 14px}.camcard{margin-top:12px}.camcard .switch{grid-column:1/-1;justify-self:end;margin:0}.avinst .avprev{width:64px;height:84px;border-radius:8px;overflow:hidden;background:#24222a;display:grid;place-items:center}.avinst .avprev img{width:64px!important;height:84px!important;object-fit:cover;object-position:50% 0;border-radius:0!important;background:none!important}.avinst>div{min-width:0}.avinst .btn{grid-column:1/-1;justify-self:end}.avinst .avprev{display:flex;gap:2px;flex:none}.avinst .avprev img{width:52px;height:52px;image-rendering:pixelated;background:#24222a;border-radius:8px}.avinst .avprev>svg{width:40px;height:40px;opacity:.45}
 .dot-sold{margin:10px 0 4px;font-size:13px;color:var(--ink-soft)}.dot-sold b{font-size:18px;color:var(--ink-strong)}
 .dot-it{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--rule)}.dot-it .t{min-width:0}.dot-it .t b{display:block;font-weight:600}.dot-it .t i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-soft)}.dot-it .pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.dot-it .btn:disabled{opacity:.35}
+.bp-n{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 4px}.bp-n b{font-size:26px;min-width:90px;text-align:center}.bp-t{text-align:center;font-weight:700;font-size:16px;margin:0 0 6px}
 </style>
 <script>document.documentElement.classList.add("booting")</script>
 <style>
@@ -1018,7 +1019,7 @@ function derive(c){
   (c.effects||[]).forEach(e=>{ if(e.stat&&STATS.includes(e.stat)&&+e.mod) r[e.stat]=Math.max(0,r[e.stat]+(+e.mod)); });
   armorMods(c).forEach(a=>{ r[a.stat]=Math.max(0,r[a.stat]+a.mod); });
   let pcItems=0,ppItems=0;
-  c.inventory.forEach(it=>{const w=+it.weight||0; if(it.itemType==='backpack') pcItems+=w; else pcItems-=w; if(it.itemType==='armor') ppItems+=+it.armorPoints||0;});
+  c.inventory.forEach(it=>{const w=+it.weight||0; if(it.itemType==='backpack') pcItems+=Math.min(w,Math.max(0,r.FOR)); else pcItems-=w; if(it.itemType==='armor') ppItems+=+it.armorPoints||0;});
   (c.cybernetics||[]).forEach(x=>{ if(x.type==='cybernetic'&&!x.bodyPart) pcItems-=+x.weight||0; });   // cybernétique non implantée : elle se porte
   const pcMax=(r.FOR+3)+(c.race==='elfe'?2:0);
   if(hasFx(c,'soaked')) r.DEX=Math.max(0,r.DEX-1);   /* trempé : DEX −1 */
@@ -2780,21 +2781,27 @@ $('b-additem').onclick=()=>addDialog(null);
 const DOTATION=[
   ['Armes',[["Cutter Laser",350,'b-cutter-laser'],["Vieille Batte",200,'b-vieille-batte'],["Couteau",600,'b-couteau-de-chasse',{name:'Couteau'}],["Revolver .38",150,'b-revolver-38'],["Bolt Python",550,'b-bolt-python'],["Fusil à Pompe",1000,'b-fusil-a-pompe'],["Pist'o'Laser",200,'b-pist-o-laser'],["Pist'o'Plasma",400,'b-pist-o-plasma'],
     ["Banana Gun",70,'b-revolver-38',{name:'Banana Gun',diceBonus:2,bastosCost:'-',specialAbility:'Usage unique'}],["Grenade FRAG",300,'b-grenade-frag']]],
-  ['Armures',[["Gilet Balistique",1000,'b-gilet-balistique'],["Blouson Cooltek",1000,'b-blouson-cooltek'],["Veste de Maille",1000,'b-veste-de-maille'],["Sac à Dos",100,null,{name:'Sac à dos',itemType:'backpack',hands:null,stat:'',diceBonus:0,successThreshold:8,armorPoints:0,bastosCost:'-',specialAbility:'+1 📦 par point de FOR'}]]],
-  ['Sortilèges',[["Touché apaisant",800,'sp',{effect:'SOLUS · TACTIS · NVASTARE — cible unique, au contact, soigne +X PV ❤️',aff:'Vie',base:2}],["Boule de feu",800,'sp',{effect:'SOLUS · META · VASTARE · CREMATIO — cible unique, à vue (ligne droite), inflige −X PV ❤️, inflige 🔥',aff:'Feu',base:4}],
-    ["Chaîne de foudre",1000,'sp',{effect:'3SOLUS · COLLECTO · TACTIS · VASTARE · ATTONITUS — 3 cibles, dégâts égaux, au contact, inflige −X PV ❤️, inflige 💫',aff:'Feu',base:6}],["Passe-partout",1000,'sp',{effect:'SOLUS · TACTIS · (n)SERA — cible unique, au contact, déverrouille une serrure de niveau (n) ; coût 2 🏆 × n',aff:'',base:2}]]],
+  ['Armures',[["Gilet Balistique",1000,'b-gilet-balistique'],["Blouson Cooltek",1000,'b-blouson-cooltek'],["Veste de Maille",1000,'b-veste-de-maille'],["Sac à Dos",100,null,{name:'Sac à dos',itemType:'backpack',hands:null,stat:'',diceBonus:0,successThreshold:8,armorPoints:0,bastosCost:'-',specialAbility:'+1 📦 par PC acheté, jamais plus que la FOR du porteur ; figé',fixed:1},'pc']]],
   ['Consommables',[["Bandage",10,'b-bandage'],["Attelle",20,'b-attelle-basique',{name:'Attelle'}],["Cicaspray 10cc",150,'b-cicaspray-10cc'],["Cicaspray 20cc",300,'b-cicaspray-20cc'],["Smile 1000mg",150,'b-smile-1000mg'],["Mychoheal",400,'b-mychoheal'],["Tatie-Biotic",100,'b-tatie-biotic'],["JustDOeat",100,'b-justdoeat'],
     ["Get Funky",20,'b-bandage',{name:'Get Funky',specialAbility:'Soda quantique'}],["Mégapile",50,'b-mgapile'],["Repromasonde",300,'b-repromasonde']]]];
 function dotItem(e){ const [nm,,cid,o]=e; if(cid==='sp') return {spell:Object.assign({id:Date.now()+Math.floor(Math.random()*1000),name:nm,book:0,malus:0,stars:0,learned:false},o)};
   const b=cid&&BASE_CAT.find(x=>x.cid===cid), d=Object.assign(JSON.parse(JSON.stringify(b?b.data:{name:nm,weight:1})),o||{},{id:Date.now()+Math.floor(Math.random()*1000)});
-  if(d.itemType==='backpack') d.weight=Math.max(1,+(C.stats&&C.stats.FOR)||0); if(b) d.cid=b.cid; return {item:d}; }
+  if(b) d.cid=b.cid; return {item:d}; }
+/* sac à dos : capacité choisie (1 à FOR), payée au PC, puis figée */
+function bpAsk(unit,cb){ const mx=Math.max(1,derive(C).r.FOR||0), B=+C.bastos||0; let n=Math.min(mx,Math.max(1,Math.floor(B/Math.max(1,unit))||1));
+  openDialog(`<h3>Sac à dos</h3><p class="meta" style="text-align:left;margin:0">Chaque PC 📦 de capacité coûte ${unit.toLocaleString('fr-FR')} ₿, jamais plus que votre FOR (${mx}). Une fois acheté, il est figé.</p>
+    <div class="bp-n"><button type="button" class="btn ghost" id="bp-m">−</button><b id="bp-v"></b><button type="button" class="btn ghost" id="bp-p">+</button></div><p class="bp-t" id="bp-t"></p>
+    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="bp-ok">Acheter</button></div>`);
+  const up_=()=>{ $('bp-v').textContent=`${n} PC`; $('bp-t').textContent=`${(n*unit).toLocaleString('fr-FR')} ₿`; $('bp-ok').disabled=n*unit>B; $('bp-m').disabled=n<=1; $('bp-p').disabled=n>=mx; };
+  up_(); $('bp-m').onclick=()=>{ n=Math.max(1,n-1); up_(); }; $('bp-p').onclick=()=>{ n=Math.min(mx,n+1); up_(); }; $('bp-ok').onclick=()=>{ if(n*unit>B){ toast('Pas assez de Bastos.'); return; } dlg.close(); cb(n,n*unit); }; }
 function dotDialog(){ const B=()=>+C.bastos||0;
-  const draw=()=>{ $('dot-b').textContent=B().toLocaleString('fr-FR')+' ₿'; $('dot-l').innerHTML=DOTATION.map(([g,L])=>`<div class="cat-h">${g}</div>`+L.map((e,i)=>`<div class="dot-it"><span class="t"><b>${esc(e[0])}</b>${e[2]==='sp'?`<i>${esc(e[3].effect)}</i>`:''}</span><span class="pr">${e[1].toLocaleString('fr-FR')} ₿</span><button type="button" class="btn mini" data-dot="${g}|${i}"${B()<e[1]?' disabled':''}>Prendre</button></div>`).join('')).join(''); };
+  const draw=()=>{ $('dot-b').textContent=B().toLocaleString('fr-FR')+' ₿'; $('dot-l').innerHTML=DOTATION.map(([g,L])=>`<div class="cat-h">${g}</div>`+L.map((e,i)=>`<div class="dot-it"><span class="t"><b>${esc(e[0])}</b>${e[2]==='sp'?`<i>${esc(e[3].effect)}</i>`:''}</span><span class="pr">${e[1].toLocaleString('fr-FR')} ₿${e[4]==='pc'?' / PC':''}</span><button type="button" class="btn mini" data-dot="${g}|${i}"${B()<e[1]?' disabled':''}>Prendre</button></div>`).join('')).join(''); };
   openDialog(`<h3>Dotation de départ</h3><p class="meta" style="text-align:left;margin:0">Vous commencez avec un pécule pour vous équiper : ce qui n'est pas dépensé reste en Bastos. Cette liste n'est disponible qu'une fois, à la création du personnage.</p>
     <div class="dot-sold">Reste <b id="dot-b"></b></div><div class="cat-list" id="dot-l"></div>
     <div class="actions"><button class="btn" type="button" id="dot-end">Terminer la dotation</button></div>`);
   draw();
   $('dot-l').onclick=e=>{ const b=e.target.closest('[data-dot]'); if(!b) return; const [g,i]=b.dataset.dot.split('|'), E=DOTATION.find(x=>x[0]===g)[1][+i]; if(B()<E[1]) return;
+    if(E[4]==='pc'){ bpAsk(E[1],(n,tot)=>{ const r=dotItem(E); Object.assign(r.item,{weight:n,name:`Sac à dos (${n} PC)`}); C.bastos=B()-tot; r.item.zone=''; r.item.equipped=false; C.inventory.unshift(r.item); renderCards(); renderDerived(); markDirty(); toast(`Sac à dos ${n} PC : ${tot.toLocaleString('fr-FR')} ₿`); dotDialog(); }); return; }
     const r=dotItem(E); C.bastos=B()-E[1]; if(r.spell){ C.spells=C.spells||[]; C.spells.unshift(r.spell); } else { const it=r.item; it.zone=''; it.equipped=false; C.inventory.unshift(it); }
     renderCards(); renderDerived(); markDirty(); toast(`${E[0]} : ${E[1].toLocaleString('fr-FR')} ₿`); draw(); };
   $('dot-end').onclick=()=>{ openDialog(`<h3>Terminer la dotation ?</h3><p>La dotation de départ ne sera plus accessible ensuite. Il vous reste <b>${B().toLocaleString('fr-FR')} ₿</b>, gardés en Bastos.</p>
@@ -3471,6 +3478,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   if(m.t==='ready'){ NETP.ready=true; if(CAMP.pref()&&!CAMP.on) camStart(); if(NETP.test){ vehToFrame(); tbToFrame({t:'test'}); return; } tbToFrame({t:'me',id:NETP.pid}); vehToFrame(); if(NETP.last.bg) tbToFrame(NETP.last.bg); if(NETP.last.state) tbToFrame(NETP.last.state); else if(netOpen()) NETP.conn.send({t:'resync'});   /* l'état n'est pas encore là : on le redemande */ if(NETP.cast) tbToFrame({t:'cast',on:true}); }
   else if(m.t==='ptr'&&netOpen()) NETP.conn.send({t:'ptr',x:m.x,y:m.y,end:m.end?1:0});
   else if(m.t==='open'&&netOpen()) NETP.conn.send({t:'open',id:String(m.id)});
+  else if(m.t==='buy'&&netOpen()&&m.perPC){ bpAsk(+m.price||0,n=>{ if(!netOpen()) return; NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price,n}); }); }
   else if(m.t==='buy'&&netOpen()){ if((+C.bastos||0)<(+m.price||0)){ toast('Pas assez de Bastos.'); vehToFrame(); return; } if(+m.w>0&&derive(C).room<+m.w){ toast(`Trop lourd : même en vous surchargeant, il faudrait ${m.w} PC.`); vehToFrame(); return; } NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price}); }
   else if(m.t==='endturn'&&netOpen()) NETP.conn.send({t:'endturn'});
   else if(m.t==='slate'&&netOpen()&&m.s) NETP.conn.send({t:'slate',s:m.s});
