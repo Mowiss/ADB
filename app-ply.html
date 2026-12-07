@@ -33,6 +33,10 @@
 .sheetview input,.sheetview select,.sheetview textarea,.sheetview button:not(.vtab):not(.iic),.sheetview .zone,.sheetview .tagp,.sheetview .grip,.sheetview .tico,.sheetview .hand-t,.sheetview .portrait,.sheetview .bub.add{pointer-events:none!important}
 .sheetview .bub-tip .bt,.sheetview .iic-tip .bt,.sheetview .pm,.sheetview .rollb,.sheetview .sq-add,.sheetview #tb-leave{display:none!important}
 .sheetview .vtab[data-drawer="roller"],.sheetview .vtab[data-drawer="mapdrw"],.sheetview #b-addnote,.sheetview .bk-move,.sheetview .droptgt,.sheetview .ib.del,.sheetview .grip{display:none!important}
+#avov{position:fixed;inset:0;z-index:9000;background:var(--paper,#fbfaf7);animation:avIn .22s ease both}#avov.out{animation:avOut .22s ease both}#avov iframe{width:100%;height:100%;border:0;display:block}
+#avov .avx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule,#ddd);background:var(--paper,#fff);display:grid;place-items:center;cursor:pointer;color:var(--ink-strong,#222)}#avov .avx svg{width:18px;height:18px}
+@keyframes avIn{from{opacity:0;transform:translateY(12px)}}@keyframes avOut{to{opacity:0;transform:translateY(12px)}}
+.inst.avinst{display:grid;grid-template-columns:auto 1fr;gap:10px 14px}.avinst>div{min-width:0}.avinst .btn{grid-column:1/-1;justify-self:end}.avinst .avprev{display:flex;gap:2px;flex:none}.avinst .avprev img{width:52px;height:52px;image-rendering:pixelated;background:#24222a;border-radius:8px}.avinst .avprev>svg{width:40px;height:40px;opacity:.45}
 </style>
 <script>document.documentElement.classList.add("booting")</script>
 <style>
@@ -3064,11 +3068,13 @@ $('b-settings').onclick=()=>{
     <div class="subttl">Table</div>
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
     ${A11Y.html()}
+    <div class="subttl">Avatar</div>
+    <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt=""><img src="${C.avatarImg.d}" alt="">`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div><b>Atelier d'avatar</b><span>Race, visage, habits et usure, vus de face et de dos.</span></div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/>')}Ouvrir l'atelier</button></div>
     <div class="subttl">Fiche</div>
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall; A11Y.wire(); dlgTabs('ply');
+  $('p-install').onclick=doInstall; $('p-avatar').onclick=()=>{ dlg.close(); avatarOpen(); }; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); };
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   $('b-new').onclick=newDialog; $('b-open').onclick=()=>{ dlg.close(); openFile(); }; $('b-save').onclick=()=>{ dlg.close(); save(); }; $('b-saveas').onclick=()=>{ dlg.close(); saveAs(); };
@@ -3076,6 +3082,17 @@ $('b-settings').onclick=()=>{
   $('p-guide').onclick=showGuide; wakeBind(); $('p-home').onclick=()=>{ Store.saveLocal(); location.href=location.pathname; }; $('p-print').onclick=()=>{ dlg.close(); setTimeout(printSheet,150); }; updateSaveState();
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; ls.set(LS_PREF,JSON.stringify(prefs)); setupAutosave(); updateSaveState(); };
 };
+
+/* atelier d'avatar (res/avatar/atelier.html) : plein écran, l'avatar est gardé dans la fiche (données + face et dos en petit PNG) */
+function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
+  ov.innerHTML=`<iframe src="res/avatar/atelier.html" title="Atelier d'avatar"></iframe><button type="button" class="avx" aria-label="Fermer l'atelier">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
+  document.body.appendChild(ov); const fr=ov.querySelector('iframe');
+  const onMsg=e=>{ if(e.source!==fr.contentWindow) return; const d=e.data||{};
+    if(d.__adbAvReady){ const r=String(C.race||'humain').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); fr.contentWindow.postMessage({__adbAvInit:C.avatar||null,race:r,sexe:C.sexe},'*'); }
+    else if(d.__adbAvatar&&d.__adbAvatar.av){ const a=d.__adbAvatar; if(!/^data:image\/png/.test(a.f||'')||!/^data:image\/png/.test(a.d||'')) return; C.avatar=a.av; C.avatarImg={f:a.f,d:a.d}; markDirty(); } };
+  addEventListener('message',onMsg);
+  const close=()=>{ removeEventListener('message',onMsg); removeEventListener('keydown',esc); ov.classList.add('out'); setTimeout(()=>ov.remove(),220); };
+  const esc=e=>{ if(e.key==='Escape') close(); }; addEventListener('keydown',esc); ov.querySelector('.avx').onclick=close; }
 /* purger des succès : choix des tableaux, puis trois confirmations. Les PE gagnés restent ; un succès purgé ne revient pas au renvoi du MJ */
 function famePurgeDlg(){ const L=(C.fame||[]).slice().sort((a,b)=>b.at-a.at); if(!L.length) return; const SEL=new Set();
   const pick=()=>{ openDialog(`<h3>Purger les succès</h3><p class="meta" style="text-align:left;margin:0 0 8px">Choisissez les tableaux à retirer du mur.</p>
