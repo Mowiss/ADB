@@ -3069,11 +3069,13 @@ $('b-settings').onclick=()=>{
     ${A11Y.html()}
     <div class="subttl">Avatar</div>
     <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt="">${C.avatarImg.d?`<img src="${C.avatarImg.d}" alt="">`:''}`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div><b>Cabine photo</b><span>Une photo de face et une de dos, détourées et pixelisées.</span></div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}Ouvrir la cabine</button></div>
+    <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Webcam à la table : on vous voit en direct, fond détouré automatiquement</label>
+    <p class="meta" style="text-align:left;margin:2px 0 0">La vidéo est détourée sur cet appareil puis envoyée en petites images au maître du destin, qui la renvoie aux autres joueurs. Rien ne part ailleurs.</p>
     <div class="subttl">Fiche</div>
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall; $('p-avatar').onclick=()=>{ dlg.close(); avatarOpen(); }; A11Y.wire(); dlgTabs('ply');
+  $('p-install').onclick=doInstall; $('p-avatar').onclick=()=>{ dlg.close(); avatarOpen(); }; if($('p-cam')) $('p-cam').onchange=e=>{ CAMP.setPref(e.target.checked); e.target.checked?camStart():camStop(); }; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   $('b-new').onclick=newDialog; $('b-open').onclick=()=>{ dlg.close(); openFile(); }; $('b-save').onclick=()=>{ dlg.close(); save(); }; $('b-saveas').onclick=()=>{ dlg.close(); saveAs(); };
@@ -3082,6 +3084,37 @@ $('b-settings').onclick=()=>{
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; ls.set(LS_PREF,JSON.stringify(prefs)); setupAutosave(); updateSaveState(); };
 };
 
+/* ================= webcam à la table : détourage sur l'appareil (MediaPipe, hébergé dans res/lib/selfie), ~5 images/s envoyées au MJ ================= */
+const CAMP={on:false,stream:null,video:null,seg:null,busy:false,tm:0,last:'',
+  pref(){ try{ return localStorage.getItem('aldebaran.cam')==='1'; }catch(e){ return false; } },
+  setPref(v){ try{ localStorage.setItem('aldebaran.cam',v?'1':'0'); }catch(e){} }};
+function camLib(){ if(window.SelfieSegmentation) return Promise.resolve(); return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='res/lib/selfie/selfie_segmentation.js'; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+async function camStart(){ if(CAMP.on) return; CAMP.on=true;
+  try{ CAMP.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:480},frameRate:{ideal:15}},audio:false}); }
+  catch(e){ CAMP.on=false; CAMP.setPref(false); if($('p-cam')) $('p-cam').checked=false; toast('Webcam indisponible ou refusée',true); return; }
+  const v=CAMP.video=document.createElement('video'); v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(v); v.srcObject=CAMP.stream; try{ await v.play(); }catch(e){}
+  try{ await camLib(); }catch(e){ toast('Détourage indisponible (fichiers manquants)',true); camStop(); return; }
+  if(!CAMP.seg){ CAMP.seg=new SelfieSegmentation({locateFile:f=>'res/lib/selfie/'+f}); CAMP.seg.setOptions({modelSelection:0,selfieMode:true}); CAMP.seg.onResults(camFrame); }
+  toast('Webcam à la table : activée');
+  const tick=async()=>{ if(!CAMP.on) return; CAMP.tm=setTimeout(tick,190); if(CAMP.busy||!CAMP.video||CAMP.video.readyState<2) return; CAMP.busy=true; try{ await CAMP.seg.send({image:CAMP.video}); }catch(e){} CAMP.busy=false; };
+  tick(); }
+function camStop(){ const was=CAMP.on; CAMP.on=false; clearTimeout(CAMP.tm); if(CAMP.stream) CAMP.stream.getTracks().forEach(k=>k.stop()); CAMP.stream=null; if(CAMP.video){ CAMP.video.remove(); CAMP.video=null; }
+  if(was){ if(typeof netOpen==='function'&&netOpen()) try{ NETP.conn.send({t:'cam',off:1}); }catch(e){} if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,off:1}); } }
+/* image détourée 96 px (cadrage buste) + corps prolongé en noir, comme les portraits */
+function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMask, w=im.width||im.videoWidth, h=im.height||im.videoHeight; if(!w||!h) return;
+  const N=96, s=Math.min(w,h)*.92, sx=(w-s)/2, sy=Math.max(0,(h-s)*.35);
+  const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'); g.imageSmoothingQuality='high';
+  g.drawImage(mk,sx,sy,s,s,0,0,N,N); const D=g.getImageData(0,0,N,N), d=D.data; for(let i=0;i<d.length;i+=4){ const a=Math.max(d[i],d[i+3]===255?d[i]:d[i+3]); d[i+3]=a>110?255:0; } g.putImageData(D,0,0);   /* masque net : pixel art */
+  g.globalCompositeOperation='source-in'; g.drawImage(im,sx,sy,s,s,0,0,N,N); g.globalCompositeOperation='source-over';
+  const X=Math.round(N*.55), o=document.createElement('canvas'); o.width=N; o.height=N+X; const q=o.getContext('2d'); q.imageSmoothingEnabled=false;
+  const sil=document.createElement('canvas'); sil.width=sil.height=N; const sg=sil.getContext('2d'); sg.drawImage(c,0,0); sg.globalCompositeOperation='source-in'; sg.fillStyle='#0d0d10'; sg.fillRect(0,0,N,N);
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y])=>q.drawImage(sil,x,y)); q.drawImage(c,0,0);
+  q.globalCompositeOperation='source-atop'; const dk=q.createLinearGradient(0,N*.5,0,N*.92); dk.addColorStop(0,'rgba(13,13,16,0)'); dk.addColorStop(1,'rgba(13,13,16,1)'); q.fillStyle=dk; q.fillRect(0,0,N,N);
+  q.globalCompositeOperation='source-over'; q.drawImage(o,0,N-1,N,1,0,N,N,X); const fa=q.createLinearGradient(0,N+X*.2,0,N+X); fa.addColorStop(0,'rgba(0,0,0,1)'); fa.addColorStop(1,'rgba(0,0,0,0)'); q.globalCompositeOperation='destination-in'; q.fillStyle=fa; q.fillRect(0,0,N,N+X);
+  let f=o.toDataURL('image/webp',.72); if(!/^data:image\/webp/.test(f)) f=o.toDataURL('image/png');
+  if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
+  if(typeof netOpen==='function'&&netOpen()){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
+  const pv=document.querySelector('.avinst .avprev'); if(pv&&document.getElementById('p-cam')){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
 /* cabine photo (res/photo/cabine.html) : plein écran ; face et dos détourés, pixelisés, gardés dans la fiche */
 function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
   ov.innerHTML=`<iframe src="res/photo/cabine.html" title="Cabine photo" allow="camera"></iframe><button type="button" class="avx" aria-label="Fermer la cabine">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
@@ -3404,7 +3437,7 @@ function tbLive(){ if(!NETP.test) NETP.test=false; $('tb-join').hidden=true; $('
   /* filet : si le plateau ne répond pas (chargement raté), on le recharge tout seul */
   clearTimeout(NETP.rdT); NETP.rdT=setTimeout(()=>{ if(NETP.frame===f&&!NETP.ready&&!$('tb-live').hidden){ f.remove(); NETP.frame=null; tbLive(); } },9000); }
 window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.contentWindow) return; const d=e.data; if(!d||!d.__adbUp||!d.m) return; const m=d.m;
-  if(m.t==='ready'){ NETP.ready=true; if(NETP.test){ vehToFrame(); tbToFrame({t:'test'}); return; } tbToFrame({t:'me',id:NETP.pid}); vehToFrame(); if(NETP.last.bg) tbToFrame(NETP.last.bg); if(NETP.last.state) tbToFrame(NETP.last.state); else if(netOpen()) NETP.conn.send({t:'resync'});   /* l'état n'est pas encore là : on le redemande */ if(NETP.cast) tbToFrame({t:'cast',on:true}); }
+  if(m.t==='ready'){ NETP.ready=true; if(CAMP.pref()&&!CAMP.on) camStart(); if(NETP.test){ vehToFrame(); tbToFrame({t:'test'}); return; } tbToFrame({t:'me',id:NETP.pid}); vehToFrame(); if(NETP.last.bg) tbToFrame(NETP.last.bg); if(NETP.last.state) tbToFrame(NETP.last.state); else if(netOpen()) NETP.conn.send({t:'resync'});   /* l'état n'est pas encore là : on le redemande */ if(NETP.cast) tbToFrame({t:'cast',on:true}); }
   else if(m.t==='ptr'&&netOpen()) NETP.conn.send({t:'ptr',x:m.x,y:m.y,end:m.end?1:0});
   else if(m.t==='open'&&netOpen()) NETP.conn.send({t:'open',id:String(m.id)});
   else if(m.t==='buy'&&netOpen()){ if((+C.bastos||0)<(+m.price||0)){ toast('Pas assez de Bastos.'); vehToFrame(); return; } if(+m.w>0&&derive(C).room<+m.w){ toast(`Trop lourd : même en vous surchargeant, il faudrait ${m.w} PC.`); vehToFrame(); return; } NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price}); }
