@@ -1020,7 +1020,7 @@ function derive(c){
   (c.cybernetics||[]).forEach(x=>{ if(x.type==='cybernetic'&&!x.bodyPart) pcItems-=+x.weight||0; });   // cybernétique non implantée : elle se porte
   const pcMax=(r.FOR+3)+(c.race==='elfe'?2:0);
   if(hasFx(c,'soaked')) r.DEX=Math.max(0,r.DEX-1);   /* trempé : DEX −1 */
-  const over=Math.max(0,-(pcMax+pcItems)), overMax=Math.max(1,r.DEX), enc=over>0||hasFx(c,'encumbered');   /* surcharge permise : jusqu'à DEX PC au-delà de la limite (au moins 1) */
+  const over=Math.max(0,-(pcMax+pcItems)), overMax=Math.max(1,r.DEX), enc=(over>0&&!((+c.encOff||0)>=over))||hasFx(c,'encumbered');   /* surcharge permise : jusqu'à DEX PC au-delà de la limite (au moins 1) */
   if(enc) r.DEX=Math.max(0,r.DEX-Math.max(1,over));   /* encombré (automatique dès qu'on dépasse) : −1 DEX par PC en trop (au moins −1) */
   return {r,halved,ptRed,pc:pcMax+pcItems,pcMax,over,overMax,enc,room:pcMax+pcItems+overMax,pvMax:Math.max(1,r.RES+5-(+c.pvMaxLoss||0)),pa:Math.max(1,Math.ceil(r.DEX/3)),pp:(c.race==='droide'?1:0)+ppItems};
 }
@@ -2140,8 +2140,11 @@ function renderIdentity(){
 function handName(h){ const it=C.inventory.find(i=>handsOf(i).includes(h)); return it?(it.name||'Arme'):''; }
 function encSync(){   /* Encombré se pose et s'enlève tout seul selon la charge */
   const i=(C.effects||[]).findIndex(e=>e.key==='encumbered'), over=derive(Object.assign({},C,{effects:(C.effects||[]).filter(e=>e.key!=='encumbered')})).over;
-  if(over>0&&i<0){ C.effects.push(Object.assign(presetFx('encumbered'),{auto:true})); toast(`Encombré : −${over} DEX`); return true; }
-  if(over<=0&&i>=0&&C.effects[i].auto){ C.effects.splice(i,1); return true; } return false; }
+  if(ENC_LAST&&i<0&&over>0) C.encOff=over;   /* retiré à la main (joueur ou MJ) : on ne le remet pas tant que la charge n'augmente pas */
+  if(over<=0) C.encOff=0;
+  if(over>0&&i<0&&over>(C.encOff||0)){ C.encOff=0; C.effects.push(Object.assign(presetFx('encumbered'),{auto:true})); ENC_LAST=true; toast(`Encombré : −${over} DEX`); return true; }
+  ENC_LAST=i>=0; if(over<=0&&i>=0&&C.effects[i].auto){ C.effects.splice(i,1); ENC_LAST=false; return true; } return false; }
+let ENC_LAST=null;
 function renderDerived(){
   { const D0=derive(C), f=$('pvb-f'); if(f){ const q=D0.pvMax?Math.max(0,Math.min(1,C.pv/D0.pvMax)):0; f.style.width=(q*100).toFixed(1)+'%'; f.style.background=q>.5?'#9ad18b':q>.25?'#f0c05a':'#e8746a'; $('pvb-v').textContent=`${C.pv} / ${D0.pvMax} PV`; } }   /* barre de vie sous le personnage */
   if(encSync()&&typeof renderFx==='function'){ try{ renderFx(); renderFxList(); }catch(e){} }
@@ -3099,7 +3102,7 @@ async function camStart(){ if(CAMP.on) return; CAMP.on=true;
   const tick=async()=>{ if(!CAMP.on) return; CAMP.tm=setTimeout(tick,190); if(CAMP.busy||!CAMP.video||CAMP.video.readyState<2) return; CAMP.busy=true; try{ await CAMP.seg.send({image:CAMP.video}); }catch(e){} CAMP.busy=false; };
   tick(); }
 function camStop(){ const was=CAMP.on; CAMP.on=false; clearTimeout(CAMP.tm); if(CAMP.stream) CAMP.stream.getTracks().forEach(k=>k.stop()); CAMP.stream=null; if(CAMP.video){ CAMP.video.remove(); CAMP.video=null; }
-  if(was){ if(typeof netOpen==='function'&&netOpen()) try{ NETP.conn.send({t:'cam',off:1}); }catch(e){} if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,off:1}); } }
+  if(was){ if((NETP.conn&&NETP.conn.open)) try{ NETP.conn.send({t:'cam',off:1}); }catch(e){} if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,off:1}); } }
 /* image détourée 96 px (cadrage buste) + corps prolongé en noir, comme les portraits */
 function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMask, w=im.width||im.videoWidth, h=im.height||im.videoHeight; if(!w||!h) return;
   const N=96, s=Math.min(w,h)*.92, sx=(w-s)/2, sy=Math.max(0,(h-s)*.35);
@@ -3113,7 +3116,7 @@ function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMa
   q.globalCompositeOperation='source-over'; q.drawImage(o,0,N-1,N,1,0,N,N,X); const fa=q.createLinearGradient(0,N+X*.2,0,N+X); fa.addColorStop(0,'rgba(0,0,0,1)'); fa.addColorStop(1,'rgba(0,0,0,0)'); q.globalCompositeOperation='destination-in'; q.fillStyle=fa; q.fillRect(0,0,N,N+X);
   let f=o.toDataURL('image/webp',.72); if(!/^data:image\/webp/.test(f)) f=o.toDataURL('image/png');
   if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
-  if(typeof netOpen==='function'&&netOpen()){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
+  if((NETP.conn&&NETP.conn.open)){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
   const pv=document.querySelector('.avinst .avprev'); if(pv&&document.getElementById('p-cam')){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
 /* cabine photo (res/photo/cabine.html) : plein écran ; face et dos détourés, pixelisés, gardés dans la fiche */
 function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
