@@ -37,6 +37,8 @@
 #avov .avx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule,#ddd);background:var(--paper,#fff);display:grid;place-items:center;cursor:pointer;color:var(--ink-strong,#222)}#avov .avx svg{width:18px;height:18px}
 @keyframes avIn{from{opacity:0;transform:translateY(12px)}}@keyframes avOut{to{opacity:0;transform:translateY(12px)}}
 .inst.avinst{display:grid;grid-template-columns:auto 1fr;gap:10px 14px}.camcard{margin-top:12px}.camcard .switch{grid-column:1/-1;justify-self:end;margin:0}.avinst .avprev{width:64px;height:84px;border-radius:8px;overflow:hidden;background:#24222a;display:grid;place-items:center}.avinst .avprev img{width:64px!important;height:84px!important;object-fit:cover;object-position:50% 0;border-radius:0!important;background:none!important}.avinst>div{min-width:0}.avinst .btn{grid-column:1/-1;justify-self:end}.avinst .avprev{display:flex;gap:2px;flex:none}.avinst .avprev img{width:52px;height:52px;image-rendering:pixelated;background:#24222a;border-radius:8px}.avinst .avprev>svg{width:40px;height:40px;opacity:.45}
+.dot-sold{margin:10px 0 4px;font-size:13px;color:var(--ink-soft)}.dot-sold b{font-size:18px;color:var(--ink-strong)}
+.dot-it{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--rule)}.dot-it .t{min-width:0}.dot-it .t b{display:block;font-weight:600}.dot-it .t i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-soft)}.dot-it .pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.dot-it .btn:disabled{opacity:.35}
 </style>
 <script>document.documentElement.classList.add("booting")</script>
 <style>
@@ -990,8 +992,8 @@ const armOf=z=>z==='Main G'?'Bras G':z==='Main D'?'Bras D':z;
 const ZFIX=z=>({'Torse':'Corps','Main G':'Bras G','Main D':'Bras D','Général':''}[z]??z);
 
 function blankCharacter(){
-  return {name:'',race:'humain',stats:{FOR:0,RES:0,CHA:0,SAV:0,DEX:0,PER:0},pv:5,pt:0,pe:0,bastos:1000,
-    inventory:[],cybernetics:[],spells:[],effects:[],fractures:[],notes:[],fame:[],tagPos:{},bankInventory:[],bankBastos:0,vehicle:null,photo:null,id:Date.now()};
+  return {name:'',race:'humain',stats:{FOR:0,RES:0,CHA:0,SAV:0,DEX:0,PER:0},pv:5,pt:0,pe:0,bastos:1500,
+    inventory:[],cybernetics:[],spells:[],effects:[],fractures:[],notes:[],fame:[],tagPos:{},bankInventory:[],bankBastos:0,vehicle:null,photo:null,id:Date.now(),dotation:true};
 }
 const isWeapon=it=>it.itemType==='weapon';
 const hasFx=(c,k)=>(c.effects||[]).some(e=>e.key===k);
@@ -2767,12 +2769,38 @@ document.addEventListener('click',e=>{ if(e.target.closest('#b-addfx')) fxDialog
 /* Ajouter : deux choix seulement — le catalogue, ou créer un objet (puis choix du type) */
 function addDialog(target){ ADD_T=target||null;
   const nCat=catAll().length;
-  openDialog(`<h3>${ADD_T==='hold'?'Ajouter à la soute':'Ajouter'}</h3><div class="addgrid"><button type="button" class="cat-tile" id="open-cat">${svgI('book','#fff')}<b>Catalogue</b><span>${nCat} objet${nCat>1?'s':''} prêts à l'emploi</span></button><button type="button" id="open-new">${svgI('pen')}<b>Créer un objet</b><span>Arme, armure, soin, cybernétique…</span></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
-  $('open-cat').onclick=()=>catDialog();
+  const dot=C.dotation&&ADD_T!=='hold';   /* nouvelle fiche : la dotation de départ du livre de règles remplace le catalogue */
+  openDialog(`<h3>${ADD_T==='hold'?'Ajouter à la soute':'Ajouter'}</h3><div class="addgrid"><button type="button" class="cat-tile" id="open-cat">${svgI('book','#fff')}${dot?`<b>Dotation de départ</b><span>${(+C.bastos||0).toLocaleString('fr-FR')} ₿ à dépenser · objets du livre de règles</span>`:`<b>Catalogue</b><span>${nCat} objet${nCat>1?'s':''} prêts à l'emploi</span>`}</button><button type="button" id="open-new">${svgI('pen')}<b>Créer un objet</b><span>Arme, armure, soin, cybernétique…</span></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
+  $('open-cat').onclick=()=>dot?dotDialog():catDialog();
   $('open-new').onclick=()=>newItemDialog();
   if($('open-spell')) $('open-spell').onclick=()=>{ dlg.close(); spellNew(); };
 }
 $('b-additem').onclick=()=>addDialog(null);
+/* ---------- Dotation de départ (livre de règles, Création de personnage) : une seule fois, à la création ---------- */
+const DOTATION=[
+  ['Armes',[["Cutter Laser",350,'b-cutter-laser'],["Vieille Batte",200,'b-vieille-batte'],["Couteau",600,'b-couteau-de-chasse',{name:'Couteau'}],["Revolver .38",150,'b-revolver-38'],["Bolt Python",550,'b-bolt-python'],["Fusil à Pompe",1000,'b-fusil-a-pompe'],["Pist'o'Laser",200,'b-pist-o-laser'],["Pist'o'Plasma",400,'b-pist-o-plasma'],
+    ["Banana Gun",70,'b-revolver-38',{name:'Banana Gun',diceBonus:2,bastosCost:'-',specialAbility:'Usage unique'}],["Grenade FRAG",300,'b-grenade-frag']]],
+  ['Armures',[["Gilet Balistique",1000,'b-gilet-balistique'],["Blouson Cooltek",1000,'b-blouson-cooltek'],["Veste de Maille",1000,'b-veste-de-maille'],["Sac à Dos",100,null,{name:'Sac à dos',itemType:'backpack',hands:null,stat:'',diceBonus:0,successThreshold:8,armorPoints:0,bastosCost:'-',specialAbility:'+1 📦 par point de FOR'}]]],
+  ['Sortilèges',[["Touché apaisant",800,'sp',{effect:'SOLUS · TACTIS · NVASTARE — cible unique, au contact, soigne +X PV ❤️',aff:'Vie',base:2}],["Boule de feu",800,'sp',{effect:'SOLUS · META · VASTARE · CREMATIO — cible unique, à vue (ligne droite), inflige −X PV ❤️, inflige 🔥',aff:'Feu',base:4}],
+    ["Chaîne de foudre",1000,'sp',{effect:'3SOLUS · COLLECTO · TACTIS · VASTARE · ATTONITUS — 3 cibles, dégâts égaux, au contact, inflige −X PV ❤️, inflige 💫',aff:'Feu',base:6}],["Passe-partout",1000,'sp',{effect:'SOLUS · TACTIS · (n)SERA — cible unique, au contact, déverrouille une serrure de niveau (n) ; coût 2 🏆 × n',aff:'',base:2}]]],
+  ['Consommables',[["Bandage",10,'b-bandage'],["Attelle",20,'b-attelle-basique',{name:'Attelle'}],["Cicaspray 10cc",150,'b-cicaspray-10cc'],["Cicaspray 20cc",300,'b-cicaspray-20cc'],["Smile 1000mg",150,'b-smile-1000mg'],["Mychoheal",400,'b-mychoheal'],["Tatie-Biotic",100,'b-tatie-biotic'],["JustDOeat",100,'b-justdoeat'],
+    ["Get Funky",20,'b-bandage',{name:'Get Funky',specialAbility:'Soda quantique'}],["Mégapile",50,'b-mgapile'],["Repromasonde",300,'b-repromasonde']]]];
+function dotItem(e){ const [nm,,cid,o]=e; if(cid==='sp') return {spell:Object.assign({id:Date.now()+Math.floor(Math.random()*1000),name:nm,book:0,malus:0,stars:0,learned:false},o)};
+  const b=cid&&BASE_CAT.find(x=>x.cid===cid), d=Object.assign(JSON.parse(JSON.stringify(b?b.data:{name:nm,weight:1})),o||{},{id:Date.now()+Math.floor(Math.random()*1000)});
+  if(d.itemType==='backpack') d.weight=Math.max(1,+(C.stats&&C.stats.FOR)||0); if(b) d.cid=b.cid; return {item:d}; }
+function dotDialog(){ const B=()=>+C.bastos||0;
+  const draw=()=>{ $('dot-b').textContent=B().toLocaleString('fr-FR')+' ₿'; $('dot-l').innerHTML=DOTATION.map(([g,L])=>`<div class="cat-h">${g}</div>`+L.map((e,i)=>`<div class="dot-it"><span class="t"><b>${esc(e[0])}</b>${e[2]==='sp'?`<i>${esc(e[3].effect)}</i>`:''}</span><span class="pr">${e[1].toLocaleString('fr-FR')} ₿</span><button type="button" class="btn mini" data-dot="${g}|${i}"${B()<e[1]?' disabled':''}>Prendre</button></div>`).join('')).join(''); };
+  openDialog(`<h3>Dotation de départ</h3><p class="meta" style="text-align:left;margin:0">Vous commencez avec un pécule pour vous équiper : ce qui n'est pas dépensé reste en Bastos. Cette liste n'est disponible qu'une fois, à la création du personnage.</p>
+    <div class="dot-sold">Reste <b id="dot-b"></b></div><div class="cat-list" id="dot-l"></div>
+    <div class="actions"><button class="btn" type="button" id="dot-end">Terminer la dotation</button></div>`);
+  draw();
+  $('dot-l').onclick=e=>{ const b=e.target.closest('[data-dot]'); if(!b) return; const [g,i]=b.dataset.dot.split('|'), E=DOTATION.find(x=>x[0]===g)[1][+i]; if(B()<E[1]) return;
+    const r=dotItem(E); C.bastos=B()-E[1]; if(r.spell){ C.spells=C.spells||[]; C.spells.unshift(r.spell); } else { const it=r.item; it.zone=''; it.equipped=false; C.inventory.unshift(it); }
+    renderCards(); renderDerived(); markDirty(); toast(`${E[0]} : ${E[1].toLocaleString('fr-FR')} ₿`); draw(); };
+  $('dot-end').onclick=()=>{ openDialog(`<h3>Terminer la dotation ?</h3><p>La dotation de départ ne sera plus accessible ensuite. Il vous reste <b>${B().toLocaleString('fr-FR')} ₿</b>, gardés en Bastos.</p>
+    <div class="actions"><button class="btn ghost" type="button" id="dot-back">Revenir à la dotation</button><button class="btn" type="button" id="dot-ok">Terminer</button></div>`);
+  $('dot-back').onclick=dotDialog; $('dot-ok').onclick=()=>{ C.dotation=false; markDirty(); dlg.close(); toast('Dotation terminée : le catalogue habituel reprend sa place'); }; } }
+
 function newItemDialog(){
   const grid=(T)=>Object.entries(T).map(([k,t])=>`<button type="button" data-newtype="${k}">${svgI(t.ico,t.col)}<b>${t.label}</b><span>${t.hint}</span></button>`).join('');
   openDialog(`<h3>Créer un objet</h3><div class="subttl">Équipement</div><div class="typegrid">${grid(ITEM_TYPES)}</div><div class="subttl">Cybernétique &amp; mutations</div><div class="typegrid">${grid(CYB_TYPES)}</div><div class="actions"><button class="btn ghost" type="button" id="new-back">Retour</button><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
