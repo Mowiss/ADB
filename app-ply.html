@@ -1039,7 +1039,8 @@ try{Object.assign(prefs,JSON.parse(ls.get(LS_PREF)||'{}'))}catch(e){}
 let C=blankCharacter(), fileName=null, dirty=false, lastSaved=null;
 
 function normalize(ch){
-  const c=Object.assign(blankCharacter(),ch||{});
+  const c=Object.assign(blankCharacter(),ch||{}); c.dotation=!!(ch&&ch.dotation===true);   /* la dotation de départ ne vaut que pour une fiche neuve */
+  if(Array.isArray(c.inventory)&&c.inventory.some(it=>it&&it.cat==='book')){ c.notes=Array.isArray(c.notes)?c.notes:[]; c.inventory=c.inventory.filter(it=>{ if(it&&it.cat==='book'){ c.notes.unshift({id:Date.now()+Math.floor(Math.random()*1e5),title:it.name||'Livre',content:'',book:it}); return false; } return true; }); }   /* les livres vont dans les notes (sans poids) */
   c.stats=Object.assign({FOR:0,RES:0,CHA:0,SAV:0,DEX:0,PER:0},c.stats||{});
   if(typeof c.notes==='string') c.notes=c.notes.trim()?[{id:Date.now(),title:'Notes générales',content:c.notes}]:[];
   if(!Array.isArray(c.fractures)) c.fractures=[];
@@ -2477,8 +2478,9 @@ function fameSwingWire(B){ if(B._sw) return; B._sw=1; let ly=B.scrollTop, lt=per
   const tick=()=>{ raf=0; let live=false; B.querySelectorAll('.fame-pe').forEach((e,i)=>{ const o=st.get(e)||{a:0,v:0}; const k=.018+(i%3)*.004; o.v+=-k*o.a-.06*o.v; o.a+=o.v; o.a=Math.max(-38,Math.min(38,o.a)); st.set(e,o); e.style.setProperty('--sw',o.a.toFixed(2)+'deg'); if(Math.abs(o.a)>.05||Math.abs(o.v)>.05) live=true; }); if(live) raf=requestAnimationFrame(tick); };
   B.addEventListener('scroll',()=>{ const now=performance.now(), dy=B.scrollTop-ly, dt=Math.max(8,now-lt); ly=B.scrollTop; lt=now; const imp=Math.max(-3,Math.min(3,dy/dt*.7));
     B.querySelectorAll('.fame-pe').forEach((e,i)=>{ const o=st.get(e)||{a:0,v:0}; o.v+=imp*(.8+(i%4)*.12); st.set(e,o); }); if(!raf) raf=requestAnimationFrame(tick); },{passive:true}); }
+function bookNote(it){ C.notes=Array.isArray(C.notes)?C.notes:[]; C.notes.unshift({id:Date.now()+Math.floor(Math.random()*1e5),title:it.name||'Livre',content:'',book:it}); renderNotes(); }
 function renderNotes(){
-  $('notes').innerHTML=C.notes.length?C.notes.map(n=>n.mjId?`<div class="note mj" data-id="${n.id}"><div class="top"><span class="mjt">${esc(n.title||'')}<small>Maître du destin</small></span></div><div class="mjc">${esc(n.content||'')}</div>${attHTML(n.att).replace(/<button[^>]*data-a="attdel"[\s\S]*?<\/button>/,'')}</div>`:`<div class="note" data-id="${n.id}"><div class="top"><input class="line-in" data-nf="title" value="${esc(n.title)}" aria-label="Titre"><button class="ib" type="button" data-a="noteatt" title="Joindre un fichier">${MN_CLIP}</button><button class="ib" type="button" data-a="delnote" title="Supprimer l'entrée">${svgI('x')}</button></div><textarea data-nf="content" aria-label="Contenu">${esc(n.content)}</textarea>${attHTML(n.att)}</div>`).join('')
+  $('notes').innerHTML=C.notes.length?C.notes.map(n=>n.book?`<div class="note mj book" data-id="${n.id}"><div class="top"><span class="mjt">${esc(n.title||'Livre')}<small>Livre</small></span><button class="mini" type="button" data-a="noteread">Lire</button><button class="ib" type="button" data-a="delnote" title="Retirer le livre">${svgI('x')}</button></div></div>`:n.mjId?`<div class="note mj" data-id="${n.id}"><div class="top"><span class="mjt">${esc(n.title||'')}<small>Maître du destin</small></span></div><div class="mjc">${esc(n.content||'')}</div>${attHTML(n.att).replace(/<button[^>]*data-a="attdel"[\s\S]*?<\/button>/,'')}</div>`:`<div class="note" data-id="${n.id}"><div class="top"><input class="line-in" data-nf="title" value="${esc(n.title)}" aria-label="Titre"><button class="ib" type="button" data-a="noteatt" title="Joindre un fichier">${MN_CLIP}</button><button class="ib" type="button" data-a="delnote" title="Supprimer l'entrée">${svgI('x')}</button></div><textarea data-nf="content" aria-label="Contenu">${esc(n.content)}</textarea>${attHTML(n.att)}</div>`).join('')
    :`<p class="empty-note">Le journal est vide. Ajoutez une entrée pour noter un indice, un contact ou une dette.</p>`;
 }
 function renderAll(){ renderFameP(); renderIdentity(); renderCards(); renderDerived(); renderNotes(); }
@@ -2544,6 +2546,7 @@ document.addEventListener('click',e=>{
     if(n&&e.target.closest('[data-a="noteatt"]')){ const inp=document.createElement('input'); inp.type='file'; inp.onchange=async()=>{ try{ n.att=await attRead(inp.files[0]); renderNotes(); markDirty(); }catch(x){} }; inp.click(); return; }
     if(n&&e.target.closest('[data-a="attdel"]')){ delete n.att; renderNotes(); markDirty(); return; }
     if(n&&e.target.closest('[data-a="attview"]')){ e.preventDefault(); attView(n.att); return; } }
+  const rd=e.target.closest('[data-a="noteread"]'); if(rd){ const n=C.notes.find(x=>x.id===+rd.closest('.note').dataset.id); if(n&&n.book) bookRead({name:n.book.name,data:n.book,img:n.book.img}); return; }
   const dn=e.target.closest('[data-a="delnote"]'); if(dn){ const id=+dn.closest('.note').dataset.id; C.notes=C.notes.filter(n=>n.id!==id); renderNotes(); markDirty(); return; }
 });
 document.addEventListener('input',e=>{
@@ -2858,6 +2861,7 @@ function catDialog(){
     const add=e.target.closest('[data-catadd]'); if(!add) return; const x=catAll().find(y=>y.cid===add.dataset.catadd); if(!x) return;
     const it=Object.assign(JSON.parse(JSON.stringify(x.data)),{id:Date.now(),cid:x.cid});
     if(ADD_T==='hold'){ if(x.col==='cyb') it._col='cyb'; toHold(it); return; }
+    if(it.cat==='book'||x.g==='book'){ bookNote(it); dlg.close(); markDirty(); toast(`${it.name||'Livre'} rangé dans vos notes`); return; }
     if(x.col==='cyb'){ it.bodyPart=''; C.cybernetics.unshift(it); } else { it.zone=''; it.equipped=false; C.inventory.unshift(it); }
     dlg.close(); renderCards(); renderDerived(); markDirty(); toast(`${it.name||'Objet'} ajouté`);
     const r=document.querySelector(`.row[data-id="${it.id}"]`); if(r){ r.scrollIntoView({block:'nearest',behavior:'smooth'}); r.animate([{background:'rgba(201,166,70,.25)'},{background:'transparent'}],{duration:1400}); } };
@@ -3433,7 +3437,7 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
   if(d.t==='frac'&&FRACTURE_STAT[d.zone]){ const has=C.fractures.includes(d.zone); if(d.on&&!has) C.fractures.push(d.zone); if(!d.on&&has) C.fractures.splice(C.fractures.indexOf(d.zone),1); clampPv(); renderAll(); markDirty(); toast(`Fracture ${d.zone} : ${d.on?'infligée':'soignée'} par le maître du destin`); return; }
   if(d.t==='bought'){ const p=+d.price||0; C.bastos=Math.max(0,(+C.bastos||0)-p); if(typeof shellBurst==='function') shellBurst(Math.min(8,Math.ceil(p/100)));
     if(d.veh){ const v=vehFrom(d.veh); if(!Array.isArray(C.bankVehicles)) C.bankVehicles=[]; if(!C.vehicle){ C.vehicle=v; toast(`${v.name} acheté : il est dans Engin`); } else { C.bankVehicles.unshift(v); toast(`${v.name} acheté : il attend au garage (Bank)`); } if($('engin').classList.contains('open')) renderEngin(); }
-    else if(d.item){ const it=Object.assign(JSON.parse(JSON.stringify(d.item)),{id:Date.now()}); if(d.g==='cyb'){ it.bodyPart=''; C.cybernetics.unshift(it); } else { it.zone=''; it.equipped=false; C.inventory.unshift(it); } toast(`${it.name||'Objet'} acheté : ${p.toLocaleString('fr-FR')} ₿`); }
+    else if(d.item){ const it=Object.assign(JSON.parse(JSON.stringify(d.item)),{id:Date.now()}); if(it.cat==='book'||d.g==='book'){ bookNote(it); toast(`${it.name||'Livre'} acheté : il est dans vos notes`); } else if(d.g==='cyb'){ it.bodyPart=''; C.cybernetics.unshift(it); } else { it.zone=''; it.equipped=false; C.inventory.unshift(it); } toast(`${it.name||'Objet'} acheté : ${p.toLocaleString('fr-FR')} ₿`); }
     renderAll(); markDirty(); return; }
   if(d.t==='vboom'){ if(C.vehicle&&(!d.vid||C.vehicle.id===d.vid)){ const n=C.vehicle.name||'Votre véhicule'; C.lastBoom=C.vehicle.id; C.vehicle=null; if($('engin').classList.contains('open')) renderEngin(); markDirty(); toast(`💥 ${n} a explosé : la soute est perdue`); } return; }
   if(d.t==='fame'&&d.id){ C.fame=C.fame||[]; if((C.fameGone||[]).includes(d.id)) return;   /* succès effacé par le joueur : on ne le reprend pas */ const old=C.fame.find(f=>f.id===d.id);
@@ -3449,6 +3453,7 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
   if(d.t==='pv'){ const v=Math.round(+d.v); if(Number.isFinite(v)&&v!==C.pv){ C.pv=v; renderAll(); markDirty(); toast(`PV : ${v} (maître du destin)`); } return; }
   if(d.t==='given'&&d.item&&+d.item.bastos>0){ const v=Math.round(+d.item.bastos); C.bastos=(+C.bastos||0)+v; renderDerived(); markDirty(); toast(`+${v.toLocaleString('fr-FR')} ₿`); return; }
   if(d.t==='given'&&d.item){ const it=Object.assign(JSON.parse(JSON.stringify(d.item)),{id:Date.now()});
+    if(it.cat==='book'||d.g==='book'){ bookNote(it); markDirty(); toast(`${it.name||'Livre'} rangé dans vos notes`); return; }
     if(d.g==='cyb'){ it.bodyPart=''; C.cybernetics.unshift(it); } else { it.zone=''; it.equipped=false; C.inventory.unshift(it); }
     renderCards(); renderDerived(); markDirty(); toast(`${it.name||'Objet'} ajouté à l'inventaire`); return; }
   if(d.t==='fx'&&(d.add||d.edit||d.del!=null)){ const ok=o=>o&&typeof o==='object', K=['name','kind','turns','stat','mod','desc'], pick=o=>{ const r={}; K.forEach(k=>{ if(o[k]!==undefined) r[k]=o[k]; }); r.name=String(r.name||'Effet').slice(0,60); r.desc=String(r.desc||'').slice(0,400); r.mod=+r.mod||0; return r; };
