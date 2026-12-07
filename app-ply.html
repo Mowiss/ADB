@@ -36,7 +36,7 @@
 #avov{position:fixed;inset:0;z-index:9000;background:#07080a;animation:avIn .22s ease both}#avov.out{animation:avOut .22s ease both}#avov iframe{width:100%;height:100%;border:0;display:block}
 #avov .avx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule,#ddd);background:var(--paper,#fff);display:grid;place-items:center;cursor:pointer;color:var(--ink-strong,#222)}#avov .avx svg{width:18px;height:18px}
 @keyframes avIn{from{opacity:0;transform:translateY(12px)}}@keyframes avOut{to{opacity:0;transform:translateY(12px)}}
-.inst.avinst{display:grid;grid-template-columns:auto 1fr;gap:10px 14px}.avinst>div{min-width:0}.avinst .btn{grid-column:1/-1;justify-self:end}.avinst .avprev{display:flex;gap:2px;flex:none}.avinst .avprev img{width:52px;height:52px;image-rendering:pixelated;background:#24222a;border-radius:8px}.avinst .avprev>svg{width:40px;height:40px;opacity:.45}
+.inst.avinst{display:grid;grid-template-columns:auto 1fr;gap:10px 14px}.camcard{margin-top:12px}.camcard .switch{grid-column:1/-1;justify-self:end;margin:0}.camprev img{width:64px!important;height:auto!important;max-height:84px;object-fit:contain}.avinst>div{min-width:0}.avinst .btn{grid-column:1/-1;justify-self:end}.avinst .avprev{display:flex;gap:2px;flex:none}.avinst .avprev img{width:52px;height:52px;image-rendering:pixelated;background:#24222a;border-radius:8px}.avinst .avprev>svg{width:40px;height:40px;opacity:.45}
 </style>
 <script>document.documentElement.classList.add("booting")</script>
 <style>
@@ -3071,9 +3071,9 @@ $('b-settings').onclick=()=>{
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
     ${A11Y.html()}
     <div class="subttl">Avatar</div>
-    <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt="">${C.avatarImg.d?`<img src="${C.avatarImg.d}" alt="">`:''}`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div><b>Cabine photo</b><span>Une photo de face et une de dos, détourées et pixelisées.</span></div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}Ouvrir la cabine</button></div>
-    <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Webcam à la table : on vous voit en direct, fond détouré automatiquement</label>
-    <p class="meta" style="text-align:left;margin:2px 0 0">La vidéo est détourée sur cet appareil puis envoyée en petites images au maître du destin, qui la renvoie aux autres joueurs. Rien ne part ailleurs.</p>
+    <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt="">`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div><b>Cabine photo</b><span>Votre portrait de face, détouré et pixelisé. De dos, on voit votre silhouette noire.</span></div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}Ouvrir la cabine</button></div>
+    <div class="inst avinst camcard"><span class="avprev camprev">${IB('<path d="M3 7h12v10H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>')}</span><div><b>Webcam à la table</b><span>On vous voit en direct, fond détouré automatiquement. L'image est détourée sur cet appareil et envoyée en petites images au maître du destin, qui la renvoie aux joueurs.</span></div>
+      <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Activer la webcam</label></div>
     <div class="subttl">Fiche</div>
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
@@ -3117,14 +3117,14 @@ function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMa
   let f=o.toDataURL('image/webp',.72); if(!/^data:image\/webp/.test(f)) f=o.toDataURL('image/png');
   if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
   if((NETP.conn&&NETP.conn.open)){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
-  const pv=document.querySelector('.avinst .avprev'); if(pv&&document.getElementById('p-cam')){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
+  const pv=document.querySelector('.camprev'); if(pv){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
 /* cabine photo (res/photo/cabine.html) : plein écran ; face et dos détourés, pixelisés, gardés dans la fiche */
 function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
   ov.innerHTML=`<iframe src="res/photo/cabine.html" title="Cabine photo" allow="camera"></iframe><button type="button" class="avx" aria-label="Fermer la cabine">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
   document.body.appendChild(ov); const fr=ov.querySelector('iframe');
   const close=()=>{ removeEventListener('message',onMsg); removeEventListener('keydown',esc); ov.classList.add('out'); setTimeout(()=>ov.remove(),220); };
   const onMsg=e=>{ if(e.source!==fr.contentWindow) return; const d=(e.data||{}).__adbPhoto; if(!d) return; const ok=u=>/^data:image\/png;base64,/.test(u||'');
-    if(!ok(d.f)) return; C.avatarImg={f:d.f,d:ok(d.d)?d.d:null}; delete C.avatar; markDirty(); toast('Portrait enregistré dans la fiche'); close(); };
+    if(!ok(d.f)) return; C.avatarImg={f:d.f}; delete C.avatar; markDirty(); toast('Portrait enregistré dans la fiche'); close(); };
   const esc=e=>{ if(e.key==='Escape') close(); }; addEventListener('message',onMsg); addEventListener('keydown',esc); ov.querySelector('.avx').onclick=close; }
 /* purger des succès : choix des tableaux, puis trois confirmations. Les PE gagnés restent ; un succès purgé ne revient pas au renvoi du MJ */
 function famePurgeDlg(){ const L=(C.fame||[]).slice().sort((a,b)=>b.at-a.at); if(!L.length) return; const SEL=new Set();

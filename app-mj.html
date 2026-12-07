@@ -4935,7 +4935,7 @@ function hubDemo(){ window.DGTEST=true; if(!ME) ME='test'; const race=(typeof VE
   const pick=(L,n)=>L.slice().sort(()=>Math.random()-.5).slice(0,n), NP=pick(typeof NPC_BASE!=='undefined'?NPC_BASE.flatMap(g=>g[1]).filter(p=>p.img):[],2), ST=[['saignement'],['pinte'],[]];   /* démo : de vrais PNJ et un vrai MOB de l'appli */
   const npc=(p,i)=>Object.assign(npcTok(p),{id:'d'+(i+1),x:0,y:0,hp:Math.max(1,p.hp-(i?0:2)),st:ST[i]}), MB=pick((typeof BOOK_BEST!=='undefined'?BOOK_BEST:[]).filter(m=>m.img&&+m.hpMax>=4&&+m.hpMax<=20),1)[0];
   const mob=MB?{id:'d3',type:'mob',name:MB.name,img:MB.img,ico:MB.ico||'skull',emo:MB.emo,hpMax:+MB.hpMax,hp:Math.max(1,Math.ceil(+MB.hpMax*.6)),pp:MB.pp||0,stats:Object.assign({},MB.stats),attacks:JSON.parse(JSON.stringify(MB.attacks||[])),note:MB.note||'',x:0,y:0,st:['terrifie']}:{id:'d3',type:'mob',name:'Gobelin',hp:4,hpMax:6,x:0,y:0,ico:'skull',st:['terrifie']};
-  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined,avd:avOk(AV.d)?AV.d:undefined},
+  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined,avd:undefined},
     ...NP.map(npc), mob,
     sh,it('i1','Dague','melee',.35,.1),it('i2','Medkit','care',.1,.4),it('i3','Corde','misc',-.4,.2)];
   S.dg.tbb=[{k:'d',x:-20,y:95,r:4,n:12},{k:'s',x:70,y:-60,r:10,n:7},{k:'c',x:30,y:80,r:3.4,n:3},{k:'c',x:36,y:84,r:3.4,n:9}];
@@ -10028,7 +10028,7 @@ function tokenData(sh){ sh=sh||{}; const st={}; STATS.forEach(s=>st[s]=Math.max(
   data.hp=Number.isFinite(+sh.pv)?clamp(+sh.pv,-1,data.hpMax):data.hpMax;
   if(typeof sh.img==='string'&&sh.img.startsWith('data:image/')&&sh.img.length<120000) data.img=sh.img;
   const F=sh.full||{}, ast=[]; data.race=F.race||'humain'; data.sexe=F.sexe==='f'?'f':'h'; data.frac=(F.fractures||[]).slice(); if((F.fractures||[]).length) ast.push('fracture');
-  const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=avOk(AI.d)?AI.d:undefined;   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
+  const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=undefined;   /* plus de photo de dos : de dos, silhouette noire */   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
   const PK={burn:'brulure',bleed:'saignement',stun:'etourdi',hypoesthesia:'hypostasie',pasTop:'pastop',snare:'entrave',sick:'maladie',frenzy:'frenesie',pompette1:'pompette',pompette2:'pinte',pompette3:'eclate',crado:'crado',terrified:'terrifie',piteux:'piteux',encumbered:'encombre',soaked:'trempe',dazzle:'ebloui'};
   (F.effects||[]).forEach(e=>{ const k=PK[e&&e.key]; if(k&&!ast.includes(k)) ast.push(k); }); data.ast=ast;
   data.cfx=(F.effects||[]).filter(e=>e&&!PK[e.key]&&e.name).slice(0,8).map(e=>({n:String(e.name).slice(0,24),k:['buff','malus'].includes(e.kind)?e.kind:'etat'}));   /* effets créés à la main : affichés aussi à la table */

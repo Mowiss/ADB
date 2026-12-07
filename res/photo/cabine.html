@@ -68,7 +68,7 @@ input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
 
 <!-- 1. prise de vue -->
 <section class="scr on" id="s-cam">
-  <div class="title" id="cam-title">FACE · 1/2</div>
+  <div class="title" id="cam-title">PORTRAIT</div>
   <div class="crt">
     <video id="video" playsinline muted autoplay style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none"></video>
     <canvas id="vf" width="96" height="96"></canvas>
@@ -123,9 +123,9 @@ input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
   <div class="title">PORTRAIT</div>
   <div class="duo">
     <div class="crt" id="out-face"><div class="cap">FACE</div></div>
-    <div class="crt" id="out-dos"><div class="cap">DOS</div></div>
+    
   </div>
-  <div class="bar"><button class="btn" id="b-again">RECOMMENCER</button><button class="btn" id="b-redos">REFAIRE LE DOS</button><button class="btn" id="b-dl">TÉLÉCHARGER</button><button class="btn main" id="b-use" hidden>VALIDER</button></div>
+  <div class="bar"><button class="btn" id="b-again">RECOMMENCER</button><button class="btn" id="b-dl">TÉLÉCHARGER</button><button class="btn main" id="b-use" hidden>VALIDER</button></div>
 </section>
 <input type="file" id="f-imp" accept="image/*" hidden>
 
@@ -235,7 +235,7 @@ const $=id=>document.getElementById(id), video=$('video'), vf=$('vf'), vg=vf.get
 let stream=null, facing='user', step='face', timer=0, shots={face:null,dos:null}, out={face:null,dos:null}, opt={tol:12,N:96,K:16,dither:true}, t0=performance.now(), busy=false;
 
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
-function setStep(s){step=s;const f=s==='face';$('cam-title').textContent=f?'FACE · 1/2':'DOS · 2/2';$('step').textContent=f?'CAM 1 · FACE':'CAM 2 · DOS';
+function setStep(s){step=s;const f=s==='face';$('cam-title').textContent='PORTRAIT';$('step').textContent=f?'CAM 1 · FACE':'CAM 2 · DOS';
   $('banner').textContent=f?'VISAGE DANS LA SILHOUETTE':'DE DOS · DANS LA SILHOUETTE';$('b-skip').hidden=f;setTimer(f?0:5);}
 function setTimer(t){timer=t;[...$('timers').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('timerhud').textContent='▶ '+t+' s';}
 
@@ -309,7 +309,7 @@ $('b-cback').onclick=()=>{show('s-cam');startCam();};
 $('b-recrop').onclick=()=>{if(RAW[step])cropOpen();};
 function syncOpts(){$('tol').value=opt.tol;[...$('res-k').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===opt.K));
   [...$('res-d').children].forEach(b=>b.classList.toggle('on',!!+b.dataset.d===opt.dither));}
-function done(){stopCam();show('s-done');['face','dos'].forEach(k=>{const box=$('out-'+k);box.querySelectorAll('canvas,.none').forEach(e=>e.remove());
+function done(){stopCam();show('s-done');['face'].forEach(k=>{const box=$('out-'+k);box.querySelectorAll('canvas,.none').forEach(e=>e.remove());
   if(out[k]){const c=document.createElement('canvas');c.width=c.height=320;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(out[k],0,0,320,320);box.prepend(c);}
   else box.insertAdjacentHTML('afterbegin','<div class="none">—</div>');});}
 
@@ -323,10 +323,10 @@ $('tol').oninput=e=>{opt.tol=+e.target.value;render();};
 $('res-k').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.K=+b.dataset.k;syncOpts();render();};
 $('res-d').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.dither=!!+b.dataset.d;syncOpts();render();};
 $('b-retake').onclick=()=>{show('s-cam');startCam();};
-$('b-ok').onclick=()=>{if(step==='face'){setStep('dos');show('s-cam');startCam();}else done();};
+$('b-ok').onclick=()=>done();   /* face seulement : de dos, la table montre la silhouette noire */
 $('b-again').onclick=()=>{out={face:null,dos:null};setStep('face');show('s-cam');startCam();};
-$('b-redos').onclick=()=>{setStep('dos');show('s-cam');startCam();};
-$('b-dl').onclick=()=>{const S=320,c=document.createElement('canvas');c.width=S*2;c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+
+$('b-dl').onclick=()=>{const S=320,c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   if(out.face)g.drawImage(out.face,0,0,S,S);if(out.dos)g.drawImage(out.dos,S,0,S,S);
   c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='portrait-face-dos.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},'image/png');};
 
@@ -334,7 +334,7 @@ $('b-dl').onclick=()=>{const S=320,c=document.createElement('canvas');c.width=S*
 const EMBED=window.parent!==window;
 if(EMBED){$('b-use').hidden=false;$('b-dl').hidden=true;
   const small=k=>out[k]&&out[k].small?ADBPhoto.tableSprite(out[k].small,2).toDataURL('image/png'):null;   /* 192 px de large, corps prolongé en noir */
-  $('b-use').onclick=()=>{if(!out.face)return;stopCam();parent.postMessage({__adbPhoto:{f:small('face'),d:small('dos')}},'*');};
+  $('b-use').onclick=()=>{if(!out.face)return;stopCam();parent.postMessage({__adbPhoto:{f:small('face')}},'*');};
   addEventListener('pagehide',stopCam);}
 setStep('face');startCam();
 </script>
