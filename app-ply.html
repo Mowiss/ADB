@@ -2961,7 +2961,7 @@ function vehMeta(x){ return `Facteur ${x.factor} · ${x.kind||facLbl(x.factor)} 
 function engPick(){ const B=$('eng-body');
   B.innerHTML=`<div class="eg-empty">Aucun véhicule en service.${C.bankVehicles.length?`<br>${C.bankVehicles.length} au garage (Bank).`:''}<br><br><button class="btn" type="button" id="eng-add">Ajouter un véhicule</button></div>`;
   $('eng-add').onclick=engAddDialog; }
-function engAddDialog(){ if(!canAdd()) return addLocked(); const n=VEH_CAT.length+vehCatMine().length;
+function engAddDialog(){ const n=VEH_CAT.length+vehCatMine().length;
   openDialog(`<h3>Ajouter un véhicule</h3><div class="addgrid"><button type="button" class="cat-tile" id="veh-cat">${svgI('book','#fff')}<b>Catalogue</b><span>${n} véhicules prêts à l'emploi</span></button><button type="button" id="veh-new">${svgI('pen')}<b>Créer un véhicule</b><span>Monture, voiture, aéronef, astronef…</span></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
   $('veh-new').onclick=()=>{ dlg.close(); C.vehicle=vehFrom({name:'',factor:2,mot:2,seats:2,soute:10,integMax:10}); markDirty(); renderEngin(); setTimeout(()=>{ const n=$('eg-name'); if(n) n.focus(); },30); };
   $('veh-cat').onclick=engCatDialog; }
