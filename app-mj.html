@@ -19,8 +19,8 @@
 .pbub img{width:100%;height:100%;object-fit:cover}.pbub span{font:700 12px var(--f-body);letter-spacing:.04em}
 .pbub.off>i{opacity:.55;filter:grayscale(1)}.pbub.on{border-color:var(--c-res)}.pbub.on>i{box-shadow:0 0 0 2px var(--c-res)}
 .player .pbubs{display:none!important}
-.hubt .hs:has(.pav){translate:0 calc(var(--ps,72px)*-.75)}.hubt .hs .pw:has(.pav),.hubt .hs .pf.pav{height:calc(var(--ps,72px)*1.62)}.hubt .hs .pf.pav{box-shadow:none!important}   /* portrait : on voit les épaules au-dessus de la table */
-.hubt .hs .pf.pav{background:none;box-shadow:none;border-radius:0;overflow:visible;border:0}.hubt .hs .pf.pav img{position:absolute;left:50%;bottom:-4%;width:170%;height:auto;max-width:none;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6));pointer-events:none}
+.hubt .hs:has(.pav){translate:0 calc(var(--ps,72px)*-.75)}.hubt .hs.back:has(.pav){translate:0 calc(var(--ps,72px)*.25)}   /* de dos (devant la table) : plus bas */.hubt .hs .pw:has(.pav),.hubt .hs .pf.pav{height:calc(var(--ps,72px)*1.62)}.hubt .hs .pf.pav{box-shadow:none!important}   /* portrait : on voit les épaules au-dessus de la table */
+.hubt .hs .pf.pav{background:none;box-shadow:none;border-radius:0;overflow:visible;border:0}.hubt .hs .pf.pav img{position:absolute;left:50%;top:-2%;width:170%;height:auto;max-width:none;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6));pointer-events:none}
 .hubt .hs .pf.pav .ad,.hubt .hs.back .pf.pav .af{display:none}.hubt .hs.back .pf.pav .ad{display:block}.hubt .hs .pw:has(.pav) .hr{display:none}.hubt .hs.cur .pf.pav{box-shadow:none}.hubt .hs.cur .pf.pav img{filter:drop-shadow(0 0 10px rgba(255,211,77,.9)) drop-shadow(0 6px 6px rgba(0,0,0,.6))}.hubt .hs.ko .pf.pav img{filter:grayscale(1) brightness(.85)}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>

@@ -216,7 +216,15 @@ function process(src,{tol=12,N=64,K=16,dither=true,S}={}){const fg=cutout(src,to
 /* recadrage carré centré (miroir pour la caméra frontale) */
 function grab(source,sw,sh,mirror){const c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d'), s=Math.min(sw,sh);
   if(mirror){g.translate(P,0);g.scale(-1,1);}g.drawImage(source,(sw-s)/2,(sh-s)/2,s,s,0,0,P,P);return c;}
-return {P,SIL,cutout,pixelate,finish,process,grab,fromMask:(src,fg,{N=96,K=16,dither=true}={})=>finish(pixelate(src,fg,N,K,dither),Math.max(1,Math.round(320/N)))};
+/* version table : le bas du buste fonce vers le noir et se prolonge (corps sombre), puis s'efface tout en bas */
+function tableSprite(small,S=2){const N=small.width,W=N*S,H=W,X=Math.round(H*.55),out=document.createElement('canvas');out.width=W;out.height=H+X;const g=out.getContext('2d');g.imageSmoothingEnabled=false;
+  const sil=document.createElement('canvas');sil.width=sil.height=W;const sg=sil.getContext('2d');sg.imageSmoothingEnabled=false;sg.drawImage(small,0,0,W,W);sg.globalCompositeOperation='source-in';sg.fillStyle='#0d0d10';sg.fillRect(0,0,W,W);
+  [[S,0],[-S,0],[0,S],[0,-S]].forEach(([x,y])=>g.drawImage(sil,x,y));g.drawImage(small,0,0,W,W);
+  g.globalCompositeOperation='source-atop';const dk=g.createLinearGradient(0,H*.5,0,H*.92);dk.addColorStop(0,'rgba(13,13,16,0)');dk.addColorStop(1,'rgba(13,13,16,1)');g.fillStyle=dk;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='source-over';g.drawImage(out,0,H-1,W,1,0,H,W,X);
+  const fa=g.createLinearGradient(0,H+X*.2,0,H+X);fa.addColorStop(0,'rgba(0,0,0,1)');fa.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=fa;g.fillRect(0,0,W,H+X);
+  return out;}
+return {P,SIL,cutout,pixelate,finish,process,grab,tableSprite,fromMask:(src,fg,{N=96,K=16,dither=true}={})=>{const sm=pixelate(src,fg,N,K,dither),o=finish(sm,Math.max(1,Math.round(320/N)));o.small=sm;return o;}};
 })();
 
 /* =====================================================================================
@@ -325,7 +333,7 @@ $('b-dl').onclick=()=>{const S=320,c=document.createElement('canvas');c.width=S*
 /* intégré à la fiche : VALIDER renvoie face et dos (2 px par pixel) à la fiche */
 const EMBED=window.parent!==window;
 if(EMBED){$('b-use').hidden=false;$('b-dl').hidden=true;
-  const small=k=>{if(!out[k])return null;const n=outN[k]*2,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(out[k],0,0,n,n);return c.toDataURL('image/png');};
+  const small=k=>out[k]&&out[k].small?ADBPhoto.tableSprite(out[k].small,2).toDataURL('image/png'):null;   /* 192 px de large, corps prolongé en noir */
   $('b-use').onclick=()=>{if(!out.face)return;stopCam();parent.postMessage({__adbPhoto:{f:small('face'),d:small('dos')}},'*');};
   addEventListener('pagehide',stopCam);}
 setStep('face');startCam();
