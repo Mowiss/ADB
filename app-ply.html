@@ -1013,7 +1013,6 @@ function derive(c){
   if(hasFx(c,'hypoesthesia')) halved.add('PER');
   const fn={}; (c.fractures||[]).forEach(z=>{ const k=FRACTURE_STAT[z]; if(k){ halved.add(k); fn[k]=(fn[k]||0)+1; } });
   if(hasFx(c,'hypoesthesia')) fn.PER=(fn.PER||0)+1;
-  if(hasFx(c,'dazzle')) r.PER=Math.max(0,r.PER-1);
   Object.entries(fn).forEach(([s,n])=>r[s]=Math.ceil(r[s]/2**n));   // fractures cumulables : deux bras = DEX ÷ 2 ÷ 2
   (c.effects||[]).forEach(e=>{ if(e.stat&&STATS.includes(e.stat)&&+e.mod) r[e.stat]=Math.max(0,r[e.stat]+(+e.mod)); });
   armorMods(c).forEach(a=>{ r[a.stat]=Math.max(0,r[a.stat]+a.mod); });
