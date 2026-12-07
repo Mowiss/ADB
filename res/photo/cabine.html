@@ -75,7 +75,7 @@ input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
       <rect class="dark" width="100" height="100" mask="url(#hole)"/>
       <path class="line" id="silline"/>
     </svg>
-    <div class="banner" id="banner">FOND UNI · RESTEZ DANS LA SILHOUETTE</div>
+    <div class="banner" id="banner">VISAGE DANS LA SILHOUETTE</div>
     <div class="hud tl rec"><i></i>REC</div>
     <div class="hud tr" id="tc">00:00:00:00</div>
     <div class="hud bl" id="step">CAM 1 · FACE</div>
@@ -122,7 +122,7 @@ input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
 const ADBPhoto=(()=>{
 const P=256;                 /* résolution de travail */
 /* silhouette du buste (repère 0–100), même cadrage que l'atelier d'avatar */
-const SIL='M50 8C61 8 67 17 67 29C67 38 63 45 58 49L58 54C66 57 80 59 86 64C92 69 94 80 95 100L5 100C6 80 8 69 14 64C20 59 34 57 42 54L42 49C37 45 33 38 33 29C33 17 39 8 50 8Z';
+const SIL='M50 4C64.3 4 72.1 15.7 72.1 31.3C72.1 43 66.9 52.1 60.4 57.3L60.4 63.8C70.8 67.7 89 70.3 96.8 76.8C104.6 83.3 107.2 97.6 108.5 123.6L-8.5 123.6C-7.2 97.6 -4.6 83.3 3.2 76.8C11 70.3 29.2 67.7 39.6 63.8L39.6 57.3C33.1 52.1 27.9 43 27.9 31.3C27.9 15.7 35.7 4 50 4Z';   /* cadrage « selfie » à bout de bras : tête plus grande, épaules coupées */
 
 function silMask(N,grow){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.scale(N/100,N/100);const p=new Path2D(SIL);
   g.fillStyle='#fff';g.fill(p);if(grow){g.strokeStyle='#fff';g.lineWidth=grow;g.lineJoin='round';g.stroke(p);}
@@ -214,7 +214,7 @@ let stream=null, facing='user', step='face', timer=0, shots={face:null,dos:null}
 
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 function setStep(s){step=s;const f=s==='face';$('cam-title').textContent=f?'FACE · 1/2':'DOS · 2/2';$('step').textContent=f?'CAM 1 · FACE':'CAM 2 · DOS';
-  $('banner').textContent=f?'FOND UNI · RESTEZ DANS LA SILHOUETTE':'FOND UNI · DE DOS · DANS LA SILHOUETTE';$('b-skip').hidden=f;setTimer(f?0:5);}
+  $('banner').textContent=f?'VISAGE DANS LA SILHOUETTE':'DE DOS · DANS LA SILHOUETTE';$('b-skip').hidden=f;setTimer(f?0:5);}
 function setTimer(t){timer=t;[...$('timers').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('timerhud').textContent='▶ '+t+' s';}
 
 async function startCam(){stopCam();$('nocam').classList.remove('on');
