@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aldebaran — Cabine photo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Josefin+Sans:wght@300;600&display=swap">
+<style>
+/* Module de test : cabine photo. Le joueur se cadre dans une silhouette, l'appli détoure (fond uni) et pixelise façon jeu FMV. */
+:root{--amber:#ffb340;--red:#ff3b3b;--ink:#e8e2d0;--dim:#8a8676;--bg:#07080a;--panel:#111216;--rule:#26282e;
+  --f-hud:"VT323",ui-monospace,monospace;--f-title:Bastos,"Josefin Sans","Century Gothic",sans-serif}
+*{box-sizing:border-box}
+a,a:hover{text-decoration:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-hud);-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+
+/* écran cathodique */
+.crt{position:relative;width:min(92vw,62vh,560px);aspect-ratio:1;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #1c1d22,0 0 0 8px #0d0e11,0 14px 40px rgba(0,0,0,.7)}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.32) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.62) 100%);mix-blend-mode:multiply}
+.crt canvas,.crt img.sp{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#vf{filter:contrast(1.08) saturate(1.15)}
+.sil{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+.sil .dark{fill:rgba(0,0,0,.55)}
+.sil .line{fill:none;stroke:var(--amber);stroke-width:.6;stroke-dasharray:2.2 1.4;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-3.6}}
+.hud{position:absolute;z-index:5;font-size:clamp(16px,3.4vw,22px);letter-spacing:.06em;text-shadow:0 0 6px rgba(255,179,64,.55);color:var(--amber)}
+.hud.tl{top:10px;left:14px}.hud.tr{top:10px;right:14px}.hud.bl{bottom:10px;left:14px}.hud.br{bottom:10px;right:14px}
+.rec i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--red);margin-right:.35em;box-shadow:0 0 8px var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.banner{position:absolute;z-index:5;left:50%;top:13%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.72);color:var(--ink);padding:4px 12px;font-size:clamp(15px,3.2vw,21px);letter-spacing:.08em;border:1px solid rgba(255,179,64,.5)}
+.count{position:absolute;inset:0;z-index:7;display:none;place-items:center;font-size:min(42vw,240px);color:#fff;text-shadow:0 0 24px rgba(255,255,255,.8),4px 4px 0 #000}
+.count.on{display:grid}
+.flash{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.msg{position:absolute;inset:0;z-index:4;display:none;place-items:center;text-align:center;padding:20px;font-size:24px;color:var(--dim)}
+.msg.on{display:grid}
+
+/* commandes */
+.bar{display:flex;align-items:center;justify-content:center;gap:18px;width:min(92vw,560px)}
+.round{width:52px;height:52px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font-size:24px;color:var(--ink);background:#15161b}
+.round:hover{border-color:var(--amber);color:var(--amber)}
+.shutter{width:78px;height:78px;border-radius:50%;border:4px solid var(--ink);background:radial-gradient(circle,#fff 0 52%,transparent 54%);box-shadow:0 0 0 3px #000 inset}
+.shutter:active{transform:scale(.94)}
+.chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.chips button{border:1px solid var(--rule);background:#15161b;padding:3px 11px;font-size:20px;letter-spacing:.06em;color:var(--dim)}
+.chips button.on{border-color:var(--amber);color:var(--amber)}
+.lbl{font-size:18px;color:var(--dim);letter-spacing:.1em;margin-right:6px}
+.line2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:1px solid var(--rule);background:#15161b;padding:8px 18px;font-size:22px;letter-spacing:.1em}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn.main{border-color:var(--amber);color:#000;background:var(--amber)}
+.btn.main:hover{color:#000;filter:brightness(1.1)}
+input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
+.title{font-family:var(--f-title);font-weight:300;letter-spacing:.4em;font-size:13px;color:var(--dim)}
+.duo{display:flex;gap:12px;justify-content:center;width:min(92vw,700px)}
+.duo .crt{width:min(44vw,34vh,330px)}
+.duo .cap{position:absolute;z-index:5;left:10px;top:6px;font-size:20px;color:var(--amber)}
+.duo .crt .none{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:var(--dim);z-index:2}
+</style>
+</head>
+<body>
+
+<!-- 1. prise de vue -->
+<section class="scr on" id="s-cam">
+  <div class="title" id="cam-title">FACE · 1/2</div>
+  <div class="crt">
+    <video id="video" playsinline muted autoplay hidden></video>
+    <canvas id="vf" width="96" height="96"></canvas>
+    <svg class="sil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><mask id="hole"><rect width="100" height="100" fill="#fff"/><path id="silp" fill="#000"/></mask></defs>
+      <rect class="dark" width="100" height="100" mask="url(#hole)"/>
+      <path class="line" id="silline"/>
+    </svg>
+    <div class="banner" id="banner">FOND UNI · RESTEZ DANS LA SILHOUETTE</div>
+    <div class="hud tl rec"><i></i>REC</div>
+    <div class="hud tr" id="tc">00:00:00:00</div>
+    <div class="hud bl" id="step">CAM 1 · FACE</div>
+    <div class="hud br" id="timerhud">▶ 0 s</div>
+    <div class="msg" id="nocam">CAMÉRA INDISPONIBLE<br>IMPORTER UNE PHOTO</div>
+    <div class="count" id="count"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <div class="line2"><span class="lbl">RETARDATEUR</span><div class="chips" id="timers"><button data-t="0">0</button><button data-t="3">3 s</button><button data-t="5">5 s</button><button data-t="10">10 s</button></div></div>
+  <div class="bar">
+    <button class="round" id="b-import" aria-label="Importer une photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></button>
+    <button class="shutter" id="b-shot" aria-label="Prendre la photo"></button>
+    <button class="round" id="b-flip" aria-label="Changer de caméra"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><path d="M9.5 12.5a2.8 2.8 0 0 1 4.8-1.6M14.5 14a2.8 2.8 0 0 1-4.8 1.6"/><path d="M14.6 9.6v1.6H13M9.4 17.4v-1.6H11"/></svg></button>
+  </div>
+  <button class="btn" id="b-skip" hidden>PASSER LE DOS</button>
+</section>
+
+<!-- 2. réglage du détourage et de la pixelisation -->
+<section class="scr" id="s-edit">
+  <div class="title" id="edit-title">FACE · DÉTOURAGE</div>
+  <div class="crt"><canvas id="res" width="320" height="320"></canvas><div class="hud tl" id="edit-cap">FACE</div></div>
+  <div class="line2"><span class="lbl">FOND</span><input type="range" id="tol" min="0" max="40" value="12"></div>
+  <div class="line2"><span class="lbl">PIXELS</span><div class="chips" id="res-n"><button data-n="48">48</button><button data-n="64">64</button><button data-n="96">96</button></div>
+    <span class="lbl">COULEURS</span><div class="chips" id="res-k"><button data-k="8">8</button><button data-k="16">16</button><button data-k="32">32</button></div>
+    <span class="lbl">TRAME</span><div class="chips" id="res-d"><button data-d="1">OUI</button><button data-d="0">NON</button></div></div>
+  <div class="bar"><button class="btn" id="b-retake">REPRENDRE</button><button class="btn main" id="b-ok">VALIDER</button></div>
+</section>
+
+<!-- 3. résultat -->
+<section class="scr" id="s-done">
+  <div class="title">PORTRAIT</div>
+  <div class="duo">
+    <div class="crt" id="out-face"><div class="cap">FACE</div></div>
+    <div class="crt" id="out-dos"><div class="cap">DOS</div></div>
+  </div>
+  <div class="bar"><button class="btn" id="b-again">RECOMMENCER</button><button class="btn" id="b-redos">REFAIRE LE DOS</button><button class="btn" id="b-dl">TÉLÉCHARGER</button><button class="btn main" id="b-use" hidden>VALIDER</button></div>
+</section>
+<input type="file" id="f-imp" accept="image/*" hidden>
+
+<script>
+/* =====================================================================================
+   ADBPhoto — détourage sur fond uni + pixelisation « FMV », au cadrage des avatars (buste, fondu en bas)
+   ===================================================================================== */
+const ADBPhoto=(()=>{
+const P=256;                 /* résolution de travail */
+/* silhouette du buste (repère 0–100), même cadrage que l'atelier d'avatar */
+const SIL='M50 8C61 8 67 17 67 29C67 38 63 45 58 49L58 54C66 57 80 59 86 64C92 69 94 80 95 100L5 100C6 80 8 69 14 64C20 59 34 57 42 54L42 49C37 45 33 38 33 29C33 17 39 8 50 8Z';
+
+function silMask(N,grow){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.scale(N/100,N/100);const p=new Path2D(SIL);
+  g.fillStyle='#fff';g.fill(p);if(grow){g.strokeStyle='#fff';g.lineWidth=grow;g.lineJoin='round';g.stroke(p);}
+  const d=g.getImageData(0,0,N,N).data, m=new Uint8Array(N*N);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>127?1:0;return m;}
+
+function lab(r,g,b){const f=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);};r=f(r);g=f(g);b=f(b);
+  const X=(.4124*r+.3576*g+.1805*b)/.95047, Y=.2126*r+.7152*g+.0722*b, Z=(.0193*r+.1192*g+.9505*b)/1.08883, h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  const fx=h(X),fy=h(Y),fz=h(Z);return [116*fy-16,500*(fx-fy),200*(fy-fz)];}
+
+/* détourage : couleur du fond prise hors de la silhouette, puis seuil, nettoyage, plus gros morceau, trous bouchés */
+function cutout(src,tol=12){const g=src.getContext('2d'), D=g.getImageData(0,0,P,P).data, n=P*P;
+  const L=new Float32Array(n),A=new Float32Array(n),B=new Float32Array(n);
+  for(let i=0;i<n;i++){const q=lab(D[i*4],D[i*4+1],D[i*4+2]);L[i]=q[0];A[i]=q[1];B[i]=q[2];}
+  const inS=silMask(P,9), samp=[];
+  for(let i=0;i<n;i+=3)if(!inS[i])samp.push(i);
+  if(samp.length<300)for(let x=0;x<P;x++){samp.push(x);samp.push(x*P);samp.push(x*P+P-1);}
+  const med=arr=>{const s=Float32Array.from(arr).sort();return s[s.length>>1];};
+  const mL=med(samp.map(i=>L[i])),mA=med(samp.map(i=>A[i])),mB=med(samp.map(i=>B[i]));
+  const dist=i=>Math.hypot((L[i]-mL)*.5,A[i]-mA,B[i]-mB);   /* la luminosité compte moins : les ombres portées restent du fond */
+  const ds=samp.map(dist).sort((a,b)=>a-b), noise=ds[Math.floor(ds.length*.9)]||4, th=noise*1.15+tol;
+  let fg=new Uint8Array(n);for(let i=0;i<n;i++)fg[i]=inS[i]&&dist(i)>th?1:0;
+  const morph=(m,keep)=>{const o=new Uint8Array(n);for(let y=0;y<P;y++)for(let x=0;x<P;x++){let c=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const yy=y+j,xx=x+k;if(yy>=0&&yy<P&&xx>=0&&xx<P)c+=m[yy*P+xx];else c+=keep?1:0;}
+    o[y*P+x]=keep?(c>=9?1:0):(c>0?1:0);}return o;};   /* keep=1 : érosion, sinon dilatation */
+  fg=morph(morph(fg,0),1);fg=morph(morph(fg,1),0);           /* fermeture puis ouverture */
+  /* plus gros morceau */
+  const lab2=new Int32Array(n), Q=new Int32Array(n);let best=0,bestN=0,id=0;
+  for(let s=0;s<n;s++){if(!fg[s]||lab2[s])continue;id++;let h=0,t=0;Q[t++]=s;lab2[s]=id;let cnt=0;
+    while(h<t){const i=Q[h++];cnt++;const x=i%P,y=(i/P)|0;[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].forEach(([a,b])=>{if(a<0||b<0||a>=P||b>=P)return;const j=b*P+a;if(fg[j]&&!lab2[j]){lab2[j]=id;Q[t++]=j;}});}
+    if(cnt>bestN){bestN=cnt;best=id;}}
+  for(let i=0;i<n;i++)fg[i]=lab2[i]===best?1:0;
+  /* trous : tout ce que le fond n'atteint pas depuis les bords appartient au joueur */
+  const seen=new Uint8Array(n);let h=0,t=0;for(let x=0;x<P;x++){[x,(P-1)*P+x,x*P,x*P+P-1].forEach(i=>{if(!fg[i]&&!seen[i]){seen[i]=1;Q[t++]=i;}});}
+  while(h<t){const i=Q[h++];const x=i%P,y=(i/P)|0;[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].forEach(([a,b])=>{if(a<0||b<0||a>=P||b>=P)return;const j=b*P+a;if(!fg[j]&&!seen[j]){seen[j]=1;Q[t++]=j;}});}
+  for(let i=0;i<n;i++)if(!fg[i]&&!seen[i])fg[i]=1;
+  return fg;}
+
+/* palette par coupe médiane */
+function medianCut(cols,K){let boxes=[cols];while(boxes.length<K){let bi=-1,br=-1,bc=0;boxes.forEach((b,i)=>{if(b.length<2)return;for(let c=0;c<3;c++){let lo=255,hi=0;for(const p of b){if(p[c]<lo)lo=p[c];if(p[c]>hi)hi=p[c];}if(hi-lo>br){br=hi-lo;bi=i;bc=c;}}});
+    if(bi<0)break;const b=boxes[bi].sort((p,q)=>p[bc]-q[bc]), m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m));}
+  return boxes.filter(b=>b.length).map(b=>{const s=[0,0,0];b.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];});return s.map(v=>Math.round(v/b.length));});}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
+
+/* pixelisation : N×N, K couleurs, trame ordonnée, contraste « vidéo » */
+function pixelate(src,fg,N=64,K=16,dither=true){const D=src.getContext('2d').getImageData(0,0,P,P).data, cs=P/N, cells=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let r=0,g=0,b=0,c=0,tot=0;for(let j=0;j<cs;j++)for(let k=0;k<cs;k++){const i=(Math.floor(y*cs+j))*P+Math.floor(x*cs+k);tot++;if(!fg[i])continue;c++;r+=D[i*4];g+=D[i*4+1];b+=D[i*4+2];}
+    if(c/tot<.5){cells.push(null);continue;}r/=c;g/=c;b/=c;
+    r=(r-128)*1.14+128;g=(g-128)*1.14+128;b=(b-128)*1.14+128;const l=.3*r+.59*g+.11*b;r=l+(r-l)*1.22;g=l+(g-l)*1.22;b=l+(b-l)*1.22;
+    cells.push([Math.max(0,Math.min(255,r)),Math.max(0,Math.min(255,g)),Math.max(0,Math.min(255,b))]);}
+  const pal=medianCut(cells.filter(Boolean).map(c=>c.slice()),K), amp=dither?Math.max(14,90/Math.sqrt(K)):0;
+  const out=document.createElement('canvas');out.width=out.height=N;const og=out.getContext('2d'), id=og.createImageData(N,N);
+  cells.forEach((c,i)=>{if(!c)return;const x=i%N,y=(i/N)|0, o=BAYER[(y&3)*4+(x&3)]*amp;let best=0,bd=1e9;
+    pal.forEach((p,j)=>{const d=(c[0]+o-p[0])**2*.3+(c[1]+o-p[1])**2*.59+(c[2]+o-p[2])**2*.11;if(d<bd){bd=d;best=j;}});
+    const p=pal[best];id.data.set([p[0],p[1],p[2],255],i*4);});
+  og.putImageData(id,0,0);return out;}
+
+/* finition commune aux avatars : contour sombre + fondu vers le bas */
+function finish(small,S){const N=small.width, out=document.createElement('canvas');out.width=out.height=N*S;const g=out.getContext('2d');g.imageSmoothingEnabled=false;
+  const sil=document.createElement('canvas');sil.width=sil.height=N*S;const sg=sil.getContext('2d');sg.imageSmoothingEnabled=false;sg.drawImage(small,0,0,N*S,N*S);sg.globalCompositeOperation='source-in';sg.fillStyle='#0d0d10';sg.fillRect(0,0,N*S,N*S);
+  [[S,0],[-S,0],[0,S],[0,-S]].forEach(([x,y])=>g.drawImage(sil,x,y));g.drawImage(small,0,0,N*S,N*S);
+  const gr=g.createLinearGradient(0,out.height*.56,0,out.height);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=gr;g.fillRect(0,0,out.width,out.height);
+  return out;}
+
+/* chaîne complète : image carrée P×P → sprite */
+function process(src,{tol=12,N=64,K=16,dither=true,S}={}){const fg=cutout(src,tol);return finish(pixelate(src,fg,N,K,dither),S||Math.max(1,Math.round(320/N)));}
+/* recadrage carré centré (miroir pour la caméra frontale) */
+function grab(source,sw,sh,mirror){const c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d'), s=Math.min(sw,sh);
+  if(mirror){g.translate(P,0);g.scale(-1,1);}g.drawImage(source,(sw-s)/2,(sh-s)/2,s,s,0,0,P,P);return c;}
+return {P,SIL,cutout,pixelate,finish,process,grab};
+})();
+
+/* =====================================================================================
+   Interface
+   ===================================================================================== */
+const $=id=>document.getElementById(id), video=$('video'), vf=$('vf'), vg=vf.getContext('2d',{willReadFrequently:true});
+$('silp').setAttribute('d',ADBPhoto.SIL);$('silline').setAttribute('d',ADBPhoto.SIL);
+let stream=null, facing='user', step='face', timer=0, shots={face:null,dos:null}, out={face:null,dos:null}, opt={tol:12,N:64,K:16,dither:true}, t0=performance.now(), busy=false;
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
+function setStep(s){step=s;const f=s==='face';$('cam-title').textContent=f?'FACE · 1/2':'DOS · 2/2';$('step').textContent=f?'CAM 1 · FACE':'CAM 2 · DOS';
+  $('banner').textContent=f?'FOND UNI · RESTEZ DANS LA SILHOUETTE':'FOND UNI · DE DOS · DANS LA SILHOUETTE';$('b-skip').hidden=f;setTimer(f?0:5);}
+function setTimer(t){timer=t;[...$('timers').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('timerhud').textContent='▶ '+t+' s';}
+
+async function startCam(){stopCam();$('nocam').classList.remove('on');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});video.srcObject=stream;await video.play();}
+  catch(e){stream=null;$('nocam').classList.add('on');}}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+
+/* viseur : vidéo basse définition, couleurs réduites et trame — l'image « FMV » en direct */
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function loop(){requestAnimationFrame(loop);
+  const s=(performance.now()-t0)/1000, f=Math.floor(s*25)%25;$('tc').textContent=`00:${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}:${String(f).padStart(2,'0')}`;
+  if(!stream||video.readyState<2||!$('s-cam').classList.contains('on'))return;
+  const N=vf.width, sw=video.videoWidth, sh=video.videoHeight, m=Math.min(sw,sh);vg.save();if(facing==='user'){vg.translate(N,0);vg.scale(-1,1);}
+  vg.drawImage(video,(sw-m)/2,(sh-m)/2,m,m,0,0,N,N);vg.restore();
+  const id=vg.getImageData(0,0,N,N), d=id.data;for(let i=0;i<d.length;i+=4){const p=i/4, o=(BY[((p/N|0)&3)*4+(p%N&3)]/16-.47)*40;for(let c=0;c<3;c++)d[i+c]=Math.max(0,Math.min(255,Math.round((d[i+c]+o)/51)*51));}
+  vg.putImageData(id,0,0);}
+loop();
+
+/* petits bips */
+let AC=null;function beep(f,ms){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000);}catch(e){}}
+
+async function shoot(){if(busy||!stream)return;busy=true;
+  for(let n=timer;n>0;n--){$('count').textContent=n;$('count').classList.add('on');beep(880,70);await new Promise(r=>setTimeout(r,1000));}
+  $('count').classList.remove('on');beep(1320,120);const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+  shots[step]=ADBPhoto.grab(video,video.videoWidth,video.videoHeight,facing==='user');busy=false;edit();}
+function edit(){stopCam();show('s-edit');$('edit-title').textContent=(step==='face'?'FACE':'DOS')+' · DÉTOURAGE';$('edit-cap').textContent=step==='face'?'FACE':'DOS';syncOpts();render();}
+const outN={face:64,dos:64};
+function render(){const r=$('res'), g=r.getContext('2d');outN[step]=opt.N;out[step]=ADBPhoto.process(shots[step],opt);g.clearRect(0,0,r.width,r.height);g.imageSmoothingEnabled=false;g.drawImage(out[step],0,0,r.width,r.height);}
+function syncOpts(){$('tol').value=opt.tol;[...$('res-n').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===opt.N));[...$('res-k').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===opt.K));
+  [...$('res-d').children].forEach(b=>b.classList.toggle('on',!!+b.dataset.d===opt.dither));}
+function done(){stopCam();show('s-done');['face','dos'].forEach(k=>{const box=$('out-'+k);box.querySelectorAll('canvas,.none').forEach(e=>e.remove());
+  if(out[k]){const c=document.createElement('canvas');c.width=c.height=320;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(out[k],0,0,320,320);box.prepend(c);}
+  else box.insertAdjacentHTML('afterbegin','<div class="none">—</div>');});}
+
+$('timers').onclick=e=>{const b=e.target.closest('button');if(b)setTimer(+b.dataset.t);};
+$('b-shot').onclick=shoot;
+$('b-flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
+$('b-import').onclick=()=>$('f-imp').click();
+$('f-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{shots[step]=ADBPhoto.grab(im,im.naturalWidth,im.naturalHeight,false);URL.revokeObjectURL(im.src);edit();};im.src=URL.createObjectURL(f);e.target.value='';};
+$('b-skip').onclick=()=>{out.dos=null;done();};
+$('tol').oninput=e=>{opt.tol=+e.target.value;render();};
+$('res-n').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.N=+b.dataset.n;syncOpts();render();};
+$('res-k').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.K=+b.dataset.k;syncOpts();render();};
+$('res-d').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.dither=!!+b.dataset.d;syncOpts();render();};
+$('b-retake').onclick=()=>{show('s-cam');startCam();};
+$('b-ok').onclick=()=>{if(step==='face'){setStep('dos');show('s-cam');startCam();}else done();};
+$('b-again').onclick=()=>{out={face:null,dos:null};setStep('face');show('s-cam');startCam();};
+$('b-redos').onclick=()=>{setStep('dos');show('s-cam');startCam();};
+$('b-dl').onclick=()=>{const S=320,c=document.createElement('canvas');c.width=S*2;c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  if(out.face)g.drawImage(out.face,0,0,S,S);if(out.dos)g.drawImage(out.dos,S,0,S,S);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='portrait-face-dos.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},'image/png');};
+
+/* intégré à la fiche : VALIDER renvoie face et dos (2 px par pixel) à la fiche */
+const EMBED=window.parent!==window;
+if(EMBED){$('b-use').hidden=false;$('b-dl').hidden=true;
+  const small=k=>{if(!out[k])return null;const n=outN[k]*2,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(out[k],0,0,n,n);return c.toDataURL('image/png');};
+  $('b-use').onclick=()=>{if(!out.face)return;stopCam();parent.postMessage({__adbPhoto:{f:small('face'),d:small('dos')}},'*');};
+  addEventListener('pagehide',stopCam);}
+setStep('face');startCam();
+</script>
+</body>
+</html>
