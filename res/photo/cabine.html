@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   background:repeating-linear-gradient(to bottom,rgba(0,0,0,.32) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.62) 100%);mix-blend-mode:multiply}
 .crt canvas,.crt img.sp{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #vf{filter:contrast(1.08) saturate(1.15)}
+#res,#crop{touch-action:none}#crop{cursor:grab}#res{cursor:crosshair}
 .sil{position:absolute;inset:0;width:100%;height:100%;z-index:3}
 .sil .dark{fill:rgba(0,0,0,.55)}
 .sil .line{fill:none;stroke:var(--amber);stroke-width:.6;stroke-dasharray:2.2 1.4;animation:march 1.2s linear infinite}
@@ -40,7 +41,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .msg.on{display:grid}
 
 /* commandes */
-.bar{display:flex;align-items:center;justify-content:center;gap:18px;width:min(92vw,560px)}
+.bar{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;width:min(96vw,560px)}
+@media (max-width:480px){.btn{padding:7px 12px;font-size:19px}}
 .round{width:52px;height:52px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font-size:24px;color:var(--ink);background:#15161b}
 .round:hover{border-color:var(--amber);color:var(--amber)}
 .shutter{width:78px;height:78px;border-radius:50%;border:4px solid var(--ink);background:radial-gradient(circle,#fff 0 52%,transparent 54%);box-shadow:0 0 0 3px #000 inset}
@@ -98,10 +100,22 @@ input[type=range]{width:min(60vw,300px);accent-color:var(--amber)}
   <div class="title" id="edit-title">FACE · DÉTOURAGE</div>
   <div class="crt"><canvas id="res" width="320" height="320"></canvas><div class="hud tl" id="edit-cap">FACE</div></div>
   <div class="line2"><span class="lbl">FOND</span><input type="range" id="tol" min="0" max="40" value="12"></div>
-  <div class="line2"><span class="lbl">PIXELS</span><div class="chips" id="res-n"><button data-n="48">48</button><button data-n="64">64</button><button data-n="96">96</button></div>
-    <span class="lbl">COULEURS</span><div class="chips" id="res-k"><button data-k="8">8</button><button data-k="16">16</button><button data-k="32">32</button></div>
+  <div class="line2"><span class="lbl">GOMME</span><div class="chips" id="brush"><button data-b="-1" class="on">EFFACER</button><button data-b="1">RÉTABLIR</button></div></div>
+  <div class="line2"><span class="lbl">COULEURS</span><div class="chips" id="res-k"><button data-k="8">8</button><button data-k="16">16</button><button data-k="32">32</button></div>
     <span class="lbl">TRAME</span><div class="chips" id="res-d"><button data-d="1">OUI</button><button data-d="0">NON</button></div></div>
-  <div class="bar"><button class="btn" id="b-retake">REPRENDRE</button><button class="btn main" id="b-ok">VALIDER</button></div>
+  <div class="bar"><button class="btn" id="b-retake">REPRENDRE</button><button class="btn" id="b-recrop">RECADRER</button><button class="btn main" id="b-ok">VALIDER</button></div>
+</section>
+
+<!-- 1 bis. recadrage (photo importée ou prise) -->
+<section class="scr" id="s-crop">
+  <div class="title" id="crop-title">FACE · RECADRAGE</div>
+  <div class="crt"><canvas id="crop" width="320" height="320"></canvas>
+    <svg class="sil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="pointer-events:none">
+      <defs><mask id="hole2"><rect width="100" height="100" fill="#fff"/><path id="silp2" fill="#000"/></mask></defs>
+      <rect class="dark" width="100" height="100" mask="url(#hole2)"/><path class="line" id="silline2"/></svg>
+    <div class="banner">GLISSEZ · PINCEZ POUR ZOOMER</div></div>
+  <div class="line2"><span class="lbl">ZOOM</span><input type="range" id="zoom" min="100" max="400" value="100"></div>
+  <div class="bar"><button class="btn" id="b-cback">REPRENDRE</button><button class="btn main" id="b-cok">VALIDER</button></div>
 </section>
 
 <!-- 3. résultat -->
@@ -202,15 +216,15 @@ function process(src,{tol=12,N=64,K=16,dither=true,S}={}){const fg=cutout(src,to
 /* recadrage carré centré (miroir pour la caméra frontale) */
 function grab(source,sw,sh,mirror){const c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d'), s=Math.min(sw,sh);
   if(mirror){g.translate(P,0);g.scale(-1,1);}g.drawImage(source,(sw-s)/2,(sh-s)/2,s,s,0,0,P,P);return c;}
-return {P,SIL,cutout,pixelate,finish,process,grab};
+return {P,SIL,cutout,pixelate,finish,process,grab,fromMask:(src,fg,{N=96,K=16,dither=true}={})=>finish(pixelate(src,fg,N,K,dither),Math.max(1,Math.round(320/N)))};
 })();
 
 /* =====================================================================================
    Interface
    ===================================================================================== */
 const $=id=>document.getElementById(id), video=$('video'), vf=$('vf'), vg=vf.getContext('2d',{willReadFrequently:true});
-$('silp').setAttribute('d',ADBPhoto.SIL);$('silline').setAttribute('d',ADBPhoto.SIL);
-let stream=null, facing='user', step='face', timer=0, shots={face:null,dos:null}, out={face:null,dos:null}, opt={tol:12,N:64,K:16,dither:true}, t0=performance.now(), busy=false;
+['silp','silline','silp2','silline2'].forEach(k=>$(k).setAttribute('d',ADBPhoto.SIL));
+let stream=null, facing='user', step='face', timer=0, shots={face:null,dos:null}, out={face:null,dos:null}, opt={tol:12,N:96,K:16,dither:true}, t0=performance.now(), busy=false;
 
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 function setStep(s){step=s;const f=s==='face';$('cam-title').textContent=f?'FACE · 1/2':'DOS · 2/2';$('step').textContent=f?'CAM 1 · FACE':'CAM 2 · DOS';
@@ -239,13 +253,53 @@ let AC=null;function beep(f,ms){try{AC=AC||new (window.AudioContext||window.webk
 async function shoot(){if(busy||!stream)return;busy=true;
   for(let n=timer;n>0;n--){$('count').textContent=n;$('count').classList.add('on');beep(880,70);await new Promise(r=>setTimeout(r,1000));}
   $('count').classList.remove('on');beep(1320,120);const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
-  let c=null;for(let k=0;k<6;k++){c=ADBPhoto.grab(video,video.videoWidth,video.videoHeight,facing==='user');if(!dark(c))break;await new Promise(r=>setTimeout(r,180));}
-  shots[step]=c;busy=false;edit();}
+  let c=null;for(let k=0;k<6;k++){c=frame();if(!dark(c))break;await new Promise(r=>setTimeout(r,180));}
+  busy=false;setRaw(c);shots[step]=cropGrab();resetMask();edit();}
+/* image entière de la caméra (miroir pour la caméra frontale) */
+function frame(){const w=video.videoWidth,h=video.videoHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(facing==='user'){g.translate(w,0);g.scale(-1,1);}g.drawImage(video,0,0,w,h);return c;}
 function dark(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=64)s+=d[i]+d[i+1]+d[i+2];return s/(d.length/64)<12;}
 function edit(){stopCam();show('s-edit');$('edit-title').textContent=(step==='face'?'FACE':'DOS')+' · DÉTOURAGE';$('edit-cap').textContent=step==='face'?'FACE':'DOS';syncOpts();render();}
-const outN={face:64,dos:64};
-function render(){const r=$('res'), g=r.getContext('2d');outN[step]=opt.N;out[step]=ADBPhoto.process(shots[step],opt);g.clearRect(0,0,r.width,r.height);g.imageSmoothingEnabled=false;g.drawImage(out[step],0,0,r.width,r.height);}
-function syncOpts(){$('tol').value=opt.tol;[...$('res-n').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===opt.N));[...$('res-k').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===opt.K));
+const outN={face:96,dos:96};
+/* détourage auto (gardé tant que FOND ne bouge pas) + retouches à la gomme (−1 effacé, 1 rétabli) */
+const AF={face:null,dos:null}, AFt={face:-1,dos:-1}, ED={face:null,dos:null};
+function resetMask(){AF[step]=null;AFt[step]=-1;ED[step]=new Int8Array(ADBPhoto.P*ADBPhoto.P);}
+function render(){const r=$('res'), g=r.getContext('2d'), P=ADBPhoto.P;
+  if(!AF[step]||AFt[step]!==opt.tol){AF[step]=ADBPhoto.cutout(shots[step],opt.tol);AFt[step]=opt.tol;}
+  const E=ED[step]||(ED[step]=new Int8Array(P*P)), m=new Uint8Array(P*P);for(let i=0;i<m.length;i++)m[i]=E[i]?(E[i]>0?1:0):AF[step][i];
+  outN[step]=opt.N;out[step]=ADBPhoto.fromMask(shots[step],m,opt);g.clearRect(0,0,r.width,r.height);g.imageSmoothingEnabled=false;g.drawImage(out[step],0,0,r.width,r.height);}
+/* gomme : effacer / rétablir en peignant sur l'aperçu */
+let brush=-1, painting=false, rq=0;
+$('brush').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=+b.dataset.b;[...$('brush').children].forEach(x=>x.classList.toggle('on',x===b));};
+function dab(e){const r=$('res').getBoundingClientRect(), P=ADBPhoto.P, x=(e.clientX-r.left)/r.width*P, y=(e.clientY-r.top)/r.height*P, R=P*.035, E=ED[step];
+  for(let j=Math.max(0,y-R|0);j<=Math.min(P-1,y+R);j++)for(let i=Math.max(0,x-R|0);i<=Math.min(P-1,x+R);i++)if((i-x)**2+(j-y)**2<=R*R)E[j*P+i]=brush;
+  if(!rq)rq=requestAnimationFrame(()=>{rq=0;render();});}
+$('res').addEventListener('pointerdown',e=>{if(!shots[step])return;painting=true;$('res').setPointerCapture(e.pointerId);dab(e);});
+$('res').addEventListener('pointermove',e=>{if(painting)dab(e);});
+['pointerup','pointercancel'].forEach(k=>$('res').addEventListener(k,()=>painting=false));
+
+/* recadrage : l'image source glisse et zoome sous la silhouette */
+const RAW={face:null,dos:null}, CR={};
+function setRaw(im){RAW[step]=im;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height, s0=Math.max(320/w,320/h);Object.assign(CR,{w,h,s0,s:s0,cx:160,cy:160});$('zoom').value=100;}
+function clampCr(){const hw=CR.w*CR.s/2,hh=CR.h*CR.s/2;CR.cx=Math.min(hw,Math.max(320-hw,CR.cx));CR.cy=Math.min(hh,Math.max(320-hh,CR.cy));}
+function drawCrop(){const g=$('crop').getContext('2d');g.fillStyle='#000';g.fillRect(0,0,320,320);g.imageSmoothingQuality='high';
+  g.drawImage(RAW[step],CR.cx-CR.w*CR.s/2,CR.cy-CR.h*CR.s/2,CR.w*CR.s,CR.h*CR.s);}
+function cropGrab(){const P=ADBPhoto.P,c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d'),k=P/320;g.imageSmoothingQuality='high';
+  g.drawImage(RAW[step],(CR.cx-CR.w*CR.s/2)*k,(CR.cy-CR.h*CR.s/2)*k,CR.w*CR.s*k,CR.h*CR.s*k);return c;}
+function cropOpen(){stopCam();show('s-crop');$('crop-title').textContent=(step==='face'?'FACE':'DOS')+' · RECADRAGE';drawCrop();}
+function zoomTo(s,px=160,py=160){s=Math.max(CR.s0,Math.min(CR.s0*4,s));const f=s/CR.s;CR.cx=px+(CR.cx-px)*f;CR.cy=py+(CR.cy-py)*f;CR.s=s;clampCr();$('zoom').value=Math.round(s/CR.s0*100);drawCrop();}
+const PT=new Map();let pinch=0;
+const cpos=e=>{const r=$('crop').getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*320];};
+$('crop').addEventListener('pointerdown',e=>{$('crop').setPointerCapture(e.pointerId);PT.set(e.pointerId,cpos(e));pinch=0;});
+$('crop').addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const p=cpos(e),o=PT.get(e.pointerId);PT.set(e.pointerId,p);
+  if(PT.size===1){CR.cx+=p[0]-o[0];CR.cy+=p[1]-o[1];clampCr();drawCrop();return;}
+  const [a,b]=[...PT.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomTo(CR.s*d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;});
+['pointerup','pointercancel'].forEach(k=>$('crop').addEventListener(k,e=>{PT.delete(e.pointerId);pinch=0;}));
+$('crop').addEventListener('wheel',e=>{e.preventDefault();const p=cpos(e);zoomTo(CR.s*(e.deltaY<0?1.1:1/1.1),p[0],p[1]);},{passive:false});
+$('zoom').oninput=e=>zoomTo(CR.s0*e.target.value/100);
+$('b-cok').onclick=()=>{shots[step]=cropGrab();resetMask();edit();};
+$('b-cback').onclick=()=>{show('s-cam');startCam();};
+$('b-recrop').onclick=()=>{if(RAW[step])cropOpen();};
+function syncOpts(){$('tol').value=opt.tol;[...$('res-k').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===opt.K));
   [...$('res-d').children].forEach(b=>b.classList.toggle('on',!!+b.dataset.d===opt.dither));}
 function done(){stopCam();show('s-done');['face','dos'].forEach(k=>{const box=$('out-'+k);box.querySelectorAll('canvas,.none').forEach(e=>e.remove());
   if(out[k]){const c=document.createElement('canvas');c.width=c.height=320;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(out[k],0,0,320,320);box.prepend(c);}
@@ -255,10 +309,9 @@ $('timers').onclick=e=>{const b=e.target.closest('button');if(b)setTimer(+b.data
 $('b-shot').onclick=shoot;
 $('b-flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
 $('b-import').onclick=()=>$('f-imp').click();
-$('f-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{shots[step]=ADBPhoto.grab(im,im.naturalWidth,im.naturalHeight,false);URL.revokeObjectURL(im.src);edit();};im.src=URL.createObjectURL(f);e.target.value='';};
+$('f-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{setRaw(im);cropOpen();};im.src=URL.createObjectURL(f);e.target.value='';};   /* photo déjà prise : on la recadre d'abord */
 $('b-skip').onclick=()=>{out.dos=null;done();};
 $('tol').oninput=e=>{opt.tol=+e.target.value;render();};
-$('res-n').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.N=+b.dataset.n;syncOpts();render();};
 $('res-k').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.K=+b.dataset.k;syncOpts();render();};
 $('res-d').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.dither=!!+b.dataset.d;syncOpts();render();};
 $('b-retake').onclick=()=>{show('s-cam');startCam();};
