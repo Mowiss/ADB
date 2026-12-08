@@ -180,7 +180,7 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
       if(c){col[i*3]=o[0]/c;col[i*3+1]=o[1]/c;col[i*3+2]=o[2]/c;nh[i]=2;ch++;}}have.splice(0,have.length,...nh);if(!ch)break;}
     if(dark)for(let i=0;i<have.length;i++)if(have[i]===2){col[i*3]*=dark;col[i*3+1]*=dark;col[i*3+2]*=dark;}   /* zones jamais vues : un peu plus sombres */
     for(let r=0;r<NR;r++)for(let s=0;s<NS;s++){const a=at(s,r),b=at(s+1,r),c=at(s,r+1),d=at(s+1,r+1);idx2.push(a,c,b,b,c,d);}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>Math.max(0,Math.min(255,v))/255),3));g.setIndex(idx2);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>{const c=Math.max(0,Math.min(255,v))/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}),3));   /* couleurs de sommets en linéaire, sinon tout pâlit */g.setIndex(idx2);
     return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));}
   const head=gridMesh(48,30,(s,r)=>{const th=s*2*Math.PI, ph=r*Math.PI, c=Math.cos(ph), lo=c<0?-c:0, sn=Math.sin(ph)*(1-.2*lo), rz=Math.cos(th)>0?rzF:rzB, ry=c>0?ryT:ryB;
     const p=[rx*sn*Math.sin(th),cc+ry*c,zc+rz*sn*Math.cos(th)], n=[sn*Math.sin(th)/rx,c/ry,sn*Math.cos(th)/rz], l=Math.hypot(...n);return [p,n.map(v=>v/l)];},false,.92);
