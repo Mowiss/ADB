@@ -80,7 +80,7 @@ button:disabled{opacity:.35;cursor:default}
 
 <!-- 2. avatar 3D -->
 <section class="scr" id="s-view">
-  <div class="title">AVATAR 360</div>
+  <div class="title">AVATAR 3D</div>
   <div class="crt" id="stage"><canvas id="view" width="320" height="320"></canvas><div class="msg" id="busy">CALCUL…</div><div class="hud tl" id="angle">FACE</div></div>
   <div class="line2"><div class="chips" id="vues"><button data-a="0">FACE</button><button data-a="45">3/4</button><button data-a="90">PROFIL</button><button data-a="180">DOS</button><button data-a="auto" aria-label="Rotation automatique"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg></button></div></div>
   <div class="line2"><span class="lbl">PIXELS</span><div class="chips" id="res-n"><button data-n="64">64</button><button data-n="96">96</button></div>
@@ -89,6 +89,7 @@ button:disabled{opacity:.35;cursor:default}
 </section>
 
 <script type="module">
+import * as THREE from '../lib/three/three.module.js';
 /* Avatar 360 : 9 photos réelles prises en tournant la tête (repérées par MediaPipe), détourées (selfie), pixelisées avec une palette commune.
    8 vues pour la table, tous les 45° : face, 3/4 et profils = photos ; 3/4 dos et dos = silhouette noire (miroir de la vue opposée). */
 const SECT=[-80,-60,-40,-20,0,20,40,60,80];
@@ -96,12 +97,12 @@ const P=256;                                   /* résolution de travail d'une v
 const MP_BASES=['../lib/mediapipe/','https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/'];
 const MP_MODELS=['../lib/mediapipe/face_landmarker.task','https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'];
 const $=id=>document.getElementById(id), video=$('video'), vf=$('vf'), vg=vf.getContext('2d',{willReadFrequently:true}), pts=$('pts'), pg=pts.getContext('2d');
-let stream=null, facing='user', landmarker=null, frames=new Array(SECT.length).fill(null), t0=performance.now(), lastTs=-1;
+let MPMOD=null, stream=null, facing='user', landmarker=null, frames=new Array(SECT.length).fill(null), t0=performance.now(), lastTs=-1;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 
 /* ---------- MediaPipe : repères du visage ---------- */
 async function loadMP(){
-  for(const base of MP_BASES){let mod;try{mod=await import(base+'vision_bundle.mjs');}catch(e){continue;}
+  for(const base of MP_BASES){let mod;try{mod=await import(base+'vision_bundle.mjs');MPMOD=mod;}catch(e){continue;}
     let fs;try{fs=await mod.FilesetResolver.forVisionTasks(base+'wasm');}catch(e){continue;}
     for(const model of MP_MODELS)for(const delegate of ['GPU','CPU']){
       try{return await mod.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate},runningMode:'VIDEO',numFaces:1});}catch(e){}}}
@@ -129,26 +130,89 @@ function yawOf(lms){const L=lms[234],R=lms[454];return Math.atan2(R.z-L.z,R.x-L.
 /* sens du visage dans l'image (miroir compris) : + = le nez pointe vers la droite de l'écran */
 function turn(f){const a=f.lm,L=L3(a,234),R=L3(a,454),n=L3(a,1),top=L3(a,10),chin=L3(a,152),fh=Math.hypot(chin[0]-top[0],chin[1]-top[1])||1;return ((n[0]-(L[0]+R[0])/2)/fh)*200;}   /* ≈ degrés */
 
-/* ---------- cadrage commun : sommet du crâne à 4 %, menton vers 55 % (comme la cabine photo) ---------- */
-async function cutView(f){const a=f.lm, top=L3(a,10), chin=L3(a,152), fh=Math.hypot(chin[0]-top[0],chin[1]-top[1]), crown=top[1]-.45*fh;
-  let cx=0;[234,454,1,10,152,33,263].forEach(i=>cx+=a[i*3]);cx/=7;
-  const sz=1.45*fh/.51, big=sz*1.4, bx=cx-big/2, by=crown-.04*sz-(big-sz)*.5;
-  const B=document.createElement('canvas');B.width=B.height=320;const bg=B.getContext('2d');bg.imageSmoothingQuality='high';bg.drawImage(f.img,bx,by,big,big,0,0,320,320);
-  const mk=await segment(B);const M=document.createElement('canvas');M.width=M.height=320;const mg=M.getContext('2d',{willReadFrequently:true});
-  if(mk)mg.drawImage(mk,0,0,320,320);else{mg.fillStyle='#fff';mg.fillRect(0,0,320,320);}
-  /* recentrage horizontal sur la tête détourée (bande crâne → menton) */
-  const md=mg.getImageData(0,0,320,320).data, k=320/big, y0=Math.max(0,Math.round((crown-by)*k)), y1=Math.min(319,Math.round((chin[1]-by)*k));let sx=0,sn=0;
-  for(let y=y0;y<=y1;y+=2)for(let x=0;x<320;x++){const v=Math.max(md[(y*320+x)*4],md[(y*320+x)*4+3]===255?md[(y*320+x)*4]:md[(y*320+x)*4+3]);if(v>127){sx+=x;sn++;}}
-  const hx=sn>50?bx+(sx/sn)/k:cx, fx=hx-sz/2, fy=crown-.04*sz;
-  const src=document.createElement('canvas');src.width=src.height=P;const sg=src.getContext('2d',{willReadFrequently:true});sg.imageSmoothingQuality='high';sg.drawImage(f.img,fx,fy,sz,sz,0,0,P,P);
-  const mc=document.createElement('canvas');mc.width=mc.height=P;const mcg=mc.getContext('2d',{willReadFrequently:true});mcg.imageSmoothingQuality='high';mcg.drawImage(M,(fx-bx)*k,(fy-by)*k,sz*k,sz*k,0,0,P,P);
-  const d=mcg.getImageData(0,0,P,P).data, fg=new Uint8Array(P*P);for(let i=0;i<fg.length;i++){const q=Math.max(d[i*4],d[i*4+3]===255?d[i*4]:d[i*4+3]);fg[i]=q>120?1:0;}
-  { /* on ne garde que le plus gros morceau (la personne), trous bouchés */ const n=P*P, lab=new Int32Array(n), Q=new Int32Array(n);let best=0,bn=0,id=0;
-    for(let s=0;s<n;s++){if(!fg[s]||lab[s])continue;id++;let h=0,q=0,c=0;Q[q++]=s;lab[s]=id;while(h<q){const i=Q[h++];c++;const x=i%P;for(const j of [x<P-1?i+1:-1,x>0?i-1:-1,i+P<n?i+P:-1,i-P]){if(j>=0&&fg[j]&&!lab[j]){lab[j]=id;Q[q++]=j;}}}if(c>bn){bn=c;best=id;}}
-    const seen=new Uint8Array(n);let h=0,q=0;for(let x=0;x<P;x++)for(const i of [x,x*P,x*P+P-1]){if(lab[i]!==best&&!seen[i]){seen[i]=1;Q[q++]=i;}}
-    while(h<q){const i=Q[h++],x=i%P;for(const j of [x<P-1?i+1:-1,x>0?i-1:-1,i+P<n?i+P:-1,i-P]){if(j>=0&&lab[j]!==best&&!seen[j]){seen[j]=1;Q[q++]=j;}}}
-    for(let i=0;i<n;i++)fg[i]=(lab[i]===best||!seen[i])?1:0; }
-  return {src,fg,turn:f.turn};}
+/* ================= modèle 3D texturé =================
+   Visage : le vrai maillage MediaPipe (468 points) de la photo de face, texturé par cette photo.
+   Crâne, cou, buste : formes simples colorées en projetant les photos prises en tournant la tête
+   (chaque photo est recalée sur le visage de face, détourée : le fond n'est jamais pris). */
+/* recalage 3D (Horn) : s·R·p + t ≈ q */
+function align(Pm,Q,idx){let cp=[0,0,0],cq=[0,0,0];const n=idx.length;idx.forEach(i=>{for(let k=0;k<3;k++){cp[k]+=Pm[i][k]/n;cq[k]+=Q[i][k]/n;}});
+  let S=[[0,0,0],[0,0,0],[0,0,0]],sp=0,sq=0;idx.forEach(i=>{const p=[0,1,2].map(k=>Pm[i][k]-cp[k]),q=[0,1,2].map(k=>Q[i][k]-cq[k]);sp+=p[0]**2+p[1]**2+p[2]**2;sq+=q[0]**2+q[1]**2+q[2]**2;for(let a=0;a<3;a++)for(let b=0;b<3;b++)S[a][b]+=p[a]*q[b];});
+  const [[xx,xy,xz],[yx,yy,yz],[zx,zy,zz]]=S, Nm=[[xx+yy+zz,yz-zy,zx-xz,xy-yx],[yz-zy,xx-yy-zz,xy+yx,zx+xz],[zx-xz,xy+yx,-xx+yy-zz,yz+zy],[xy-yx,zx+xz,yz+zy,-xx-yy+zz]], c=Math.sqrt(sp*sq)+1e-9;
+  let v=[1,0,0,0];for(let it=0;it<300;it++){const w=[0,1,2,3].map(r=>Nm[r].reduce((s,x,k)=>s+x*v[k],0)+c*v[r]);const l=Math.hypot(...w);v=w.map(x=>x/l);}
+  const [q0,q1,q2,q3]=v, Rm=[[q0*q0+q1*q1-q2*q2-q3*q3,2*(q1*q2-q0*q3),2*(q1*q3+q0*q2)],[2*(q1*q2+q0*q3),q0*q0-q1*q1+q2*q2-q3*q3,2*(q2*q3-q0*q1)],[2*(q1*q3-q0*q2),2*(q2*q3+q0*q1),q0*q0-q1*q1-q2*q2+q3*q3]];
+  const s=Math.sqrt(sq/sp), Rp=p=>[0,1,2].map(r=>Rm[r][0]*p[0]+Rm[r][1]*p[1]+Rm[r][2]*p[2]), rc=Rp(cp), tt=[0,1,2].map(k=>cq[k]-s*rc[k]);return {s,Rp,t:tt};}
+let TRI=null;
+function faceTris(){if(TRI)return TRI;const E=MPMOD.FaceLandmarker.FACE_LANDMARKS_TESSELATION, adj=new Map(), add=(a,b)=>{if(!adj.has(a))adj.set(a,new Set());adj.get(a).add(b);};
+  E.forEach(e=>{add(e.start,e.end);add(e.end,e.start);});const seen=new Set();TRI=[];
+  E.forEach(({start:a,end:b})=>{for(const c of adj.get(a))if(c!==b&&adj.get(b).has(c)){const k=[a,b,c].sort((x,y)=>x-y),key=k.join();if(!seen.has(key)){seen.add(key);TRI.push(k);}}});return TRI;}
+/* détourage d'une photo (zone tête + buste), gardé pour savoir où est la personne */
+async function prepFrame(f){const a=f.lm,top=L3(a,10),chin=L3(a,152),fh=Math.hypot(chin[0]-top[0],chin[1]-top[1]);
+  const cx=(a[234*3]+a[454*3])/2, big=fh*4.6, bx=cx-big/2, by=top[1]-.75*fh, M=320, k=M/big;
+  const B=document.createElement('canvas');B.width=B.height=M;B.getContext('2d').drawImage(f.img,bx,by,big,big,0,0,M,M);
+  const mk=await segment(B), C=document.createElement('canvas');C.width=C.height=M;const g=C.getContext('2d',{willReadFrequently:true});
+  if(mk)g.drawImage(mk,0,0,M,M);else{g.fillStyle='#fff';g.fillRect(0,0,M,M);}const d=g.getImageData(0,0,M,M).data, m=new Uint8Array(M*M);
+  for(let i=0;i<m.length;i++){const q=Math.max(d[i*4],d[i*4+3]===255?d[i*4]:d[i*4+3]);m[i]=q>140?1:0;}
+  const er=new Uint8Array(M*M);for(let y=1;y<M-1;y++)for(let x=1;x<M-1;x++){const i=y*M+x;er[i]=m[i]&&m[i-1]&&m[i+1]&&m[i-M]&&m[i+M]&&m[i-M-1]&&m[i+M+1]?1:0;}   /* bord rogné : pas de liseré du fond */
+  f.fg=(px,py)=>{const x=Math.round((px-bx)*k),y=Math.round((py-by)*k);return x>=0&&y>=0&&x<M&&y<M&&er[y*M+x]===1;};
+  f.D=f.img.getContext('2d',{willReadFrequently:true}).getImageData(0,0,f.img.width,f.img.height);f.fh=fh;f.shoulder=(()=>{const yy=Math.round((chin[1]+1.05*fh-by)*k);if(yy<0||yy>=M)return 0;let l=-1,r=-1;for(let x=0;x<M;x++)if(er[yy*M+x]){if(l<0)l=x;r=x;}return l<0?0:(r-l)/k;})();}
+function px(f,x,y){const D=f.D,W=D.width,H=D.height;x=Math.max(0,Math.min(W-1.001,x));y=Math.max(0,Math.min(H-1.001,y));const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,o=[0,0,0];
+  for(let c=0;c<3;c++){const g=(yy,xx)=>D.data[(yy*W+xx)*4+c];o[c]=(g(y0,x0)*(1-fx)+g(y0,x0+1)*fx)*(1-fy)+(g(y0+1,x0)*(1-fx)+g(y0+1,x0+1)*fx)*fy;}return o;}
+
+let G=null;   /* {scB,scF,rigB,rigF,cam,ren} */
+async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
+  const f0=fr.reduce((a,b)=>Math.abs(yawOf2(b))<Math.abs(yawOf2(a))?b:a);
+  for(const f of fr)await prepFrame(f);
+  const a0=f0.lm, u=f0.fh, cx0=(a0[234*3]+a0[454*3])/2, cy0=(a0[234*3+1]+a0[454*3+1])/2, z0=(a0[234*3+2]+a0[454*3+2])/2, NP=468;
+  const Pm=[];for(let i=0;i<NP;i++)Pm.push([(a0[i*3]-cx0)/u,-(a0[i*3+1]-cy0)/u,-(a0[i*3+2]-z0)/u]);
+  const idx=[...Array(NP).keys()];
+  fr.forEach(f=>{const Q=[];for(let i=0;i<NP;i++)Q.push([f.lm[i*3],-f.lm[i*3+1],-f.lm[i*3+2]]);f.al=align(Pm,Q,idx);});
+  /* couleur d'un point du modèle (normale n) : moyenne des photos qui le voient de face ; still=true : le buste ne tourne pas avec la tête */
+  const colorAt=(p,n,still)=>{let o=[0,0,0],w=0;for(const f of (still?[f0]:fr)){const al=still?f0.al:f.al,R=al.Rp(n),q=al.Rp(p);if(R[2]<.2)continue;const X=al.s*q[0]+al.t[0],Y=-(al.s*q[1]+al.t[1]);if(!f.fg(X,Y))continue;
+      const c=px(f,X,Y),ww=R[2]**3;o[0]+=c[0]*ww;o[1]+=c[1]*ww;o[2]+=c[2]*ww;w+=ww;}return w>0?o.map(v=>v/w):null;};
+  const L=Pm[234],Rr=Pm[454],W=Math.abs(Rr[0]-L[0]), crown=Pm[10][1]+.45, chinY=Pm[152][1];
+  const sk={cy:(crown+chinY)/2+.06,ry:(crown-chinY)/2-.04,rx:W*.52,zc:(L[2]+Rr[2])/2-.08};sk.rzF=Math.max(.2,Pm[10][2]-sk.zc+.03,(Pm[1][2]-sk.zc)*.78);sk.rzB=sk.rx*1.18;
+  /* grilles (forme -> position + normale), couleurs projetées puis trous comblés par les voisins */
+  function gridMesh(NS,NR,fn,still,dark){const pos=[],col=[],idx2=[],have=[];
+    for(let r=0;r<=NR;r++)for(let s=0;s<=NS;s++){const [p,n]=fn(s/NS,r/NR);pos.push(...p);const c=colorAt(p,n,still);have.push(c?1:0);col.push(...(c||[0,0,0]));}
+    const at=(s,r)=>r*(NS+1)+s;for(let it=0;it<60;it++){let ch=0;const nh=have.slice();for(let r=0;r<=NR;r++)for(let s=0;s<=NS;s++){const i=at(s,r);if(have[i])continue;let o=[0,0,0],c=0;
+      for(const [ds,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){let ss=(s+ds+NS)%NS,rr=r+dr;if(rr<0||rr>NR)continue;const j=at(ss,rr);if(have[j]){o[0]+=col[j*3];o[1]+=col[j*3+1];o[2]+=col[j*3+2];c++;}}
+      if(c){col[i*3]=o[0]/c;col[i*3+1]=o[1]/c;col[i*3+2]=o[2]/c;nh[i]=2;ch++;}}have.splice(0,have.length,...nh);if(!ch)break;}
+    if(dark)for(let i=0;i<have.length;i++)if(have[i]===2){col[i*3]*=dark;col[i*3+1]*=dark;col[i*3+2]*=dark;}   /* zones jamais vues : un peu plus sombres */
+    for(let r=0;r<NR;r++)for(let s=0;s<NS;s++){const a=at(s,r),b=at(s+1,r),c=at(s,r+1),d=at(s+1,r+1);idx2.push(a,c,b,b,c,d);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>Math.max(0,Math.min(255,v))/255),3));g.setIndex(idx2);
+    return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));}
+  const head=gridMesh(48,30,(s,r)=>{const th=s*2*Math.PI, ph=r*Math.PI*.97, sn=ph>Math.PI/2?Math.pow(Math.sin(ph),.55):Math.sin(ph), rz=Math.cos(th)>0?sk.rzF:sk.rzB;
+    const p=[sk.rx*sn*Math.sin(th),sk.cy+sk.ry*Math.cos(ph),sk.zc+rz*sn*Math.cos(th)], n=[sn*Math.sin(th)/sk.rx,Math.cos(ph)/sk.ry,sn*Math.cos(th)/rz], l=Math.hypot(...n);return [p,n.map(v=>v/l)];},false,.92);
+  const rn=W*.4, nk={top:chinY+.25,bot:chinY-.55,zc:sk.zc-.14};
+  const neck=gridMesh(32,8,(s,r)=>{const th=s*2*Math.PI, y=nk.top+(nk.bot-nk.top)*r;return [[rn*Math.sin(th),y,nk.zc+rn*.95*Math.cos(th)],[Math.sin(th),0,Math.cos(th)]];},false,.85);
+  const shW=Math.max(W*1.05,Math.min(W*2.3,(f0.shoulder||0)/u/2||W*1.6)), ty=chinY-.3, H3=2.3;
+  const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const torso=gridMesh(40,14,(s,r)=>{const th=s*2*Math.PI, y=ty-r*H3, e=sm(r/.14), a=rn+(shW-rn)*e, b=rn+(shW*.46-rn)*e;return [[a*Math.sin(th),y-.18*(1-e)*Math.abs(Math.sin(th))*0,nk.zc-.1+b*Math.cos(th)],[Math.sin(th)/a,.3*(1-e),Math.cos(th)/b].map((v,_,A)=>v/Math.hypot(...A))];},true,.7);
+  /* visage : maillage réel + texture de la photo de face */
+  const fp=[],fuv=[],fi=[],W0=f0.img.width,H0=f0.img.height;for(let i=0;i<NP;i++){fp.push(...Pm[i]);fuv.push(a0[i*3]/W0,1-a0[i*3+1]/H0);}
+  const C3=[0,sk.cy-.1,sk.zc];faceTris().forEach(([a,b,c])=>{if(a>=NP||b>=NP||c>=NP)return;const A=Pm[a],B=Pm[b],Cc=Pm[c],u1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v1=[Cc[0]-A[0],Cc[1]-A[1],Cc[2]-A[2]],
+    nn=[u1[1]*v1[2]-u1[2]*v1[1],u1[2]*v1[0]-u1[0]*v1[2],u1[0]*v1[1]-u1[1]*v1[0]],m=[(A[0]+B[0]+Cc[0])/3-C3[0],(A[1]+B[1]+Cc[1])/3-C3[1],(A[2]+B[2]+Cc[2])/3-C3[2]];
+    if(nn[0]*m[0]+nn[1]*m[1]+nn[2]*m[2]>=0)fi.push(a,b,c);else fi.push(a,c,b);});
+  { /* trous du maillage (yeux, bouche) bouchés : boucles de bord sauf le contour du visage */
+    const cnt=new Map(),dir=new Map();for(let k=0;k<fi.length;k+=3){const T=[fi[k],fi[k+1],fi[k+2]];for(let e=0;e<3;e++){const a=T[e],b=T[(e+1)%3],key=a<b?a+'_'+b:b+'_'+a;cnt.set(key,(cnt.get(key)||0)+1);dir.set(key,[a,b]);}}
+    const nxt=new Map();cnt.forEach((n,key)=>{if(n===1){const [a,b]=dir.get(key);nxt.set(b,a);}});   /* bord parcouru à l'envers : le bouchon a la même orientation */
+    const loops=[],used=new Set();nxt.forEach((_,s)=>{if(used.has(s))return;const L=[];let v=s,g=0;while(!used.has(v)&&nxt.has(v)&&g++<500){used.add(v);L.push(v);v=nxt.get(v);}if(L.length>2)loops.push(L);});
+    loops.sort((a,b)=>b.length-a.length);loops.slice(1).forEach(L=>{const c=[0,0,0],uv=[0,0];L.forEach(i=>{for(let k=0;k<3;k++)c[k]+=fp[i*3+k]/L.length;uv[0]+=fuv[i*2]/L.length;uv[1]+=fuv[i*2+1]/L.length;});
+      c[2]-=.015;const ci=fp.length/3;fp.push(...c);fuv.push(...uv);for(let k=0;k<L.length;k++)fi.push(L[k],L[(k+1)%L.length],ci);});}
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fuv,2));fg.setIndex(fi);
+  const tex=new THREE.CanvasTexture(f0.img);tex.colorSpace=THREE.SRGBColorSpace;
+  const face=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({map:tex,side:THREE.FrontSide}));
+  [head,neck,torso].forEach(m=>{m.material.color&&m.material.color.setRGB(1,1,1);});
+  const scB=new THREE.Scene(), scF=new THREE.Scene(), rigB=new THREE.Group(), rigF=new THREE.Group();scB.add(rigB);scF.add(rigF);rigB.add(head,neck,torso);rigF.add(face);
+  /* cadrage identique à la cabine : sommet du crâne à 4 %, menton vers 55 % */
+  const Vh=(crown-chinY)/.51, topY=crown+.04*Vh, cam=new THREE.OrthographicCamera(-Vh/2,Vh/2,topY,topY-Vh,-20,20);cam.position.set(0,0,10);cam.lookAt(0,0,0);
+  cam.top=topY;cam.bottom=topY-Vh;cam.position.set(0,0,10);cam.updateProjectionMatrix();
+  if(!G||!G.ren){const ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(P,P,false);ren.autoClear=false;ren.outputColorSpace=THREE.SRGBColorSpace;G={ren};}
+  Object.assign(G,{scB,scF,rigB,rigF,cam});pal=null;render();}
+function yawOf2(f){const a=f.lm;return Math.atan2(a[454*3+2]-a[234*3+2],a[454*3]-a[234*3])*180/Math.PI;}
+/* rendu d'un angle → image P×P + masque */
+function shot(deg){const r=deg*Math.PI/180;G.rigB.rotation.y=r;G.rigF.rotation.y=r;const R=G.ren;R.setClearColor(0x000000,0);R.clear();R.render(G.scB,G.cam);R.clearDepth();R.render(G.scF,G.cam);
+  const c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(R.domElement,0,0);const d=g.getImageData(0,0,P,P).data,fg=new Uint8Array(P*P);for(let i=0;i<fg.length;i++)fg[i]=d[i*4+3]>127?1:0;return {src:c,fg};}
 
 /* ---------- pixelisation (même rendu que la cabine photo), palette commune à toutes les vues ---------- */
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
@@ -163,33 +227,26 @@ function quant(cells,N,pal,amp){const c=document.createElement('canvas');c.width
   cells.forEach((q,i)=>{if(!q)return;const x=i%N,y=(i/N)|0,o=BAYER[(y&3)*4+(x&3)]*amp;let best=0,bd=1e9;
     pal.forEach((p,j)=>{const d=(q[0]+o-p[0])**2*.3+(q[1]+o-p[1])**2*.59+(q[2]+o-p[2])**2*.11;if(d<bd){bd=d;best=j;}});const p=pal[best];id.data.set([p[0],p[1],p[2],255],i*4);});
   g.putImageData(id,0,0);return c;}
-function silOf(sm,mirror){const N=sm.width,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');if(mirror){g.translate(N,0);g.scale(-1,1);}g.drawImage(sm,0,0);
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0d0d10';g.fillRect(0,0,N,N);return c;}
 function finish(small,S){const N=small.width, out=document.createElement('canvas');out.width=out.height=N*S;const g=out.getContext('2d');g.imageSmoothingEnabled=false;
   const sil=document.createElement('canvas');sil.width=sil.height=N*S;const sg=sil.getContext('2d');sg.imageSmoothingEnabled=false;sg.drawImage(small,0,0,N*S,N*S);sg.globalCompositeOperation='source-in';sg.fillStyle='#0d0d10';sg.fillRect(0,0,N*S,N*S);
   [[S,0],[-S,0],[0,S],[0,-S]].forEach(([x,y])=>g.drawImage(sil,x,y));g.drawImage(small,0,0,N*S,N*S);
   const gr=g.createLinearGradient(0,out.height*.56,0,out.height);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=gr;g.fillRect(0,0,out.width,out.height);return out;}
 
-/* ---------- les 8 vues ---------- */
-let VIEWS=null, N=96, K=32, cur=0, auto=true, small=null;
-const NAME=['FACE','3/4 DROIT','PROFIL DROIT','3/4 DOS','DOS','3/4 DOS','PROFIL GAUCHE','3/4 GAUCHE'];
-async function build(list){const ok=list.filter(Boolean);ok.forEach(f=>f.turn=turn(f));
-  const pick=tg=>ok.reduce((a,b)=>Math.abs(b.turn-tg)<Math.abs(a.turn-tg)?b:a);
-  const want=[0,40,80,null,null,null,-80,-40], uniq=new Map();
-  for(const tg of want)if(tg!==null){const f=pick(tg);if(!uniq.has(f))uniq.set(f,await cutView(f));}
-  VIEWS=want.map(tg=>tg===null?null:uniq.get(pick(tg)));render();}
-function render(){if(!VIEWS)return;const cells=VIEWS.map(v=>v?cellsOf(v,N):null), all=[];cells.forEach((c,i)=>{if(c)c.forEach(q=>{if(q&&(i===0||Math.random()<.5))all.push(q.slice());});});
-  const pal=medianCut(all,K), amp=Math.max(10,70/Math.sqrt(K)), sm=cells.map(c=>c?quant(c,N,pal,amp):null);
-  sm[3]=silOf(sm[7],true);sm[4]=silOf(sm[0],true);sm[5]=silOf(sm[1],true);small=sm;draw();}
-function draw(){if(!small)return;const v=$('view'),g=v.getContext('2d');g.clearRect(0,0,320,320);g.imageSmoothingEnabled=false;g.drawImage(finish(small[cur],Math.max(1,Math.round(320/N))),0,0,320,320);$('angle').textContent=NAME[cur];syncChips();}
+/* ---------- vues ---------- */
+let N=96, K=32, ang=0, auto=true, pal=null;
+function sprite(deg){const v=shot(deg), c=cellsOf(v,N);if(!pal){const all=[];for(let a=0;a<360;a+=45)cellsOf(shot(a),N).forEach(q=>{if(q)all.push(q.slice());});pal=medianCut(all,K);}
+  return quant(c,N,pal,Math.max(10,70/Math.sqrt(K)));}
+function render(){pal=null;draw();}
+function draw(){if(!G)return;const v=$('view'),g=v.getContext('2d');g.clearRect(0,0,320,320);g.imageSmoothingEnabled=false;g.drawImage(finish(sprite(ang),Math.max(1,Math.round(320/N))),0,0,320,320);
+  const a=((Math.round(ang)%360)+360)%360;$('angle').textContent=a<23||a>337?'FACE':a>157&&a<203?'DOS':a+'°';syncChips();}
 function syncChips(){[...$('res-n').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===N));[...$('res-k').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===K));
-  [...$('vues').children].forEach(b=>b.classList.toggle('on',b.dataset.a==='auto'?auto:(!auto&&+b.dataset.a===cur*45)));}
+  [...$('vues').children].forEach(b=>b.classList.toggle('on',b.dataset.a==='auto'?auto:(!auto&&+b.dataset.a===((Math.round(ang)%360+360)%360))));}
 
 /* ---------- boucle ---------- */
 const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];let lastShot=0, lastAuto=0;
 function loop(now){requestAnimationFrame(loop);
   const s=(now-t0)/1000,f=Math.floor(s*25)%25;$('tc').textContent=`00:${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}:${String(f).padStart(2,'0')}`;
-  if($('s-view').classList.contains('on')){if(auto&&small&&now-lastAuto>420){lastAuto=now;cur=(cur+1)%8;draw();}return;}
+  if($('s-view').classList.contains('on')){if(auto&&G&&now-lastAuto>80){lastAuto=now;ang=(ang+6)%360;draw();}return;}
   if(!$('s-scan').classList.contains('on')||!stream||video.readyState<2)return;
   const n=vf.width,vw=video.videoWidth,vh=video.videoHeight,m=Math.min(vw,vh);vg.drawImage(video,(vw-m)/2,(vh-m)/2,m,m,0,0,n,n);
   const id=vg.getImageData(0,0,n,n),d=id.data;for(let i=0;i<d.length;i+=4){const p=i/4,o=(BY[((p/n|0)&3)*4+(p%n&3)]/16-.47)*40;for(let c=0;c<3;c++)d[i+c]=Math.max(0,Math.min(255,Math.round((d[i+c]+o)/51)*51));}
@@ -202,29 +259,29 @@ function loop(now){requestAnimationFrame(loop);
   if(si>=0&&!frames[si]&&now-lastShot>250){frames[si]=grabFull(lms);lastShot=now;const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');drawGauge(si);
     if(frames.every(Boolean))finishScan();}}
 requestAnimationFrame(loop);
-async function finishScan(){stopCam();show('s-view');$('busy').classList.add('on');cur=0;auto=true;small=null;$('b-ok').disabled=true;
+async function finishScan(){stopCam();show('s-view');$('busy').classList.add('on');ang=0;auto=true;$('b-ok').disabled=true;
   try{await build(frames);}finally{$('busy').classList.remove('on');$('b-ok').disabled=false;}}
 
 /* ---------- commandes ---------- */
 $('b-flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
 $('b-reset').onclick=()=>{frames=new Array(SECT.length).fill(null);drawGauge();};
 $('b-end').onclick=finishScan;
-$('b-rescan').onclick=()=>{frames=new Array(SECT.length).fill(null);VIEWS=null;small=null;show('s-scan');startCam();};
-$('vues').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='auto')auto=!auto;else{auto=false;cur=(+b.dataset.a/45)%8;}draw();};
+$('b-rescan').onclick=()=>{frames=new Array(SECT.length).fill(null);G&&(G.scB=null);show('s-scan');startCam();};
+$('vues').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='auto')auto=!auto;else{auto=false;ang=+b.dataset.a;}draw();};
 $('res-n').onclick=e=>{const b=e.target.closest('button');if(b){N=+b.dataset.n;render();}};
 $('res-k').onclick=e=>{const b=e.target.closest('button');if(b){K=+b.dataset.k;render();}};
-let drag=null;$('stage').addEventListener('pointerdown',e=>{drag={x:e.clientX,c:cur};auto=false;$('stage').setPointerCapture(e.pointerId);});
-$('stage').addEventListener('pointermove',e=>{if(!drag)return;const c=((drag.c-Math.round((e.clientX-drag.x)/40))%8+8)%8;if(c!==cur){cur=c;draw();}});
+let drag=null;$('stage').addEventListener('pointerdown',e=>{drag={x:e.clientX,c:ang};auto=false;$('stage').setPointerCapture(e.pointerId);});
+$('stage').addEventListener('pointermove',e=>{if(!drag)return;ang=drag.c+(e.clientX-drag.x)*.8;draw();});
 $('stage').addEventListener('pointerup',()=>{drag=null;});
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-$('b-png').onclick=()=>{if(!small)return;const c=document.createElement('canvas');c.width=320*8;c.height=320;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  for(let i=0;i<8;i++)g.drawImage(finish(small[i],Math.max(1,Math.round(320/N))),i*320,0,320,320);c.toBlob(b=>dl(b,'avatar-8-vues.png'),'image/png');};
+$('b-png').onclick=()=>{if(!G)return;const c=document.createElement('canvas');c.width=320*8;c.height=320;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  for(let i=0;i<8;i++)g.drawImage(finish(sprite(i*45),Math.max(1,Math.round(320/N))),i*320,0,320,320);c.toBlob(b=>dl(b,'avatar-8-vues.png'),'image/png');};
 /* dans l'appli : VALIDER envoie les 8 vues (tous les 45°) à la fiche */
 const EMB=window.parent!==window;
 if(EMB){$('b-png').hidden=true;$('b-ok').hidden=false;}
-function views(){return small?small.map(s=>finish(s,1).toDataURL('image/png')):[];}
+function views(){if(!G)return [];const o=[];for(let i=0;i<8;i++)o.push(finish(sprite(i*45),1).toDataURL('image/png'));return o;}
 $('b-ok').onclick=()=>{const v=views();if(v.length===8)try{window.parent.postMessage({__adbScan:{v,n:N}},'*');}catch(e){}};
-window.ADBScan={build:async list=>{show('s-view');await build(list);},views,turn,cutView,P,SECT};
+window.ADBScan={build:async list=>{show('s-view');await build(list);},views,P,SECT,setMP:m=>{MPMOD=m;}};
 syncChips();drawGauge();startCam();
 loadMP().then(l=>{landmarker=l;$('face-st').textContent='PRÊT';}).catch(()=>{$('face-st').textContent='SCANNER INDISPONIBLE';$('err').innerHTML='SCANNER INDISPONIBLE<br>CONNEXION REQUISE';$('err').classList.add('on');});
 segInit().catch(()=>{});
