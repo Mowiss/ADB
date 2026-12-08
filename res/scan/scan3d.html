@@ -160,7 +160,7 @@ function px(f,x,y){const D=f.D,W=D.width,H=D.height;x=Math.max(0,Math.min(W-1.00
 
 let G=null;   /* {scB,scF,rigB,rigF,cam,ren} */
 async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
-  const f0=fr.reduce((a,b)=>Math.abs(yawOf2(b))<Math.abs(yawOf2(a))?b:a);
+  const f0=fr.reduce((a,b)=>frontness(b)>frontness(a)?b:a);   /* la plus « de face » : écart joue-joue le plus grand par rapport à la hauteur du visage (insensible au miroir) */
   for(const f of fr)await prepFrame(f);
   const a0=f0.lm, u=f0.fh, cx0=(a0[234*3]+a0[454*3])/2, cy0=(a0[234*3+1]+a0[454*3+1])/2, z0=(a0[234*3+2]+a0[454*3+2])/2, NP=468;
   const Pm=[];for(let i=0;i<NP;i++)Pm.push([(a0[i*3]-cx0)/u,-(a0[i*3+1]-cy0)/u,-(a0[i*3+2]-z0)/u]);
@@ -209,6 +209,7 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
   cam.top=topY;cam.bottom=topY-Vh;cam.position.set(0,0,10);cam.updateProjectionMatrix();
   if(!G||!G.ren){const ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(P,P,false);ren.autoClear=false;ren.outputColorSpace=THREE.SRGBColorSpace;G={ren};}
   Object.assign(G,{scB,scF,rigB,rigF,cam});pal=null;render();}
+function frontness(f){const a=f.lm,dx=Math.abs(a[454*3]-a[234*3]),fh=Math.hypot(a[152*3]-a[10*3],a[152*3+1]-a[10*3+1])||1;return dx/fh;}
 function yawOf2(f){const a=f.lm;return Math.atan2(a[454*3+2]-a[234*3+2],a[454*3]-a[234*3])*180/Math.PI;}
 /* rendu d'un angle → image P×P + masque */
 function shot(deg){const r=deg*Math.PI/180;G.rigB.rotation.y=r;G.rigF.rotation.y=r;const R=G.ren;R.setClearColor(0x000000,0);R.clear();R.render(G.scB,G.cam);R.clearDepth();R.render(G.scF,G.cam);
