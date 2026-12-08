@@ -95,7 +95,7 @@ const P=256;                                   /* résolution de travail d'une v
 const MP_BASES=['../lib/mediapipe/','https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/'];
 const MP_MODELS=['../lib/mediapipe/face_landmarker.task','https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'];
 const $=id=>document.getElementById(id), video=$('video'), vf=$('vf'), vg=vf.getContext('2d',{willReadFrequently:true}), pts=$('pts'), pg=pts.getContext('2d');
-let MPMOD=null, stream=null, facing='user', landmarker=null, frames=new Array(SECT.length).fill(null), t0=performance.now(), lastTs=-1;
+let MPMOD=null, stream=null, facing='user', landmarker=null, frames=new Array(SECT.length).fill(null), EXTRA=[], t0=performance.now(), lastTs=-1;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 
 /* ---------- MediaPipe : repères du visage ---------- */
@@ -179,8 +179,11 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
       let best=rzB,bd=1e9;for(let k=.6;k<=1.9;k+=.05){const rb=rx*k;let ext=c0[0];for(let a=Math.PI/2;a<=Math.PI*1.5;a+=.05){const P=toPx(f,[rx*sec*Math.sin(a),ys,zc+rb*sec*Math.cos(a)]);if((P[0]-ext)*dir>0)ext=P[0];}const d=Math.abs(ext-e);if(d<bd){bd=d;best=rb;}}est.push(best);}
     est.sort((a,b)=>a-b);return est[est.length>>1];})();   /* front : profondeur du front en haut, du nez en bas (pas de dôme) */
   /* grilles (forme -> position + normale), couleurs projetées puis trous comblés par les voisins */
-  function gridMesh(NS,NR,fn,still,dark,back){const pos=[],col=[],idx2=[],have=[];
-    for(let r=0;r<=NR;r++)for(let s=0;s<=NS;s++){const [p,n]=fn(s/NS,r/NR);pos.push(...p);const c=colorAt(p,n,still);have.push(c?1:0);col.push(...(c||[0,0,0]));}
+  /* le crâne et le cou passent derrière la surface du visage : un seul rendu, chaque partie cache l'autre selon l'angle */
+  const behindFace=p=>{if(p[2]<zc)return p;let bd=1e9,bz=0;for(let i=0;i<468;i++){const q=Pm[i],d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;bz=q[2];}}
+    if(bd<.07*.07&&p[2]>bz-.05)return [p[0],p[1],bz-.05];return p;};
+  function gridMesh(NS,NR,fn,still,dark,back,clamp){const pos=[],col=[],idx2=[],have=[];
+    for(let r=0;r<=NR;r++)for(let s=0;s<=NS;s++){let [p,n]=fn(s/NS,r/NR);if(clamp)p=behindFace(p);pos.push(...p);const c=colorAt(p,n,still);have.push(c?1:0);col.push(...(c||[0,0,0]));}
     if(back){ /* arrière jamais vu : on l'imagine d'après le dessus du crâne (cheveux s'il y en a devant, sinon peau) */
       const tops=[];for(let i=0;i<have.length;i++)if(have[i]&&pos[i*3+1]>back.y)tops.push([col[i*3],col[i*3+1],col[i*3+2]]);
       if(tops.length>4){const med=k=>tops.map(c=>c[k]).sort((a,b)=>a-b)[tops.length>>1], hc=[med(0),med(1),med(2)];
@@ -195,11 +198,11 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>{const c=Math.max(0,Math.min(255,v))/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}),3));   /* couleurs de sommets en linéaire, sinon tout pâlit */g.setIndex(idx2);
     return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));}
   const head=gridMesh(48,30,(s,r)=>{const th=s*2*Math.PI, ph=r*Math.PI, c=Math.cos(ph), lo=c<0?-c:0, sn=Math.sin(ph)*(1-.2*lo), rzF=c>0?rzT*(1-.15*c):rzT+(rzM-rzT)*Math.min(1,lo*1.6), rz=Math.cos(th)>0?rzF:rzB, ry=c>0?ryT:ryB;
-    const p=[rx*sn*Math.sin(th),cc+ry*c,zc+rz*sn*Math.cos(th)], n=[sn*Math.sin(th)/rx,c/ry,sn*Math.cos(th)/rz], l=Math.hypot(...n);return [p,n.map(v=>v/l)];},false,.92,{y:Pm[10][1],low:chinY+.1});
+    const p=[rx*sn*Math.sin(th),cc+ry*c,zc+rz*sn*Math.cos(th)], n=[sn*Math.sin(th)/rx,c/ry,sn*Math.cos(th)/rz], l=Math.hypot(...n);return [p,n.map(v=>v/l)];},false,.92,{y:Pm[10][1],low:chinY+.1},true);
   /* cou */
   const rn=W*.33, nk={top:chinY+.35,bot:chinY-.4,zc:zc-.12};
   const jw=Math.max(0,Pm[152][2]-nk.zc-.08);   /* dessous de la mâchoire : le haut du cou avance jusqu'au menton */
-  const neck=gridMesh(32,10,(s,r)=>{const th=s*2*Math.PI, y=nk.top+(nk.bot-nk.top)*r, c=Math.cos(th), fz=c>0?rn*1.05+jw*Math.max(0,1-r/.55)**1.5:rn*1.05;return [[rn*Math.sin(th),y,nk.zc+fz*c],[Math.sin(th),0,c]];},false,.85);
+  const neck=gridMesh(32,10,(s,r)=>{const th=s*2*Math.PI, y=nk.top+(nk.bot-nk.top)*r, c=Math.cos(th), fz=c>0?rn*1.05+jw*Math.max(0,1-r/.55)**1.5:rn*1.05;return [[rn*Math.sin(th),y,nk.zc+fz*c],[Math.sin(th),0,c]];},false,.85,null,true);
   /* buste : épaules tombantes (trapèzes), largeur mesurée sur la photo de face */
   const shW=Math.max(W*1.25,Math.min(W*1.6,(f0.shoulder||0)/u/2||W*1.4)), ty=chinY-.2, H3=2.3;
   const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -207,7 +210,7 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
   const torso=gridMesh(40,22,(s,r)=>{const th=s*2*Math.PI, d=r*H3, q=Math.min(1,d/.5), e=1-Math.pow(1-q,3.2), a=rn*1.05+(shW-rn*1.05)*e, b=rn*1.05+(shW*.44-rn*1.05)*Math.min(1,e*1.1), y=ty-d;
     return [[a*Math.sin(th),y,nk.zc-.06+b*Math.cos(th)],[Math.sin(th)/a,(1-e)*.9+.05,Math.cos(th)/b].map((v,_,A)=>v/Math.hypot(...A))];},true,.7);
   /* oreilles : coquilles aplaties contre le crâne, à hauteur entre sourcils et nez */
-  const earY=(Pm[105][1]+Pm[2][1])/2, eH=.3, eW=.17, eT=.07, ears=[-1,1].map(sd=>{const ex=sd*rx*.9, ez=zc-.04;
+  const earY=(Pm[105][1]+Pm[2][1])/2, eH=.19, eW=.11, eT=.05, ears=[-1,1].map(sd=>{const ex=sd*rx*.9, ez=zc-.04;
     return gridMesh(14,10,(s,r)=>{const a=s*2*Math.PI, b=(r-.5)*Math.PI, cb=Math.cos(b);const lx=eT*cb*Math.cos(a), ly=eH*Math.sin(b), lz=eW*cb*Math.sin(a);
       const tilt=.25, yy=ly*Math.cos(tilt)-lz*Math.sin(tilt), zz=ly*Math.sin(tilt)+lz*Math.cos(tilt);
       return [[ex+sd*Math.max(0,lx+eT*.3),earY+yy,ez+zz-.02],[sd*Math.abs(Math.cos(a))+.0001,Math.sin(b)*.3,Math.sin(a)*.5].map((v,_,A)=>v/Math.hypot(...A))];},false,.85);});
@@ -231,11 +234,21 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
     const loops=[],used=new Set();nxt.forEach((_,s)=>{if(used.has(s))return;const L=[];let v=s,g=0;while(!used.has(v)&&nxt.has(v)&&g++<500){used.add(v);L.push(v);v=nxt.get(v);}if(L.length>2)loops.push(L);});
     loops.sort((a,b)=>b.length-a.length);loops.slice(1).forEach(L=>{const c=[0,0,0],uv=[0,0];L.forEach(i=>{for(let k=0;k<3;k++)c[k]+=fp[i*3+k]/L.length;uv[0]+=fuv[i*2]/L.length;uv[1]+=fuv[i*2+1]/L.length;});
       c[2]-=.015;const ci=fp.length/3;fp.push(...c);fuv.push(...uv);for(let k=0;k<L.length;k++)fi.push(L[k],L[(k+1)%L.length],ci);});}
+  { /* joues et tempes vues de biais sur la photo de face (texture étirée, bout de mur) : repeintes depuis la photo qui les voit le mieux */
+    const g=FT.getContext('2d',{willReadFrequently:true}),id=g.getImageData(0,0,TS,TS),d=id.data;
+    for(let k=0;k<fi.length;k+=3){const T=[fi[k],fi[k+1],fi[k+2]];if(T.some(i=>i>=NP))continue;const A=Pm[T[0]],B=Pm[T[1]],C=Pm[T[2]];
+      const u1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v1=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];let n=[u1[1]*v1[2]-u1[2]*v1[1],u1[2]*v1[0]-u1[0]*v1[2],u1[0]*v1[1]-u1[1]*v1[0]];const nl=Math.hypot(...n)||1;n=n.map(v=>v/nl);
+      if(n[2]>.62)continue;let bf=null,bs=n[2];for(const f of fr){if(f===f0)continue;const s=f.al.Rp(n)[2];if(s>bs+.12){bs=s;bf=f;}}if(!bf)continue;
+      const P=T.map(i=>[fuv[i*2]*TS,(1-fuv[i*2+1])*TS]),xa=Math.max(0,Math.floor(Math.min(P[0][0],P[1][0],P[2][0]))),xb=Math.min(TS-1,Math.ceil(Math.max(P[0][0],P[1][0],P[2][0]))),ya=Math.max(0,Math.floor(Math.min(P[0][1],P[1][1],P[2][1]))),yb=Math.min(TS-1,Math.ceil(Math.max(P[0][1],P[1][1],P[2][1])));
+      const den=(P[1][1]-P[2][1])*(P[0][0]-P[2][0])+(P[2][0]-P[1][0])*(P[0][1]-P[2][1]);if(Math.abs(den)<1e-6)continue;
+      for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const px0=x+.5,py0=y+.5,w0=((P[1][1]-P[2][1])*(px0-P[2][0])+(P[2][0]-P[1][0])*(py0-P[2][1]))/den,w1=((P[2][1]-P[0][1])*(px0-P[2][0])+(P[0][0]-P[2][0])*(py0-P[2][1]))/den,w2=1-w0-w1;
+        if(w0<-.02||w1<-.02||w2<-.02)continue;const q=[0,1,2].map(j=>A[j]*w0+B[j]*w1+C[j]*w2),[X,Y]=toPx(bf,q);if(!bf.fg(X,Y))continue;const c=px(bf,X,Y),o=(y*TS+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];}}
+    g.putImageData(id,0,0); }
   const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fuv,2));fg.setIndex(fi);
   const tex=new THREE.CanvasTexture(FT);tex.colorSpace=THREE.SRGBColorSpace;
   const face=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({map:tex,side:THREE.FrontSide}));
   [head,neck,torso].forEach(m=>{m.material.color&&m.material.color.setRGB(1,1,1);});
-  const scB=new THREE.Scene(), scF=new THREE.Scene(), rigB=new THREE.Group(), rigF=new THREE.Group();scB.add(rigB);scF.add(rigF);rigB.add(head,neck,torso,...ears);rigF.add(face);
+  const scB=new THREE.Scene(), scF=new THREE.Scene(), rigB=new THREE.Group(), rigF=new THREE.Group();scB.add(rigB);scF.add(rigF);rigB.add(head,neck,torso,...ears,face);
   /* cadrage identique à la cabine : sommet du crâne à 4 %, menton vers 55 % */
   const Vh=(crown-chinY)/.51, topY=crown+.04*Vh, cam=new THREE.OrthographicCamera(-Vh/2,Vh/2,topY,topY-Vh,-20,20);cam.position.set(0,0,10);cam.lookAt(0,0,0);
   cam.top=topY;cam.bottom=topY-Vh;cam.position.set(0,0,10);cam.updateProjectionMatrix();
@@ -244,7 +257,7 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
 function frontness(f){const a=f.lm,dx=Math.abs(a[454*3]-a[234*3]),fh=Math.hypot(a[152*3]-a[10*3],a[152*3+1]-a[10*3+1])||1;return dx/fh;}
 function yawOf2(f){const a=f.lm;return Math.atan2(a[454*3+2]-a[234*3+2],a[454*3]-a[234*3])*180/Math.PI;}
 /* rendu d'un angle → image P×P + masque */
-function shot(deg){const r=deg*Math.PI/180;G.rigB.rotation.y=r;G.rigF.rotation.y=r;const R=G.ren;R.setClearColor(0x000000,0);R.clear();R.render(G.scB,G.cam);R.clearDepth();if(Math.cos(r)>-.2)R.render(G.scF,G.cam);   /* de dos, le crâne cache le visage */
+function shot(deg){const r=deg*Math.PI/180;G.rigB.rotation.y=r;G.rigF.rotation.y=r;const R=G.ren;R.setClearColor(0x000000,0);R.clear();R.render(G.scB,G.cam);
   const c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(R.domElement,0,0);const d=g.getImageData(0,0,P,P).data,fg=new Uint8Array(P*P);for(let i=0;i<fg.length;i++)fg[i]=d[i*4+3]>127?1:0;return {src:c,fg};}
 
 /* ---------- pixelisation (même rendu que la cabine photo), palette commune à toutes les vues ---------- */
@@ -290,17 +303,22 @@ function loop(now){requestAnimationFrame(loop);
   const deg=yawOf(lms);$('face-st').textContent='VISAGE OK';$('yaw').textContent=(deg>0?'+':'')+Math.round(deg)+'°';
   const k=pts.width/m;pg.fillStyle='rgba(93,255,138,.75)';for(let i=0;i<lms.length;i+=2)pg.fillRect((lms[i].x*vw-(vw-m)/2)*k-1,(lms[i].y*vh-(vh-m)/2)*k-1,2,2);
   const si=SECT.findIndex(c=>Math.abs(deg-c)<6.5);drawGauge(si);
-  if(si>=0&&!frames[si]&&now-lastShot>250){frames[si]=grabFull(lms);lastShot=now;const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');drawGauge(si);
-    if(frames.every(Boolean))finishScan();}}
+  const pit=Math.atan2((lms[152].z-lms[10].z)*vw,(lms[152].y-lms[10].y)*vh)*180/Math.PI, flash=()=>{lastShot=now;const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');};
+  if(si>=0&&!frames[si]&&now-lastShot>250){frames[si]=Object.assign(grabFull(lms),{yaw:deg,pit});flash();drawGauge(si);}
+  else if(frames.every(Boolean)&&Math.abs(deg)<=62&&now-lastShot>300&&EXTRA.length<SECT.length){   /* au-delà de 100 % : chaque nouvel angle (gauche/droite, haut/bas) affine le modèle */
+    const all=frames.concat(EXTRA);if(all.every(f=>Math.hypot(f.yaw-deg,(f.pit-pit)*1.3)>6)){EXTRA.push(Object.assign(grabFull(lms),{yaw:deg,pit}));flash();}}
+  const pc=Math.round((frames.filter(Boolean).length+EXTRA.length)/SECT.length*100);
+  $('banner').textContent=pc<100?`TOURNEZ LENTEMENT LA TÊTE DE GAUCHE À DROITE · ${pc} %`:pc<200?`${pc} % · CONTINUEZ POUR AFFINER : HAUT, BAS, CÔTÉS`:'200 % · SCAN COMPLET';
+  if(EXTRA.length>=SECT.length)finishScan();}
 requestAnimationFrame(loop);
-async function finishScan(){stopCam();show('s-view');$('busy').classList.add('on');ang=0;auto=true;$('b-ok').disabled=true;
-  try{await build(frames);}finally{$('busy').classList.remove('on');$('b-ok').disabled=false;}}
+let fin=false;async function finishScan(){if(fin)return;fin=true;setTimeout(()=>fin=false,1500);stopCam();show('s-view');$('busy').classList.add('on');ang=0;auto=true;$('b-ok').disabled=true;
+  try{await build(frames.concat(EXTRA));}finally{$('busy').classList.remove('on');$('b-ok').disabled=false;}}
 
 /* ---------- commandes ---------- */
 $('b-flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
-$('b-reset').onclick=()=>{frames=new Array(SECT.length).fill(null);drawGauge();};
+$('b-reset').onclick=()=>{frames=new Array(SECT.length).fill(null);EXTRA=[];drawGauge();};
 $('b-end').onclick=finishScan;
-$('b-rescan').onclick=()=>{frames=new Array(SECT.length).fill(null);G&&(G.scB=null);show('s-scan');startCam();};
+$('b-rescan').onclick=()=>{frames=new Array(SECT.length).fill(null);EXTRA=[];G&&(G.scB=null);show('s-scan');startCam();};
 $('vues').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='auto')auto=!auto;else{auto=false;ang=+b.dataset.a;}draw();};
 let drag=null;$('stage').addEventListener('pointerdown',e=>{drag={x:e.clientX,c:ang};auto=false;$('stage').setPointerCapture(e.pointerId);});
 $('stage').addEventListener('pointermove',e=>{if(!drag)return;ang=drag.c+(e.clientX-drag.x)*.8;draw();});
