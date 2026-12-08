@@ -169,9 +169,17 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
   /* couleur d'un point du modèle (normale n) : moyenne des photos qui le voient de face ; still=true : le buste ne tourne pas avec la tête */
   const colorAt=(p,n,still)=>{let o=[0,0,0],w=0;for(const f of (still?[f0]:fr)){const al=still?f0.al:f.al,R=al.Rp(n),q=al.Rp(p);if(R[2]<.35)continue;const X=al.s*q[0]+al.t[0],Y=-(al.s*q[1]+al.t[1]);if(!f.fg(X,Y))continue;
       const c=px(f,X,Y),ww=R[2]**3;o[0]+=c[0]*ww;o[1]+=c[1]*ww;o[2]+=c[2]*ww;w+=ww;}return w>0?o.map(v=>v/w):null;};
-  const L=Pm[234],Rr=Pm[454],W=Math.abs(Rr[0]-L[0]), crown=Pm[10][1]+.34, chinY=Pm[152][1];
+  const L=Pm[234],Rr=Pm[454],W=Math.abs(Rr[0]-L[0]), chinY=Pm[152][1];
+  /* morphologie mesurée sur les silhouettes détourées : sommet du crâne, largeur aux tempes, profondeur de l'arrière */
+  const toPx=(f,p)=>{const q=f.al.Rp(p);return [f.al.s*q[0]+f.al.t[0],-(f.al.s*q[1]+f.al.t[1])];};
+  let crown=Pm[10][1]+.27;{const [x,y]=toPx(f0,[0,Pm[10][1],Pm[10][2]]);let yy=y;while(yy>y-u*.8&&f0.fg(x,yy-1))yy--;if(yy<y-u*.08){crown=Math.max(Pm[10][1]+.12,Math.min(Pm[10][1]+.5,Pm[10][1]+(y-yy)/u));}}
+  const yT=Pm[10][1]-.06;let rxM=0;{const [x,y]=toPx(f0,[0,yT,Pm[10][2]-.2]);let a=x,b=x;while(a>x-u*1.2&&f0.fg(a-1,y))a--;while(b<x+u*1.2&&f0.fg(b+1,y))b++;if(b-a>u*.3)rxM=(b-a)/2/u;}
   /* crâne : ovoïde centré vers les tempes, plus étroit vers la mâchoire, arrière plus profond */
-  const cc=Pm[10][1]-.16, ryT=crown-cc, ryB=cc-(chinY+.12), zc=(L[2]+Rr[2])/2-.06, rx=W*.5, rzF=Math.max(.2,Pm[10][2]-zc+.02,(Pm[1][2]-zc)*.9), rzB=rx*1.12;
+  let cc=Pm[10][1]-.16, ryT=crown-cc, ryB=cc-(chinY+.12), zc=(L[2]+Rr[2])/2-.06, rx=rxM?Math.max(W*.42,Math.min(W*.75,rxM*.97)):W*.5, rzT=Math.max(.2,Pm[10][2]-zc+.02), rzM=Math.max(rzT,(Pm[1][2]-zc)*.9), rzB=rx*1.2;
+  rzB=(()=>{const side=fr.filter(f=>f!==f0&&frontness(f)<frontness(f0)*.8);if(!side.length)return rzB;const ys=yT,sec=Math.sqrt(Math.max(.2,1-((ys-cc)/ryT)**2)),est=[];
+    for(const f of side){const c0=toPx(f,[0,ys,zc]),bk=toPx(f,[0,ys,zc-1]),dir=Math.sign(bk[0]-c0[0])||1;let e=c0[0];while(Math.abs(e-c0[0])<u*1.6&&f.fg(e+dir,c0[1]))e+=dir;
+      let best=rzB,bd=1e9;for(let k=.6;k<=1.9;k+=.05){const rb=rx*k;let ext=c0[0];for(let a=Math.PI/2;a<=Math.PI*1.5;a+=.05){const P=toPx(f,[rx*sec*Math.sin(a),ys,zc+rb*sec*Math.cos(a)]);if((P[0]-ext)*dir>0)ext=P[0];}const d=Math.abs(ext-e);if(d<bd){bd=d;best=rb;}}est.push(best);}
+    est.sort((a,b)=>a-b);return est[est.length>>1];})();   /* front : profondeur du front en haut, du nez en bas (pas de dôme) */
   /* grilles (forme -> position + normale), couleurs projetées puis trous comblés par les voisins */
   function gridMesh(NS,NR,fn,still,dark,back){const pos=[],col=[],idx2=[],have=[];
     for(let r=0;r<=NR;r++)for(let s=0;s<=NS;s++){const [p,n]=fn(s/NS,r/NR);pos.push(...p);const c=colorAt(p,n,still);have.push(c?1:0);col.push(...(c||[0,0,0]));}
@@ -188,14 +196,14 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
     for(let r=0;r<NR;r++)for(let s=0;s<NS;s++){const a=at(s,r),b=at(s+1,r),c=at(s,r+1),d=at(s+1,r+1);idx2.push(a,c,b,b,c,d);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>{const c=Math.max(0,Math.min(255,v))/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}),3));   /* couleurs de sommets en linéaire, sinon tout pâlit */g.setIndex(idx2);
     return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));}
-  const head=gridMesh(48,30,(s,r)=>{const th=s*2*Math.PI, ph=r*Math.PI, c=Math.cos(ph), lo=c<0?-c:0, sn=Math.sin(ph)*(1-.2*lo), rz=Math.cos(th)>0?rzF:rzB, ry=c>0?ryT:ryB;
+  const head=gridMesh(48,30,(s,r)=>{const th=s*2*Math.PI, ph=r*Math.PI, c=Math.cos(ph), lo=c<0?-c:0, sn=Math.sin(ph)*(1-.2*lo), rzF=c>0?rzT*(1-.15*c):rzT+(rzM-rzT)*Math.min(1,lo*1.6), rz=Math.cos(th)>0?rzF:rzB, ry=c>0?ryT:ryB;
     const p=[rx*sn*Math.sin(th),cc+ry*c,zc+rz*sn*Math.cos(th)], n=[sn*Math.sin(th)/rx,c/ry,sn*Math.cos(th)/rz], l=Math.hypot(...n);return [p,n.map(v=>v/l)];},false,.92,{y:Pm[10][1],low:chinY+.1});
   /* cou */
-  const rn=W*.34, nk={top:chinY+.35,bot:chinY-.6,zc:zc-.12};
+  const rn=W*.34, nk={top:chinY+.35,bot:chinY-.45,zc:zc-.12};
   const jw=Math.max(0,Pm[152][2]-nk.zc-.08);   /* dessous de la mâchoire : le haut du cou avance jusqu'au menton */
   const neck=gridMesh(32,10,(s,r)=>{const th=s*2*Math.PI, y=nk.top+(nk.bot-nk.top)*r, c=Math.cos(th), fz=c>0?rn*1.05+jw*Math.max(0,1-r/.55)**1.5:rn*1.05;return [[rn*Math.sin(th),y,nk.zc+fz*c],[Math.sin(th),0,c]];},false,.85);
   /* buste : épaules tombantes (trapèzes), largeur mesurée sur la photo de face */
-  const shW=Math.max(W*1.25,Math.min(W*1.6,(f0.shoulder||0)/u/2||W*1.4)), ty=chinY-.34, H3=2.2;
+  const shW=Math.max(W*1.25,Math.min(W*1.6,(f0.shoulder||0)/u/2||W*1.4)), ty=chinY-.14, H3=2.3;
   const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   const torso=gridMesh(40,16,(s,r)=>{const th=s*2*Math.PI, e=sm(r/.2), a=rn*1.05+(shW-rn*1.05)*e, b=rn*1.05+(shW*.42-rn*1.05)*e, x=a*Math.sin(th), y=ty-r*H3-.3*Math.pow(Math.abs(x)/shW,1.6);
     return [[x,y,nk.zc-.06+b*Math.cos(th)],[Math.sin(th)/a,.35*(1-e)+.25,Math.cos(th)/b].map((v,_,A)=>v/Math.hypot(...A))];},true,.7);
