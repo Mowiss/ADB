@@ -183,6 +183,8 @@ async function build(list){const fr=list.filter(Boolean);if(!fr.length)return;
       for(const [ds,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){let ss=(s+ds+NS)%NS,rr=r+dr;if(rr<0||rr>NR)continue;const j=at(ss,rr);if(have[j]){o[0]+=col[j*3];o[1]+=col[j*3+1];o[2]+=col[j*3+2];c++;}}
       if(c){col[i*3]=o[0]/c;col[i*3+1]=o[1]/c;col[i*3+2]=o[2]/c;nh[i]=2;ch++;}}have.splice(0,have.length,...nh);if(!ch)break;}
     if(dark)for(let i=0;i<have.length;i++)if(have[i]===2){col[i*3]*=dark;col[i*3+1]*=dark;col[i*3+2]*=dark;}   /* zones jamais vues : un peu plus sombres */
+    /* le dos est une ombre noire : fondu depuis les côtés (≈70°) jusqu'au noir complet à 180° */
+    for(let i=0;i<have.length;i++){const th=Math.abs(Math.atan2(pos[i*3],pos[i*3+2]-zc))*180/Math.PI, x=Math.max(0,Math.min(1,(180-th)/110)), f=x*x*(3-2*x);col[i*3]*=f;col[i*3+1]*=f;col[i*3+2]*=f;}
     for(let r=0;r<NR;r++)for(let s=0;s<NS;s++){const a=at(s,r),b=at(s+1,r),c=at(s,r+1),d=at(s+1,r+1);idx2.push(a,c,b,b,c,d);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>{const c=Math.max(0,Math.min(255,v))/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}),3));   /* couleurs de sommets en linéaire, sinon tout pâlit */g.setIndex(idx2);
     return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));}
@@ -243,7 +245,7 @@ function cellsOf(v,N){const D=v.src.getContext('2d').getImageData(0,0,P,P).data,
     if(c/tot<.5){out.push(null);continue;}r/=c;g/=c;b/=c;r=(r-128)*1.1+128;g=(g-128)*1.1+128;b=(b-128)*1.1+128;const l=.3*r+.59*g+.11*b;r=l+(r-l)*1.15;g=l+(g-l)*1.15;b=l+(b-l)*1.15;
     out.push([Math.max(0,Math.min(255,r)),Math.max(0,Math.min(255,g)),Math.max(0,Math.min(255,b))]);}return out;}
 function quant(cells,N,pal,amp){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),id=g.createImageData(N,N);
-  cells.forEach((q,i)=>{if(!q)return;const x=i%N,y=(i/N)|0,o=BAYER[(y&3)*4+(x&3)]*amp;let best=0,bd=1e9;
+  cells.forEach((q,i)=>{if(!q)return;const x=i%N,y=(i/N)|0,lum=.3*q[0]+.59*q[1]+.11*q[2],o=BAYER[(y&3)*4+(x&3)]*amp*Math.min(1,lum/40);   /* pas de trame dans l'ombre : le dos reste noir uni */let best=0,bd=1e9;
     pal.forEach((p,j)=>{const d=(q[0]+o-p[0])**2*.3+(q[1]+o-p[1])**2*.59+(q[2]+o-p[2])**2*.11;if(d<bd){bd=d;best=j;}});const p=pal[best];id.data.set([p[0],p[1],p[2],255],i*4);});
   g.putImageData(id,0,0);return c;}
 function finish(small,S){const N=small.width, out=document.createElement('canvas');out.width=out.height=N*S;const g=out.getContext('2d');g.imageSmoothingEnabled=false;
