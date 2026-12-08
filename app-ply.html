@@ -3207,7 +3207,7 @@ function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMa
   if((NETP.conn&&NETP.conn.open)){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
   const pv=document.querySelector('.camprev'); if(pv){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
 /* avatar : 'scan' = scan 3D (res/scan/scan3d.html, 8 vues), 'photo' = cabine photo. Test : remettre 'photo' pour revenir en arrière. */
-const AV_MODE='scan';
+const AV_MODE='photo';   /* retour à la cabine photo (le scan 3D reste dans res/scan, désactivé) */
 /* cabine photo (res/photo/cabine.html) : plein écran ; face et dos détourés, pixelisés, gardés dans la fiche */
 function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
   ov.innerHTML=`<iframe src="${AV_MODE==='scan'?'res/scan/scan3d.html':'res/photo/cabine.html'}" title="${AV_MODE==='scan'?'Scan 3D':'Cabine photo'}" allow="camera"></iframe><button type="button" class="avx" aria-label="Fermer la cabine">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
