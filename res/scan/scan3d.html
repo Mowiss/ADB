@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aldebaran — Scan 3D</title>
+<link rel="stylesheet" href="../lib/fonts.css">
+<style>@font-face{font-family:"VT323";font-style:normal;font-weight:400;font-display:swap;src:url(../lib/fonts/vt323-latin-400-normal.woff2) format("woff2")}</style>
+<script type="importmap">{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/"}}</script>
+<style>
+/* Module de test : scan du visage sur ~180° (MediaPipe), texture plaquée sur une tête + buste low-poly, rendu à la résolution des sprites joueurs. */
+:root{--amber:#ffb340;--red:#ff3b3b;--green:#5dff8a;--ink:#e8e2d0;--dim:#8a8676;--bg:#07080a;--rule:#26282e;
+  --f-hud:"VT323",ui-monospace,monospace;--f-title:Bastos,"Josefin Sans","Century Gothic",sans-serif}
+*{box-sizing:border-box}
+a,a:hover{text-decoration:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-hud);-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:disabled{opacity:.35;cursor:default}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+.crt{position:relative;width:min(92vw,60vh,560px);aspect-ratio:1;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #1c1d22,0 0 0 8px #0d0e11,0 14px 40px rgba(0,0,0,.7);touch-action:none}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.32) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.62) 100%);mix-blend-mode:multiply}
+.crt canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.mir{transform:scaleX(-1)}
+#vf{filter:contrast(1.08) saturate(1.15)}
+#pts{image-rendering:auto}
+.hud{position:absolute;z-index:5;font-size:clamp(16px,3.4vw,22px);letter-spacing:.06em;text-shadow:0 0 6px rgba(255,179,64,.55);color:var(--amber)}
+.hud.tl{top:10px;left:14px}.hud.tr{top:10px;right:14px}.hud.bl{bottom:10px;left:14px}.hud.br{bottom:10px;right:14px}
+.rec i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--red);margin-right:.35em;box-shadow:0 0 8px var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.banner{position:absolute;z-index:5;left:50%;top:12%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.72);color:var(--ink);padding:4px 12px;font-size:clamp(14px,3vw,20px);letter-spacing:.08em;border:1px solid rgba(255,179,64,.5)}
+.gauge{position:absolute;z-index:5;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:4px}
+.gauge i{width:clamp(18px,5vw,30px);height:12px;border:1px solid var(--amber);background:rgba(0,0,0,.5)}
+.gauge i.on{background:var(--green);border-color:var(--green);box-shadow:0 0 8px var(--green)}
+.gauge i.cur{outline:2px solid #fff}
+.msg{position:absolute;inset:0;z-index:4;display:none;place-items:center;text-align:center;padding:20px;font-size:24px;color:var(--dim)}
+.msg.on{display:grid}
+.flash{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .25s ease-out}
+@keyframes flash{0%{opacity:.6}100%{opacity:0}}
+.bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:min(92vw,560px)}
+.round{width:52px;height:52px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font-size:24px;background:#15161b}
+.round:hover{border-color:var(--amber);color:var(--amber)}
+.btn{border:1px solid var(--rule);background:#15161b;padding:8px 18px;font-size:22px;letter-spacing:.1em}
+.btn:hover:not(:disabled){border-color:var(--amber);color:var(--amber)}
+.btn.main{border-color:var(--amber);color:#000;background:var(--amber)}
+.chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.chips button{border:1px solid var(--rule);background:#15161b;padding:3px 11px;font-size:20px;letter-spacing:.06em;color:var(--dim)}
+.chips button.on{border-color:var(--amber);color:var(--amber)}
+.lbl{font-size:18px;color:var(--dim);letter-spacing:.1em;margin-right:6px}
+.line2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.title{font-family:var(--f-title);font-weight:300;letter-spacing:.4em;font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+
+<!-- 1. scan -->
+<section class="scr on" id="s-scan">
+  <div class="title">SCAN 3D</div>
+  <div class="crt">
+    <video id="video" playsinline muted autoplay hidden></video>
+    <canvas id="vf" width="96" height="96"></canvas>
+    <canvas id="pts" width="384" height="384"></canvas>
+    <div class="banner" id="banner">TOURNEZ LENTEMENT LA TÊTE DE GAUCHE À DROITE</div>
+    <div class="hud tl rec"><i></i>REC</div>
+    <div class="hud tr" id="tc">00:00:00:00</div>
+    <div class="gauge" id="gauge"></div>
+    <div class="hud bl" id="face-st">CHARGEMENT</div>
+    <div class="hud br" id="yaw">0°</div>
+    <div class="msg" id="err"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <div class="bar">
+    <button class="round" id="b-flip" aria-label="Changer de caméra"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14.5 9.2v1.9h-1.9M9.5 16.8v-1.9h1.9"/></svg></button>
+    <button class="btn" id="b-reset">RECOMMENCER</button>
+    <button class="btn main" id="b-end" disabled>TERMINER</button>
+  </div>
+</section>
+
+<!-- 2. avatar 3D -->
+<section class="scr" id="s-view">
+  <div class="title">AVATAR 3D</div>
+  <div class="crt" id="stage"><canvas id="view" width="320" height="320"></canvas><div class="hud tl" id="angle">FACE</div></div>
+  <div class="line2"><div class="chips" id="vues"><button data-a="0">FACE</button><button data-a="45">3/4</button><button data-a="90">PROFIL</button><button data-a="180">DOS</button><button data-a="auto" aria-label="Rotation automatique"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg></button></div></div>
+  <div class="line2"><span class="lbl">PIXELS</span><div class="chips" id="res-n"><button data-n="48">48</button><button data-n="64">64</button><button data-n="96">96</button></div>
+    <span class="lbl">COULEURS</span><div class="chips" id="res-k"><button data-k="8">8</button><button data-k="16">16</button><button data-k="32">32</button></div></div>
+  <div class="bar"><button class="btn" id="b-rescan">REFAIRE</button><button class="btn" id="b-glb">MODÈLE 3D</button><button class="btn main" id="b-png">SPRITES</button><button class="btn main" id="b-ok" hidden>VALIDER</button></div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================================== réglages ================================== */
+const S=384;                                  /* taille du cadre carré mémorisé */
+const SECT=[-80,-60,-40,-20,0,20,40,60,80];  /* secteurs d'angle à capturer (≈ 180°) */
+const TW=128, TH=64;                          /* texture cylindrique de la tête */
+const MP_BASES=['../lib/mediapipe/','https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/'];
+const MP_MODELS=['../lib/mediapipe/face_landmarker.task','https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'];
+
+const $=id=>document.getElementById(id), video=$('video'), vf=$('vf'), vg=vf.getContext('2d',{willReadFrequently:true}), pts=$('pts'), pg=pts.getContext('2d');
+let stream=null, facing='user', landmarker=null, frames=new Array(SECT.length).fill(null), t0=performance.now(), lastTs=-1;
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
+
+/* ================================== MediaPipe ================================== */
+async function loadMP(){
+  for(const base of MP_BASES){let mod;try{mod=await import(base+'vision_bundle.mjs');}catch(e){continue;}
+    let fs;try{fs=await mod.FilesetResolver.forVisionTasks(base+'wasm');}catch(e){continue;}
+    for(const model of MP_MODELS)for(const delegate of ['GPU','CPU']){
+      try{return await mod.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate},runningMode:'VIDEO',numFaces:1});}catch(e){}}}
+  throw new Error('scanner');}
+
+/* ================================== caméra ================================== */
+async function startCam(){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});video.srcObject=stream;await video.play();$('err').classList.remove('on');}
+  catch(e){stream=null;$('err').innerHTML='CAMÉRA INDISPONIBLE';$('err').classList.add('on');}
+  [vf,pts].forEach(c=>c.classList.toggle('mir',facing==='user'));drawGauge();}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+
+/* jauge : remplie dans le sens où l'on se voit bouger (miroir pour la caméra frontale) */
+function drawGauge(cur=-1){const order=SECT.map((_,i)=>i);if(facing==='user')order.reverse();
+  $('gauge').innerHTML=order.map(i=>`<i class="${frames[i]?'on':''}${i===cur?' cur':''}"></i>`).join('');
+  const n=frames.filter(Boolean).length;$('b-end').disabled=!(frames[4]&&n>=5);}
+
+/* repères du visage ramenés dans le cadre carré (pixels, non miroir) */
+function toCrop(lms){const vw=video.videoWidth,vh=video.videoHeight,s=Math.min(vw,vh),sx=(vw-s)/2,sy=(vh-s)/2,k=S/s, a=new Float32Array(lms.length*3);
+  lms.forEach((p,i)=>{a[i*3]=(p.x*vw-sx)*k;a[i*3+1]=(p.y*vh-sy)*k;a[i*3+2]=p.z*vw*k;});return a;}
+function grab(){const c=document.createElement('canvas');c.width=c.height=S;const vw=video.videoWidth,vh=video.videoHeight,s=Math.min(vw,vh);
+  c.getContext('2d').drawImage(video,(vw-s)/2,(vh-s)/2,s,s,0,0,S,S);return c;}
+
+/* ================================== géométrie de la tête ================================== */
+const P=(a,i)=>[a[i*3],a[i*3+1],a[i*3+2]];
+/* pose d'une image : lacet (ψ) par les bords du visage, roulis par les yeux, cylindre de la tête */
+function pose(a){const L=P(a,234),R=P(a,454),dx=R[0]-L[0],dz=R[2]-L[2],psi=Math.atan2(dz,dx),r=Math.hypot(dx,dz)/2;
+  const e1=P(a,33),e2=P(a,263),roll=Math.atan2(e2[1]-e1[1],e2[0]-e1[0]);
+  const piv=[(L[0]+R[0])/2,(L[1]+R[1])/2], dr=p=>{const c=Math.cos(-roll),s=Math.sin(-roll),x=p[0]-piv[0],y=p[1]-piv[1];return [piv[0]+x*c-y*s,piv[1]+x*s+y*c,p[2]];};
+  const Ld=dr(L),Rd=dr(R),top=dr(P(a,10)),chin=dr(P(a,152)), fh=Math.abs(chin[1]-top[1]);
+  const k=.35, rx=r*1.08;
+  return {psi,roll,piv,dr,rx,rz:rx*1.2,cx:(Ld[0]+Rd[0])/2-k*r*Math.sin(psi),zc:(L[2]+R[2])/2+k*r*Math.cos(psi),crown:top[1]-.45*fh,chin:chin[1],fh,Hh:chin[1]-(top[1]-.45*fh),neck:.45*fh};}
+/* profil de la tête (rayon relatif) selon la hauteur t : 0 = sommet, 1 = menton, au-delà = cou */
+function prof(t){if(t<=0)return 0;if(t<.5)return Math.sqrt(Math.max(0,1-((.5-t)/.5)**2));if(t<=1)return 1-.38*((t-.5)/.5)**1.6;return .5;}
+
+/* texture cylindrique : chaque image projette ce qu'elle voit, pondéré par l'orientation ; le reste reste noir */
+function buildTexture(list){const acc=new Float32Array(TW*TH*3), wt=new Float32Array(TW*TH);
+  for(const f of list){const h=f.h, D=f.img.getContext('2d').getImageData(0,0,S,S).data, cs=Math.cos(h.psi), sn=Math.sin(h.psi), cr=Math.cos(h.roll), sr=Math.sin(h.roll), Ht=h.Hh+h.neck;
+    for(let iv=0;iv<TH;iv++){const v=(iv+.5)/TH, y=h.crown+v*Ht, t=(y-h.crown)/h.Hh, pr=Math.max(prof(t),.08);
+      for(let iu=0;iu<TW;iu++){const th=(iu+.5)/TW*2*Math.PI-Math.PI, st=Math.sin(th), ct=Math.cos(th);
+        const lx=pr*h.rx*st, lz=pr*h.rz*ct, wx=lx*cs+lz*sn;
+        let nx=st/h.rx, nz=ct/h.rz;const nl=Math.hypot(nx,nz);nx/=nl;nz/=nl;const nt=nz*cs-nx*sn;if(nt<.08)continue;
+        const X=h.cx+wx-h.piv[0], Y=y-h.piv[1], ix=h.piv[0]+X*cr-Y*sr, iy=h.piv[1]+X*sr+Y*cr;if(ix<0||iy<0||ix>=S-1||iy>=S-1)continue;
+        const x0=ix|0,y0=iy|0,fx=ix-x0,fy=iy-y0, w=nt*nt*nt, o=iv*TW+iu;
+        for(let c=0;c<3;c++){const p=(yy,xx)=>D[(yy*S+xx)*4+c];acc[o*3+c]+=w*((p(y0,x0)*(1-fx)+p(y0,x0+1)*fx)*(1-fy)+(p(y0+1,x0)*(1-fx)+p(y0+1,x0+1)*fx)*fy);}
+        wt[o]+=w;}}}
+  const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d'),id=g.createImageData(TW,TH);
+  for(let o=0;o<TW*TH;o++){const w=wt[o], fade=Math.min(1,w/.15);for(let k=0;k<3;k++)id.data[o*4+k]=w>0?acc[o*3+k]/w*fade:0;id.data[o*4+3]=255;}
+  g.putImageData(id,0,0);return c;}
+
+/* relief : écart des repères de l'image de face au cylindre, lissé sur une grille grossière */
+function buildRelief(f){const GW=32,GH=24, sum=new Float32Array(GW*GH), cnt=new Float32Array(GW*GH), h=f.h, a=f.lm, cs=Math.cos(h.psi), sn=Math.sin(h.psi), Ht=h.Hh+h.neck, vals=[];
+  for(let i=0;i<a.length/3;i++){const q=h.dr(P(a,i)), wx=q[0]-h.cx, tw=h.zc-q[2], lx=wx*cs-tw*sn, lz=wx*sn+tw*cs, t=(q[1]-h.crown)/h.Hh;if(t<.05||t>1.05)continue;
+    const pr=Math.max(prof(t),.2), th=Math.atan2(lx/h.rx,lz/h.rz), rho=Math.hypot(lx/h.rx,lz/h.rz)/pr, v=(q[1]-h.crown)/Ht;
+    const gu=Math.floor((th+Math.PI)/(2*Math.PI)*GW), gv=Math.floor(v*GH);if(gu<0||gu>=GW||gv<0||gv>=GH)continue;sum[gv*GW+gu]+=rho-1;cnt[gv*GW+gu]++;vals.push(rho-1);}
+  vals.sort((x,y)=>x-y);const base=vals.length?vals[Math.floor(vals.length*.25)]:0;
+  let g=new Float32Array(GW*GH);for(let i=0;i<g.length;i++)g[i]=cnt[i]?Math.max(-.05,Math.min(.3,sum[i]/cnt[i]-base)):0;
+  for(let it=0;it<2;it++){const n=new Float32Array(g.length);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let s=0,c=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const yy=y+j,xx=(x+k+GW)%GW;if(yy<0||yy>=GH)continue;s+=g[yy*GW+xx];c++;}n[y*GW+x]=s/c;}g=n;}
+  return (th,v)=>{const u=(th+Math.PI)/(2*Math.PI)*GW-.5, w=v*GH-.5, x0=Math.floor(u), y0=Math.max(0,Math.min(GH-1,Math.floor(w))), y1=Math.min(GH-1,y0+1), fx=u-x0, fy=Math.max(0,Math.min(1,w-y0)), X=i=>((i%GW)+GW)%GW;
+    return (g[y0*GW+X(x0)]*(1-fx)+g[y0*GW+X(x0+1)]*fx)*(1-fy)+(g[y1*GW+X(x0)]*(1-fx)+g[y1*GW+X(x0+1)]*fx)*fy;};}
+
+/* ================================== modèle 3D ================================== */
+let renderer, scene, camera, rig, headTex, faceTex, palette=null, N=64, K=16, yaw=0, auto=true, built=null;
+function grid(NS,NR,fn,uvfn,colfn){const pos=[],uv=[],col=[],idx=[];
+  for(let r=0;r<=NR;r++)for(let s=0;s<=NS;s++){const p=fn(s/NS,r/NR);pos.push(...p);uv.push(...uvfn(s/NS,r/NR,p));col.push(...(colfn?colfn(s/NS,r/NR):[1,1,1]));}
+  for(let r=0;r<NR;r++)for(let s=0;s<NS;s++){const a=r*(NS+1)+s,b=a+1,c=a+NS+1,d=c+1;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+
+function build(list){
+  const ok=list.filter(Boolean);ok.forEach(f=>f.h=pose(f.lm));
+  const front=ok.reduce((a,b)=>Math.abs(b.h.psi)<Math.abs(a.h.psi)?b:a), h=front.h, u=1/h.rx;   /* unité : demi-largeur de tête */
+  headTex=new THREE.CanvasTexture(buildTexture(ok));headTex.colorSpace=THREE.SRGBColorSpace;
+  faceTex=new THREE.CanvasTexture(front.img);faceTex.colorSpace=THREE.SRGBColorSpace;
+  const relief=buildRelief(front), Ht=h.Hh+h.neck, rzr=h.rz/h.rx;
+  if(!renderer){renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);}
+  scene=new THREE.Scene();rig=new THREE.Group();scene.add(rig);
+  scene.add(new THREE.AmbientLight(0xffffff,1.25));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(-1,1.2,2);scene.add(dl);
+  /* tête + cou, texture cylindrique, relief du visage */
+  const head=grid(30,20,(s,r)=>{const th=s*2*Math.PI-Math.PI, v=r, y=v*Ht, t=y/h.Hh, d=Math.abs(th)<1.75?relief(th,v):0, pr=prof(t)*(1+d);
+      return [pr*Math.sin(th), -y*u, pr*rzr*Math.cos(th)];},(s,r)=>[s,1-r]);
+  rig.add(new THREE.Mesh(head,new THREE.MeshLambertMaterial({map:headTex})));
+  /* buste : photo de face projetée à plat, les côtés et le dos virent au noir */
+  const y0=(h.Hh+h.neck*.6)*u, TH3=3.6, cr=Math.cos(h.roll), sr=Math.sin(h.roll);
+  const wid=s=>s<.12?.5+(2.9-.5)*Math.pow(s/.12,.6):2.9-.4*(s-.12)/.88, dep=s=>s<.12?.5+.7*(s/.12):1.2+.1*s;
+  const torso=grid(24,10,(s,r)=>{const th=s*2*Math.PI-Math.PI, y=-(y0+r*TH3)+(r<.12?.25*(1-r/.12)*0:0);return [wid(r)*Math.sin(th), -(y0+r*TH3), dep(r)*Math.cos(th)];},
+    (s,r,p)=>{const X=p[0]/u, Y=h.crown+(-p[1])/u, ix=h.piv[0]+(h.cx+X-h.piv[0])*cr-(Y-h.piv[1])*sr, iy=h.piv[1]+(h.cx+X-h.piv[0])*sr+(Y-h.piv[1])*cr;return [ix/S,1-iy/S];},
+    (s)=>{const f=Math.max(0,Math.min(1,Math.cos(s*2*Math.PI-Math.PI)*1.8-.2));return [f,f,f];});
+  rig.add(new THREE.Mesh(torso,new THREE.MeshLambertMaterial({map:faceTex,vertexColors:true})));
+  /* cadrage identique aux sprites : la tête occupe ~22 px sur 64, le sommet à 7 px du haut */
+  const Hhu=h.Hh*u, Vh=Hhu*64/22, cy=Vh*(7/64)-Vh/2, fov=24;camera=new THREE.PerspectiveCamera(fov,1,.1,200);
+  camera.position.set(0,cy,(Vh/2)/Math.tan(fov*Math.PI/360)+1.2);camera.lookAt(0,cy,0);
+  built=ok;palette=null;setN(N);}
+
+/* ================================== rendu « sprite » ================================== */
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
+function medianCut(cols,K){let boxes=[cols];while(boxes.length<K){let bi=-1,br=-1,bc=0;boxes.forEach((b,i)=>{if(b.length<2)return;for(let c=0;c<3;c++){let lo=255,hi=0;for(const p of b){if(p[c]<lo)lo=p[c];if(p[c]>hi)hi=p[c];}if(hi-lo>br){br=hi-lo;bi=i;bc=c;}}});
+  if(bi<0)break;const b=boxes[bi].sort((p,q)=>p[bc]-q[bc]),m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m));}
+  return boxes.filter(b=>b.length).map(b=>{const s=[0,0,0];b.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];});return s.map(v=>Math.round(v/b.length));});}
+const small=document.createElement('canvas'), sg=small.getContext('2d',{willReadFrequently:true});
+function setN(n){N=n;small.width=small.height=N;if(renderer)renderer.setSize(N,N,false);palette=null;syncChips();}
+function snap(angleDeg,SX){rig.rotation.y=angleDeg*Math.PI/180;renderer.render(scene,camera);sg.clearRect(0,0,N,N);sg.drawImage(renderer.domElement,0,0);
+  const id=sg.getImageData(0,0,N,N), d=id.data;
+  if(!palette){const cols=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>127)cols.push([d[i],d[i+1],d[i+2]]);palette=medianCut(cols,K-1);palette.push([6,6,8]);}   /* le noir du dos reste noir */
+  const amp=Math.max(14,90/Math.sqrt(K));
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128){d[i+3]=0;continue;}const p=i/4,x=p%N,y=(p/N)|0,dk=d[i]+d[i+1]+d[i+2]<60,o=dk?0:BAYER[(y&3)*4+(x&3)]*amp;
+    const ct=dk?1:1.12;let r=(d[i]-128)*ct+128+o,g=(d[i+1]-128)*ct+128+o,b=(d[i+2]-128)*ct+128+o,best=0,bd=1e9;
+    palette.forEach((q,j)=>{const e=(r-q[0])**2*.3+(g-q[1])**2*.59+(b-q[2])**2*.11;if(e<bd){bd=e;best=j;}});const q=palette[best];d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255;}
+  sg.putImageData(id,0,0);return finish(small,SX||Math.max(1,Math.round(320/N)));}
+function finish(sm,Sx){const n=sm.width,out=document.createElement('canvas');out.width=out.height=n*Sx;const g=out.getContext('2d');g.imageSmoothingEnabled=false;
+  const sil=document.createElement('canvas');sil.width=sil.height=n*Sx;const s2=sil.getContext('2d');s2.imageSmoothingEnabled=false;s2.drawImage(sm,0,0,n*Sx,n*Sx);s2.globalCompositeOperation='source-in';s2.fillStyle='#0d0d10';s2.fillRect(0,0,n*Sx,n*Sx);
+  [[Sx,0],[-Sx,0],[0,Sx],[0,-Sx]].forEach(([x,y])=>g.drawImage(sil,x,y));g.drawImage(sm,0,0,n*Sx,n*Sx);
+  const gr=g.createLinearGradient(0,out.height*.56,0,out.height);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=gr;g.fillRect(0,0,out.width,out.height);return out;}
+function syncChips(){[...$('res-n').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===N));[...$('res-k').children].forEach(b=>b.classList.toggle('on',+b.dataset.k===K));
+  [...$('vues').children].forEach(b=>b.classList.toggle('on',b.dataset.a==='auto'?auto:(!auto&&+b.dataset.a===((Math.round(yaw)%360+360)%360))));}
+function draw(){const v=$('view'),g=v.getContext('2d');g.clearRect(0,0,320,320);g.imageSmoothingEnabled=false;g.drawImage(snap(yaw),0,0,320,320);
+  const a=((Math.round(yaw)%360)+360)%360;$('angle').textContent=a<23||a>337?'FACE':a>157&&a<203?'DOS':a+'°';}
+
+/* ================================== boucles ================================== */
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+let lastShot=0;
+function loop(now){requestAnimationFrame(loop);
+  const s=(now-t0)/1000,f=Math.floor(s*25)%25;$('tc').textContent=`00:${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}:${String(f).padStart(2,'0')}`;
+  if($('s-view').classList.contains('on')&&built){if(auto){yaw=(yaw+.6)%360;}draw();return;}
+  if(!$('s-scan').classList.contains('on')||!stream||video.readyState<2)return;
+  const n=vf.width,vw=video.videoWidth,vh=video.videoHeight,m=Math.min(vw,vh);vg.drawImage(video,(vw-m)/2,(vh-m)/2,m,m,0,0,n,n);
+  const id=vg.getImageData(0,0,n,n),d=id.data;for(let i=0;i<d.length;i+=4){const p=i/4,o=(BY[((p/n|0)&3)*4+(p%n&3)]/16-.47)*40;for(let c=0;c<3;c++)d[i+c]=Math.max(0,Math.min(255,Math.round((d[i+c]+o)/51)*51));}
+  vg.putImageData(id,0,0);pg.clearRect(0,0,S,S);
+  if(!landmarker||now<=lastTs)return;lastTs=now;let res;try{res=landmarker.detectForVideo(video,now);}catch(e){return;}
+  const lms=res&&res.faceLandmarks&&res.faceLandmarks[0];if(!lms){$('face-st').textContent='AUCUN VISAGE';drawGauge();return;}
+  const a=toCrop(lms), h=pose(a), deg=h.psi*180/Math.PI;$('face-st').textContent='VISAGE OK';$('yaw').textContent=(deg>0?'+':'')+Math.round(deg)+'°';
+  pg.fillStyle='rgba(93,255,138,.75)';for(let i=0;i<a.length/3;i+=2)pg.fillRect(a[i*3]-1,a[i*3+1]-1,2,2);
+  const si=SECT.findIndex(c=>Math.abs(deg-c)<7);drawGauge(si);
+  if(si>=0&&!frames[si]&&now-lastShot>250){frames[si]={img:grab(),lm:a};lastShot=now;const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');drawGauge(si);
+    if(frames.every(Boolean))finishScan();}}
+requestAnimationFrame(loop);
+
+function finishScan(){stopCam();build(frames);yaw=0;auto=true;show('s-view');}
+
+/* ================================== commandes ================================== */
+$('b-flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
+$('b-reset').onclick=()=>{frames=new Array(SECT.length).fill(null);drawGauge();};
+$('b-end').onclick=finishScan;
+$('b-rescan').onclick=()=>{frames=new Array(SECT.length).fill(null);show('s-scan');startCam();};
+$('vues').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='auto')auto=!auto;else{auto=false;yaw=+b.dataset.a;}syncChips();};
+$('res-n').onclick=e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n);};
+$('res-k').onclick=e=>{const b=e.target.closest('button');if(!b)return;K=+b.dataset.k;palette=null;syncChips();};
+/* glisser pour tourner */
+let drag=null;$('stage').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw};auto=false;syncChips();$('stage').setPointerCapture(e.pointerId);});
+$('stage').addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.8;});
+$('stage').addEventListener('pointerup',()=>{drag=null;});
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+/* planche de 8 vues, à la taille des sprites */
+$('b-png').onclick=()=>{const c=document.createElement('canvas');c.width=320*8;c.height=320;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  for(let i=0;i<8;i++)g.drawImage(snap(i*45),i*320,0,320,320);c.toBlob(b=>dl(b,'avatar-3d-8-vues.png'),'image/png');};
+$('b-glb').onclick=async()=>{const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');rig.rotation.y=0;
+  new GLTFExporter().parse(rig,r=>dl(new Blob([r],{type:'model/gltf-binary'}),'avatar-3d.glb'),()=>{},{binary:true});};
+
+/* dans l'appli (cadre) : VALIDER envoie les 8 vues (tous les 45°) à la fiche */
+const EMB=window.parent!==window;
+if(EMB){$('b-png').hidden=true;$('b-glb').hidden=true;$('b-ok').hidden=false;}
+function views(){const out=[];for(let i=0;i<8;i++)out.push(snap(i*45,2).toDataURL('image/png'));return out;}
+$('b-ok').onclick=()=>{try{window.parent.postMessage({__adbScan:{v:views(),n:N}},'*');}catch(e){}};
+/* accès pour les tests et pour l'intégration future */
+window.ADBScan={build:list=>{build(list);yaw=0;show('s-view');},pose,buildTexture,S,SECT,views};
+
+syncChips();drawGauge();startCam();
+loadMP().then(l=>{landmarker=l;$('face-st').textContent='PRÊT';}).catch(()=>{$('face-st').textContent='SCANNER INDISPONIBLE';$('err').innerHTML='SCANNER INDISPONIBLE<br>CONNEXION REQUISE';$('err').classList.add('on');});
+</script>
+</body>
+</html>
