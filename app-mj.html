@@ -54,6 +54,8 @@
 .clkp .clkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.clkp .clkh b{font:400 12px var(--f-title,inherit);letter-spacing:.2em;text-transform:uppercase;color:#e0b545}
 .clkp .chx{border:0;background:none;color:#e0b545;cursor:pointer;padding:0;display:grid}.clkp .clkn{margin:4px 0 0;font-size:11px;line-height:1.35;color:#aaa;text-align:center}
 .player .clk-tab,.player .clkp,.booting .clk-tab{display:none!important}
+.tspd{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}.tspd button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border:1px solid rgba(224,181,69,.35);border-radius:9px;background:none;color:#cfc8b6;cursor:pointer;font:inherit}
+.tspd button b{font-size:12px;font-weight:700;letter-spacing:.04em}.tspd button svg{display:block}.tspd button.on{background:#e0b545;border-color:#e0b545;color:#14110a}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
@@ -8734,8 +8736,15 @@ function openPlayerView(){ playerWin=window.open(location.href.split('?')[0].spl
 /* ciel : second affichage (vidéoprojecteur au plafond) qui suit l'heure et la météo de la table */
 /* horloge (sous la chronologie) : change l'heure, donc la lumière des décors extérieurs intégrés et le ciel projeté */
 function clkToggle(on){ const p=$('clkp'), tb=$('clk-tab'); if(!p) return; on=on==null?p.hidden:on; p.hidden=!on; tb.classList.toggle('on',on); tb.setAttribute('aria-expanded',on);
-  if(on){ { const o=$('dg-clk'); if(o&&!p.contains(o)) o.closest('.dgclock').remove(); }   /* une seule horloge à la fois */ p.innerHTML='<div class="clkh"><b>Horloge</b><button type="button" class="chx" id="clk-x" aria-label="Fermer l\'horloge">'+$('clk-tab').innerHTML+'</button></div>'+clockHTML()+'<p class="clkn">Glisser ou molette : l\'heure change la lumière des décors extérieurs et le ciel projeté.</p>'; $('clk-x').onclick=()=>clkToggle(false); clockWire(); }
+  if(on){ { const o=$('dg-clk'); if(o&&!p.contains(o)) o.closest('.dgclock').remove(); }   /* une seule horloge à la fois */ p.innerHTML='<div class="clkh"><b>Horloge</b><button type="button" class="chx" id="clk-x" aria-label="Fermer l\'horloge">'+$('clk-tab').innerHTML+'</button></div>'+clockHTML()+tspdHTML()+'<p class="clkn">Glisser ou molette : l\'heure change la lumière des décors extérieurs et le ciel projeté.</p>'; $('clk-x').onclick=()=>clkToggle(false); clockWire(); tspdWire(); }
   else p.innerHTML=''; }
+/* le temps qui passe : ×1 (temps réel), ×2, ×4 ; recliquer le bouton actif met en pause */
+const TRI=n=>'<svg viewBox="0 0 '+(n*8+4)+' 12" width="'+(n*8+4)+'" height="12" fill="currentColor">'+Array.from({length:n},(_,i)=>`<path d="M${2+i*8} 1.5l7 4.5-7 4.5z"/>`).join('')+'</svg>';
+function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
+function tspdWire(){ document.querySelectorAll('[data-tspd]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.tspd; S.tspd=S.tspd===k?0:k; TSPD.last=performance.now(); markDirty(); const g=b.closest('.tspd'); if(g) g.outerHTML=tspdHTML(); tspdWire(); toast(S.tspd?`Le temps passe ×${S.tspd}`:'Temps en pause'); }); }
+const TSPD={last:performance.now(),acc:0};
+setInterval(()=>{ const now=performance.now(), dt=(now-TSPD.last)/3600000; TSPD.last=now; if(typeof isPlayer!=='undefined'&&isPlayer) return; if(!S||!S.tspd) return;
+  TSPD.acc+=dt*S.tspd; if(TSPD.acc>=.25){ const q=Math.floor(TSPD.acc*4)/4; TSPD.acc-=q; setHour(dgHour()+q); } },5000);
 let skyWin=null;
 function openSkyView(){ skyWin=window.open(location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'res/ciel/ciel.html','aldebaran-ciel','width=1280,height=760');
   if(!skyWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Ciel ouvert : glissez-le sur le second affichage, double-clic pour le plein écran'); setTimeout(sync,900); }
