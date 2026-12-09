@@ -56,6 +56,7 @@
 .player .clk-tab,.player .clkp,.booting .clk-tab{display:none!important}
 .tspd{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}.tspd button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border:1px solid rgba(224,181,69,.35);border-radius:9px;background:none;color:#cfc8b6;cursor:pointer;font:inherit}
 .tspd button b{font-size:12px;font-weight:700;letter-spacing:.04em}.tspd button svg{display:block}.tspd button.on{background:#e0b545;border-color:#e0b545;color:#14110a}
+#guideov{position:fixed;inset:0;z-index:100000;background:#fff}#guideov iframe{width:100%;height:100%;border:0;display:block}#guideov .gclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:#fff;color:#222;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
@@ -9056,8 +9057,10 @@ function settings(){
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; savePrefs(); setupAutosave(); }; wakeBind();
   $('p-srv').onclick=srvDownload; locMsg(); A11Y.wire(); dlgTabs('mj'); { const d=document.querySelector('.bakd'); if(d) d.ontoggle=()=>{ if(d.open) bakList(); }; } $('p-install').onclick=doInstall; $('p-guide').onclick=showGuide; if($('p-home')) $('p-home').onclick=()=>{ saveLocal(true); location.href=location.pathname; }; updateSaveState();
 }
-function showGuide(){ const u=location.protocol.startsWith('http')?new URL('guide.html',location.href).href:'https://mowiss.github.io/ADB/guide.html';
-  const w=window.open(u+'#mj','_blank'); if(w) w.opener=null; else location.href=u+'#mj'; }
+function showGuide(){ /* guide local, ouvert dans l'appli (pas de lien internet) */
+  let ov=document.getElementById('guideov'); if(ov){ ov.remove(); }
+  ov=document.createElement('div'); ov.id='guideov'; ov.innerHTML='<iframe src="guide.html#mj" title="Guide"></iframe><button type="button" class="gclose" aria-label="Fermer le guide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  document.body.appendChild(ov); ov.querySelector('.gclose').onclick=()=>ov.remove(); try{ typeof dlg!=='undefined'&&dlg.open&&dlg.close(); }catch(e){} }
 
 let installEvt=window.__adbInstall||null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=window.__adbInstall=e; const m=$('inst-msg'); if(m) m.textContent=installMsg(); });

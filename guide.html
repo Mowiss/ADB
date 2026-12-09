@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guide Aldebaran</title>
 <link rel="icon" href="favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="res/lib/fonts.css" rel="stylesheet">
 <style>
 :root{--ink:#2f3340;--ink-soft:#6b7080;--rule:#e3e5ea;--paper:#fff;--bg:#fbfbfc;--gold:#d4a017;--for:#b08a10;--res:#2f6fb0;--cha:#2a8a3e;--sav:#c0392b;--dex:#c2307e;--per:#6d4fc8;--ok:#2a9d4b;--acc:var(--per)}
 *{box-sizing:border-box}
@@ -587,5 +586,6 @@ nav.toc button{display:none;width:100%;border:0;background:none;font:600 13px Qu
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') z.classList.remove('on'); });
 })();
 </script>
+<script>/* ouvert dans l'appli : le logo ne quitte pas le guide */ if(window.parent!==window){ const b=document.querySelector('a.brand'); if(b){ b.removeAttribute('href'); b.style.cursor='default'; } }</script>
 </body>
 </html>
