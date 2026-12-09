@@ -1608,6 +1608,7 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
     <span class="undo2" id="undo2"><button class="tool icon" type="button" id="b-undo" title="Annuler (Ctrl+Z)" disabled></button><button class="tool icon" type="button" id="b-redo" title="Rétablir (Ctrl+Y)" disabled></button><button class="tool icon" type="button" id="b-fit" title="Recentrer sur la carte"></button><button class="tool icon" type="button" id="b-prev" title="Aperçu 3D"></button></span><span class="sep" id="undosep"></span>
     <button class="tool icon netb" type="button" id="b-net"><i class="nd"></i><b id="net-n"></b></button>
     <button class="tool" type="button" id="b-player" title="Ouvrir la vue joueur (second écran)"></button>
+    <button class="tool icon" type="button" id="b-sky" title="Ouvrir le ciel (second affichage : vidéoprojecteur au plafond…)"></button>
     <button class="tool icon" type="button" id="b-full" title="Plein écran"></button>
     <span class="sep"></span>
     <button class="tool icon" type="button" id="b-settings" title="Paramètres"><i class="sdot" id="sdot"></i></button>
@@ -8723,6 +8724,10 @@ let viewRaf=0; function sendView(){ if(isPlayer||viewRaf) return; viewRaf=reques
 let playerWin=null;
 function openPlayerView(){ playerWin=window.open(location.href.split('?')[0].split('#')[0]+'?role=player','aldebaran-joueurs','width=1280,height=760');
   if(!playerWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Vue joueur ouverte : glissez-la sur le second écran'); setTimeout(sync,900); }
+/* ciel : second affichage (vidéoprojecteur au plafond) qui suit l'heure et la météo de la table */
+let skyWin=null;
+function openSkyView(){ skyWin=window.open(location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'res/ciel/ciel.html','aldebaran-ciel','width=1280,height=760');
+  if(!skyWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Ciel ouvert : glissez-le sur le second affichage, double-clic pour le plein écran'); setTimeout(sync,900); }
 function receive(m){ if(!m) return; if(m.t==='cam'){ camIn(m); return; } if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(m.t==='cast'&&isPlayer){ CASTV=!!m.on; document.documentElement.classList.toggle('castv',CASTV); fpsSync(); if(CASTV) castFit(); else followMe(); renderFoW(); return; } if(window.DGTEST&&m.t!=='veh') return;
   if(!isPlayer){ if(m.t==='hello') sync(); return; }
   if(m.t==='me'){ ME=m.id; renderTokens(); followMe(); return; }
@@ -9519,7 +9524,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   document.querySelectorAll('.rb[data-tool]').forEach(b=>{
     b.onclick=()=>setTool(b.dataset.tool); });
   // haut
-  $('b-player').onclick=openPlayerView; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet; netStatus('off'); $('b-settings').onclick=settings;
+  $('b-player').onclick=openPlayerView; $('b-sky').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 20.5L9.1 22.6M4.4 17.5L2.7 18.9M2.4 12.0L0.2 12.0M4.4 6.5L2.7 5.1M9.5 3.5L9.1 1.4"/><circle cx="11" cy="12" r="6.2"/><circle cx="14.6" cy="12" r="6" fill="currentColor" stroke="none"/></svg>'; $('b-sky').onclick=openSkyView; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet; netStatus('off'); $('b-settings').onclick=settings;
   $('b-full').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
   $('sc-prev').onclick=()=>gotoScene(S.scene-1); $('sc-next').onclick=()=>gotoScene(S.scene+1); $('sc-num').onclick=()=>openDrawer('scenario',true);
   // scénario
