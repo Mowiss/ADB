@@ -119,118 +119,143 @@ nav.toc button{display:none;width:100%;border:0;background:none;font:600 13px Qu
 <!-- =====================================================================
      AVENTURIER
      ===================================================================== -->
-<div class="role" id="r-aventurier" data-title="Aventurier" data-lead="Votre personnage tient sur une seule page : ses statistiques, son corps, son sac, son argent et sa place à la table. Voici comment tout ça fonctionne, et ce que vous pouvez en faire en partie.">
+<div class="role" id="r-aventurier" data-title="Aventurier" data-lead="Votre personnage tient sur une seule page : ses statistiques, son corps, son sac, ses sorts, son argent et sa place à la table. Voici comment tout ça fonctionne, et ce que vous pouvez en faire en partie.">
 
 <div class="chap"><h2>Les outils <span>Aventurier</span></h2>
 <p class="lead">Ce que vous avez sous les yeux, zone par zone.</p>
 
 <section class="s" id="a-fiche"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>La fiche</h3>
 <p>La colonne de gauche, c'est la carte d'identité de votre aventurier. Elle se lit de haut en bas, dans l'ordre où on en a besoin pendant une partie.</p>
-<p><b>Personnage.</b> Le rond, c'est le portrait : cliquez dessus pour choisir une image sur votre appareil, puis recadrez-la en la faisant glisser. Le nom se tape directement sur la ligne ; derrière, en filigrane, il s'écrit en narakéen, l'écriture d'Aldebaran. La race se choisit dans la liste. La race compte : elle apporte un trait (une petite bulle « ADN » apparaît autour du corps), qui peut modifier vos statistiques.</p>
-<p><b>Statistiques.</b> Six cercles : Force, Résistance, Charisme, Savoir, Dextérité et Perception. Le grand chiffre est le nombre de dés que vous lancez vraiment. Il tient déjà compte de tout ce qui vous gêne : une fracture divise la statistique par deux, une armure lourde peut retirer un dé (un petit bouclier le signale alors sur le cercle). Si le chiffre est rouge, c'est qu'un malus s'applique. Le petit dé sous le chiffre lance le jet.</p>
+<p><b>Personnage.</b> Le rond, c'est le portrait de la fiche : un clic pour choisir une image, puis on la recadre en la faisant glisser. Le nom se tape directement sur la ligne ; derrière, en filigrane, il s'écrit en narakéen, l'écriture d'Aldebaran. La race se choisit dans la liste, le symbole à côté change le sexe. La race compte : elle apporte un trait, qui peut modifier vos statistiques.</p>
+<p><b>Statistiques.</b> Six cercles : Force, Résistance, Charisme, Savoir, Dextérité et Perception. Le grand chiffre est le nombre de dés que vous lancez vraiment : il tient déjà compte de tout ce qui vous gêne (une fracture divise la statistique par deux, une armure lourde peut retirer un dé). Un chiffre rouge signale un malus. Le petit dé sous le chiffre lance le jet.</p>
 <p><b>Décompte.</b> Six compteurs qui bougent pendant la partie :</p>
 <ul>
-<li><b>Points de Vie</b> (le cœur) : maximum = Résistance + 5. Sous 5, vous êtes « pas top top » et le seuil de réussite monte d'un cran. À 0, vous êtes étourdi ; à −1, hors jeu.</li>
-<li><b>Points de Charge</b> : ce que vous pouvez porter. Chaque objet du sac pèse ; au-delà, plus rien ne rentre.</li>
-<li><b>Points d'Action</b> : combien de choses vous pouvez faire dans un tour, calculés depuis la Dextérité.</li>
-<li><b>Points d'Armure</b> : la somme des protections que vous portez.</li>
-<li><b>Points de Tourment</b> : tous les 10, chaque statistique perd un point. On les gagne quand le scénario devient dur à vivre.</li>
-<li><b>Points d'Éveil</b> : à 10, le cadran s'allume.</li>
+<li><b>Points de Vie</b> : maximum = Résistance + 5.</li>
+<li><b>Points de Charge</b> : ce que vous pouvez porter (Force + 3). Chaque objet pèse ; un sac à dos ajoute de la place.</li>
+<li><b>Points d'Action</b> : combien de choses vous faites dans un tour, un tiers de la Dextérité (arrondi au-dessus).</li>
+<li><b>Points d'Armure</b> : votre capital protection, la somme de ce que vous portez.</li>
+<li><b>Points de Tourment</b> : tous les 10, chaque statistique perd un point.</li>
+<li><b>Points d'Éveil</b> : votre expérience. Ils s'accumulent, on ne les dépense jamais.</li>
 </ul>
-<p>Les boutons − et + sous les compteurs servent en cours de partie : un coup reçu, une potion bue, un moment de terreur.</p>
-<figure><img loading="lazy" src="guide/ply-fiche.webp" alt="La fiche Aventurier : personnage, statistiques, décompte et silhouette"><figcaption>Kaëla a la jambe gauche cassée : sa Force passe de 3 à 2 dés, et la jambe apparaît en rouge sur la silhouette. Derrière son nom, le même nom en narakéen.</figcaption></figure>
-<p>Tout en haut, le compteur de <b>Bastos</b> (la monnaie d'Aldebaran) : un clic pour gagner ou dépenser, ou pour mettre de l'argent à l'abri dans la Quantum Bank.</p>
+<p>Les boutons − et + servent en cours de partie : un coup reçu, une potion bue, un moment de terreur. Tout en haut de l'écran, le compteur de <b>Bastos</b> (la monnaie d'Aldebaran) : un clic pour gagner ou dépenser.</p>
+<figure><img loading="lazy" src="guide/ply-fiche.webp" alt="La fiche Aventurier : personnage, statistiques, décompte et silhouette"><figcaption>Une fiche en cours de partie : la jambe cassée passe en rouge sur la silhouette, et la Force est divisée par deux.</figcaption></figure>
 </section>
 
-<section class="s" id="a-corps"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M6 9.5h12M12 14l-3 7M12 14l3 7"/></svg>Le corps</h3>
-<p>La silhouette au centre n'est pas là pour décorer : elle réagit au clic.</p>
-<p><b>Les fractures.</b> Un clic sur une partie du corps la casse, un second clic la soigne. Six zones, chacune liée à une statistique : la tête à la Perception, le torse à la Résistance, chaque bras à la Dextérité, chaque jambe à la Force. Tant que la zone est cassée, ses os passent au rouge et la statistique est divisée par deux. Deux fractures sur la même statistique (les deux jambes, par exemple) ne la divisent qu'une fois : on n'est pas plus lent avec deux jambes cassées qu'avec une, on est juste très malheureux.</p>
-<p><b>Les arcs.</b> Le grand cercle porte deux arcs. À gauche, <b>Équipement</b> : les icônes de ce que vous tenez en main et portez sur vous. À droite, <b>Amélioration</b> : la cybernétique implantée, les mutations, les particularités. Un clic sur une icône ouvre sa fiche : la zone du corps, les dés, la description, et un bouton <b>Utiliser</b> quand l'objet s'utilise (une seringue, un médikit).</p>
-<p><b>Les effets.</b> Le gros <b>+</b> en haut du cercle ajoute un effet : un bonus temporaire, un malus, un état (empoisonné, aveuglé…). Chaque effet devient une petite bulle qui tourne lentement autour du personnage. Passez dessus : les bulles s'arrêtent et une infobulle explique l'effet, avec Modifier et Retirer. Les fractures et le trait de race y apparaissent aussi.</p>
+<section class="s" id="a-corps"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M6 9.5h12M12 14l-3.5 6.5M12 14l3.5 6.5"/></svg>Le corps</h3>
+<p>La silhouette au centre réagit au clic.</p>
+<p><b>Les fractures.</b> Un clic sur une partie du corps la casse, un second clic la soigne. Six zones, chacune liée à une statistique : la tête à la Perception, le torse à la Résistance, chaque bras à la Dextérité, chaque jambe à la Force. Tant que la zone est cassée, ses os passent au rouge et la statistique est divisée par deux.</p>
+<p><b>Les arcs.</b> Le grand cercle porte deux arcs. À gauche, <b>Équipement</b> : ce que vous tenez en main et portez sur vous. À droite, <b>Amélioration</b> : la cybernétique implantée, les mutations, les particularités. Un clic sur une icône ouvre sa fiche, avec un bouton <b>Utiliser</b> quand l'objet s'utilise (une seringue, un médikit).</p>
+<p><b>Les effets.</b> Le + en haut du cercle ajoute un effet : un bonus, un malus, un état (brûlure, saignement, pompette…). Chaque effet devient une petite bulle qui tourne autour du personnage ; un clic dessus l'explique, avec Modifier et Retirer. Les mêmes effets s'affichent sur votre place, à la table.</p>
+<p><b>Encombré.</b> Si vous portez trop, l'état « Encombré » arrive tout seul et retire de la Dextérité. Vous pouvez le retirer à la main ; il ne revient que si la charge augmente encore.</p>
 </section>
 
-<section class="s" id="a-inventaire"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>L'inventaire</h3>
-<p>Le bord droit de l'écran porte une colonne d'onglets : <b>Stuff</b> (l'inventaire), <b>Roll</b> (le jet libre), <b>Notes</b> (le journal), <b>Bank</b> (la Quantum Bank), <b>Map</b>, <b>Table</b>, et tout en bas <b>Fame</b>. Chacun ouvre un volet ; un seul à la fois, et un clic sur l'onglet actif le referme.</p>
-<p>L'<b>Inventaire</b> liste tout ce que vous transportez. En haut, la charge utilisée sur la charge maximale (par exemple 3 / 5 PC). Chaque ligne montre la statistique utilisée par l'objet, le bonus de dés, le seuil de réussite, son poids, et pour une arme, ses dégâts.</p>
-<figure><img loading="lazy" src="guide/ply-inventaire.webp" alt="Le volet Inventaire"></figure>
-<p><b>Ajouter un objet.</b> Le bouton <b>+</b> propose deux chemins. Le <b>Catalogue</b> contient près de 200 objets prêts à l'emploi, du couteau rouillé au fusil à plasma : on cherche, on clique, c'est dans le sac. <b>Créer un objet</b> ouvre une fiche vierge pour inventer le vôtre : arme, armure, soin, sac, cybernétique, mutation ou particularité, avec sa statistique, ses dés et son poids. Tout ce que vous créez rejoint le catalogue, et vous le retrouverez pour vos autres personnages.</p>
-<p><b>Équiper.</b> L'étiquette bleue de chaque ligne (« Rangée », « Non portée »…) choisit où va l'objet : main gauche, main droite, les deux mains, le corps. Une arme à deux mains occupe les deux poings : impossible d'en tenir une autre. Ce qui est équipé apparaît en icône sur l'arc Équipement.</p>
-<p><b>Les petits gestes.</b> Le (i) au bout d'une ligne déplie la description. Pour se débarrasser d'un objet, on le glisse sur le + du haut, qui devient une poubelle (l'objet reste au catalogue). Pendant ce glisser, une icône de coffre apparaît à côté : lâchez-y l'objet pour le mettre à la Quantum Bank, où il ne pèse plus rien.</p>
-<div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div>Une armure peut changer une statistique (DEX −1 pour une armure lourde, par exemple). L'effet s'applique seulement quand elle est portée.</div></div>
+<section class="s" id="a-inventaire"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>Stuff : l'inventaire</h3>
+<p>Le bord droit de l'écran porte une colonne d'onglets : <b>Stuff</b>, <b>Spell</b>, <b>Roll</b>, <b>Notes</b>, <b>Bank</b>, <b>GPS</b>, <b>Table</b> et tout en bas <b>Fame</b>. Chacun ouvre un volet ; un clic à côté le referme.</p>
+<p><b>Stuff</b> liste tout ce que vous transportez. En haut, la charge utilisée sur la charge maximale. Chaque ligne montre la statistique utilisée par l'objet, le bonus de dés, son poids, et pour une arme, ses dégâts.</p>
+<figure><img loading="lazy" src="guide/ply-stuff.webp" alt="Le volet Stuff"></figure>
+<p><b>D'où viennent les objets.</b> Au maître du destin : achats, butin, objets trouvés sur la table, dons. Le seul moment où vous remplissez votre sac vous-même, c'est la <b>dotation de départ</b>, à la création du personnage (voir plus bas). Le catalogue d'objets est fermé par défaut ; le maître du destin peut vous l'ouvrir.</p>
+<p><b>Équiper.</b> L'étiquette de chaque ligne choisit où va l'objet : main gauche, main droite, les deux mains, le corps. Ce qui est équipé apparaît sur l'arc Équipement.</p>
+<p><b>Les petits gestes.</b> Le (i) au bout d'une ligne déplie la description. Pour jeter un objet, glissez-le sur le + du haut, qui devient une poubelle. Pendant ce glisser, une icône de coffre apparaît : lâchez-y l'objet pour le mettre à la Quantum Bank, où il ne pèse plus rien.</p>
 </section>
 
-<section class="s" id="a-jet"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5L2.5 10 4 15.5 12 21.5l8-6 1.5-5.5z"/><path d="M12 2.5L8 12l4 3.5 4-3.5z"/></svg>Les dés</h3>
-<p>Aldebaran se joue avec une poignée de <b>dés à dix faces</b>. On lance autant de dés que la statistique, et chaque dé qui atteint le <b>seuil</b> (8 par défaut) compte comme une <b>réussite</b>. Un 10 est un critique, un 1 un échec critique. Plus vous avez de réussites, mieux ça se passe ; c'est le maître du destin qui dit combien il en faut.</p>
-<p>Le plus simple : cliquez sur le petit dé d'une statistique. Le bon nombre de dés part tout seul, avec les malus déjà comptés, et le résultat s'affiche en grand avec les dés réussis en vert et les échecs critiques en rouge. « Relancer » refait le même jet.</p>
-<figure class="sm"><img loading="lazy" src="guide/ply-lancer.webp" alt="Un jet de Dextérité : 5 dés, 1 succès"></figure>
-<p>Pour un jet hors statistique (« lance 4 dés, seuil 7 »), ouvrez le volet <b>Jet libre</b> : réglez le nombre de dés et le seuil avec − et +, puis Lancer. Les derniers jets restent listés en dessous, avec l'heure, pour vérifier en cas de doute.</p>
-<p>Quand vous êtes connecté à une table, chaque jet part aussi chez le maître du destin et s'affiche en bulle au-dessus de votre jeton, pour tout le monde.</p>
+<section class="s" id="a-spell"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 13l.8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8z"/></svg>Spell : les sortilèges</h3>
+<p>En tête du volet, l'<b>affinité</b> de votre personnage : Feu, Lumière, Vie, Air, Eau, Ombre, Mort ou Terre. Plus un sort s'éloigne de votre affinité, plus il est difficile.</p>
+<p>Le <b>+</b> invente un sort : son effet est libre, et c'est le maître du destin qui fixe sa difficulté. Chaque sort a sa propre affinité. Au fil des réussites, un sort devient plus facile ; un livre peut aussi aider à le maîtriser.</p>
+<figure class="sm"><img loading="lazy" src="guide/ply-spell.webp" alt="Le volet Spell"></figure>
 </section>
 
-<section class="s" id="a-journal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>Journal, banque et carte</h3>
-<p><b>Le Journal</b> est votre carnet de notes de partie. « Ajouter une entrée », et vous notez le nom du marchand, l'indice trouvé dans la cave, l'adresse du contact. Les entrées se gardent avec la fiche, d'une séance à l'autre.</p>
-<p><b>La Quantum Bank</b> est un coffre-fort. On y met deux choses :</p>
+<section class="s" id="a-jet"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5L2.5 10 4 15.5 12 21.5l8-6 1.5-5.5z"/><path d="M12 2.5L8 12l4 3.5 4-3.5z"/></svg>Roll : les dés</h3>
+<p>Aldebaran se joue avec des dés à dix faces. On lance autant de dés que la statistique : chaque dé de 8 à 10 est une réussite, de 1 à 7 un échec. Un 10 est un critique, un 1 un échec critique. C'est le maître du destin qui dit combien de réussites il faut.</p>
+<p>Le plus simple : cliquez sur le petit dé d'une statistique. Le bon nombre de dés part tout seul, malus compris, et le résultat s'affiche en grand.</p>
+<figure class="sm"><img loading="lazy" src="guide/ply-lancer.webp" alt="Un jet de dés"></figure>
+<p>Pour un jet hors statistique (« lance 4 dés, seuil 7 »), ouvrez <b>Roll</b> : réglez le nombre de dés et le seuil, puis Lancer. Les derniers jets restent listés dessous.</p>
+<p>À une table, chaque jet part aussi chez le maître du destin et s'affiche en bulle au-dessus de votre place, pour tout le monde.</p>
+</section>
+
+<section class="s" id="a-journal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Notes, livres et documents</h3>
+<p>Le volet <b>Notes</b> se range en onglets :</p>
 <ul>
-<li><b>des Bastos</b> : depuis le compteur de Bastos en haut de l'écran, « Épargner » les dépose ; dans la banque, « Retirer » les rend au portefeuille. L'argent à la banque ne se perd pas si on vous détrousse.</li>
-<li><b>des objets</b> : glissés depuis l'inventaire sur l'icône du coffre. Au coffre, ils ne pèsent plus sur votre charge. L'icône de l'inventaire, dans la banque, permet de les reprendre.</li>
+<li><b>Notes</b> : votre carnet. « Ajouter une entrée » pour noter un indice, un contact, une dette. On peut y joindre un fichier.</li>
+<li><b>Livres</b> : les livres que vous avez reçus, rangés par couverture, comme une bibliothèque. Un clic sur la couverture l'ouvre. Un livre ne pèse rien, et on ne peut pas avoir deux fois le même.</li>
+<li><b>Documents</b> : les écrits remis par le maître du destin (une lettre, un plan, un rapport en PDF), à relire quand vous voulez.</li>
 </ul>
-<p><b>La Map</b> affiche la carte du monde d'Aldebaran, avec un lien pour l'ouvrir en plein écran et s'y promener.</p>
+<p>Les onglets Livres et Documents n'apparaissent qu'une fois qu'il y a quelque chose dedans. À la fin d'une partie, le maître du destin peut aussi y déposer le résumé de la séance.</p>
+<figure><img loading="lazy" src="guide/ply-notes.webp" alt="L'onglet Livres, rangé par couverture"></figure>
 </section>
 
-<section class="s" id="a-fame"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Fame</h3>
-<p>L'onglet <b>Fame</b> est votre mur des exploits. Chaque fois que le maître du destin vous attribue un <b>succès</b>, il s'y accroche : un cadre doré (carré, rond, triangle ou hexagone), penché au hasard, avec la photo choisie par le MJ ou un trophée, et une étiquette de PE qui se balance quand vous faites défiler. À gauche, un fil doré relie les succès dans l'ordre, avec leur date, leur titre et leur description.</p>
-<p>Les PE d'un succès s'ajoutent à vos Points d'Éveil dès qu'il arrive, même si vous recevez deux fois le même.</p>
+<section class="s" id="a-bank"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 9v.5M12 14.5v.5"/></svg>Bank : la Quantum Bank</h3>
+<p>Un coffre-fort pour deux choses :</p>
+<ul>
+<li><b>des Bastos</b> : depuis le compteur de Bastos, « Épargner » les dépose ; dans la banque, « Retirer » les rend au portefeuille. L'argent à la banque ne se perd pas si on vous détrousse ;</li>
+<li><b>des objets</b> : glissés depuis l'inventaire sur l'icône du coffre. Au coffre, ils ne pèsent plus sur votre charge.</li>
+</ul>
+</section>
+
+<section class="s" id="a-gps"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>GPS : la carte du monde</h3>
+<p>Le GPS, c'est <b>C.A.R.T.E</b>, la carte d'Aldebaran. Tant que le maître du destin ne l'a pas activé, l'écran affiche de la neige « NO SIGNAL ». Une fois le signal revenu, un point « <b>VOUS ÊTES ICI</b> » montre où se trouve le groupe.</p>
+<p>On s'y promène au doigt ou à la souris, on zoome en pinçant ou à la molette. En bas, cinq <b>épingles</b> à poser où vous voulez (un repaire, une piste), une <b>règle</b> pour mesurer une distance en kilomètres, et un bouton pour revenir sur le groupe.</p>
+<figure><img loading="lazy" src="guide/ply-gps.webp" alt="Le GPS C.A.R.T.E, avec le groupe et des épingles"></figure>
+</section>
+
+<section class="s" id="a-fame"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 14v3.5M8.5 20.5h7"/></svg>Fame</h3>
+<p>Votre mur des exploits. Chaque succès attribué par le maître du destin s'y accroche dans un cadre doré, avec sa photo, sa date, et une étiquette de PE. Les PE d'un succès rejoignent vos Points d'Éveil dès qu'il arrive.</p>
 <figure><img loading="lazy" src="guide/ply-fame.webp" alt="Le mur de FAME"></figure>
 </section>
 
-<section class="s" id="a-table"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>La table</h3>
-<p>L'onglet <b>Table</b> vous relie au maître du destin. Il vous donne un code de cinq lettres : tapez-le, « Rejoindre », et c'est tout. Il peut aussi vous envoyer un lien ou vous montrer un QR code, qui font la même chose sans rien taper. L'en-tête affiche l'étape en cours (1/3, 2/3, 3/3), puis le code en vert une fois connecté.</p>
-<p>Votre fiche part chez le maître du destin et reste à jour en direct : il voit vos PV, vos statistiques, votre sac. Il ne peut pas la modifier, sauf vos PV quand vous prenez un coup. Vous le verrez alors arriver sur votre fiche.</p>
-<p>Ensuite, vous voyez la scène <b>en 3D, par les yeux de votre aventurier</b>. Tant que le maître du destin ne vous a pas posé dans la scène, l'écran affiche de la neige « NO SIGNAL » : c'est lui qui vous fait entrer en jeu.</p>
-<figure><img loading="lazy" src="guide/ply-3d.webp" alt="La vue 3D d'un joueur dans une auberge"></figure>
+<section class="s" id="a-table"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="4.5"/><path d="M3 13v2c0 2.5 4 4.5 9 4.5s9-2 9-4.5v-2"/><circle cx="12" cy="5" r="2"/></svg>La table</h3>
+<p>L'onglet <b>Table</b> vous relie au maître du destin : tapez le <b>code de cinq lettres</b> qu'il vous donne, puis « Rejoindre ». Un lien ou un QR code font la même chose sans rien taper.</p>
+<p>Vous arrivez directement <b>autour d'une table ronde</b>, avec les autres joueurs, les PNJ et les MOBs assis tout autour, dans le décor choisi par le maître du destin (une plaine, une ville, un vaisseau…). Votre fiche part chez lui et reste à jour en direct.</p>
+<figure><img loading="lazy" src="guide/ply-table.webp" alt="La table de jeu, vue par un joueur"></figure>
 <ul>
-<li><b>Avancer, reculer, tourner</b> : <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> ou les flèches. Au doigt, le joystick en bas de l'écran. On avance case par case.</li>
-<li><b>Ouvrir une porte, actionner un interrupteur</b> : placez-vous devant, <kbd>Espace</kbd> (ou le bouton au doigt). Une porte verrouillée reste fermée ; un interrupteur peut allumer une lumière, ouvrir une porte… ou faire bien pire.</li>
-<li><b>Escaliers, panneaux, zones de téléportation</b> : marchez dessus, ils vous emmènent ailleurs, parfois dans une autre scène.</li>
-<li>Les noms des autres personnages s'affichent au-dessus d'eux. Le décor vit : flammes, néons, écrans, et les fenêtres montrent la ville dehors, de jour comme de nuit.</li>
+<li><b>Tourner autour de la table</b> : glisser au doigt ou à la souris, ou les flèches du clavier. Les places qui passent de dos deviennent des silhouettes noires.</li>
+<li><b>Les places</b> : chacune montre le nom, les PV et les effets en cours. Les PV des MOBs restent secrets. Les MOBs et les PNJ apparaissent en projection holographique.</li>
+<li><b>Les objets sur la table</b> : un clic montre leur nom quelques secondes. Glissez un objet sur votre place pour le prendre, sur celle d'un autre joueur pour le lui donner. Un document ou un livre file dans vos Notes, sans peser.</li>
+<li><b>La boutique</b> : quand le maître du destin ouvre une boutique, une caisse est posée sur la table. Un clic dessus pour acheter, avec vos Bastos.</li>
+<li><b>Votre fiche</b> : la petite page posée devant votre place l'ouvre.</li>
 </ul>
+<p>En bas à droite, trois boutons :</p>
 <ul>
-<li><b>Parler</b> : le bouton rond en bas à droite ouvre une ligne de texte. Votre message s'affiche en bulle au-dessus de votre jeton, chez tous les joueurs.</li>
-<li><b>Lire les messages du maître du destin</b> : ils arrivent en bulle en haut de l'écran.</li>
-<li><b>Pas de veille</b> : le soleil dans l'en-tête empêche l'écran de s'éteindre pendant la partie. Il est vert quand c'est actif, ce qui est le cas par défaut.</li>
-<li><b>Quitter</b> : la croix. Votre jeton reste sur la carte du maître du destin, votre onglet passe hors ligne.</li>
+<li><b>l'ardoise</b> : quand le maître du destin en pose une, on y dessine à la craie, et tout le monde voit le dessin ;</li>
+<li><b>l'œil</b> : la vue subjective, depuis votre place ;</li>
+<li><b>la bulle</b> : écrire un message, qui s'affiche au-dessus de votre place.</li>
 </ul>
-<p>Si la connexion saute (tunnel, wifi capricieux, téléphone en veille), l'appli se reconnecte toute seule, sans limite, et le maître du destin vous renvoie tout l'état de la partie. Vous ne perdez rien.</p>
+<p>Les messages du maître du destin arrivent en haut de l'écran. Si la connexion saute, l'appli se reconnecte toute seule et récupère l'état de la partie. Pas encore de table ? Hors ligne, le losange bleu de l'onglet Table ouvre une <b>table de démonstration</b>.</p>
 </section>
 </div>
 
 <div class="chap"><h2>Les options <span>Aventurier</span></h2>
-<p class="lead">Les réglages, en haut à droite (la petite roue).</p>
-<section class="s" id="a-sauvegarde"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Sauvegarder son personnage</h3>
-<p>Votre fiche s'enregistre <b>toute seule</b> dans l'appareil, en double, à chaque changement : fermer l'onglet ou éteindre le téléphone ne fait rien perdre.</p>
-<p>Pour l'emporter ailleurs, il y a le fichier <b>.adb</b> :</p>
+<p class="lead">Les réglages, en haut à droite (la petite roue), rangés en onglets.</p>
+
+<section class="s" id="a-sauvegarde"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/></svg>Sauvegarde</h3>
+<p>Votre fiche s'enregistre toute seule dans l'appareil : fermer l'onglet ou éteindre le téléphone ne fait rien perdre. Pour l'emporter ailleurs, il y a le fichier <b>.adb</b> :</p>
 <ul>
-<li><b>Un dossier</b> : « Enregistrer dans un dossier… » le choisit une fois, et l'appli y réécrit la fiche (<kbd>Ctrl</kbd>+<kbd>S</kbd>, ou automatiquement). <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd> enregistre sous un autre nom. « Ouvrir un dossier… » liste les personnages qu'il contient. Si le navigateur oublie l'autorisation, l'état affiche « accès à reconfirmer » : un clic sur Enregistrer la rend.</li>
-<li><b>Partager</b> : envoie le fichier par mail, messagerie, Drive… Pratique sur téléphone. Sur Android, il part sous le nom <code>.adb.txt</code>, que l'appli rouvre sans souci.</li>
-<li><b>Ouvrir un fichier</b> : depuis les Paramètres, pour reprendre un personnage sur un autre appareil ou en partie locale.</li>
+<li><b>Enregistrer dans un dossier…</b> le choisit une fois ; l'appli y réécrit la fiche (<kbd>Ctrl</kbd>+<kbd>S</kbd>, ou automatiquement). « Ouvrir un dossier… » liste les personnages qu'il contient.</li>
+<li><b>Partager / Enregistrer dans Fichiers</b> envoie le fichier par mail, messagerie, Drive… Pratique sur téléphone.</li>
+<li><b>Nouvelle fiche</b> repart d'un personnage vierge.</li>
 </ul>
-<div class="tip warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.3"/></svg><div>Gardez une copie de votre fichier .adb : c'est lui qui vous permet de retrouver votre personnage si le navigateur est effacé.</div></div>
+<div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div>Gardez une copie de votre fichier .adb : c'est lui qui vous permet de retrouver votre personnage si le navigateur est effacé.</div></div>
 </section>
-<section class="s" id="a-reglages"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Les autres réglages</h3>
+
+<section class="s" id="a-avatar"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Avatar</h3>
+<p>Ce que les autres voient de vous à la table.</p>
 <ul>
-<li><b>Empêcher la mise en veille de l'écran</b> : la fiche reste allumée toute la soirée, même posée sur la table. Pendant une partie connectée, le soleil de l'onglet Table s'en occupe déjà.</li>
-<li><b>Installer</b> : Aldebaran devient une vraie appli, avec son icône sur le bureau ou l'écran d'accueil, et elle s'ouvre même sans Internet. Sur iPhone, c'est dans le menu Partager de Safari, « Sur l'écran d'accueil ».</li>
-<li><b>Imprimer la fiche</b> : une fiche papier en A4 vertical. Le recto tient tout (identité, statistiques, inventaire et améliorations, le trait de race en tête), avec des lignes vides à remplir au crayon. Suivent une page Banque, vos Notes, et vos succès en vignettes rondes.</li>
-<li><b>Purger les succès</b> : cochez ceux à retirer de votre mur, puis trois confirmations, la dernière en tapant « JE SUIS SUR ! ». Les PE gagnés restent.</li>
-<li><b>Accueil</b> : revenir à l'écran de départ, pour passer côté maître du destin.</li>
-<li><b>Guide</b> : cette page.</li>
+<li><b>Cabine photo</b> : votre portrait de face, pris à l'appareil photo ou importé et recadré, détouré et pixelisé. De dos, à la table, on voit votre silhouette noire.</li>
+<li><b>Webcam à la table</b> : vous apparaissez en direct, fond détouré automatiquement. L'image est détourée sur votre appareil et envoyée en petites images.</li>
 </ul>
 </section>
+
+<section class="s" id="a-reglages"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Les autres onglets</h3>
+<ul>
+<li><b>Table</b> : empêcher la mise en veille de l'écran pendant une partie.</li>
+<li><b>Accessibilité</b> : animations réduites, taille du texte, contraste renforcé.</li>
+<li><b>Fiche</b> : le catalogue d'objets (fermé par défaut ; à une table, c'est le maître du destin qui l'ouvre), la <b>fiche imprimable</b> en A4 ou en PDF, et <b>Installer</b> : Aldebaran devient une vraie appli, avec son icône, qui s'ouvre même sans Internet.</li>
+</ul>
+<p>En bas du volet : <b>Accueil</b> pour revenir à l'écran de départ (et passer côté maître du destin), et <b>Guide</b> pour cette page.</p>
+</section>
+
 <section class="s" id="a-mobile"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>Sur téléphone et tablette</h3>
-<p>Tout fonctionne aussi au doigt. En <b>portrait</b>, la fiche se lit de haut en bas et les onglets restent sur le bord droit.</p>
-<p>En <b>paysage</b>, pendant une partie, l'écran se réorganise pour jouer : la table prend toute la place, et une <b>fiche express</b> s'affiche à gauche, avec vos PV (− et +) et vos six statistiques. Un appui sur une statistique lance le jet. À droite, quelques boutons ouvrent la fiche complète, l'inventaire et le jet libre.</p>
-<figure><img loading="lazy" src="guide/ply-paysage.webp" alt="La table sur téléphone, en paysage, avec la fiche express"></figure>
-<p>Sur tablette en paysage, la table s'installe au centre, et un sélecteur Corps / Table permet de passer de l'un à l'autre.</p>
+<p>Tout fonctionne au doigt. En portrait, la fiche se lit de haut en bas et les onglets restent sur le bord droit ; un appui à côté d'un volet le referme. À la table, on tourne autour d'un glisser du doigt.</p>
+<figure class="sm"><img loading="lazy" src="guide/ply-mobile.webp" alt="La table sur téléphone"></figure>
 </section>
 </div>
 
@@ -238,28 +263,28 @@ nav.toc button{display:none;width:100%;border:0;background:none;font:600 13px Qu
 <p class="lead">Quelques situations de jeu, pas à pas.</p>
 <section class="s" id="a-creer"><h3>Créer un personnage</h3>
 <ol class="steps">
-<li>Donnez-lui un nom et choisissez sa race. Regardez la bulle de trait qui apparaît autour du corps : elle dit ce que la race apporte.</li>
+<li>Donnez-lui un nom, choisissez sa race et son sexe.</li>
 <li>Répartissez ses statistiques avec le maître du destin. Les compteurs (PV, charge, action) se calculent tout seuls.</li>
-<li>Ajoutez un portrait : un clic sur le rond, une image, un recadrage.</li>
-<li>Remplissez son sac depuis le <b>Catalogue</b>, en surveillant la charge, et équipez son arme dans ses mains.</li>
+<li>Faites votre <b>dotation de départ</b> : le + de Stuff ouvre la liste des objets du livre de règles (armes, armures, consommables), avec une bourse de 1 500 Bastos. Le sac à dos s'achète au Point de Charge, jamais plus que votre Force. On ne fait sa dotation qu'une fois : en refermant, l'appli demande confirmation.</li>
+<li>Équipez votre arme dans vos mains.</li>
+<li>Prenez votre portrait dans la <b>cabine photo</b> (Paramètres › Avatar).</li>
 <li><kbd>Ctrl</kbd>+<kbd>S</kbd> : choisissez un dossier. Le personnage est à l'abri.</li>
 </ol>
 </section>
 <section class="s" id="a-blesse"><h3>Prendre un coup, se soigner</h3>
-<p>Quand vous êtes touché, baissez vos PV avec le −, ou laissez faire le maître du destin : s'il change vos PV de son côté, vous le voyez arriver sur votre fiche, avec un petit message.</p>
-<p>Si on vous casse un bras, cliquez sur le bras. La Dextérité est divisée par deux, le chiffre passe au rouge, et une bulle « Fracture » rejoint les effets. Le jour où c'est soigné, un second clic sur le bras (ou « Soigner » dans la bulle) rend tout.</p>
+<p>Quand vous êtes touché, baissez vos PV avec le −, ou laissez faire le maître du destin : s'il change vos PV de son côté, vous le voyez arriver sur votre fiche.</p>
+<p>Si on vous casse un bras, cliquez sur le bras : la Dextérité est divisée par deux et le chiffre passe au rouge. Le jour où c'est soigné, un second clic rend tout.</p>
 <p>Pour un soin, utilisez l'objet : un clic sur son icône dans l'arc Équipement, puis « Utiliser ».</p>
 </section>
-<section class="s" id="a-coffre"><h3>Ouvrir un coffre, prendre un objet</h3>
-<p>Dans la scène, certains objets sont cachés dans un coffre. Cliquez dessus : une bulle « Ouvrir ? » apparaît. Ouvrez-le : l'objet sort du coffre en flottant, dans un halo de lumière, et tout le monde le voit.</p>
-<figure><img loading="lazy" src="guide/ply-coffre.webp" alt="Un coffre sur la table : Ouvrir ?"></figure>
-<p>Cliquez ensuite sur l'objet, puis <b>Prendre</b> : il file droit dans votre inventaire et disparaît de la carte. Si votre sac est trop lourd, l'objet tremble en rouge avec « Plus de place » : allégez-vous (un objet au coffre de la Quantum Bank, par exemple), puis réessayez.</p>
+<section class="s" id="a-objet"><h3>Prendre ou donner un objet</h3>
+<p>Le maître du destin pose un objet sur la table. Un clic pour lire son nom, puis glissez-le sur votre place : il rejoint votre inventaire. Si votre sac est trop plein, il refuse.</p>
+<p>Pour le passer à un autre joueur, glissez-le sur sa place. Un livre ou un document va directement dans les Notes de celui qui le reçoit.</p>
 </section>
 <section class="s" id="a-parler"><h3>Se faire entendre à la table</h3>
-<p>Deux façons de communiquer, sans quitter la partie :</p>
 <ul>
-<li><b>Vos jets</b> s'affichent tout seuls en bulle au-dessus de votre jeton : l'icône du dé et votre nombre de réussites avec un trophée, ou un pion quand c'est raté.</li>
-<li><b>Vos messages</b> : le bouton rond en bas à droite, une phrase, Entrée. Elle s'affiche dans la même bulle.</li>
+<li><b>Vos jets</b> s'affichent tout seuls en bulle au-dessus de votre place.</li>
+<li><b>Vos messages</b> : la bulle en bas à droite, une phrase, Entrée.</li>
+<li><b>Un plan, un schéma</b> : sur l'ardoise, à la craie, quand le maître du destin l'a posée sur la table.</li>
 </ul>
 <p>Le maître du destin, lui, peut vous écrire en haut de l'écran : à toute la table, ou à vous seul.</p>
 </section>
@@ -269,222 +294,154 @@ nav.toc button{display:none;width:100%;border:0;background:none;font:600 13px Qu
 <!-- =====================================================================
      MAÎTRE DU DESTIN
      ===================================================================== -->
-<div class="role" id="r-mj" data-title="Maître du destin" data-lead="La table de jeu : des lieux que vous construisez pièce par pièce et que vos joueurs parcourent en 3D, du décor qui s'allume, s'ouvre ou explose, des MOBs tirés du bestiaire, des scènes qui s'enchaînent, et vos joueurs connectés depuis leur fiche.">
+<div class="role" id="r-mj" data-title="Maître du destin" data-lead="La partie se joue autour d'une table ronde : vous choisissez le décor et le temps qu'il fait, vous faites asseoir PNJ et MOBs, vous posez les objets et vous menez le récit. Voici vos outils.">
 
 <div class="chap"><h2>Les outils <span>MJ</span></h2>
-<p class="lead">Le plan au centre, les outils de création à gauche, la partie en bas.</p>
+<p class="lead">La table au centre, les outils à gauche, la partie en bas.</p>
 
-<section class="s" id="m-plateau"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Le plan</h3>
-<p>Au centre, le <b>plan</b> de la scène, vu de dessus. Une case vaut un mètre, la taille d'un jeton. C'est vous qui le voyez ainsi : vos joueurs, eux, le parcourent <b>en 3D, à la première personne</b>.</p>
-<figure><img loading="lazy" src="guide/mj-plateau.webp" alt="Le plan d'une auberge : bar, tables, lumières, commerçant"><figcaption>Une auberge : un bar avec ses bouteilles, une table, des lampes, un brasero relié à un interrupteur, et le commerçant derrière sa caisse.</figcaption></figure>
+<section class="s" id="m-table"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="4.5"/><path d="M3 13v2c0 2.5 4 4.5 9 4.5s9-2 9-4.5v-2"/><circle cx="12" cy="5" r="2"/></svg>La table</h3>
+<p>Au centre, une <b>table ronde</b> dans son décor. Les joueurs s'assoient autour dès qu'ils se connectent, avec leur avatar ; les PNJ et les MOBs vous les faites venir. Chaque place montre le nom, les PV et les effets en cours.</p>
+<figure><img loading="lazy" src="guide/mj-table.webp" alt="La table de jeu côté maître du destin"></figure>
 <ul>
-<li><b>Se déplacer</b> : glisser dans le vide, ou le clic molette. Au doigt, glisser à un doigt.</li>
-<li><b>Zoomer</b> : la molette, ou pincer. <kbd>0</kbd> recentre tout.</li>
-<li><b>Attirer l'attention</b> : un clic droit fait pulser un signal rouge, que tous les joueurs voient.</li>
-<li><b>Choisir un objet</b> : un clic sur un décor, une porte, une fenêtre, un interrupteur ou un jeton le fait luire en jaune et ouvre ses réglages dans le volet de gauche.</li>
+<li><b>Tourner autour</b> : glisser, les flèches, ou la molette.</li>
+<li><b>Une place</b> : un clic ouvre sa fiche (voir plus bas).</li>
+<li><b>Un objet</b> : un clic montre son nom. Glissez-le sur une place pour le donner. Pour le retirer, glissez-le dans la <b>zone TRASH</b>, le quart de cercle en pointillés dans le coin.</li>
+<li><b>La fiche d'un joueur</b> : la petite page posée devant sa place l'ouvre, telle qu'il la voit, à jour en direct. Vous la consultez sans la modifier.</li>
 </ul>
-<p><b>La barre du haut.</b> À gauche, les flèches pour passer d'une scène à l'autre et le bouton <b>scénario</b>. Ensuite, <b>XPLORE / FIGHT</b> (voir <a href="#m-combat">Mener un combat</a>) et <b>DEX</b>, qui limite les déplacements des joueurs à DEX × 2 cases par tour. À droite : annuler et rétablir, recentrer, l'<b>Aperçu 3D</b>, la table en ligne, la vue joueur pour un second écran, le plein écran et les paramètres.</p>
-<p><b>La colonne de gauche</b> se lit en deux groupes. <b>CRÉA</b>, pour fabriquer la scène : Environnement, Donjon 3D, MOBs, Items. <b>JEU</b>, pour la mener : Notes, Jet libre, Butin, Tarot, Fame, Nahrrap's, Carte du monde, Règles. Chaque bouton ouvre un volet ; <kbd>Échap</kbd> le referme et pose l'outil en cours.</p>
+<p><b>La barre du haut.</b> À gauche : les flèches pour passer d'une scène à l'autre, le scénario, puis <b>Combat</b>, <b>Ardoise</b> et <b>Nettoyer la table</b>. À droite : annuler et rétablir, puis quatre boutons encadrés : la <b>table connectée</b>, le <b>double écran</b> de jeu, la <b>projection du ciel</b> et le <b>plein écran</b>. Tout au bout, les paramètres.</p>
+<p><b>La colonne de gauche</b> se lit en deux groupes. CRÉA, pour préparer : Table de jeu, MOBs, PNJ, Items. JEU, pour mener : Notes, Jet libre, Butin, Tarot, Fame, Nahrrap's, GPS, Règles. Chaque bouton ouvre un volet ; Échap le referme.</p>
 </section>
 
-<section class="s" id="m-construire"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12z"/><path d="M9 21v-7h6v7"/></svg>Construire <kbd>D</kbd></h3>
-<p>Le volet <b>Donjon 3D</b> est votre chantier. En haut, une grille de dix outils ; sous la grille, les réglages de l'outil choisi, avec ses textures en vignettes.</p>
-<ul>
-<li><b>Sélection</b> : un clic sur un élément ouvre ses réglages. Un glisser dans le vide trace une <b>zone</b> : on la déplace en la faisant glisser, et ses boutons la copient, la coupent, la collent, la tournent (<kbd>R</kbd>) ou la suppriment (<kbd>Suppr</kbd>).</li>
-<li><b>Pièce</b> : on tire un rectangle. <b>Construire</b> crée une pièce avec son sol, ses murs et son plafond, aux textures des trois vignettes. Une pièce qui en chevauche une autre fusionne avec elle. <b>Creuser</b> (ou <kbd>Maj</kbd>) retire, et referme les murs autour. Les <b>Modèles</b> posent d'un clic un couloir, une salle, une croix, une enfilade ou une taverne.</li>
-<li><b>Sol</b> et <b>Plafond</b> : des pinceaux de taille réglable, avec leur grille de textures. Le plafond peut être remplacé par le ciel ouvert, et sa hauteur se règle.</li>
-<li><b>Murs</b> : <b>Tracer</b> une ligne de mur d'un glisser, <b>Invisible</b> pour une limite qu'on ne voit pas, <b>Retirer</b>, ou <b>Peindre</b> leurs faces. Un clic sur un mur existant le retire.</li>
-<li><b>Porte</b> et <b>Fenêtre</b> : un clic sur le bord d'une case. Voir <a href="#m-portes">Portes et fenêtres</a>.</li>
-<li><b>Déco</b> : le catalogue du décor (voir plus bas).</li>
-<li><b>Sentier</b> : on peint un chemin de terre à main levée, aux bords en fondu. Il colorie le sol de la pièce où il commence et s'arrête net contre les murs et les portes.</li>
-<li><b>Effacer</b> : on tire un rectangle, tout ce qu'il contient disparaît.</li>
-</ul>
-<p>Plus bas, <b>Passages</b> : escalier montant, escalier descendant, panneau et zone de téléportation. Chacun porte un code, vers lequel une porte ou un autre passage peut mener, même dans une autre scène.</p>
-<div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div>Un mur a deux faces. Sélectionnez-le, choisissez « Côté gauche » (ou haut) ou « Côté droit » (ou bas), puis une texture : la pierre de la crypte d'un côté, le papier peint de l'auberge de l'autre.</div></div>
+<section class="s" id="m-decor"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l5-7 4 5 3-3 6 5z"/><circle cx="16" cy="7" r="2"/><rect x="2.5" y="3.5" width="19" height="17" rx="2"/></svg>Table de jeu : décor et météo</h3>
+<p><b>Décor</b> : la salle noire, ou un environnement d'Aldebaran, sol et décor compris : Edenia, Naraka, San Flamingo, Cité 17, Tartaros, Pandémonium, Océan, Cryos, Starship… <b>Importer</b> ajoute le vôtre.</p>
+<p><b>Météo</b> : beau temps, pluie, orage, pluie radio-acide, démorage, comète millénaire, alignement boréal, canicule, grand froid. Elle s'anime chez tout le monde, et certaines ont des effets de jeu.</p>
+<p>Dessous, trois raccourcis : <b>Ajouter un MOB</b>, <b>Poser un objet</b>, et <b>Boutique</b>, qui pose sur la table la caisse d'une enseigne (le Prospector, par exemple), avec son stock. Les joueurs y achètent avec leurs Bastos.</p>
+<figure><img loading="lazy" src="guide/mj-decor.webp" alt="Le volet Table de jeu"></figure>
 </section>
 
-<section class="s" id="m-portes"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 21V4h12v17"/><path d="M4 21h16M14.5 12.5v.5"/></svg>Portes et fenêtres</h3>
-<p><b>Les portes</b> n'ont qu'un type, avec une grille de styles : Crypte, Sas cyber, Flamingo, Grille, et <b>Cachée</b>. Une porte cachée prend la texture du mur : les joueurs la voient comme un mur jusqu'à ce que vous la passiez en « Découverte ». Un clic sur une porte, même volet fermé, ouvre ses réglages : <b>Ouverte</b>, <b>Fermée</b> ou <b>Verrouillée</b>, le style, et « En la franchissant » : on passe, ou on est <b>téléporté</b> vers un passage choisi. Une porte plaquée contre la roche reste fermée : il n'y a rien derrière.</p>
-<p><b>Les fenêtres</b> se règlent de la même façon, d'un clic :</p>
-<ul>
-<li>le <b>style</b> du cadre (Flamingo, Néon cyber, Crypte) ;</li>
-<li><b>Derrière la vitre</b> : <b>Transparent</b> (on voit ce qu'il y a derrière), ou un panorama, <b>Cyberpunk</b> ou <b>Solarpunk</b>. Le panorama suit la scène tout seul : l'image de jour le jour, de nuit la nuit, et par pluie ou orage une image grise avec la pluie qui ruisselle. Il est en parallaxe : quand on bouge dans la pièce, la ville glisse au loin. Et il éclaire la pièce, franchement le jour, à peine la nuit ;</li>
-<li><b>Partie du panorama</b> : gauche, centre ou droite. Trois fenêtres côte à côte réglées ainsi montrent un seul paysage continu ;</li>
-<li>la <b>largeur de la baie</b>, et « Reboucher la fenêtre ».</li>
-</ul>
-<figure><img loading="lazy" src="guide/mj-fenetre.webp" alt="Les réglages d'une fenêtre"></figure>
+<section class="s" id="m-horloge"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 13.5h2M4.3 8l1.5 1.2M9.5 4.2l.4 1.9"/><circle cx="11" cy="12" r="6.2"/><circle cx="14.6" cy="12" r="6" fill="currentColor" stroke="none"/></svg>L'horloge et le ciel</h3>
+<p>Sur le bord droit, sous la tirette de la chronologie, la tirette <b>Horloge</b> (l'éclipse) ouvre le cadran. On fait tourner le soleil, ou on règle à la molette. L'heure change la lumière des décors extérieurs : l'aube, le plein jour, le crépuscule, la nuit.</p>
+<p>Sous le cadran, trois vitesses pour <b>le temps qui passe</b> : ×1 (temps réel), ×2 et ×4. Recliquer le bouton actif met le temps en pause.</p>
+<figure class="sm"><img loading="lazy" src="guide/mj-horloge.webp" alt="L'horloge et ses vitesses"></figure>
+<p>Le bouton <b>projection du ciel</b>, en haut, ouvre une seconde fenêtre : un ciel à projeter au plafond avec un vidéoprojecteur. Il suit l'horloge (soleil, lune, étoiles et voie lactée la nuit) et la météo (nuages, pluie, éclairs, neige, comète, aurore boréale). Glissez la fenêtre sur le second affichage, puis double-clic pour le plein écran.</p>
+<figure><img loading="lazy" src="guide/mj-ciel.webp" alt="Le ciel projeté, de nuit"></figure>
 </section>
 
-<section class="s" id="m-deco"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3c-3 4-6 6-6 10a6 6 0 0 0 12 0c0-4-3-6-6-10z"/><path d="M12 21v-6"/></svg>Le décor</h3>
-<p>L'outil <b>Déco</b> ouvre le catalogue, en quatre onglets. Un clic sur une vignette, puis un clic sur la carte. Chaque vignette porte une étiquette <b>Petit</b> ou <b>Gros</b> : les gros objets se posent au sol, les petits aussi sur un bar ou une table.</p>
-<ul>
-<li><b>Végétation</b> : herbes, buissons et arbres, par climat.</li>
-<li><b>Mobilier</b> : poubelles, bennes, conteneurs, et la petite déco des comptoirs : bières, chopes, bouteilles, verres, calices, gourdes, canettes, vases fleuris.</li>
-<li><b>Supports</b> : les <b>bars</b> et les <b>tables</b>, en cinq styles (Bois, Cyber, Jungle, Gothique, Saloon). Ce sont de vrais volumes d'une demi-case de haut, qu'on ne traverse pas. On peint un bar case par case : les cases voisines du même style forment un seul comptoir. Les tables sont ajourées : on voit le sol dessous.</li>
-<li><b>Interactif</b> : le décor qui réagit (voir la section suivante).</li>
-</ul>
-<figure><img loading="lazy" src="guide/mj-construire.webp" alt="Le catalogue Déco, onglet Interactif"></figure>
-</section>
-
-<section class="s" id="m-interactif"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 12h6M12 9v6"/><circle cx="12" cy="12" r="9"/></svg>Le décor interactif</h3>
-<ul>
-<li><b>Commerce</b> : une caisse enregistreuse qui est un commerçant. Sa fiche, « Gérer le stock et les prix », remplit son étal ; les joueurs y achètent depuis leur fiche.</li>
-<li><b>Baril explosif</b> : sa fiche règle les dégâts, le rayon en cases, un minuteur et un effet (brûlure, saignement…). « Lancer le minuteur », et le baril pulse en rouge avec son compte à rebours ; à zéro, il explose et blesse tout ce qui est dans le rayon. « Exploser maintenant » ne laisse pas le temps de courir.</li>
-<li><b>Interrupteurs</b> : dix styles, fixés sur un mur, côté de la case cliquée. Dans leurs réglages, « Tirer un câble » puis un clic sur une lumière, une porte, un écran ou un baril : l'interrupteur les commande. Le câble s'affiche en pointillés orange sur votre plan. Les joueurs l'actionnent en se plaçant devant.</li>
-<li><b>Cadres</b> : les quatre cadres dorés des succès, accrochés au mur, avec l'image de votre choix (compressée).</li>
-<li><b>Écrans</b> : télé, écran plat, cyber, jungle, gothique. Éteint, noir ; allumé, de la neige ; ou un <b>GIF</b> que vous importez, qui tourne en boucle.</li>
-<li><b>Lumières</b> : bornes néon, réverbères, candélabres, brasero, lampadaire, et cinq lampes à poser sur un comptoir. Un clic règle l'état (allumée, éteinte, cassée), la couleur et la puissance. Les flammes vivent : elles naissent à l'allumage et s'éteignent en fondu ; les néons hésitent avant de s'allumer.</li>
-</ul>
-<figure><img loading="lazy" src="guide/mj-interrupteur.webp" alt="Un interrupteur relié à un brasero"><figcaption>L'interrupteur du mur du haut commande le brasero : un câble, et les joueurs peuvent l'allumer.</figcaption></figure>
-</section>
-
-<section class="s" id="m-3d"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>L'aperçu 3D</h3>
-<p>L'œil de la barre du haut ouvre l'<b>Aperçu 3D</b> à côté du plan : ce que verra un joueur. La petite caméra sur le plan se déplace d'un glisser ; au clavier, <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> ou les flèches, et <kbd>Espace</kbd> ouvre la porte (ou actionne l'interrupteur) d'en face. Les escaliers, panneaux et zones de téléportation emmènent la caméra, même dans une autre scène : le parcours se teste avant la séance.</p>
-<figure><img loading="lazy" src="guide/mj-3d.webp" alt="Le plan et l'aperçu 3D côte à côte"></figure>
-</section>
-
-<section class="s" id="m-env"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Environnement <kbd>F</kbd></h3>
-<ul>
-<li><b>Heure</b> : une horloge qu'on fait tourner. Le ciel, la lumière du jour, les fenêtres et le brouillard de la nuit la suivent.</li>
-<li><b>Météo</b> : beau temps, pluie, orage, pluie radio-acide, démorage, comète millénaire, alignement boréal, canicule, grand froid. Elle s'anime chez les joueurs, et certaines ont des effets de jeu.</li>
-<li><b>Plateau</b> : la grille, recentrer, et nettoyer le sang des combats.</li>
-</ul>
-<figure><img loading="lazy" src="guide/mj-env.webp" alt="Le volet Environnement"></figure>
-</section>
-<section class="s" id="m-mobs"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3c-4.4 0-7.5 3-7.5 7 0 2.6 1.3 4.2 3 5v3h9v-3c1.7-.8 3-2.4 3-5 0-4-3.1-7-7.5-7z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/><path d="M10 18v3M14 18v3"/></svg>MOBs <kbd>J</kbd></h3>
-<p>Les MOBs, ce sont les monstres et les créatures. Le volet a trois onglets.</p>
-<p><b>Sur le plateau</b> liste tout ce qui vit dans la scène, en trois chapitres : joueurs, PNJ, MOBs, avec leurs PV. Un clic sur une ligne centre la carte sur le jeton et le fait clignoter ; l'œil le cache aux joueurs ; la corbeille le retire. La barre de recherche filtre par nom.</p>
-<p>Le <b>Bestiaire</b> contient toutes les créatures du livre d'Aldebaran, avec leurs statistiques, leurs PV et leur image. Elles sont rangées de la plus anodine à la plus terrible :</p>
+<section class="s" id="m-mobs"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3c-4.4 0-7.5 3-7.5 7 0 2.6 1.3 4.2 3 5v3h9v-3c1.7-.8 3-2.4 3-5 0-4-3.1-7-7.5-7z"/><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="14.5" cy="10.5" r="1.3"/><path d="M10 18v3M14 18v3"/></svg>MOBs et PNJ</h3>
+<p>Les <b>MOBs</b>, ce sont les monstres et les créatures. Le bestiaire contient toutes celles du livre d'Aldebaran, rangées de la plus anodine à la plus terrible :</p>
 <div class="chips"><span>Vermines <span class="stars">★☆☆☆☆</span></span><span>Prédateurs <span class="stars">★★☆☆☆</span></span><span>Colosses <span class="stars">★★★☆☆</span></span><span>Béhémoths <span class="stars">★★★★☆</span></span><span>Léviathans <span class="stars">★★★★★</span></span></div>
-<p>Les chapitres sont repliés au départ : un clic sur leur titre les ouvre. Pour invoquer une créature, <b>glissez-la sur la carte</b> à l'endroit voulu ; un simple clic ouvre sa fiche pour l'ajuster avant.</p>
+<p>avec aussi les Formes de vie intelligentes et les Organismes. Un clic sur un chapitre l'ouvre ; un clic sur une créature la fait asseoir à la table. <b>Créer un MOB</b> ouvre une fiche vierge, à garder au bestiaire.</p>
 <figure><img loading="lazy" src="guide/mj-bestiaire.webp" alt="Le bestiaire"></figure>
-<p><b>Créer un MOB</b> ouvre une fiche vierge : nom, image ou pictogramme, les six statistiques, PV, points d'armure et d'action, attaques, notes. « Enregistrer au bestiaire » le garde pour vos prochaines séances, à côté de ceux du livre.</p>
+<p>Les <b>PNJ</b> ont leur propre volet, rangés par race : humains, elfes, démons, trifides, droïdes, trolls. Chacun arrive avec ses statistiques, son sac et ses notes.</p>
+<p>À la table, MOBs et PNJ apparaissent en projection holographique, et les joueurs ne voient pas les PV des MOBs.</p>
 </section>
 
-<section class="s" id="m-fiche"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>La fiche d'un jeton</h3>
-<p>Un clic sur n'importe quel jeton (MOB, PNJ, joueur) ouvre sa petite fiche flottante, à côté de lui :</p>
+<section class="s" id="m-fiche"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>La fiche d'une place</h3>
+<p>Un clic sur un MOB ou un PNJ ouvre sa petite fiche :</p>
 <ul>
-<li>les <b>PV</b>, avec − et + : la barre se vide et change de couleur. Pour un joueur connecté, le changement part directement sur sa fiche ;</li>
-<li>les six <b>statistiques</b> : un clic sur l'une d'elles lance les dés pour le MOB ;</li>
-<li>les points d'armure, d'action et de tourment, et les <b>notes</b> (pouvoirs, faiblesses, ce que vous voulez retenir) ;</li>
-<li>en haut, l'<b>œil</b> le cache aux joueurs, le <b>crayon</b> ouvre la fiche complète ;</li>
-<li>en bas, la <b>taille</b> du jeton, en mètres, et « Retirer ».</li>
+<li>en haut, l'<b>œil</b> le cache aux joueurs, le crayon ouvre sa fiche complète, la croix referme ;</li>
+<li>la grille des <b>états</b> : un clic pose ou retire brûlure, saignement, étourdissement, pompette… Ils s'animent sur sa place ;</li>
+<li>les <b>PV</b>, avec − et + ;</li>
+<li>les six <b>statistiques</b> : un clic sur l'une d'elles lance les dés pour lui ;</li>
+<li>son <b>sac</b> (un PNJ peut consommer un objet), ses <b>notes et capacités</b> ;</li>
+<li>« <b>Retirer</b> » le fait quitter la table.</li>
 </ul>
-<figure class="sm"><img loading="lazy" src="guide/mj-fiche.webp" alt="La fiche flottante d'un MOB"></figure>
-<p>Pour déplacer un jeton, on le glisse ; pendant le glisser, une corbeille apparaît en bas à droite pour le retirer d'un geste. <kbd>Maj</kbd>+molette au-dessus d'un jeton l'agrandit ou le réduit.</p>
+<p>Pour un joueur connecté, un changement de PV part directement sur sa fiche, et la case « <b>Catalogue d'objets ouvert à ce joueur</b> » lui permet d'ajouter lui-même des objets.</p>
+<figure class="sm"><img loading="lazy" src="guide/mj-fiche.webp" alt="La fiche d'un PNJ"></figure>
 </section>
 
-<section class="s" id="m-items"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>Items <kbd>I</kbd></h3>
-<p>Le même principe que les MOBs, pour les objets à trouver.</p>
+<section class="s" id="m-items"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>Items et documents</h3>
+<p>Le volet <b>Items</b> a trois boutons :</p>
 <ul>
-<li><b>Sur le plateau</b> : les objets posés dans la scène, rangés par famille, avec pour chacun la case « dans un contenant », l'œil et la corbeille.</li>
-<li><b>Inventaire</b> : tout le catalogue de l'appli joueur (près de 200 objets), plus les objets trouvés sur les fiches de vos joueurs, classés par famille : corps à corps, armes à feu, armes à énergie, habits et armures, soins, drogues, divers, sacs, cyber. Glissez un objet sur la carte pour le déposer.</li>
-<li><b>Créer un item</b> : un nom, une icône (une grille d'icônes par famille, ou votre image), la taille du jeton et une description (effets, dégâts, poids, prix).</li>
+<li><b>Inventaire</b> : tout le catalogue, classé par famille (corps à corps, armes à feu, armes à énergie, explosifs, habits et armures, soins et drogues, livres, divers, cyber et mutations). Un clic pose l'objet sur la table.</li>
+<li><b>Créer un item</b> : un nom, une icône ou votre image, une description.</li>
+<li><b>Document</b> : un écrit pour les joueurs. Un titre, un texte, et une image ou un PDF en pièce jointe (jusqu'à 4 Mo, on peut le glisser-déposer). Le document se pose à plat sur la table, comme un dossier ; un clic l'ouvre. Celui qui le prend le retrouve dans ses Notes, onglet Documents.</li>
 </ul>
-<figure><img loading="lazy" src="guide/mj-creer-item.webp" alt="Créer un item"></figure>
-<p>La case <b>Dans un contenant</b> change tout : aux yeux des joueurs, l'objet devient un coffre fermé. Vous, vous voyez toujours ce qu'il y a dedans.</p>
+<p>Les <b>livres</b> fonctionnent pareil : ils ne pèsent rien et vont dans l'onglet Livres du joueur. Les prix du catalogue ne sont visibles que par vous.</p>
+<figure><img loading="lazy" src="guide/mj-items.webp" alt="Un document posé sur la table"></figure>
 </section>
 
-<section class="s" id="m-jeu"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>Le groupe JEU</h3>
-<p>Les outils de la partie elle-même, dans le bas de la colonne de gauche :</p>
+<section class="s" id="m-jeu"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Le groupe JEU</h3>
 <ul>
-<li><b>Notes MJ</b> : votre carnet secret. Les joueurs ne le voient jamais, et il est enregistré avec la campagne.</li>
-<li><b>Jet libre</b> : nombre de dés et seuil, avec l'historique des derniers jets.</li>
-<li><b>Butin</b> : choisissez la richesse d'un endroit (désertique, pauvre, moyen, cossu, riche, blindé), puis <b>Fouiller</b> : dix lignes de trouvailles sortent d'un coup.</li>
+<li><b>Notes</b> : votre carnet secret. Les joueurs ne le voient jamais.</li>
+<li><b>Jet libre</b> : nombre de dés et seuil, avec l'historique.</li>
+<li><b>Butin</b> : la profusion d'un endroit (désertique, pauvre, moyen, cossu, riche, blindé), puis Fouiller.</li>
 <li><b>Tarot</b> : un tirage des lames d'Aldebaran, à sauvegarder.</li>
-<li><b>Fame</b> : attribuez un <b>succès</b>. Un titre, une description, des PE si vous voulez, une photo (recadrée et très compressée) et la forme de son cadre doré : carré, rond, triangle ou hexagone. Cochez les joueurs, « Attribuer » : le succès rejoint leur mur de FAME, avec ses PE. Chaque succès créé reste dans votre <b>catalogue</b> pour être réutilisé ; la croix d'une ligne l'en retire.</li>
-<li><b>Nahrrap's</b> : le traducteur de <b>narakéen</b>, l'écriture d'Aldebaran. Tapez du français, il s'écrit en signes, et le volet <b>Prononciation</b> donne la phrase à voix haute, avec un bouton pour l'écouter. « Envoyer aux joueurs » leur montre l'inscription. Dans un message système, un texte entre <code>[nk]</code> et <code>[/nk]</code> s'affiche aussi en signes.</li>
-<li><b>Carte du monde</b> : la même que celle des joueurs.</li>
-<li><b>Règles</b> : les règles d'Aldebaran, chapitre par chapitre, avec une recherche. Vous pouvez y glisser vos propres chapitres (.docx, .md, .txt, .html). Le chapitre <b>Apprendre le Narakéen</b> (partie III) explique la langue, montre le tableau des sons, que vous pouvez modifier, et donne un essai pour traduire et prononcer.</li>
+<li><b>Fame</b> : attribuez un succès. Un titre, une description, des PE, une photo et la forme du cadre ; cochez les joueurs, « Attribuer ».</li>
+<li><b>Nahrrap's</b> : le traducteur de narakéen. « Envoyer aux joueurs » leur montre l'inscription. Dans un message, un texte entre [nk] et [/nk] s'affiche aussi en signes.</li>
+<li><b>GPS</b> : la carte C.A.R.T.E. L'interrupteur <b>GPS joueurs</b> leur rend le signal ; vous posez le pion du groupe et cinq épingles.</li>
+<li><b>Règles</b> : les règles d'Aldebaran, chapitre par chapitre, avec une recherche, l'import de vos propres chapitres et l'impression du livret.</li>
 </ul>
 <figure><img loading="lazy" src="guide/mj-fame.webp" alt="Le volet Fame"></figure>
 </section>
 
+<section class="s" id="m-chrono"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg>La chronologie</h3>
+<p>La tirette du chronomètre, en haut à droite, ouvre le fil de la partie : qui a lancé quoi, qui a pris quel objet, qui a dessiné sur l'ardoise, scène par scène. L'onglet <b>Contrôle</b> signale les anomalies dans les fiches des joueurs.</p>
+<p>Chaque onglet s'exporte en PDF ou se purge. <b>Fin de partie</b> clôt la séance et dépose un résumé dans les Notes de chaque aventurier.</p>
+</section>
+
 <section class="s" id="m-bas"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>Message, sabliers, initiative</h3>
-<p>Le bandeau du bas sert pendant la partie, de haut en bas.</p>
-<p><b>Le message système.</b> Tapez une phrase, Entrée : elle s'affiche en haut de l'écran de tous vos joueurs. Commencez par <b>@</b> suivi du nom d'un joueur (« @Kaëla tu entends un craquement ») pour qu'il soit le seul à le lire.</p>
-<p><b>Les sabliers.</b> « Nouveau sablier » : un nom et une durée en minutes. Le compte à rebours s'affiche en bas, et chez les joueurs. Un clic sur sa pastille le met en pause ou le supprime.</p>
-<p><b>L'initiative.</b> Joueurs et MOBs y entrent dès qu'ils sont posés, en pastilles avec leur portrait. <b>Mélanger</b> tire l'ordre au hasard, <b>Tour suivant</b> (ou <kbd>Espace</kbd>) passe au suivant. Glissez une pastille pour changer l'ordre ; un clic dessus centre la carte sur le jeton.</p>
+<p>Le bandeau du bas, de haut en bas :</p>
+<ul>
+<li><b>Le message système</b> : une phrase, Entrée, et elle s'affiche chez tous vos joueurs. « @Kaëla tu entends un craquement » ne s'adresse qu'à elle.</li>
+<li><b>Les sabliers</b> : un nom et une durée. Le compte à rebours s'affiche chez tout le monde ; un clic le met en pause.</li>
+<li><b>L'initiative</b> : mélanger tire l'ordre au hasard, Tour suivant (ou <kbd>Espace</kbd>) passe au suivant. Glissez une pastille pour changer l'ordre.</li>
+</ul>
 </section>
 
 <section class="s" id="m-scenario"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Le scénario</h3>
-<p>Une séance se découpe en <b>scènes</b>. Le bouton <b>scénario</b>, en haut, ouvre la liste. Une scène retient tout : les pièces, le décor, l'heure, la météo, les MOBs, les objets et la place des joueurs.</p>
-<figure><img loading="lazy" src="guide/mj-scene.webp" alt="Nouvelle scène : Donjon ou Hub"></figure>
-<ul>
-<li><b>Nouvelle scène</b> : un <b>Donjon</b>, bloc de roche à creuser et à meubler, ou un <b>Hub</b>, une salle de béton où les aventuriers attendent, en cercle, et se voient. La course-poursuite arrive bientôt.</li>
-<li>Chaque scène a un titre et un texte : votre résumé, vos répliques, ce qui doit arriver.</li>
-<li>On passe de l'une à l'autre avec les <b>flèches</b> de la barre du haut, ou dans la liste. Le titre de la nouvelle scène s'affiche chez les joueurs, et leurs jetons suivent.</li>
-<li>Le <b>cadenas</b> verrouille une scène terminée. L'export <b>PDF</b> met le scénario sur papier.</li>
-</ul>
+<p>Une séance se découpe en scènes ; la première d'une campagne est le <b>Prologue</b>. Une scène retient sa table : décor, heure, météo, MOBs, PNJ et objets. Chacune a un titre et un texte : votre résumé, vos répliques, ce qui doit arriver.</p>
+<p>On passe de l'une à l'autre avec les flèches de la barre du haut, ou dans la liste. Le cadenas verrouille une scène terminée ; le balai la débarrasse ; le scénario s'enregistre à part (.adb) et s'exporte en PDF.</p>
+<figure><img loading="lazy" src="guide/mj-scenario.webp" alt="Le volet Scénario"></figure>
 </section>
 </div>
 
 <div class="chap"><h2>Les options <span>MJ</span></h2>
 <p class="lead">Ce qui se règle une fois pour toutes.</p>
 <section class="s" id="m-param"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Paramètres</h3>
-<p><b>La sauvegarde.</b> Votre campagne, avec toutes ses scènes, son bestiaire et vos notes, tient dans un seul fichier <b>.adb</b>, rangé dans le dossier de votre choix (le même que celui des fiches d'aventuriers, si vous en avez déjà choisi un).</p>
-<ul>
-<li><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd> choisit un autre dossier ou un autre nom.</li>
-<li>« Ouvrir une campagne… » liste celles du dossier.</li>
-<li>La <b>sauvegarde automatique</b> garde la campagne dans le navigateur (en double, pour ne rien perdre même si la page se ferme brutalement) et la réécrit dans le dossier. L'état sous les boutons dit si tout est enregistré, et prévient si le navigateur demande de reconfirmer l'accès au dossier.</li>
-</ul>
-<p><b>Le reste.</b> Empêcher la mise en veille de l'écran ; <b>Partie locale</b>, le petit serveur pour jouer sur le même wifi (voir <a href="#e-local"><b>Jouer ensemble</b></a>) ; <b>Installer</b> l'appli ; et effacer la campagne en cours, après confirmation, sans toucher au fichier enregistré.</p>
+<p><b>Sauvegarde.</b> Votre campagne, avec ses scènes, son bestiaire et vos notes, tient dans un fichier <b>campagne.adb</b>, rangé dans le même dossier que les fiches des aventuriers. <kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd> choisit un autre dossier. La sauvegarde automatique garde la campagne dans le navigateur et la réécrit dans le dossier ; l'historique permet de revenir à une version précédente.</p>
+<p><b>Accessibilité</b> : animations, taille du texte, contraste renforcé.</p>
+<p><b>Table et appareil</b> : empêcher la mise en veille, la <b>partie locale</b> (voir Jouer ensemble) et Installer l'appli.</p>
 </section>
 <section class="s" id="m-touches"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Raccourcis clavier</h3>
 <div class="keys">
-<kbd>D</kbd><span>Donjon 3D (construire)</span><kbd>F</kbd><span>Environnement</span><kbd>J</kbd><span>MOBs</span><kbd>B</kbd><span>Bestiaire</span><kbd>I</kbd><span>Items</span><kbd>R</kbd><span>tourner la zone sélectionnée</span>
-<kbd>Échap</kbd><span>quitte l'outil de création et referme le volet</span><kbd>Espace</kbd><span>tour suivant ; dans l'aperçu 3D, porte ou interrupteur</span><kbd>0</kbd><span>recentrer la carte</span>
-<span><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></span><span>annuler / rétablir</span><span><kbd>Ctrl</kbd>+<kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd></span><span>copier, couper, coller une zone</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span><span>enregistrer la campagne</span>
+<kbd>J</kbd><span>MOBs</span><kbd>B</kbd><span>Bestiaire</span><kbd>I</kbd><span>Items</span>
+<kbd>Échap</kbd><span>referme le volet</span><kbd>Espace</kbd><span>tour suivant</span><span><kbd>←</kbd> <kbd>→</kbd></span><span>tourner autour de la table</span>
+<span><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></span><span>annuler / rétablir</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd></span><span>enregistrer la campagne</span>
 </div>
-</section>
-<section class="s" id="m-tablette"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3" width="17" height="18" rx="2.2"/><path d="M11 18h2"/></svg>Sur tablette</h3>
-<p>Sur une tablette, tout se fait au doigt : on construit une pièce en glissant, on sélectionne d'un appui, on se déplace à un doigt dans le vide et on pince pour zoomer. Sur un écran étroit, les libellés de la barre du haut se replient en icônes.</p>
 </section>
 </div>
 
 <div class="chap"><h2>Ce que vous pouvez faire <span>MJ</span></h2>
 <p class="lead">Des recettes pour vos prochaines séances.</p>
-<section class="s" id="m-carte"><h3>Construire une auberge en cinq minutes</h3>
+<section class="s" id="m-preparer"><h3>Préparer une scène</h3>
 <ol class="steps">
-<li>Nouvelle scène, <b>Donjon</b>. <kbd>D</kbd> ouvre la construction.</li>
-<li><b>Pièce</b>, puis un rectangle pour la salle. Choisissez d'abord les textures du sol, des murs et du plafond dans les trois vignettes. Un second rectangle collé au premier, pour la réserve.</li>
-<li><b>Porte</b> sur le mur qui les sépare, et sur le mur extérieur. <b>Fenêtre</b> sur la façade : réglez-la en <b>Cyberpunk</b> ou <b>Solarpunk</b>, et la ville apparaît derrière.</li>
-<li><b>Déco › Supports</b> : peignez le bar, quelques tables. <b>Mobilier</b> : des bouteilles et des chopes sur le comptoir. <b>Interactif</b> : la caisse du commerçant, des lampes à poser, un brasero.</li>
-<li>Un <b>interrupteur</b> près de la porte, un câble vers le brasero. L'<b>Aperçu 3D</b> pour vérifier, <kbd>Échap</kbd> : c'est prêt.</li>
-</ol>
-<p>Un raté ? <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Une salle à refaire ailleurs ? Sélection, une zone autour, et on la fait glisser.</p>
-</section>
-<section class="s" id="m-peupler"><h3>Peupler la scène</h3>
-<p><kbd>J</kbd>, onglet Bestiaire. Ouvrez le chapitre qui convient au danger du moment (des Prédateurs pour une embuscade, un Colosse pour finir la séance), et glissez les créatures sur la carte. Elles arrivent avec leurs statistiques et leurs PV, et entrent dans l'initiative. Pour un PNJ (le passeur, l'aubergiste), « Créer un MOB » suffit : donnez-lui un nom, quelques statistiques, et gardez-le au bestiaire s'il doit revenir.</p>
-<p>Vous préparez une surprise ? L'œil, dans la fiche du jeton ou dans la liste, le cache aux joueurs jusqu'au bon moment.</p>
-</section>
-<section class="s" id="m-tresor"><h3>Cacher un trésor dans un coffre</h3>
-<ol class="steps">
-<li><kbd>I</kbd>, onglet Inventaire : trouvez l'objet (ou créez-le dans « Créer un item »), et glissez-le dans la pièce.</li>
-<li>Dans « Sur le plateau », cochez <b>Dans un contenant</b>.</li>
-<li>Vos joueurs ne voient qu'un coffre fermé. Quand l'un d'eux l'ouvre, vous êtes prévenu, et l'objet apparaît pour tout le monde.</li>
-<li>S'il le prend, l'objet disparaît de la carte et rejoint son inventaire, avec son poids et ses dés.</li>
+<li>Scénario, nouvelle scène : un titre, votre texte.</li>
+<li>Table de jeu : un décor (Naraka pour un cimetière, Cité 17 pour la ville) et une météo.</li>
+<li>L'horloge : l'heure de la scène. Un soir de pluie à Naraka, ça se règle en trois clics.</li>
+<li>Faites asseoir les MOBs et les PNJ, posez les objets et les documents.</li>
+<li>Passez à la scène suivante avec les flèches : la table change pour tout le monde.</li>
 </ol>
 </section>
-<section class="s" id="m-nuit"><h3>Une scène de nuit</h3>
-<p>Dans <b>Environnement</b>, faites tourner l'horloge jusqu'au soir. Le brouillard couvre tout sauf ce que les joueurs voient et ce que les lumières éclairent. Vous, vous voyez à travers. Un MOB tapi dans le noir devient un « ? » dans l'initiative des joueurs.</p>
-<p>Les lumières font le reste : un brasero relié à un interrupteur, qu'un joueur devra trouver ; un néon cassé qui clignote ; les fenêtres, dont le panorama passe à la nuit et n'éclaire presque plus. Ajoutez de la pluie dans la météo : les fenêtres se couvrent de gouttes.</p>
+<section class="s" id="m-document"><h3>Remettre une lettre aux joueurs</h3>
+<p>Items › <b>Document</b> : un titre (« Lettre du passeur »), le texte, et pourquoi pas le scan d'une vraie lettre ou un PDF. Le dossier se pose sur la table. Les joueurs l'ouvrent d'un clic ; celui qui le prend le garde dans ses Notes, onglet Documents.</p>
 </section>
 <section class="s" id="m-combat"><h3>Mener un combat</h3>
 <ol class="steps">
-<li>Posez les MOBs : ils entrent dans l'initiative.</li>
-<li><b>XPLORE</b> en haut : le bouton passe en « ENTOUREZ ». Tracez une boucle autour des combattants : la scène passe en <b>FIGHT</b>. Un second clic revient à l'exploration.</li>
-<li><b>DEX</b> limite chaque joueur à DEX × 2 cases par tour.</li>
-<li><b>Mélanger</b>, puis <kbd>Espace</kbd> à chaque tour. Les joueurs lancent depuis leur fiche ; pour un MOB, un clic sur sa statistique dans sa fiche.</li>
-<li>Les dégâts se règlent avec les − de la fiche du jeton. Un baril explosif près des ennemis ? « Exploser maintenant ».</li>
+<li>Faites asseoir les adversaires à la table.</li>
+<li><b>Combat</b>, en haut : tous ceux qui sont autour de la table entrent dans l'initiative. Un second clic revient à l'exploration.</li>
+<li>Mélanger, puis <kbd>Espace</kbd> à chaque tour. Les joueurs lancent depuis leur fiche ; pour un MOB, un clic sur sa statistique dans sa fiche.</li>
+<li>Les dégâts se règlent à la main, avec le − des PV : ça saigne sur la table. <b>Nettoyer la table</b> efface le sang ensuite.</li>
 </ol>
 </section>
+<section class="s" id="m-soiree"><h3>Une soirée qui passe</h3>
+<p>Réglez l'horloge en fin d'après-midi et lancez le temps à ×4 : le décor passe au crépuscule puis à la nuit pendant que les joueurs discutent. Avec un vidéoprojecteur au plafond, la <b>projection du ciel</b> fait apparaître les étoiles au-dessus de la vraie table.</p>
+</section>
 <section class="s" id="m-ecran"><h3>Un deuxième écran pour la table</h3>
-<p>Vous jouez autour d'une table avec une télé ou un second écran ? Le bouton <b>vue joueur</b> ouvre une seconde fenêtre : glissez-la sur l'écran des joueurs et mettez-la en plein écran. Elle suit votre caméra, les jetons, les signaux et le brouillard, mais rien de vos outils, de vos notes ni des jetons cachés.</p>
+<p>Une télé ou un second écran autour de la table ? Le bouton <b>double écran</b> ouvre une seconde fenêtre : glissez-la sur l'écran des joueurs et mettez-la en plein écran. Elle montre la table, mais rien de vos outils ni de vos notes.</p>
 </section>
 </div>
 </div>
-
 
 <!-- =====================================================================
      JOUER ENSEMBLE
@@ -493,17 +450,15 @@ nav.toc button{display:none;width:100%;border:0;background:none;font:600 13px Qu
 
 <div class="chap"><h2>En ligne <span>À distance</span></h2>
 <section class="s" id="e-ouvrir"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.7 15.6a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>Ouvrir la table</h3>
-<p><b>Côté maître du destin</b> : le bouton <b>table en ligne</b>, en haut à droite, puis « Ouvrir la table ». Un <b>code de cinq lettres</b> s'affiche en grand. C'est le même d'une séance à l'autre : vos joueurs peuvent le noter une fois pour toutes. La même fenêtre donne un lien à copier et un QR code à scanner. « Nouveau code » en change si besoin (les joueurs connectés devront alors reprendre le nouveau).</p>
-<p><b>Côté joueur</b> : l'onglet <b>Table</b> de la fiche, le code, « Rejoindre ». Ou plus simple : cliquer le lien, ou scanner le QR code avec le téléphone. Ça ouvre directement la fiche, déjà connectée.</p>
-<figure class="sm"><img loading="lazy" src="guide/mj-table.webp" alt="La fenêtre Table en ligne, avec le code et la partie locale"></figure>
+<p><b>Côté maître du destin</b> : le bouton <b>table connectée</b> (le wifi), en haut à droite, puis « Ouvrir la table ». Un <b>code de cinq lettres</b> s'affiche en grand. C'est le même d'une séance à l'autre. La même fenêtre donne un lien à copier et un QR code à scanner.</p>
+<p><b>Côté joueur</b> : l'onglet <b>Table</b> de la fiche, le code, « Rejoindre ». Ou plus simple : cliquer le lien, ou scanner le QR code. Ça ouvre directement la fiche, déjà connectée.</p>
+<figure class="sm"><img loading="lazy" src="guide/mj-net.webp" alt="La fenêtre Table en ligne"></figure>
 <p>La connexion se fait d'appareil à appareil. Rien n'est stocké sur un serveur : Internet sert seulement à se trouver.</p>
 </section>
-<section class="s" id="e-accueil"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5M15 14.6c2.6-.3 4.6 1.3 5.5 4.4"/></svg>Accueillir les joueurs</h3>
-<p>Chaque joueur connecté apparaît dans un <b>onglet</b>, au-dessus du bandeau bas, avec son portrait et un point vert. Son jeton n'arrive pas tout seul sur la carte : <b>glissez-le</b> depuis l'onglet à l'endroit voulu. C'est vous qui décidez quand il entre en scène ; d'ici là, il voit la neige « NO SIGNAL ».</p>
-<figure><img loading="lazy" src="guide/mj-joueurs.webp" alt="Les onglets des joueurs, et une bulle de jet au-dessus de Kaëla"></figure>
-<p>Un clic sur l'onglet ouvre <b>sa fiche</b>, telle qu'il la voit, à jour en direct. Vous la consultez sans pouvoir la modifier : c'est le joueur qui tient son personnage. Son jeton suit sa fiche (nom, portrait, statistiques, PV), et ses jets s'affichent chez vous.</p>
-<p>Si un joueur perd la connexion, son appli se reconnecte d'elle-même, sans limite, et vous lui renvoyez automatiquement tout l'état de la partie. S'il part vraiment, son onglet passe hors ligne puis disparaît au bout de quelques secondes : pas de joueur fantôme.</p>
-<div class="tip warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.3"/></svg><div>Si un joueur reste bloqué sur « Connexion… », c'est presque toujours son réseau qui coince (certaines box, la 4G/5G). Les étapes affichées disent où : 2/3, c'est Internet ; 3/3, c'est le passage entre vos deux appareils. Qu'il essaie un autre réseau (wifi au lieu de 4G, ou l'inverse). Autour d'une même table, la partie locale règle le problème.</div></div>
+<section class="s" id="e-accueil"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.8-3.6 3.2-5.5 6-5.5s5.2 1.9 6 5.5M15.5 14.6c2.6-.3 4.6 1.4 5.5 4.4"/></svg>Accueillir les joueurs</h3>
+<p>Chaque joueur connecté s'assoit tout seul autour de la table, avec son avatar (photo ou webcam). Sa place suit sa fiche : nom, PV, effets. Ses jets et ses messages s'affichent en bulle au-dessus de lui, et dans votre chronologie.</p>
+<p>Si un joueur perd la connexion, son appli se reconnecte d'elle-même, et vous lui renvoyez automatiquement tout l'état de la partie.</p>
+<div class="tip warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.3"/></svg><div>Si un joueur reste bloqué sur « Connexion… », c'est presque toujours son réseau qui coince (certaines box, la 4G/5G). Qu'il essaie un autre réseau (wifi au lieu de 4G, ou l'inverse). Autour d'une même table, la partie locale règle le problème.</div></div>
 </section>
 </div>
 
@@ -522,7 +477,7 @@ nav.toc button{display:none;width:100%;border:0;background:none;font:600 13px Qu
 <section class="s" id="e-jouer"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>Chaque soirée</h3>
 <ol class="steps">
 <li>Double-cliquez sur <b>Aldebaran Serveur</b>. La page du serveur s'ouvre : elle affiche l'adresse pour les joueurs, un QR code, l'état de votre table et le nombre de joueurs connectés.</li>
-<li>Cliquez sur <b>Ouvrir la table du MJ</b>, et ouvrez la table comme d'habitude (bouton « table en ligne »). La table s'ouvre en ligne et en local en même temps.</li>
+<li>Cliquez sur <b>Ouvrir la table du MJ</b>, et ouvrez la table comme d'habitude (bouton « table connectée »). La table s'ouvre en ligne et en local en même temps.</li>
 <li>Vos joueurs scannent le QR code, affiché sur la page du serveur ou dans la fenêtre de la table. Ils arrivent directement sur leur fiche, connectés. S'ils scannent avant que la table soit ouverte, ils patientent tout seuls.</li>
 </ol>
 <p>Le serveur tourne en arrière-plan. Son icône est près de l'horloge de Windows (parfois cachée derrière la petite flèche ^) : son menu affiche l'adresse et les joueurs connectés, rouvre la page du serveur ou la table, et arrête le serveur. Fermer la page ne l'arrête pas.</p>

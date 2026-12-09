@@ -910,7 +910,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 <aside class="drawer map-drawer" id="tabledrw" style="--tc:var(--c-dex)" aria-label="Table en ligne">
   <header class="tb-head"><h3>Table</h3><span class="tb-st" id="tb-st"></span><button class="tb-x" type="button" id="tb-leave" title="Quitter la table" aria-label="Quitter la table" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="tb-join" id="tb-join">
-    <p>Rejoignez la table du maître du destin avec le code qu'il vous donne. Votre fiche est partagée ; vous voyez le plateau centré sur votre jeton dès que le maître du destin l'a posé, et vous montrez des choses avec votre pointeur.</p>
+    <p>Rejoignez la table du maître du destin avec le code qu'il vous donne. Votre fiche lui est partagée, et vous prenez place autour de la table avec votre avatar. Hors ligne, le losange bleu ouvre une table de démonstration.</p>
     <input id="tb-code" class="tb-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code de la table">
     <button class="btn" type="button" id="tb-go">Rejoindre</button>
     <p class="meta" id="tb-msg" style="text-align:left"></p>
@@ -3603,7 +3603,7 @@ async function pwApply(){ try{
 function pwBtn(){ const b=$('tb-wake'); if(!b) return; const on=pwOn(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
   b.title=on?'Pas de veille : activé':'Pas de veille : désactivé'; b.hidden=!NETP.want; }
 /* 🔷 mode test (en développement) : un complexe à explorer en vue 3D, sans MJ */
-(()=>{ const x=$('tb-leave'); if(!x) return; const b=document.createElement('button'); b.type='button'; b.className='tb-x tb-test'; b.id='tb-test'; b.title='Mode test : charger un complexe à explorer'; b.textContent='🔷';
+(()=>{ const x=$('tb-leave'); if(!x) return; const b=document.createElement('button'); b.type='button'; b.className='tb-x tb-test'; b.id='tb-test'; b.title='Démo : une table d\'essai, hors ligne'; b.textContent='🔷';
   b.onclick=()=>{ if(netOpen()){ NETP.cast=!NETP.cast; tbToFrame({t:'cast',on:NETP.cast}); tbTestUpd(); return; }   /* 🗺️ : 2e écran (plan + perception des personnages) */
     NETP.test=true; if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); };
   x.parentNode.insertBefore(b,x);
