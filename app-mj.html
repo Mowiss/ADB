@@ -4972,6 +4972,7 @@ function hubDemo(){ window.DGTEST=true; if(!ME) ME='test'; const race=(typeof VE
   const npc=(p,i)=>Object.assign(npcTok(p),{id:'d'+(i+1),x:0,y:0,hp:Math.max(1,p.hp-(i?0:2)),st:ST[i]}), MB=pick((typeof BOOK_BEST!=='undefined'?BOOK_BEST:[]).filter(m=>m.img&&+m.hpMax>=4&&+m.hpMax<=20),1)[0];
   const mob=MB?{id:'d3',type:'mob',name:MB.name,img:MB.img,ico:MB.ico||'skull',emo:MB.emo,hpMax:+MB.hpMax,hp:Math.max(1,Math.ceil(+MB.hpMax*.6)),pp:MB.pp||0,stats:Object.assign({},MB.stats),attacks:JSON.parse(JSON.stringify(MB.attacks||[])),note:MB.note||'',x:0,y:0,st:['terrifie']}:{id:'d3',type:'mob',name:'Gobelin',hp:4,hpMax:6,x:0,y:0,ico:'skull',st:['terrifie']};
   S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined,avd:undefined,av3:(AV3_ON&&VEHME&&Array.isArray(VEHME.av3&&VEHME.av3.v)&&VEHME.av3.v.length===8)?VEHME.av3.v.slice():undefined},
+    ...pick([['Lena',1],['Morgane',2],['Tom',3],['Jay',4]],2).map(([n,i],j)=>({id:'dp'+i,type:'player',name:n,owner:'demo'+i,race:'humain',sexe:i<3?'f':'h',hp:j?10:7,hpMax:10,x:0,y:0,s:1,avf:'res/hub/demo-av/p'+i+'.png',st:j?[]:['pinte']})),   /* démo : deux autres joueurs, avec leur avatar de cabine photo */
     ...NP.map(npc), mob,
     sh,it('i1','Dague','melee',.35,.1),it('i2','Medkit','care',.1,.4),it('i3','Corde','misc',-.4,.2)];
   S.dg.tbb=[{k:'d',x:-20,y:95,r:4,n:12},{k:'s',x:70,y:-60,r:10,n:7},{k:'c',x:30,y:80,r:3.4,n:3},{k:'c',x:36,y:84,r:3.4,n:9}];
