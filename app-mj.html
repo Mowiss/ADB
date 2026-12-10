@@ -59,6 +59,30 @@
 #guideov{position:fixed;inset:0;z-index:100000;background:#fff}#guideov iframe{width:100%;height:100%;border:0;display:block}#guideov .gclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:#fff;color:#222;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 html.player .hubt .hs:not(.lbl) .nm,html.player .hubt .hs:not(.lbl) .hp,html.player .hubt .hs:not(.lbl) .hst{display:none!important}
 @media (max-width:820px){html.player .hubt .hfpb{display:none!important}html.player .hubt:has(.hfpb) .hslb{right:78px}}
+/* caisse : le logo du commerce en hologramme dans l'écran (plus de bulle) */
+.hubt .hshop .if .rg{position:absolute;left:0;width:100%;top:50%;translate:0 -50%;aspect-ratio:1399/1262;display:block}
+.hubt .hshop .if .rg>img.reg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.hubt .hshop .if .scr{position:absolute;left:46.4%;top:7%;width:24.4%;height:27%;z-index:1;background:radial-gradient(circle at 50% 45%,#0e3a44 0%,#061418 75%);overflow:hidden;display:grid;place-items:center}
+.hubt .hshop .if .scr>img{width:82%;height:82%;object-fit:contain;filter:grayscale(1) brightness(1.9) sepia(1) hue-rotate(140deg) saturate(3.2) drop-shadow(0 0 2px #5ff) drop-shadow(0 0 5px rgba(80,240,255,.7));opacity:.9;animation:holoFlick 3.7s steps(1) infinite,holoGlitch 4.3s steps(1) infinite;mix-blend-mode:screen}
+.hubt .hshop .if .scr>b{font:400 clamp(6px,1.1vw,12px) VT323,monospace;color:#7ff;text-shadow:0 0 4px #3ef;text-align:center;line-height:1;padding:2px;animation:holoFlick 3.7s steps(1) infinite,holoGlitch 4.3s steps(1) infinite}
+.hubt .hshop .if .scr>i{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 0 40%,rgba(120,255,255,.18) 50%,transparent 60%);background-size:auto,100% 300%;animation:holoScan 2.6s linear infinite}
+@keyframes holoScan{from{background-position:0 0,0 100%}to{background-position:0 0,0 -200%}}
+@keyframes holoFlick{0%,100%{opacity:.9}31%{opacity:.55}32%{opacity:.9}67%{opacity:.3}68%{opacity:.95}69%{opacity:.6}70%{opacity:.9}}
+@keyframes holoGlitch{0%,100%{translate:0 0;clip-path:none;filter:none}22%{translate:-3px 0;clip-path:inset(20% 0 55% 0)}23%{translate:2px 0;clip-path:inset(60% 0 10% 0)}24%{translate:0 0;clip-path:none}71%{translate:4px 1px;clip-path:inset(35% 0 40% 0)}72%{translate:-2px 0;clip-path:none}73%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.hubt .hshop .if .scr *{animation:none!important}}
+.hubt .hb-pop .hbclose{display:none}
+/* mobile (joueur) : prendre, examiner, lire… dans la même fiche sombre en haut de la table */
+@media (max-width:820px){
+html.player .hubt .hb-pop{position:absolute;left:12px!important;right:12px;top:12px!important;transform:none;z-index:1700;background:#2b2e37;color:#f4f1ea;border-radius:8px;padding:16px 16px 14px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.45);font:500 14px Quicksand,sans-serif;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+html.player .hubt .hb-pop>b{flex:1 0 100%;padding:0 30px 6px 0;font-weight:500;font-size:15px;letter-spacing:.22em;text-transform:uppercase}
+html.player .hubt .hb-pop .hbx{flex:1 0 100%;margin:0 0 6px;max-width:none;color:#cfd2da;font:400 13px/1.5 Quicksand,sans-serif}
+html.player .hubt .hb-pop small{color:#9aa0ab}
+html.player .hubt .hb-pop button{background:#3b3f4b;color:#fff;border-radius:6px;padding:8px 14px;letter-spacing:.08em;text-transform:uppercase;font:500 12px Quicksand,sans-serif}
+html.player .hubt .hb-pop button:hover{background:#4a4f5d}
+html.player .hubt .hb-pop button svg{width:16px;height:16px}
+html.player .hubt .hb-pop.loot{max-height:55%}html.player .hubt .hb-pop.loot li{border-color:#3b3f4b;color:#f4f1ea}
+html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;top:8px;font:400 20px Quicksand,sans-serif;font-style:normal;color:#fff;cursor:pointer;padding:4px}
+}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
@@ -3345,7 +3369,7 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
   const hubBook=t=>t&&(t.g==='book'||(t.data&&t.data.cat==='book')), hubCover=t=>t.img||(t.data&&t.data.cover)||'';
   const bxK=t=>hubBook(t)?'bxk':t.data&&+t.data.bastos>0?'bxb':(t.g==='care'||t.g==='drug'||(t.data&&/^(care|drug)$/.test(t.data.cat)))?'bxm':(t.data&&typeof isExploI==='function'&&isExploI(t))?'bxx':(t.g==='fire'||(t.data&&t.data.cat==='fire'))?'bxa':(t.g==='melee'||(t.data&&t.data.cat==='melee'))?'bxg':(t.g==='armor'||(t.data&&t.data.itemType==='armor'))?'bxv':t.g==='cyb'?'bxc':(t.g==='energy'||(t.data&&t.data.cat==='energy'))?'bxl':t.noteId?'':'bxp';   /* le reste : carton Le Prospector */   /* + Mamytraillette pour les armes balistiques */   /* boîtes de marque : Bastos, Pharma'Fun */
   const items=I.map(t=>t.doc?`<div class="hi hdoc doss" data-id="${t.id}" style="--rz:${hashStr(String(t.id)+'rz')%360}deg"><div class="dcw"><i class="dcs"></i><img class="th" src="res/hub/doc/dossier.webp" alt="" draggable="false"><img src="res/hub/doc/dossier.webp" alt="" draggable="false"></div><b>${esc(t.name||'Document')}</b></div>`:t.noteId?`<div class="hi hdoc" data-id="${t.id}"><div class="dcw"><i class="dcs"></i><img src="res/hub/pages/page${1+hashStr(String(t.id))%4}.png" alt="" draggable="false"></div><b>${esc(t.name||'Document')}</b></div>`:`<div class="hi bx3 ${bxK(t)}" data-id="${t.id}"${hubBook(t)&&hubCover(t)?` style="--cov:url('${hubCover(t)}')"`:''}><div class="bxw"><i class="shd"></i><div class="bx"><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f fr"></i>${/^bx[cv]$/.test(bxK(t))?'<i class="f arm"></i><i class="f wl wb"></i><i class="f wl wf"></i><i class="f wl wl1"></i><i class="f wl wr"></i><i class="f gls"></i>':''}<i class="f tp">${bxK(t)?'':`<span class="lab">${faceHTML(t,'sm')}</span>`}</i></div></div><b>${esc(t.name||'Objet')}</b></div>`).join('');   /* loot : un carton 3D, étiquette blanche dessus */
-  const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop${t.img?' brand':''}" data-id="${t.id}"><div class="if">${t.img?`<span class="sbub">${esc(t.name||'')}</span>`:''}<img class="reg" src="res/sprites/commerce.png" alt="" draggable="false"></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
+  const shops=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden)).map(t=>`<div class="hi hshop${t.img?' brand':''}" data-id="${t.id}"><div class="if"><span class="rg"><span class="scr">${t.img?`<img src="${esc(t.img)}" alt="" draggable="false">`:`<b>${esc(t.name||'OPEN')}</b>`}<i></i></span><img class="reg" src="res/sprites/commerce2.png" alt="" draggable="false"></span></div><b>${esc(t.name||'Commerçant')}</b></div>`).join('');
   const pop=el.querySelector('.hb-pop'), keep=pop&&pop.dataset.id&&I.some(t=>t.id===pop.dataset.id)?pop.outerHTML:'';
   const dkey=(tb.deco||'')+'|'+(tb.k||'')+'|'+(tb.sol?1:0), keepBg=el.dataset.dkey===dkey?[...el.querySelectorAll(':scope>.hb-deco,:scope>.hb-fx')]:[]; el.dataset.dkey=dkey;   /* même décor : on garde les calques animés tels quels (les lumières ne repartent pas de zéro) */
   const HTMLB=`<div class="hb-deco${tb.deco?' img':''}"${tb.deco?` style="background-image:url('${esc(tb.deco)}')"`:''}></div>${tb.deco&&!tb.sol?`<div class="hb-deco img blur" style="background-image:url('${esc(tb.deco)}')"></div>`:''}${tb.deco&&TB_FX[tb.k]?`<div class="hb-fx">${hubFxHTML(tb.k)}</div>`:''}${tb.deco&&!tb.sol?'<div class="hb-fade"></div>':''}${tb.sol?`<div class="hb-ground"><div class="hb-floor img" style="background-image:url('${esc(tb.sol)}')"></div></div>`:`${S.dg&&S.dg.solk&&TB_SOL[S.dg.solk]&&TB_SOL[S.dg.solk].img?`<div class="hb-floor tex" style="background-image:url('${TB_SOL[S.dg.solk].img}')"></div>`:tb.deco?'':'<div class="hb-floor"></div>'}${tb.deco?'<div class="hb-focus"></div>':''}`}<div class="hb-lamp"></div><div class="hb-shd"></div><div class="hb-edge"></div><div class="hb-tab"></div><svg class="hb-ol"><path/></svg><svg class="hb-blood" viewBox="-170 -170 340 340"></svg><svg class="hb-blood fl" viewBox="-170 -170 340 340"></svg>${!L.length?`<i class="hb-lshd"></i><div class="hb-logo"><img src="${typeof LIVRET_LOGO!=='undefined'?LIVRET_LOGO:''}" alt="Aldebaran" draggable="false"></div>`:''}${!L.length?hubDecoHTML():''}${pages}${pdice}${slHTML()}${items}${shops}${drinks}${seats}${keep}`;
@@ -3515,7 +3539,8 @@ function hubSeatAt(el,x,y){ let best=null, bd=1e9; el.querySelectorAll('.hs').fo
 function hubPop(id,exam){ const el=board.querySelector('.hubt'), t=tok(id), it=el&&el.querySelector(`.hi[data-id="${CSS.escape(id)}"]`); if(!el||!t||!it) return; const old=el.querySelector('.hb-pop'); if(old) old.remove();
   const me=hubMe(), pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px';
   const desc=exam?String(objNote(t.data||{})||t.note||'').trim():'';
-  pop.innerHTML=`<b>${esc(t.name||'Objet')}</b>${exam?`<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p>`:''}${(t.g==='book'||(t.data&&t.data.cat==='book'))?`<button type="button" data-hb="read">${IB('o_book',1.8)}Lire</button>`:''}${isPlayer?`${exam||t.g==='book'||(t.data&&t.data.cat==='book')?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
+  if(isPlayer&&HB_MOB.matches){ const c=el.querySelector('.hcard'); if(c) c.remove(); HB.card=null; }
+  pop.innerHTML=`<i class="hbclose" aria-label="Fermer">X</i><b>${esc(t.name||'Objet')}</b>${exam?`<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p>`:''}${(t.g==='book'||(t.data&&t.data.cat==='book'))?`<button type="button" data-hb="read">${IB('o_book',1.8)}Lire</button>`:''}${isPlayer?`${exam||t.g==='book'||(t.data&&t.data.cat==='book')?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
   el.appendChild(pop); }
 /* joueur : demande au MJ ; MJ : direct */
 function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
@@ -5162,7 +5187,7 @@ const RACE_G={humain:['Humain','Humaine'],elfe:['Elfe','Elfe'],demon:['Démon','
 function hubCard(id,keep){ const box=document.querySelector('.hubt'); if(!box) return; let w=box.querySelector('.hcard'); const t=tok(id);
   if(!t||(!keep&&w&&w.dataset.id===id)){ if(w) w.remove(); HB.card=null; return; } HB.card=id;
   if(!w){ w=document.createElement('div'); w.className='hcard'; box.appendChild(w); w.addEventListener('click',e=>{ e.stopPropagation(); if(e.target.closest('.hc-x')){ w.remove(); HB.card=null; } }); w.addEventListener('pointerdown',e=>e.stopPropagation()); }
-  w.dataset.id=id; const pl=t.type==='player', Q='???????';
+  w.dataset.id=id; { const o=box.querySelector('.hb-pop'); if(o) o.remove(); } const pl=t.type==='player', Q='???????';
   const rc=RACE_G[t.race]||[t.race||'',t.race||''], race=pl?rc[t.sexe==='f'?1:0]:Q, pw=pl?String(powerOf(t)):Q;
   const p=t.hpMax?Math.max(0,Math.min(1,(t.hp??t.hpMax)/t.hpMax)):1;
   const sts=pl?[...(ALIVE(t)&&Array.isArray(t.cfx)?t.cfx.map(c=>[c.n,CFX_COL[c.k]||CFX_COL.etat]):[]),...effSt(t).map(k=>{ const S=STATUS.find(x=>x[0]===k); return S?[S[1],S[2]]:null; }).filter(Boolean)]:[];
@@ -5179,6 +5204,7 @@ setInterval(()=>{ if(HB.card) hubCard(HB.card,1); },400);   /* reste à jour (PV
 .hubt .hcard .hc-hp{grid-column:1/-1;height:9px;border-radius:5px;background:#1d1f26;overflow:hidden}
 .hubt .hcard .hc-hp i{display:block;height:100%;border-radius:5px;background:#2fb81e;transition:width .3s}
 .hubt .hcard.foe .hc-hp i{background:#6b6e76}`; document.head.appendChild(st); })();
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.hb-pop .hbclose'); if(x){ e.stopPropagation(); x.closest('.hb-pop').remove(); } },true);
 /* sur mobile, le joueur n'a que la vue à sa place */
 const HB_MOB=matchMedia('(max-width:820px)'); const hbMobFp=()=>{ if(!isPlayer||!HB_MOB.matches||HB.fp) return; HB.fp=true; const el=document.querySelector('.hubt'); if(el){ HB.yaw=hubRot(); HB.vel=0; hubLayout(el); } }; hbMobFp(); try{ HB_MOB.addEventListener('change',hbMobFp); }catch(e){}
 (()=>{ const st=document.createElement('style'); st.textContent=`.hubt .hfpb{position:absolute;left:12px;bottom:64px;z-index:1600;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);color:#e8e2d6;display:grid;place-items:center;cursor:pointer;padding:0}.hubt .hfpb svg{width:24px;height:24px}
