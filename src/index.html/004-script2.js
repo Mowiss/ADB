@@ -1,0 +1,4 @@
+/* lien direct vers la table du MJ : icônes et appli installable « Aldebaran MJ » (blanc sur noir) */
+(function(){ var m=(new URLSearchParams(location.search).get('mode')||'').toLowerCase(); if((m!=='mj'&&m!=='mdd')||!/^http/.test(location.protocol)) return;
+  document.querySelector('link[rel="manifest"]').href='manifest-mj.webmanifest'; document.querySelector('meta[name="theme-color"]').content='#000000';
+  document.querySelectorAll('link[rel~="icon"]').forEach(function(l){ l.href='favicon-mj.png?v=2'; }); var a=document.querySelector('link[rel="apple-touch-icon"]'); if(a) a.href='icon-mj-192.png?v=2'; })();

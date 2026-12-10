@@ -1,0 +1,30 @@
+
+/* Accueil ALDEBARAN : le logo, puis le choix du rôle.
+   Aventurier → fiche de personnage · Maître du destin → table de jeu (VTT). */
+:root{
+  --paper:#ffffff; --ink:#4b505e; --ink-strong:#2f3340; --ink-soft:#8d92a2; --rule:#d3d6de; --faint:#eceef2;
+  --b-yel:#f6d65a; --b-blu:#8ec3ec; --b-gre:#9fd59a; --b-red:#f49a92; --b-pin:#f3a2cf; --b-vio:#b5a1e1;
+  --c-res:#2b79bd; --c-per:#7556c2; --danger:#e3262b;
+  --f-title:"Josefin Sans","Century Gothic","Avenir Next",sans-serif;
+  --f-body:"Quicksand","Nunito","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;color:var(--ink);font-family:var(--f-body)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--c-res);outline-offset:4px}
+#splash{position:fixed;inset:0;background:transparent;cursor:pointer;z-index:1}
+#logo{position:absolute;left:50%;top:50%;width:min(70vw,640px);transform:translate(-50%,-50%);transition:transform 1s cubic-bezier(.6,0,.2,1),width 1s cubic-bezier(.6,0,.2,1)}
+#logo canvas{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
+#splash .skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#a3a8b6;font-size:12px;letter-spacing:.2em;text-transform:uppercase;transition:opacity .4s}
+.choosing #splash{cursor:default}
+.choosing #splash .skip{opacity:0}
+.bands{display:none}
+#choice{position:fixed;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom,0px));z-index:2;display:flex;justify-content:center;align-items:center;gap:min(48px,3.5vw);padding:0 12px;flex-wrap:nowrap}
+.role{position:relative;background:transparent;border:0;padding:10px 4px 12px;font-family:var(--f-title);font-weight:300;font-size:min(22px,2.6vw);letter-spacing:.55em;margin-right:-.55em;color:var(--ink-strong);white-space:nowrap;transition:color .25s}
+.role span{display:inline-block;opacity:0}
+.role:hover,.role:focus-visible{color:var(--rc)}
+.role:focus-visible{outline:none}
+.or{flex:none;width:1px;height:1.6em;background:var(--ink-strong);font-size:min(22px,2.6vw);opacity:0;transition:opacity .6s .3s}
+.choosing .or{opacity:.5}
+.leaving #choice,.leaving #logo{opacity:0;transition:opacity .35s}

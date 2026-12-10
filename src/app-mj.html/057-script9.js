@@ -1,0 +1,2 @@
+/* objet sur la table : son nom apparaît quelques secondes quand on clique dessus */
+document.addEventListener('click',e=>{ const it=e.target.closest&&e.target.closest('.hubt .hi:not(.hshop)'); if(!it) return; document.querySelectorAll('.hubt .hi.nmon').forEach(x=>{ if(x!==it) x.classList.remove('nmon'); }); it.classList.add('nmon'); clearTimeout(it._nmT); it._nmT=setTimeout(()=>it.classList.remove('nmon'),2800); },true);

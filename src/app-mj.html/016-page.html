@@ -1,0 +1,177 @@
+</style>
+</head>
+<body>
+<div id="splash"><canvas id="cv" aria-label="Logo Aldebaran"></canvas><div class="skip">Cliquer pour passer</div></div>
+
+<header class="appbar">
+  <div class="brand"><span class="dot"></span>ALDEBARAN<small>Maître du destin</small></div>
+  <div class="scenenav">
+    <button class="nb" type="button" id="sc-prev" title="Scène précédente"></button>
+    <span class="sc-num" id="sc-num" hidden><span class="sc-ico" id="sc-ico"></span><b id="sc-title"></b></span>
+    <button class="scnb" type="button" id="b-scen" data-left="scenario" title="Scénario" aria-pressed="false"><span id="scn-ico"></span></button>
+    <button class="nb" type="button" id="sc-next" title="Scène suivante"></button>
+    <button class="nb fightb" type="button" id="b-fightx" title="Combat" aria-label="Combat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg></button>
+    <button class="nb slateb" type="button" id="b-slate" title="Ardoise" aria-label="Ardoise" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13.5" rx="1.6"/><rect x="5" y="6.5" width="14" height="8.5" rx=".4"/><path d="M7 12.3c1.2-2.1 2.2-2.1 3 0s1.8 1.7 2.6-.3 1.7-1.9 3-.2"/><path d="M13.5 20.5h4"/></svg></button>
+    <button class="nb wash" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11.5" width="13.5" height="8.5" rx="3.4" transform="rotate(-10 9.75 15.75)"/><path d="M6.5 15.2l6.5-1.1"/><circle cx="17.6" cy="6.6" r="2.6"/><circle cx="11.8" cy="4.8" r="1.4"/><circle cx="20.6" cy="11.4" r="1.2"/></svg></button>
+    <button class="nb mapb" type="button" id="b-map" title="Map" aria-label="Map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21h19"/><path d="M4 21v-9l4-2.2V21"/><path d="M8 21V5.5L14 3v18"/><path d="M14 21V9.5l5.5 2.5v9"/><path d="M10.5 7.5h1.2M10.5 10.5h1.2M10.5 13.5h1.2M16.3 14h1.2M16.3 17h1.2"/></svg></button>
+    <button class="tool dexh fighth" type="button" id="b-fight" aria-pressed="false"></button>
+    <button class="tool dexh" type="button" id="b-dex" title="Déplacements : libres, ou limités à DEX × 2 cases par tour" aria-pressed="false"></button>
+
+  </div>
+  <div class="spacer"></div>
+  <div class="tools">
+    <span class="undo2" id="undo2"><button class="tool icon" type="button" id="b-undo" title="Annuler (Ctrl+Z)" disabled></button><button class="tool icon" type="button" id="b-redo" title="Rétablir (Ctrl+Y)" disabled></button><button class="tool icon" type="button" id="b-fit" title="Recentrer sur la carte"></button><button class="tool icon" type="button" id="b-prev" title="Aperçu 3D"></button></span><span class="sep" id="undosep"></span>
+    <button class="tool icon netb" type="button" id="b-net"><i class="nd"></i><b id="net-n"></b></button>
+    <button class="tool" type="button" id="b-player" title="Ouvrir la vue joueur (second écran)"></button>
+    <button class="tool icon" type="button" id="b-sky" title="Ouvrir le ciel (second affichage : vidéoprojecteur au plafond…)"></button>
+    <button class="tool icon" type="button" id="b-full" title="Plein écran"></button>
+    <span class="sep"></span>
+    <button class="tool icon" type="button" id="b-settings" title="Paramètres"><i class="sdot" id="sdot"></i></button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Outils">
+    <span class="cap">Créa</span>
+    <button class="rb" type="button" data-left="fond" id="rb-fond" title="Environnement (F)" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="dgdrw" id="rb-dgn" title="Donjon 3D" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="ltable" id="rb-table" title="Table de jeu" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="3.4" r="1.5"/><circle cx="12" cy="20.6" r="1.5"/><circle cx="3.4" cy="12" r="1.5"/><circle cx="20.6" cy="12" r="1.5"/></svg></button>
+    <button class="rb" type="button" data-left="ldraw" id="rb-draw" title="Dessin (D)" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="ljet" id="rb-jet" title="MOBs (J)" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="lpnj" id="rb-pnj" title="PNJ" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="litem" id="rb-item" title="Items (I)" aria-pressed="false"></button>
+    <span class="hr"></span><span class="cap">Jeu</span>
+    <button class="rb" type="button" data-left="notes" id="rb-notes" title="Notes du MJ" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="roller" id="rb-roll" title="Jet libre" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="loot" id="rb-loot" title="Butin" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="taro" id="rb-taro" title="Tarot" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="famed" id="rb-fame" title="Fame : attribuer des succès" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg></button>
+    <button class="rb" type="button" data-left="nara" id="rb-nara" title="Nahrrap's — traducteur de Narakéen" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="mapdrw" id="rb-map" title="GPS — ADB MAP" aria-pressed="false"></button>
+    <button class="rb" type="button" data-left="regles" id="rb-regles" title="Règles d'Aldebaran" aria-pressed="false"></button>
+  </nav>
+<div class="stage" id="stage">
+  <div id="board">
+    <div id="cover" hidden><div class="ci"><i class="dot"></i></div></div>
+    <div class="bands" aria-hidden="true"><div class="ribbon"><div class="band" style="background:var(--b-yel)"></div><div class="band" style="background:var(--b-blu)"></div><div class="band" style="background:var(--b-gre)"></div><div class="band" style="background:var(--b-red)"></div><div class="band" style="background:var(--b-pin)"></div><div class="band" style="background:var(--b-vio)"></div></div></div>
+    <div id="ground" hidden></div>
+    <div id="world">
+      <div id="geo"></div><div id="ggrid" hidden></div>
+      <div id="bg"></div>
+      <div id="grid"></div>
+      <canvas id="dgn" hidden></canvas>
+      <canvas id="dmap" hidden></canvas>
+      <svg id="blood" aria-hidden="true"></svg>
+      <div id="tokens"></div>
+      <svg id="over"></svg>
+    </div>
+    <canvas id="fow" hidden></canvas>
+    <canvas id="wx" hidden></canvas><div id="flash"></div><div id="mapwx" aria-hidden="true"></div>
+    <div id="bin" title="Lâcher ici pour retirer du plateau"></div>
+    <div id="mlabel" class="mlabel" hidden></div>
+    <div id="geo-attr" hidden>Orthophotos © IGN — hors France © Esri, Maxar</div>
+  </div>
+</div>
+
+<footer class="bottom" id="bottom">
+  <div class="bsec ini">
+    <svg class="ttl" data-title><text x="0" y="16">INITIATIVE</text></svg>
+    <button class="mini ico" type="button" id="b-shuffle" title="Mélanger l'ordre"></button>
+    <button class="mini solid ico" type="button" id="b-next" title="Tour suivant (Espace)"></button>
+
+    <div class="tracker" id="tracker"></div>
+  </div>
+  <div class="bbx" id="bbx"><button class="bbt sab" type="button" id="bb-sab" title="Sabliers" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg><span>Sabliers</span><i class="bdg" id="bb-sabn" hidden></i></button><button class="bbt msg" type="button" id="bb-msg" title="Message aux joueurs" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l9-4.5v14l-9-4.5H4z"/><path d="M7 14.5l1.4 4.6h2.4L9.6 15"/><path d="M19 9.5a3 3 0 0 1 0 5"/></svg><span>Message</span></button></div>
+</footer>
+<div class="zoomfl" id="zoomfl"><button type="button" id="zf-in" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zf-out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button type="button" id="zf-fit" aria-label="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button></div>
+<div class="flnav" id="flnav"></div><div class="fltr" id="fltr"></div>
+<div class="msgbar" id="msgbar"><div class="mb-ac" id="mb-ac" hidden></div><span class="mb-ico" id="mb-ico"></span><input id="mb-in" placeholder="Message système aux joueurs — @nom pour un seul joueur, [nk]texte[/nk] en narakéen" autocomplete="off" maxlength="1200"><button class="mb-go" type="button" id="mb-go" title="Envoyer (Entrée)"></button></div>
+<button type="button" id="covertip" hidden><b>Créez votre première scène</b><span>pour commencer votre histoire</span></button>
+<div class="timbar" id="timbar"><button class="tb-add" type="button" id="b-timer" title="Nouveau sablier"></button><div class="timers" id="timers"><span class="tim-empty">Sabliers</span></div></div>
+
+<div class="ptabs" id="ptabs"></div><div class="pbubs" id="pbubs"></div>
+<button type="button" class="chr-tab" id="chr-tab" title="Chronologie" aria-label="Chronologie" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button>
+<button type="button" class="chr-tab clk-tab" id="clk-tab" title="Horloge : heure et ambiance" aria-label="Horloge" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 20.5L9.1 22.6M4.4 17.5L2.7 18.9M2.4 12.0L0.2 12.0M4.4 6.5L2.7 5.1M9.5 3.5L9.1 1.4"/><circle cx="11" cy="12" r="6.2"/><circle cx="14.6" cy="12" r="6" fill="currentColor" stroke="none"/></svg></button><div class="clkp" id="clkp" hidden></div>
+<div class="chrono" id="chrono" hidden><button type="button" class="chx" id="chr-x" title="Fermer la chronologie" aria-label="Fermer la chronologie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button><div class="chh"><div class="chtabs" role="tablist"><button type="button" role="tab" data-ctab="chr" class="on">CHRONOLOGIE</button><button type="button" role="tab" data-ctab="ctl">CONTRÔLE<i id="chr-ctln" hidden></i></button></div><span class="chbt"><button type="button" class="chpdf" id="chr-end" title="Fin de partie" aria-label="Fin de partie"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></button><button type="button" class="chpdf" id="chr-purge" title="Purger l'onglet affiché" aria-label="Purger"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button type="button" class="chpdf" id="chr-pdf" title="Exporter l'onglet affiché en PDF" aria-label="Exporter en PDF"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span></div><div class="chl"></div></div>
+<div id="sheetpanel" hidden><div class="sp-tab"><span class="pt-tok placed" id="sp-tok"></span><b id="sp-name"></b><button class="ib" type="button" id="sp-close" title="Fermer la fiche"></button></div><div id="sp-body"></div></div>
+
+<nav class="vtabs" id="vtabs" aria-label="Volets" hidden>
+  <button type="button" class="vtab" data-drawer="scenario" style="--tc:var(--c-per)"><span>Scénario</span></button>
+  <button type="button" class="vtab" data-drawer="notes" style="--tc:var(--c-cha)"><span>Notes</span></button>
+  <button type="button" class="vtab" data-drawer="roller" style="--tc:var(--c-sav)"><span>Jet libre</span></button>
+  <button type="button" class="vtab" data-drawer="loot" style="--tc:var(--c-for)"><span>Butin</span></button>
+  <button type="button" class="vtab" data-drawer="mapdrw" style="--tc:var(--c-res)"><span>GPS</span></button>
+  <button type="button" class="vtab" data-drawer="regles" style="--tc:var(--c-int,var(--c-per))"><span>Règles</span></button>
+</nav>
+
+<aside class="drawer ldrawer" id="ljet" style="--tc:var(--danger)" aria-label="MOBs"><header><h3>MOBs</h3></header><div class="dscroll" id="ljet-body"></div></aside>
+<aside class="drawer ldrawer" id="ltable" style="--tc:var(--brown)" aria-label="Table de jeu"><header><h3>Table</h3></header><div class="dscroll" id="ltable-body"></div></aside>
+<aside class="drawer ldrawer" id="lpnj" style="--tc:var(--c-cha)" aria-label="PNJ"><header><h3>PNJ</h3></header><div class="dscroll" id="lpnj-body"></div></aside>
+<aside class="drawer ldrawer" id="litem" style="--tc:var(--brown)" aria-label="Items"><header><h3>Items</h3></header><div class="dscroll" id="litem-body"></div></aside>
+<aside class="drawer ldrawer" id="ldraw" style="--tc:var(--c-sav)" aria-label="Dessin"><header><h3>Dessin</h3></header><div class="dscroll" id="ldraw-body"></div></aside>
+<aside class="drawer ldrawer" id="lbest" style="--tc:var(--danger)" aria-label="Bestiaire"><header><h3>Bestiaire</h3></header><div class="dscroll" id="lbest-body"></div></aside>
+<aside class="drawer ldrawer" id="scenario" style="--tc:var(--c-per)" aria-label="Scénario">
+  <header><h3>Scénario</h3><span class="spacer"></span><button class="ib" type="button" id="sc-save" title="Enregistrer le scénario (.adb) — à recharger en glissant le fichier dans la fenêtre"></button><button class="ib" type="button" id="sc-pdf" title="Exporter le scénario (PDF)"></button></header>
+  <div class="dscroll" id="scenes"></div>
+  <div class="dfoot"><button class="scb sc-blue" type="button" id="sc-new" title="Nouvelle scène"></button><button class="scb sc-yel" type="button" id="sc-clean" title="Nettoyer la table : retire tracés, pictos, MOBs, PNJ, objets, sang et brouillard de la scène (le fond et les joueurs restent)"></button><button class="scb sc-red" type="button" id="sc-wipe" title="Effacer la campagne"></button><span class="spacer"></span><button class="nb" type="button" id="sc-up" title="Scène précédente"></button><button class="nb" type="button" id="sc-down" title="Scène suivante"></button></div>
+</aside>
+<aside class="drawer ldrawer" id="notes" style="--tc:var(--c-cha)" aria-label="Notes du MJ">
+  <header><h3>Notes MJ</h3><span class="spacer"></span><button class="btn ghost" type="button" id="mn-add">Ajouter une entrée</button></header>
+  <div class="dscroll mnotes" id="mn-list"></div>
+</aside>
+<aside class="drawer ldrawer" id="roller" style="--tc:var(--c-sav)" aria-label="Jet libre">
+  <header><h3>Jet libre</h3></header>
+  <div class="dscroll">
+    <div class="rl-row">
+      <div class="rl-f"><span class="cap">Dés (D10)</span><div class="stepper"><button type="button" data-step="rl-n" data-d="-1">−</button><input id="rl-n" inputmode="numeric" value="3" aria-label="Nombre de dés"><button type="button" data-step="rl-n" data-d="1">+</button></div></div>
+      <div class="rl-f"><span class="cap">Seuil</span><div class="stepper"><button type="button" data-step="rl-t" data-d="-1">−</button><input id="rl-t" inputmode="numeric" value="8" aria-label="Seuil de réussite"><button type="button" data-step="rl-t" data-d="1">+</button></div></div>
+    </div>
+    <button class="btn" type="button" id="rl-go">Lancer</button>
+    <div id="rl-out"></div>
+    <div class="cap" style="margin-top:6px">Derniers jets</div>
+    <div class="hist" id="rl-hist"></div>
+  </div>
+</aside>
+<aside class="drawer ldrawer" id="famed" style="--tc:var(--c-dex)" aria-label="Fame"><header><h3>Fame</h3></header><div class="dscroll" id="fame-body"></div></aside>
+<aside class="drawer ldrawer" id="nara" style="--tc:var(--c-per)" aria-label="Nahrrap's"><header><h3>Nahrrap's</h3><button class="btn" type="button" id="nara-send" style="margin-left:14px">Envoyer aux joueurs</button><span class="spacer"></span></header><div class="nara-body" id="nara-body"></div></aside>
+<aside class="drawer ldrawer" id="taro" style="--tc:var(--c-per)" aria-label="Tarot"><header><h3>Tarot</h3></header><div class="dscroll" id="taro-body"></div></aside>
+<aside class="drawer ldrawer" id="loot" style="--tc:var(--c-for)" aria-label="Butin">
+  <header><h3>Butin</h3></header>
+  <div class="dscroll">
+    <span class="cap">Profusion du lieu</span>
+    <div class="prof" id="prof"></div>
+    <button class="btn" type="button" id="lt-go">Fouiller</button>
+    <div class="loot" id="lt-out"></div>
+  </div>
+</aside>
+<aside class="drawer ldrawer" id="dgdrw" style="--tc:var(--c-sav,var(--gold))" aria-label="Donjon 3D">
+  <header><h3>Donjon 3D</h3></header>
+  <div class="dscroll" id="dg-body"></div>
+</aside>
+<aside class="drawer ldrawer" id="fond" style="--tc:var(--c-dex)" aria-label="Environnement">
+  <header><h3>Environnement</h3></header>
+  <div class="dscroll" id="fond-body"></div>
+</aside>
+<aside class="drawer ldrawer map-drawer" id="mapdrw" style="--tc:var(--c-res)" aria-label="GPS — ADB MAP">
+  <header><h3>GPS</h3></header>
+  <div class="mapwrap" id="mapwrap"></div>
+</aside>
+
+<aside class="drawer ldrawer" id="regles" style="--tc:var(--c-int,var(--c-per))" aria-label="Règles">
+  <header><h3>Règles</h3><span class="spacer"></span><label class="rg-tr" title="A4 fini + 3 mm de fond perdu, traits de coupe"><input type="checkbox" id="rg-bl"> Bord perdu</label><label class="rg-tr"><input type="checkbox" id="rg-tr"> Tranche</label><button class="ib" type="button" id="rg-print" title="Imprimer le livret de règles"></button><button class="ib" type="button" id="rg-imp" title="Importer des chapitres (.md, .txt, .html, .docx — un fichier par chapitre)"></button><input type="file" id="rg-file" accept=".md,.markdown,.txt,.html,.htm,.docx" multiple hidden></header>
+  <div class="dscroll" id="rg-body"></div>
+</aside>
+<div id="selbox" hidden></div>
+<div id="card" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="fxw1" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3"><animate attributeName="baseFrequency" values="0.018;0.03;0.018" dur="4s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="fxw2" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="5"><animate attributeName="baseFrequency" values="0.022;0.04;0.022" dur="2.6s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="11"/></filter><filter id="fxw3" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="8"><animate attributeName="baseFrequency" values="0.028;0.055;0.02;0.028" dur="1.6s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="20"/></filter></defs></svg>
+<div id="nosig"><canvas id="nosig-cv" width="160" height="90"></canvas><span>NO SIGNAL</span><em id="nosig-why"></em></div>
+<div class="pmark"><span class="dot"></span>ALDEBARAN</div>
+<button class="vehbtn" type="button" id="vehbtn" title="Invoquer mon véhicule" hidden></button><button class="chatbtn" type="button" id="chatbtn" title="Envoyer un message" hidden></button><button class="viewbtn" type="button" id="viewbtn" title="Vue 2D / 3D" hidden></button><div class="chatpop" id="chatpop" hidden><input id="chat-in" maxlength="140" placeholder="Votre message… (@MJ ou @joueur en privé)" autocomplete="off"><button type="button" id="chat-go" title="Envoyer"></button></div><div class="sysbox" id="sysbox"></div>
+<div class="pwait" id="pwait">En attente du maître du destin…</div>
+<div id="stitle"><span class="cap">Scène</span><svg class="ttl" viewBox="0 0 1600 70" preserveAspectRatio="xMidYMid meet"><text x="800" y="56" text-anchor="middle"></text></svg></div>
+<dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="file-open" accept=".adb,.json,.txt" hidden>
+<input type="file" id="file-img" accept="image/*" hidden>
+<div id="printsheet"></div>
+
+<script>
