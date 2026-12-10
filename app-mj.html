@@ -63,12 +63,12 @@ html.player .hubt .hs:not(.lbl) .nm,html.player .hubt .hs:not(.lbl) .hp,html.pla
 .hubt .hshop .if .rg{position:absolute;left:0;width:100%;top:50%;translate:0 -50%;aspect-ratio:1399/1262;display:block}
 .hubt .hshop .if .rg>img.reg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .hubt .hshop .if .scr{position:absolute;left:46.4%;top:7%;width:24.4%;height:27%;z-index:1;background:radial-gradient(circle at 50% 45%,#0e3a44 0%,#061418 75%);overflow:hidden;display:grid;place-items:center}
-.hubt .hshop .if .scr>img{width:82%;height:82%;object-fit:contain;filter:grayscale(1) brightness(1.9) sepia(1) hue-rotate(140deg) saturate(3.2) drop-shadow(0 0 2px #5ff) drop-shadow(0 0 5px rgba(80,240,255,.7));opacity:.9;animation:holoFlick 3.7s steps(1) infinite,holoGlitch 4.3s steps(1) infinite;mix-blend-mode:screen}
-.hubt .hshop .if .scr>b{font:400 clamp(6px,1.1vw,12px) VT323,monospace;color:#7ff;text-shadow:0 0 4px #3ef;text-align:center;line-height:1;padding:2px;animation:holoFlick 3.7s steps(1) infinite,holoGlitch 4.3s steps(1) infinite}
-.hubt .hshop .if .scr>i{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 0 40%,rgba(120,255,255,.18) 50%,transparent 60%);background-size:auto,100% 300%;animation:holoScan 2.6s linear infinite}
+.hubt .hshop .if .scr>img{width:80%;height:78%;transform:skewY(10deg) scaleX(.96);object-fit:contain;filter:grayscale(1) brightness(1.9) sepia(1) hue-rotate(140deg) saturate(3.2) drop-shadow(0 0 2px #5ff) drop-shadow(0 0 5px rgba(80,240,255,.7));opacity:.9;animation:holoFlick 3.7s steps(1) infinite,holoGlitch 4.3s steps(1) infinite;mix-blend-mode:screen}
+.hubt .hshop .if .scr>b{transform:skewY(10deg);font:400 clamp(6px,1.1vw,12px) VT323,monospace;color:#7ff;text-shadow:0 0 4px #3ef;text-align:center;line-height:1;padding:2px;animation:holoFlick 3.7s steps(1) infinite,holoGlitch 4.3s steps(1) infinite}
+.hubt .hshop .if .scr>i{position:absolute;inset:-10%;transform:skewY(10deg);pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 0 40%,rgba(120,255,255,.18) 50%,transparent 60%);background-size:auto,100% 300%;animation:holoScan 2.6s linear infinite}
 @keyframes holoScan{from{background-position:0 0,0 100%}to{background-position:0 0,0 -200%}}
 @keyframes holoFlick{0%,100%{opacity:.9}31%{opacity:.55}32%{opacity:.9}67%{opacity:.3}68%{opacity:.95}69%{opacity:.6}70%{opacity:.9}}
-@keyframes holoGlitch{0%,100%{translate:0 0;clip-path:none;filter:none}22%{translate:-3px 0;clip-path:inset(20% 0 55% 0)}23%{translate:2px 0;clip-path:inset(60% 0 10% 0)}24%{translate:0 0;clip-path:none}71%{translate:4px 1px;clip-path:inset(35% 0 40% 0)}72%{translate:-2px 0;clip-path:none}73%{translate:0 0}}
+@keyframes holoGlitch{0%,100%{translate:0 0;clip-path:none}22%{translate:-3px 0;clip-path:inset(20% 0 55% 0)}23%{translate:2px 0;clip-path:inset(60% 0 10% 0)}24%{translate:0 0;clip-path:none}71%{translate:4px 1px;clip-path:inset(35% 0 40% 0)}72%{translate:-2px 0;clip-path:none}73%{translate:0 0}}
 @media (prefers-reduced-motion:reduce){.hubt .hshop .if .scr *{animation:none!important}}
 .hubt .hb-pop .hbclose{display:none}
 /* mobile (joueur) : prendre, examiner, lire… dans la même fiche sombre en haut de la table */
