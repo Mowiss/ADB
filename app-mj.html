@@ -84,6 +84,7 @@ html.player .hubt .hb-pop.loot{max-height:55%}html.player .hubt .hb-pop.loot li{
 html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;top:8px;font:400 20px Quicksand,sans-serif;font-style:normal;color:#fff;cursor:pointer;padding:4px}
 }
 .hubt .hshop .if .scr>img.hl{filter:drop-shadow(0 0 1.5px rgba(90,240,255,.9)) drop-shadow(0 0 4px rgba(60,220,255,.55));mix-blend-mode:normal;opacity:.95}
+.brgrid button.brl{padding:0;overflow:hidden;gap:0}.brgrid button.brl img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;max-width:none}.brgrid button.brl small{padding:7px 6px 8px;font-weight:700;letter-spacing:.04em}   /* mosaïque des boutiques : logos bruts, avec leur fond */
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
@@ -4957,7 +4958,7 @@ function hubBoom(){ const el=board.querySelector('.hubt'); if(!el||!HB.geo) retu
 /* articles propres à une marque (hors catalogue) : le sac à dos du Prospector se paie au PC */
 function brandExtra(B){ return B&&B.k==='prospector'?[{k:nid(),data:{name:'Sac à dos',itemType:'backpack',hands:null,stat:'',diceBonus:0,successThreshold:8,weight:1,armorPoints:0,specialAbility:'+1 📦 par PC acheté, jamais plus que la FOR du porteur ; figé une fois acheté'},g:'misc',veh:null,bp:100,qty:3,perPC:1}]:[]; }
 function brandStock(B){ const L=invAll().filter(x=>x.src==='book'||x.src==='mj'); return B.g==='explo'?L.filter(isExploI):L.filter(x=>x.g===B.g&&!isExploI(x)); }
-function shopDialog(){ openDialog(`<h3>Ouvrir une boutique</h3><div class="brgrid">${BRANDS.map(B=>`<button type="button" data-br="${B.k}"><img src="${B.logo}" alt="" draggable="false"><b>${esc(B.name)}</b><small>${esc(B.lbl)} · ${brandStock(B).length} articles</small></button>`).join('')}
+function shopDialog(){ openDialog(`<h3>Ouvrir une boutique</h3><div class="brgrid">${BRANDS.map(B=>`<button type="button" class="brl" data-br="${B.k}" aria-label="${esc(B.name)}"><img src="${B.logo.replace('res/marques/','res/marques/brut/').replace(/\.png$/,'.webp')}" alt="" draggable="false"><small>${esc(B.lbl)}</small></button>`).join('')}
     <button type="button" data-br=""><span class="brx">${IB('shop',1.6)}</span><b>Commerçant libre</b><small>Stock vide, à garnir dans Items</small></button></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`);
   document.querySelectorAll('#dlg-body [data-br]').forEach(b=>b.onclick=()=>{ dlg.close(); const B=BRANDS.find(x=>x.k===b.dataset.br), t=shopToken(); t.x=2.5*CELL; t.y=2.5*CELL; const ns=S.tokens.filter(hubIsShop).length, a=-Math.PI/2+ns*2.4, rr=ns?.5:0; t.hx=+(Math.cos(a)*rr).toFixed(3); t.hy=+(Math.sin(a)*rr).toFixed(3);   /* les boutiques se répartissent sur la table */
     if(B){ t.name=B.name; t.brand=B.k; t.img=B.logo; brandStock(B).forEach(x=>{ const d=objClean(itemData(x)); t.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:3,on:false});   /* caché aux joueurs tant que le MJ ne coche pas */ }); brandExtra(B).forEach(x=>t.shop.stock.push(Object.assign(x,{on:false}))); }
