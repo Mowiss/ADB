@@ -12,10 +12,12 @@ const TM_I={
   table:'<ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M5 12.5V19M19 12.5V19M12 14v6"/>',
   shop:'<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.5 1.2 2.5 2.7 2.5s2.6-1 2.6-2.5c0 1.5 1.2 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.1 2.5 2.6 2.5S20 11 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
   wx:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M15 4.5a3.5 3.5 0 0 1 4.6 4.6"/>',
+  chr:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
-const TM_SEC=[['msg','Messagerie'],['wx','Météo'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce']];
+const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['team','État de l\'équipe'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
+  :[['msg','Messagerie'],['wx','Météo'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['chr','Chronologie']];
 
 const TM_FORCE=true;   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
@@ -35,7 +37,10 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
       if(k==='take'){ const me=hubMe(); if(me) hubGiveReq(id,me.id); } else if(k==='read') bookRead(t,()=>{ if(window.DGTEST){ S.tokens=S.tokens.filter(x=>x.id!==id); hubRender(true); tminRender(); } else up({t:'tburn',id}); }); else if(k==='exam') tmPop(id); else if(k==='card') toggleCard(id); return; }
     if(!e.target.closest('.hb-pop')){ const o=w.querySelector('.hb-pop'); if(o) o.remove(); }
     const sh=e.target.closest('[data-shop]'); if(sh){ if(isPlayer) shopDlg(sh.dataset.shop); else toggleCard(sh.dataset.shop); return; }
-    if(e.target.closest('[data-next]')){ nextTurn(); setTimeout(tminRender,50); return; }
+    if(e.target.closest('[data-next]')){ $('b-next').click(); setTimeout(tminRender,50); return; }
+    if(e.target.closest('[data-shuf]')){ $('b-shuffle').click(); setTimeout(tminRender,50); return; }
+    const wb=e.target.closest('[data-twx]'); if(wb){ setWeather(wb.dataset.twx); TMIN.sig.wx=null; tminRender(); return; }
+    const br=e.target.closest('[data-brand]'); if(br){ tmBrand(br.dataset.brand); return; }
     const pk=e.target.closest('[data-at]'); if(pk){ const i=w.querySelector('.tm-t'); i.value='@'+pk.dataset.at+' '+i.value.replace(/^@\S*\s?/,''); w.querySelector('.tm-ac').hidden=true; i.focus(); return; } });
   const f=w.querySelector('.tm-f'), inp=w.querySelector('.tm-t'), ac=w.querySelector('.tm-ac');
   f.addEventListener('submit',e=>{ e.preventDefault(); const t=inp.value.trim(); if(!t) return; inp.value=''; ac.hidden=true;
@@ -62,22 +67,38 @@ function tmTeam(){ const me=hubMe(), L=S.tokens.filter(t=>t.type==='player'&&!t.
       <div class="tm-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${p>.5?'#3fb56a':p>.25?'#e0a526':'#d6453d'}"></i><em>${t.hp??t.hpMax??'?'} / ${t.hpMax??'?'} PV</em></div>
       ${sts.length?`<div class="tm-st">${sts.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</div>`:''}</div></div>`; }).join('')]; }
 function tmTurn(){ const L=typeof orderToks==='function'?orderToks():[], i=S.turn;
-  if(!(i>=0&&L.length)) return ['','<p class="tm-e">Pas de tour de jeu en cours.</p>'];
+  if(!(i>=0&&L.length)) return ['',`<p class="tm-e">Pas de tour de jeu en cours.</p>${isPlayer?'':TM_TCTL}`];
   const me=hubMe(), cur=L[i], mine=!!(me&&cur&&cur.id===me.id);
-  return [mine?'À vous':esc(cur&&cur.name||''),`<div class="tm-fr">${L.map((t,j)=>`<div class="tm-fi${j<i?' past':''}${j===i?' cur':''}${me&&t.id===me.id?' me':''}" ${j===i?'data-cur':''}>${tmFace(t)}<b>${esc(me&&t.id===me.id?'Vous':t.name||'?')}</b>${j===i?'<em>en cours</em>':''}</div>`).join('<i class="tm-fl"></i>')}</div>${mine?'<p class="tm-you">C\'est à vous de jouer.</p>':''}${isPlayer?'':'<button type="button" class="tm-nx" data-next>Tour suivant</button>'}`]; }
+  return [mine?'À vous':esc(cur&&cur.name||''),`<div class="tm-fr">${L.map((t,j)=>`<div class="tm-fi${j<i?' past':''}${j===i?' cur':''}${me&&t.id===me.id?' me':''}" ${j===i?'data-cur':''}>${tmFace(t)}<b>${esc(me&&t.id===me.id?'Vous':t.name||'?')}</b>${j===i?'<em>en cours</em>':''}</div>`).join('<i class="tm-fl"></i>')}</div>${mine?'<p class="tm-you">C\'est à vous de jouer.</p>':''}${isPlayer?'':TM_TCTL}`]; }
+const TM_TCTL='<div class="tm-tc"><button type="button" class="tm-nx ghost" data-shuf>Mélanger l\'ordre</button><button type="button" class="tm-nx" data-next>Tour suivant</button></div>';
 const TM_COIN='<svg class="tm-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>';
 const TM_GRP=[['doc','Documents & notes'],['book','Livres'],['bastos','Bastos']];
-function tmTable(){ const L=S.tokens.filter(t=>hubIsItem(t)&&!t.hidden); if(!L.length) return ['','<p class="tm-e">Rien sur la table.</p>'];
-  return [String(L.length),`<div class="tm-mz">${L.map(t=>{
+function tmTable(){ const L=S.tokens.filter(t=>hubIsItem(t)&&!t.hidden), SH=isPlayer?S.tokens.filter(t=>hubIsShop(t)&&!t.hidden):[]; if(!L.length&&!SH.length) return ['','<p class="tm-e">Rien sur la table.</p>'];
+  return [String(L.length+SH.length),`${SH.length?`<div class="tm-shops tm-shrow">${SH.map(tmShTile).join('')}</div>`:''}<div class="tm-mz">${L.map(t=>{
     const de=document.querySelector(`.hubt .hi[data-id="${CSS.escape(t.id)}"] .dcw img:not(.th)`), ph=t.doc?(de&&de.src||''):(t.img||(t.data&&(t.data.photo||t.data.cover))||objImg(t.name||'')), r=t.doc||!t.data?null:rarOf(t.data,t.g,t.name);
     const bz=t.data&&+t.data.bastos>0, rc=r==null?'rgba(255,255,255,.25)':rarCol(r);
     return `<button type="button" class="tm-it" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${ph?`<img src="${esc(ph)}" alt="" draggable="false">`:bz?TM_COIN:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}</div>`]; }
-function tmShop(){ const L=S.tokens.filter(t=>hubIsShop(t)&&!t.hidden); if(!L.length) return ['','<p class="tm-e">Aucune boutique ouverte ici.</p>'];
-  return [String(L.length),`<div class="tm-shops">${L.map(t=>`<button type="button" class="tm-sh" data-shop="${esc(t.id)}">${t.img?`<img src="${esc(String(t.img).replace('res/marques/','res/marques/brut/').replace(/\.png$/,'.webp'))}" alt="" draggable="false">`:tmIco('shop')}<b>${esc(t.name||'Boutique')}</b></button>`).join('')}</div>`]; }
+const tmBrut=src=>String(src||'').replace('res/marques/','res/marques/brut/').replace(/\.png$/,'.webp');
+const tmShTile=t=>`<button type="button" class="tm-sh" data-shop="${esc(t.id)}">${t.img?`<img src="${esc(tmBrut(t.img))}" alt="" draggable="false">`:tmIco('shop')}<b>${esc(t.name||'Boutique')}</b></button>`;
+/* MJ : toutes les marques ; un clic ouvre / ferme la boutique aux joueurs */
+function tmShop(){ const on=BRANDS.filter(B=>S.tokens.some(t=>hubIsShop(t)&&t.brand===B.k&&!t.hidden)).length;
+  return [`${on} ouverte${on>1?'s':''}`,`<div class="tm-shops">${BRANDS.map(B=>{ const t=S.tokens.find(x=>hubIsShop(x)&&x.brand===B.k), o=!!(t&&!t.hidden);
+    return `<button type="button" class="tm-sh${o?' on':' off'}" data-brand="${B.k}" aria-pressed="${o}"><img src="${esc(tmBrut(B.logo))}" alt="" draggable="false"><b>${esc(B.lbl)}</b><em>${o?'Ouverte':'Fermée'}</em></button>`; }).join('')}</div>${S.tokens.some(t=>hubIsShop(t)&&!t.brand)?`<div class="tm-shops" style="margin-top:10px">${S.tokens.filter(t=>hubIsShop(t)&&!t.brand).map(tmShTile).join('')}</div>`:''}`]; }
+function tmBrand(k){ const B=BRANDS.find(x=>x.k===k); if(!B) return; let t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k);
+  if(t){ t.hidden=!t.hidden; toast(`${B.name} : ${t.hidden?'fermée aux joueurs':'ouverte aux joueurs'}`); }
+  else { t=shopToken(); t.x=2.5*CELL; t.y=2.5*CELL; t.name=B.name; t.brand=B.k; t.img=B.logo; const ns=S.tokens.filter(hubIsShop).length, a=-Math.PI/2+ns*2.4, rr=ns?.5:0; t.hx=+(Math.cos(a)*rr).toFixed(3); t.hy=+(Math.sin(a)*rr).toFixed(3);
+    brandStock(B).forEach(x=>{ const d=objClean(itemData(x)); t.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:3}); }); brandExtra(B).forEach(x=>t.shop.stock.push(x)); addToken(t); toast(`${B.name} : ouverte aux joueurs`); }
+  markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig.shop=null; tminRender(); }
+/* MJ : la chronologie devient un volet */
+const tmNoEmo=s=>String(s||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[ \u00a0]{2,}/g,' ').trim();
+function tmChr(){ const L=(S.chrono||[]).slice(-150); if(!L.length) return ['','<p class="tm-e">Rien pour l\'instant.</p>'];
+  return [String((S.chrono||[]).length),`<div class="tm-chr">${L.map(c=>{ const d=new Date(c.t); return c.sep?`<div class="tm-cs">${esc(tmNoEmo(c.text))}</div>`:`<div class="tm-ce"><time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><b style="color:${chrCol(c.pid)}">${esc(c.who)}</b><span>${esc(tmNoEmo(c.text))}</span></div>`; }).join('')}</div>`]; }
 const TM_WXR={acid:'Pluie radio-acide',demo:'Démorage',comet:'Comète millénaire',align:'Alignement boréal',hot:'Dérèglement climatique',cold:'Dérèglement climatique'};
 function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=S.hour??14, hh=Math.floor(h), mm=Math.round((h-hh)*60);
   let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[ \u00a0]{2,}/g,' ').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
-  return [`${esc(w[2])} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
+  const hd=`${esc(w[2])} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  if(!isPlayer) return [hd,`<div class="wxrow wxgrid tm-wxg">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div><div class="tm-clk"></div>${rule?`<div class="tm-wxr">${rule}</div>`:''}`];   /* MJ : choisir la météo et l'heure ici */
+  return [hd,`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
 function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'','<p class="tm-e">Aucun message. Écrivez à tous, ou commencez par @nom pour un message privé.</p>'];
   return [TMIN.unread?String(TMIN.unread):'',TMIN.log.map(m=>`<div class="tm-m${m.sys?' sys':''}${m.priv?' priv':''}${m.mine?' mine':''}">${m.sys?'':`<b>${esc(m.who||'?')}</b>`}${m.priv?`<small>${m.mine||!isPlayer?'→ '+esc(m.to||''):'message privé'}</small>`:''}<span>${esc(m.text||'')}</span></div>`).join('')]; }
 
@@ -85,15 +106,16 @@ function tminPush(m){ TMIN.log.push(m); if(TMIN.log.length>120) TMIN.log.shift()
 
 function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
   const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
-  const F={wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg};
+  const F={wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
-    const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='turn'&&n==='À vous'||k==='msg'&&!!TMIN.unread);
-    const c=s.querySelector('.tm-c'); if(TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='turn'){ const cu=c.querySelector('[data-cur]'); if(cu) setTimeout(()=>{ const fr=c.querySelector('.tm-fr'); if(fr) fr.scrollTo({left:Math.max(0,cu.offsetLeft-fr.offsetLeft-12),behavior:'smooth'}); },60); } } }); }
+    const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='msg'&&!!TMIN.unread);
+    const c=s.querySelector('.tm-c'); if(TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='chr') c.scrollTop=c.scrollHeight; if(k==='wx'&&!isPlayer){ const ck=c.querySelector('.tm-clk'); if(ck&&typeof clockHTML==='function'){ const o=document.getElementById('dg-clk'); if(o&&!ck.contains(o)) o.closest('.dgclock').remove(); ck.innerHTML=clockHTML()+tspdHTML(); clockWire(); tspdWire(); } } if(k==='turn'){ const cu=c.querySelector('[data-cur]'); if(cu) setTimeout(()=>{ const fr=c.querySelector('.tm-fr'); if(fr) fr.scrollTo({left:Math.max(0,cu.offsetLeft-fr.offsetLeft-12),behavior:'smooth'}); },60); } } }); }
 
 /* tour de jeu : quand ça passe à vous, le téléphone vibre et le volet s'ouvre (toutes vues) */
 function tminTurnCheck(){ if(!isPlayer) return; const L=typeof orderToks==='function'?orderToks():[], c=S.turn>=0?L[S.turn]:null, id=c?c.id:null; if(id===TMIN.turnId) return; TMIN.turnId=id;
   const me=hubMe(); if(c&&me&&c.id===me.id){ try{ const nv=(window.parent&&window.parent!==window&&window.parent.navigator&&window.parent.navigator.vibrate)?window.parent.navigator:navigator; nv.vibrate&&nv.vibrate([260,110,260,110,420]); }catch(e){}
-    if(TMIN.on&&!TMIN.open.turn) tminOpen('turn',true); } }
+    if(typeof sysMsg==='function') sysMsg('À vous de jouer !',true); tmBanner('À vous de jouer'); } }
+function tmBanner(txt){ const w=document.getElementById('tmin'); if(!w||w.hidden) return; const b=document.createElement('div'); b.className='tm-ban'; b.textContent=txt; w.appendChild(b); setTimeout(()=>b.classList.add('out'),3200); setTimeout(()=>b.remove(),3800); }
 
 /* messagerie : on garde le fil (public, privé, système) */
 if(isPlayer){ const _rcv=receive; receive=function(m){ const n0=lastSeq, r=_rcv(m);
@@ -138,12 +160,12 @@ if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.t
 #tmin .tm-in{min-height:0;overflow:hidden}
 #tmin .tm-c{padding:2px 14px 14px}
 #tmin [data-k="msg"] .tm-c{max-height:34vh;overflow-y:auto;scrollbar-width:none}#tmin [data-k="msg"] .tm-c::-webkit-scrollbar{display:none}
-#tmin [data-k="team"] .tm-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:20px}#tmin .tm-pl:first-child,#tmin .tm-pl{border-top:0;border-bottom:1px solid rgba(255,255,255,.12)}
+#tmin [data-k="team"] .tm-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:20px}
 #tmin .tm-e{margin:2px 2px 0;font-size:13px;opacity:.75}
 #tmin .tm-av{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.55);background:#222;display:grid;place-items:center}
 #tmin .tm-av.foe{border-color:rgba(255,120,110,.7)}
 #tmin .tm-av .aci,#tmin .tm-av .aci>*{width:100%;height:100%;display:block}#tmin .tm-av img{width:100%;height:100%;object-fit:cover;display:block}
-#tmin .tm-pl{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}#tmin .tm-pl:first-child{border-top:0}
+#tmin .tm-pl{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
 #tmin .tm-pl.ko{opacity:.55}
 #tmin .tm-pi{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 #tmin .tm-pn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#tmin .tm-pn b{font-size:14px;letter-spacing:.12em;text-transform:uppercase}#tmin .tm-pn span{font-size:12px;opacity:.75}
@@ -159,6 +181,12 @@ if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.t
 #tmin .tm-fi.cur .tm-av{border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.35)}
 #tmin .tm-fi.me b{color:#9fd8ff}
 #tmin .tm-fl{flex:none;width:12px;height:2px;margin-top:23px;background:rgba(255,255,255,.3)}
+#tmin .tm-tc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#tmin .tm-nx.ghost{background:rgba(255,255,255,.14);color:#f4f1ea}
+#tmin .tm-sh.off{opacity:.5;filter:grayscale(.7)}#tmin .tm-sh.on{box-shadow:0 0 0 2px #3fb56a}#tmin .tm-sh em{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:0 6px 8px;opacity:.8}
+#tmin .tm-shrow{margin-bottom:12px}
+#tmin [data-k="chr"] .tm-c{max-height:40vh;overflow-y:auto}#tmin .tm-ce{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;padding:4px 0;font-size:13px}#tmin .tm-ce time{font-size:11px;opacity:.6}#tmin .tm-ce b{font-size:12px;letter-spacing:.06em;white-space:nowrap}#tmin .tm-cs{margin:10px 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+#tmin .tm-wxg{margin-bottom:12px}#tmin .tm-clk{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:10px}#tmin .tm-clk .dgclock{position:static!important;margin:0}
+#tmin .tm-ban{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:6;background:#ffd34d;color:#1d1b22;font:700 14px Quicksand,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:12px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s}#tmin .tm-ban.out{opacity:0}
 #tmin .tm-nx{all:unset;cursor:pointer;margin-top:8px;display:inline-block;background:#f4f1ea;color:#1d1b22;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px;border-radius:999px}
 #tmin .tm-you{margin:4px 0 0;font-weight:700;color:#ffd34d;letter-spacing:.06em}
 #tmin .tm-wx{display:flex;align-items:center;gap:14px;padding:4px 0 8px}#tmin .tm-wxi svg{width:48px;height:48px;display:block}
@@ -176,7 +204,7 @@ if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.t
 #tmin .tm-sh:hover,#tmin .tm-sh:focus-visible{box-shadow:0 0 0 2px #fff}
 #tmin .tm-sh img{width:100%;aspect-ratio:1;object-fit:cover;display:block}#tmin .tm-sh svg{width:48px;height:48px}
 #tmin .tm-sh b{font-size:11px;font-weight:600;letter-spacing:.06em;line-height:1.2;padding:7px 6px 8px}
-#tmin .tm-m{padding:6px 2px;border-top:1px solid rgba(255,255,255,.1);font-size:14px;line-height:1.35;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}#tmin .tm-m:first-child{border-top:0}
+#tmin .tm-m{padding:6px 2px;font-size:14px;line-height:1.35;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}#tmin .tm-m:first-child{border-top:0}
 #tmin .tm-m b{font-size:12px;letter-spacing:.08em;color:#9fd8ff}#tmin .tm-m.mine b{color:#ffd34d}
 #tmin .tm-m small{font-size:11px;color:#d6a6ff}#tmin .tm-m span{flex-basis:100%}
 #tmin .tm-m.priv{background:rgba(160,90,220,.16);border-radius:8px;padding:6px 8px;border-top-color:transparent}
@@ -194,6 +222,9 @@ html.tmin .hubt .hb-orinfo{display:none!important}
 html.tmin .hubt .hb-pop{position:absolute;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1800}
 html.tmin #chatbtn,html.tmin #chatpop,html.tmin .chatac{display:none!important}
 html.tmin #mapwx{display:none!important}
+html.tmin:not(.player) #msgbar,html.tmin:not(.player) #bottom .bsec.ini,html.tmin:not(.player) #clk-tab,html.tmin:not(.player) #clkp,html.tmin:not(.player) #chr-tab,html.tmin:not(.player) #chrono{display:none!important}
+html.tmin:not(.player) #bottom{display:none!important}html.tmin:not(.player){--bot:0px}
+#tmin .wxb{background:rgba(255,255,255,.1)!important;color:#f4f1ea!important;border:1px solid rgba(255,255,255,.18)!important}#tmin .wxb.on{background:#f4f1ea!important;color:#1d1b22!important}#tmin .wxb:hover{background:rgba(255,255,255,.2)!important}#tmin .wxb.on:hover{background:#fff!important}
 html:not(.player) #tmin .tm-col{right:64px}   /* MJ : les boutons ronds du bord droit restent libres */
 #b-ortho,#p-tview,.kv:has(#p-tview){display:none!important}
 @media (max-width:820px){#tmin .tm-col{top:12px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
