@@ -38,7 +38,8 @@ function npcSave(t){ const p={name:String(t.name||'PNJ').replace(/\s+\d+$/,''),r
 (()=>{ const st=document.createElement('style'); st.textContent=`#np-list{--bh:30px}#lpnj .bhead{grid-template-columns:30px minmax(0,1fr) 22px auto;gap:6px;position:sticky;top:0;background:var(--paper);z-index:2}#lpnj .bhead .bss svg{width:13px;height:13px}#lpnj .bhead .bss i{width:16px}#lpnj .bface{width:30px;height:30px;--c:var(--c-cha);border-color:var(--c-cha)}#lpnj .brow{grid-template-columns:30px minmax(0,1fr) 22px auto;gap:6px;cursor:grab;touch-action:pan-y;user-select:none}#lpnj .brow b{display:flex;flex-direction:column;min-width:0}#lpnj .brow b small{font-weight:500;color:var(--ink-soft);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lpnj .bss i{width:16px;font-size:11.5px}
 #lpnj .nprow.op>.brow{background:var(--wash)}#lpnj .npv{padding:6px 8px 12px 42px;font:500 13px/1.45 var(--f-body)}#lpnj .npv p{margin:0 0 6px;white-space:pre-line}#lpnj .npa{color:var(--ink-soft);font-weight:700}#lpnj .npb{display:flex;gap:8px;flex-wrap:wrap}#lpnj .npb .btn{display:inline-flex;align-items:center;gap:6px}#lpnj .npb svg{width:16px;height:16px}`; document.head.appendChild(st); })();
 
-try{ HB.fp=localStorage.getItem('adb-hbfp')==='1'; }catch(e){}
+HB.fp=true;   /* joueur : la vue à sa place est la seule vue (plus de vue qui tourne) */
+try{ HB.ortho=localStorage.getItem(isPlayer?'adb-hbortho-j':'adb-hbortho')==='1'; }catch(e){}
 
 /* mobile (joueur) : fiche d'identité en haut de la table au clic sur un personnage ; monstres et PNJ : le nom seul, le reste en ??????? */
 const RACE_G={humain:['Humain','Humaine'],elfe:['Elfe','Elfe'],demon:['Démon','Démone'],trifide:['Trifide','Trifide'],droide:['Droïde','Droïde'],troll:['Troll','Trolle']};

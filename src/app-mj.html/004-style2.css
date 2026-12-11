@@ -1,3 +1,18 @@
+.hubt .hb-deco,.hubt .hb-fx,.hubt .hb-fade,.hubt .hb-ground,.hubt .hb-floor,.hubt .hb-focus,.hubt .hb-lamp,.hubt .hb-shd,.hubt .hb-edge,.hubt .hb-blood.fl{transition:opacity .6s}
+.hubt.ortho{background:#000!important}
+.hubt.ortho .hb-deco,.hubt.ortho .hb-fx,.hubt.ortho .hb-fade,.hubt.ortho .hb-ground,.hubt.ortho .hb-floor,.hubt.ortho .hb-focus,.hubt.ortho .hb-lamp,.hubt.ortho .hb-shd,.hubt.ortho .hb-edge,.hubt.ortho .hb-blood.fl,.hubt.ortho .hb-hands{opacity:0!important;pointer-events:none}
+html.hbortho #wx,html.hbortho #mapwx{display:none!important}
+.hubt.ortho .hs,.hubt.ortho .hs:has(.pav),.hubt.ortho .hs.back:has(.pav){translate:none!important}
+.hubt.ortho .hs .pf.pav{width:var(--ps);height:var(--ps);border-radius:50%;overflow:hidden;background:#1d1f26;box-shadow:0 0 0 3px var(--rc,#2b6cb0),0 0 18px rgba(0,0,0,.55)!important}
+.hubt.ortho .hs .pf.pav .af{display:block!important;position:absolute;left:-15%!important;top:-4%!important;width:130%!important;height:auto!important;max-width:none!important;object-fit:initial;filter:none!important;transform:none!important;translate:none!important}
+.hubt.ortho .hs .pf.pav .ad{display:none!important}
+.hubt.hbfly .hs,.hubt.hbfly .hi,.hubt.hbfly .hb-tab,.hubt.hbfly .hpage,.hubt.hbfly .hdrk,.hubt.hbfly .hdec,.hubt.hbfly .hb-blood,.hubt.hbfly .hslate,.hubt.hbfly .hmaq{transition:left .85s cubic-bezier(.45,0,.2,1),top .85s cubic-bezier(.45,0,.2,1),width .85s cubic-bezier(.45,0,.2,1),height .85s cubic-bezier(.45,0,.2,1),transform .85s cubic-bezier(.45,0,.2,1)}
+.hubt.hbfly .hb-ol{opacity:0}.hubt .hb-ol{transition:opacity .3s}
+.hubt .hb-orinfo{position:absolute;left:12px;top:12px;z-index:1600;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hubt:not(.ortho) .hb-orinfo{display:none}
+.hubt .hb-orinfo .orp{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#f4f1ea;border-radius:999px;padding:5px 12px 5px 9px;font:600 12px Quicksand,sans-serif;letter-spacing:.04em}
+.hubt .hb-orinfo svg{width:16px;height:16px}
+#b-ortho.on{background:var(--ink-strong);color:#fff}
 .lt.lt-it{grid-template-columns:26px 18px minmax(0,1fr) 20px;cursor:pointer;border-radius:6px}.lt.lt-it:hover{background:color-mix(in srgb,var(--lc) 7%,transparent)}
 .lt .lt-ck{width:18px;height:18px;border:1.6px solid var(--lc);border-radius:4px;display:grid;place-items:center}.lt.on .lt-ck{background:var(--lc)}.lt.on .lt-ck::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
 .lt.dropped b{opacity:.55}.lt.dropped .lt-n::after{content:" · sur la table";font-style:italic}
