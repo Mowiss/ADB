@@ -11,7 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.nbsep{align-self:center;margin:0 6px}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.hubt .hb-pop .hbsnow{width:100%;max-width:220px;height:130px;background-size:128px 128px;image-rendering:pixelated;display:grid!important;place-items:center;animation:hbsnow .35s steps(4) infinite;border-radius:8px;filter:contrast(1.2)}
+html.player .hubt .hb-pop .hbsnow{max-width:none;height:170px}
+.hubt .hb-pop .hbsnow b{font:400 22px VT323,monospace;letter-spacing:.2em;color:#fff;background:rgba(0,0,0,.65);padding:2px 10px;text-transform:none}
+@keyframes hbsnow{0%{background-position:0 0}25%{background-position:-37px 61px}50%{background-position:53px -29px}75%{background-position:-71px -83px}100%{background-position:0 0}}
+.nbsep{align-self:center;margin:0 6px}
 .isheet{display:flex;flex-direction:column;gap:10px;padding:4px 0 16px}
 .isheet .isph{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--rule)}
 .isheet .isic{width:72px;height:72px;align-self:center}
@@ -3455,6 +3459,8 @@ function hubLegend(el){ const b=document.createElement('button'); b.type='button
   if(isPlayer){ const f=document.createElement('button'); f.type='button'; f.className='hfpb hortb'+(HB.ortho?' on':''); f.setAttribute('aria-pressed',HB.ortho?'true':'false'); f.title=f.ariaLabel='Vue de dessus';
     f.innerHTML=ORTHO_ICO; ['pointerdown','mousedown','touchstart'].forEach(ev=>f.addEventListener(ev,e=>e.stopPropagation()));
     f.onclick=e=>{ e.stopPropagation(); hubOrtho(!HB.ortho); }; el.appendChild(f); } }
+/* objet sans photo : de la neige, façon écran sans signal */
+function hubSnow(){ if(HB.snow) return HB.snow; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), im=g.createImageData(128,128); for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255|0; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; } g.putImageData(im,0,0); return HB.snow=c.toDataURL(); }
 /* vue de dessus : la pastille montre l'image du personnage (portrait de sa fiche), pas le sprite photo */
 function hubCharFace(t){ const P=typeof PL!=='undefined'&&t.owner?PL.get(t.owner):null, ci=t.pim||(P&&P.sheet&&P.sheet.img)||t.img||''; return `<span class="aci">${ci?`<img src="${esc(ci)}" alt="" draggable="false">`:faceHTML(Object.assign({},t,{avf:null}),'sm')}</span>`; }
 /* vue de dessus (ortho) : la caméra s'envole, pastilles, fond noir, météo et heure en haut à gauche */
@@ -3620,7 +3626,7 @@ function hubPop(id,exam){ const el=board.querySelector('.hubt'), t=tok(id), it=e
   const me=hubMe(), pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px';
   const desc=exam?String(objNote(t.data||{})||t.note||'').trim():'';
   if(isPlayer&&HB_MOB.matches){ const c=el.querySelector('.hcard'); if(c) c.remove(); HB.card=null; }
-  pop.innerHTML=`<i class="hbclose" aria-label="Fermer">X</i><b>${esc(t.name||'Objet')}</b>${exam&&!t.doc&&(t.img||(t.data&&t.data.photo))?`<img class="hbph" src="${esc(t.img||t.data.photo)}" alt="" draggable="false">`:''}${exam?`<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p>`:''}${(t.g==='book'||(t.data&&t.data.cat==='book'))?`<button type="button" data-hb="read">${IB('o_book',1.8)}Lire</button>`:''}${isPlayer?`${exam||t.g==='book'||(t.data&&t.data.cat==='book')?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
+  pop.innerHTML=`<i class="hbclose" aria-label="Fermer">X</i><b>${esc(t.name||'Objet')}</b>${exam&&!t.doc?(()=>{ const ph=t.img||(t.data&&t.data.photo)||objImg(t.name||''); return ph?`<img class="hbph" src="${esc(ph)}" alt="" draggable="false">`:`<div class="hbph hbsnow" style="background-image:url(${hubSnow()})"><b>NO SIGNAL</b></div>`; })():''}${exam?`<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p>`:''}${(t.g==='book'||(t.data&&t.data.cat==='book'))?`<button type="button" data-hb="read">${IB('o_book',1.8)}Lire</button>`:''}${isPlayer?`${exam||t.g==='book'||(t.data&&t.data.cat==='book')?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
   el.appendChild(pop); }
 /* joueur : demande au MJ ; MJ : direct */
 function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
