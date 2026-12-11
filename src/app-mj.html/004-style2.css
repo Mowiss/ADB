@@ -1,10 +1,10 @@
-.hubt .hb-pop .hbrow{display:flex;gap:10px;align-items:flex-start;flex:1 1 0;min-width:0;max-width:300px}
+html.player .hubt .hb-pop>button{flex:1 1 0;justify-content:center}
+.hubt .hb-pop .hbleave{display:none}
+html.player .hubt .hb-pop .hbleave{display:flex!important;position:static!important;align-items:center;justify-content:center;gap:8px;background:#a40d0d!important;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:500 12px Quicksand,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+html.player .hubt .hb-pop .hbleave:hover{background:#c01212!important}
+.hubt .hb-pop .hbrow{display:flex;gap:10px;align-items:flex-start;flex:1 0 100%;min-width:0;max-width:300px;margin-bottom:6px}
 html.player .hubt .hb-pop .hbrow{max-width:none}
 .hubt .hb-pop .hbrow .hbx,html.player .hubt .hb-pop .hbrow .hbx{flex:1 1 0!important;min-width:0;max-width:none;margin:0!important;overflow-wrap:anywhere;word-break:break-word}
-.hubt .hb-pop:has(.hbrow){flex-direction:row!important;flex-wrap:wrap;align-items:center}
-.hubt .hb-pop:has(.hbrow)>b{flex:1 0 100%}
-.hubt .hb-pop:has(.hbrow)>button{flex:none;align-self:center}
-html.player .hubt .hb-pop:has(.hbrow)>button{padding:8px 10px;letter-spacing:.03em;font-size:11px;gap:5px}
 .hubt .hb-pop .hbrow .hbx{overflow-wrap:break-word!important;word-break:normal!important;font-size:12.5px!important}
 .hubt .hb-pop .hbph{flex:none;width:64px;height:64px;object-fit:cover;border-radius:8px;background:#fff;display:block}
 .hubt .hb-pop .hbsnow{background-size:128px 128px;image-rendering:pixelated;animation:hbsnow .35s steps(4) infinite;filter:contrast(1.2)}

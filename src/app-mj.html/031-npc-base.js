@@ -63,10 +63,10 @@ setInterval(()=>{ if(HB.card) hubCard(HB.card,1); },400);   /* reste à jour (PV
 .hubt .hcard .hc-hp{grid-column:1/-1;height:9px;border-radius:5px;background:#1d1f26;overflow:hidden}
 .hubt .hcard .hc-hp i{display:block;height:100%;border-radius:5px;background:#2fb81e;transition:width .3s}
 .hubt .hcard.foe .hc-hp i{background:#6b6e76}`; document.head.appendChild(st); })();
-document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.hb-pop .hbclose'); if(x){ e.stopPropagation(); x.closest('.hb-pop').remove(); } },true);
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.hb-pop .hbclose,.hb-pop .hbleave'); if(x){ e.stopPropagation(); x.closest('.hb-pop').remove(); } },true);
 /* mobile (joueur) : toucher la caisse ouvre la fiche du haut (nom de la boutique, Acheter) ; la boutique elle-même ne change pas */
 function hubShopPop(id){ const el=board.querySelector('.hubt'), t=tok(id); if(!el||!t) return; const old=el.querySelector('.hb-pop'); if(old) old.remove(); { const c=el.querySelector('.hcard'); if(c) c.remove(); HB.card=null; }
-  const pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.innerHTML=`<i class="hbclose" aria-label="Fermer">X</i><b>${esc(t.name||'Commerçant')}</b><button type="button" data-hb="shop">${IB('shop',1.8)}Acheter</button>`; el.appendChild(pop); }
+  const pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.innerHTML=`<b>${esc(t.name||'Commerçant')}</b><button type="button" data-hb="shop">${IB('shop',1.8)}Acheter</button><button type="button" class="hbleave">X Laisser</button>`; el.appendChild(pop); }
 /* sur mobile, le joueur n'a que la vue à sa place */
 const HB_MOB=matchMedia('(max-width:820px)'); const hbMobFp=()=>{ if(!isPlayer||!HB_MOB.matches||HB.fp) return; HB.fp=true; const el=document.querySelector('.hubt'); if(el){ HB.yaw=hubRot(); HB.vel=0; hubLayout(el); } }; hbMobFp(); try{ HB_MOB.addEventListener('change',hbMobFp); }catch(e){}
 (()=>{ const st=document.createElement('style'); st.textContent=`.hubt .hfpb{position:absolute;left:12px;bottom:64px;z-index:1600;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);color:#e8e2d6;display:grid;place-items:center;cursor:pointer;padding:0}.hubt .hfpb svg{width:24px;height:24px}
