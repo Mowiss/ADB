@@ -30,7 +30,7 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
   if(IP.edit){ const t=clone(IP.edit); box.innerHTML='<div id="it-main"></div>';
     propForm($('it-main'),t,{edit:IP.edit,pid:'ie',noIcons:1,top:top('Modifier'),onBack:back}); $('it-back').onclick=back; jetStamp(false); return; }
   const SECS=[['inv','Inventaire','chest'],['doc','Document','scroll']]; if(IP.sec==='create') IP.sec='inv';   /* créer un objet : passe par la Forge */   /* le Commerçant se pose depuis la construction (Déco › Interactif) */ if(IP.sec==='board') IP.sec='inv';
-  box.innerHTML=`<div class="jtabs">${SECS.map(([k,l,ic])=>`<button type="button" class="wxb${IP.sec===k?' on':''}" data-is="${k}" style="--tc:var(--brown)" aria-pressed="${IP.sec===k}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div><div class="jbody" id="it-body"></div>`;
+  box.innerHTML=`<div class="jtabs" style="--n:${SECS.length}">${SECS.map(([k,l,ic])=>`<button type="button" class="wxb${IP.sec===k?' on':''}" data-is="${k}" style="--tc:var(--brown)" aria-pressed="${IP.sec===k}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div><div class="jbody" id="it-body"></div>`;
   box.querySelectorAll('[data-is]').forEach(b=>b.onclick=()=>{ IP.sec=IP.sec===b.dataset.is?null:b.dataset.is; IP.cfg=null; renderItemPanel(); });
   const body=$('it-body');
   if(IP.sec==='doc'){ const D=IP.doc=IP.doc||{title:'',content:'',att:null};   /* document : texte et/ou image (jpeg, png, webp) ou pdf, posé à plat sur la table, rangé dans les notes du joueur qui le prend */
