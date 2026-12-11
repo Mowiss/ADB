@@ -3495,6 +3495,7 @@ function hubOrInfo(el){ let b=el.querySelector(':scope>.hb-orinfo'); if(!b){ b=d
   const html=`<span class="orp">${IB(IC[w[1]]?w[1]:'fine',1.7)}<b>${esc(w[2])}</b></span><span class="orp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</b></span>`; if(b.innerHTML!==html) b.innerHTML=html; }   /* en bas à gauche : prendre l'ardoise (grisé si quelqu'un l'a déjà en main) */
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
+  if(!isPlayer){ const b=document.getElementById('b-ortho'); if(b&&b.hidden!==!on) b.hidden=!on; }   /* le bouton de vue n'existe que quand la table est affichée */
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
   if(!el){ el=document.createElement('div'); el.className='hubt'; board.appendChild(el); hubWire(el); }
   if(!isPlayer&&typeof PL!=='undefined'){ let n=0; PL.forEach(P=>{ if(P.online&&P.sheet&&!S.tokens.some(x=>x.owner===P.pid&&x.type==='player')){ placePlayer(P.pid,2.5*CELL,2.5*CELL); n++; } }); if(n){ markDirty(); sync(); } }   /* chaque aventurier connecté a sa place, sans que le MJ ait à le poser */
@@ -5076,7 +5077,7 @@ function hubFightFx(){ const o=document.createElement('div'); o.className='hfigh
   setTimeout(()=>{ const t=board.querySelector('.hubt'); if(t) t.animate([{translate:'0 0'},{translate:'-14px 8px'},{translate:'12px -10px'},{translate:'-8px 6px'},{translate:'5px -3px'},{translate:'0 0'}],{duration:420}); try{ navigator.vibrate&&navigator.vibrate([80,40,160]); }catch(e){} },400);
   setTimeout(()=>o.remove(),2000); }
 function hubFightToggle(){ if(S.fight){ fightToggle(); hubRender(true); return; } fightEnd('hub'); hubRender(true); }
-setTimeout(()=>{ const b=document.getElementById('b-fightx'); if(b) b.onclick=hubFightToggle; const o=document.getElementById('b-ortho'); if(o){ o.innerHTML=ORTHO_ICO; o.classList.toggle('on',!!HB.ortho); o.setAttribute('aria-pressed',HB.ortho?'true':'false'); o.onclick=()=>{ if(TMIN.on){ prefs.tview='ortho'; savePrefs(); tminSet('ortho'); return; } hubOrtho(!HB.ortho); }; } },0);
+setTimeout(()=>{ const b=document.getElementById('b-fightx'); if(b) b.onclick=hubFightToggle; const o=document.getElementById('b-ortho'); if(o){ o.innerHTML=ORTHO_ICO; o.classList.toggle('on',!!HB.ortho); o.setAttribute('aria-pressed',HB.ortho?'true':'false'); o.onclick=()=>{ const cur=TMIN.on?'min':HB.ortho?'ortho':'3d', nx={'3d':'ortho',ortho:'min',min:'3d'}[cur]; prefs.tview=nx; savePrefs(); tminSet(nx); toast({'3d':'Vue 3D rotative',ortho:'Vue de dessus',min:'Vue minimale (volets)'}[nx]); }; o.title=o.ariaLabel='Vue de la table : 3D, dessus, minimale'; } },0);
 /* la fiche d'un joueur (côté MJ) s'arrête au-dessus des bandeaux du bas */
 function spBottom(){ if(isPlayer) return; let top=innerHeight; ['msgbar','timbar'].forEach(id=>{ const e=document.getElementById(id); if(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none') top=Math.min(top,e.getBoundingClientRect().top); }); const bt=document.querySelector('.bottom'); if(bt&&bt.getClientRects().length) top=Math.min(top,bt.getBoundingClientRect().top); document.documentElement.style.setProperty('--spb',Math.max(0,innerHeight-top)+'px'); }
 addEventListener('resize',spBottom); setInterval(spBottom,1000); setTimeout(spBottom,500);
@@ -5135,7 +5136,8 @@ function hubTrash(on,over){ const el=board.querySelector('.hubt'); if(!el) retur
 function hubOverTrash(x,y){ const z=board.querySelector('.hubt .hbtrash.on'); if(!z) return false; const r=z.getBoundingClientRect(); return Math.hypot(r.right-x,r.bottom-y)<=r.width*.9; }/* ARDOISE : le MJ la fait tomber sur la table ; tout le monde peut la prendre (elle se redresse et vient au premier plan) pour y dessiner à la craie et la regarder */
 const SL_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="21" height="15" rx="1.6" fill="#a8743f" stroke="#4a2e14" stroke-width="1.2"/><path d="M2.6 5.2h18.8" stroke="#d29a5e" stroke-width="1"/><rect x="4" y="6.4" width="16" height="10.2" rx=".6" fill="#2b2d2f"/><path d="M6.2 13.6c1.6-3.2 3-3.4 4.1-1.2s2.6 1.6 3.4-.9 2.3-2.8 4.1-.6" fill="none" stroke="#f1ede4" stroke-width="1.15" stroke-linecap="round"/><rect x="13.6" y="19.3" width="4.6" height="1.5" rx=".6" fill="#f1ede4" stroke="#8a857c" stroke-width=".5"/></svg>';
 const SL_COL=['#f4f1ea','#f6dd6a','#f5a3c3','#8fd2f6'], SL_NM=['Craie blanche','Craie jaune','Craie rose','Craie bleue'], SL_AR=871/581;
-const slOf=()=>(S.dg&&S.dg.sl)||null;
+const SL_OFF=true;   /* ardoise (tableau à craie) : désactivée complètement */
+const slOf=()=>SL_OFF?null:(S.dg&&S.dg.sl)||null;
 let SLN=null, SLD=null;
 function slNoise(){ if(SLN) return SLN; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), d=g.createImageData(128,128); for(let i=0;i<d.data.length;i+=4) d.data[i+3]=Math.random()<.22?Math.round(70+Math.random()*150):0; g.putImageData(d,0,0); return SLN=c; }
 function slSeg(g,s,W,H,from,mono){ const p=s.p; if(!p||p.length<2) return; g.globalCompositeOperation=s.e?'destination-out':'source-over'; g.strokeStyle=s.e||mono?'#000':(SL_COL[s.c|0]||SL_COL[0]); g.globalAlpha=s.e?1:.93; g.lineWidth=Math.max(1,(s.w||6)/1000*W); g.lineCap='round'; g.lineJoin='round';
@@ -5525,7 +5527,6 @@ const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const TM_SEC=[['msg','Messagerie'],['wx','Météo'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce']];
 
 function tminSet(v){ v=v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
-  document.documentElement.classList.toggle('tmin',TMIN.on);
   { const o=v==='ortho'; if(!!HB.ortho!==o&&typeof hubOrtho==='function') hubOrtho(o); }   /* minimale : l'ambiance, pas le fond noir de la vue de dessus */
   if(was!==v&&typeof hubRender==='function') hubRender(true);
   tminRender(); }
@@ -5556,7 +5557,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   return w; }
 
 function tmPop(id){ const w=tminBuild(); w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); { const o=board.querySelector('.hubt .hb-pop'); if(o) o.remove(); } hubPop(id,1); const p=board.querySelector('.hubt .hb-pop'); if(p){ let pw=w.querySelector('.tm-pw'); if(!pw){ pw=document.createElement('div'); pw.className='hubt tm-pw'; w.appendChild(pw); } p.classList.add('tm-pop'); pw.appendChild(p); } }   /* la fiche passe au-dessus des volets (même habillage que sur la table) */
-function tminOpen(k,on){ TMIN.open[k]=!!on; try{ localStorage.setItem('adb-tmin-open',JSON.stringify(TMIN.open)); }catch(e){} if(k==='msg'&&on) TMIN.unread=0; tminRender();
+function tminOpen(k,on){ document.querySelectorAll('#tmin .hb-pop').forEach(x=>x.remove()); TMIN.open[k]=!!on; try{ localStorage.setItem('adb-tmin-open',JSON.stringify(TMIN.open)); }catch(e){} if(k==='msg'&&on) TMIN.unread=0; tminRender();
   if(k==='msg'&&on){ const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) setTimeout(()=>c.scrollTop=c.scrollHeight,30); } }
 
 /* --- contenus --- */
@@ -5587,13 +5588,14 @@ function tmShop(){ const L=S.tokens.filter(t=>hubIsShop(t)&&!t.hidden); if(!L.le
 const TM_WXR={acid:'Pluie radio-acide',demo:'Démorage',comet:'Comète millénaire',align:'Alignement boréal',hot:'Dérèglement climatique',cold:'Dérèglement climatique'};
 function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=S.hour??14, hh=Math.floor(h), mm=Math.round((h-hh)*60);
   let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/ {2,}/g,' ').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
-  return [esc(w[2]),`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
+  return [`${esc(w[2])} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
 function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'','<p class="tm-e">Aucun message. Écrivez à tous, ou commencez par @nom pour un message privé.</p>'];
   return [TMIN.unread?String(TMIN.unread):'',TMIN.log.map(m=>`<div class="tm-m${m.sys?' sys':''}${m.priv?' priv':''}${m.mine?' mine':''}">${m.sys?'':`<b>${esc(m.who||'?')}</b>`}${m.priv?`<small>${m.mine||!isPlayer?'→ '+esc(m.to||''):'message privé'}</small>`:''}<span>${esc(m.text||'')}</span></div>`).join('')]; }
 
 function tminPush(m){ TMIN.log.push(m); if(TMIN.log.length>120) TMIN.log.shift(); const i=document.querySelector('#tmin .tm-t'); if(!TMIN.open.msg||document.activeElement!==i) TMIN.unread++; tminRender(); const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) c.scrollTop=c.scrollHeight; }
 
-function tminRender(){ const w=TMIN.on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!TMIN.on; if(!TMIN.on) return;
+function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
+  const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   const F={wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
     const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='turn'&&n==='À vous'||k==='msg'&&!!TMIN.unread);
@@ -5616,9 +5618,19 @@ if(!isPlayer) setTimeout(()=>{ if(typeof prefs!=='undefined'&&prefs.tview) tminS
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #tmin{position:absolute;inset:0;z-index:1650;pointer-events:none;overflow:hidden}
 #tmin[hidden]{display:none}
+/* fiche d'examen : la même fiche sombre que sur mobile, partout */
+#tmin .tm-pw.hubt .hb-pop{position:absolute;left:12px!important;right:12px;top:12px!important;transform:none;z-index:1700;background:#2b2e37;color:#f4f1ea;border-radius:8px;padding:16px 16px 14px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.45);font:500 14px Quicksand,sans-serif;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+#tmin .tm-pw.hubt .hb-pop>b{flex:1 0 100%;padding:0 30px 6px 0;font-weight:500;font-size:15px;letter-spacing:.22em;text-transform:uppercase}
+#tmin .tm-pw.hubt .hb-pop .hbx{flex:1 0 100%;margin:0 0 6px;max-width:none;color:#cfd2da;font:400 13px/1.5 Quicksand,sans-serif}
+#tmin .tm-pw.hubt .hb-pop small{color:#9aa0ab}
+#tmin .tm-pw.hubt .hb-pop button{background:#3b3f4b;color:#fff;border-radius:6px;padding:8px 14px;letter-spacing:.08em;text-transform:uppercase;font:500 12px Quicksand,sans-serif}
+#tmin .tm-pw.hubt .hb-pop button:hover{background:#4a4f5d}
+#tmin .tm-pw.hubt .hb-pop button svg{width:16px;height:16px}
+#tmin .tm-pw.hubt .hb-pop.loot{max-height:55%}#tmin .tm-pw.hubt .hb-pop.loot li{border-color:#3b3f4b;color:#f4f1ea}
+#tmin .tm-pw.hubt .hb-pop>button{flex:1 1 0;justify-content:center}
 #tmin .tm-pw{position:absolute;inset:0;z-index:5;background:none;pointer-events:none;cursor:auto;overflow:visible}
 #tmin .tm-pw .hb-pop.tm-pop{position:absolute;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;pointer-events:auto;width:min(360px,calc(100% - 24px))!important;max-width:none!important;box-sizing:border-box}
-#tmin .tm-col{position:absolute;top:60px;bottom:16px;left:16px;right:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:none;padding-bottom:8px}
+#tmin .tm-col{position:absolute;top:16px;bottom:16px;left:16px;right:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:none;padding-bottom:8px}
 #tmin .tm-col::-webkit-scrollbar{display:none}
 #tmin .tm-s{pointer-events:auto;flex:none;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(18,16,26,.22);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#f4f1ea;font-family:Quicksand,sans-serif;transition:background .3s,backdrop-filter .3s,-webkit-backdrop-filter .3s}
 #tmin .tm-s.open{background:rgba(16,14,24,.46);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
@@ -5686,10 +5698,10 @@ if(!isPlayer) setTimeout(()=>{ if(typeof prefs!=='undefined'&&prefs.tview) tminS
 /* la table elle-même disparaît : il reste l'ambiance, la météo, l'heure */
 html.tmin .hubt>.hb-deco{top:0!important;bottom:0!important;height:auto!important;transform:none!important;background-position:center!important}
 html.tmin .hubt>*:not(.hb-deco):not(.hb-fx):not(.hb-orinfo):not(.hb-pop){visibility:hidden!important;pointer-events:none!important}
-html.tmin .hubt .hb-orinfo{display:flex!important}
+html.tmin .hubt .hb-orinfo{display:none!important}
 html.tmin .hubt .hb-pop{position:absolute;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1800}
 html.tmin #chatbtn,html.tmin #chatpop,html.tmin .chatac{display:none!important}
-@media (max-width:820px){#tmin .tm-col{top:56px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
+@media (max-width:820px){#tmin .tm-col{top:12px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
 #tmin *{scrollbar-width:none}#tmin *::-webkit-scrollbar{display:none}
 `; document.head.appendChild(st); })();
 function combatPing(){ if(isPlayer||!S.combat||S.combat.phase!=='lit') return; const t=orderToks()[S.turn]; if(t&&t.owner) netTo(t.owner,{t:'sys',text:'À vous de jouer !',priv:1,vib:1}); }
@@ -9559,7 +9571,7 @@ function settings(){
     <div class="subttl">Table et appareil</div>
     <div class="kv"><label for="p-tview">Vue de la table</label><select class="line-in" id="p-tview">${[['3d','3D rotative'],['ortho','Vue de dessus'],['min','Minimale (volets)']].map(([v,l])=>`<option value="${v}"${(prefs.tview||'3d')===v?' selected':''}>${l}</option>`).join('')}</select></div>
     <label class="switch"><input type="checkbox" id="p-ess" ${prefs.ess?'checked':''}>Mode essentiel : cacher les outils avancés</label>
-    <p class="meta" style="text-align:left;margin-top:-4px">Garde la table, les MOBs, les PNJ, les items, les notes, le jet libre et les règles. Cache le butin, le tarot, la fame, le narakéen, le GPS, l'ardoise, le second écran et le ciel. Rien n'est supprimé : on les retrouve en décochant.</p>
+    <p class="meta" style="text-align:left;margin-top:-4px">Garde la table, les MOBs, les PNJ, les items, les notes, le jet libre et les règles. Cache le butin, le tarot, la fame, le narakéen, le GPS, le second écran et le ciel. Rien n'est supprimé : on les retrouve en décochant.</p>
     <label class="switch"><input type="checkbox" id="p-wake">Empêcher la mise en veille de l'écran</label>
     <div class="inst"><div><b>Partie locale</b><span id="loc-msg">${LOC_TXT}</span></div><button class="btn" type="button" id="p-srv" title="PC du MJ uniquement — Windows. Les joueurs n'installent rien." ${isWinPC()?'':'disabled'}>${IB('server')}Télécharger le serveur</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>

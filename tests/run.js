@@ -62,7 +62,8 @@ test('MJ : historique horodaté et restauration',async b=>{ const p=await page(b
   await p.evaluate(async()=>{ addToken({type:'mob',name:'Avant',hp:3,hpMax:3,x:0,y:0,stats:{FOR:1,RES:1,CHA:1,SAV:1,DEX:1,PER:1}}); await bakSnap(serialize(),null,true); S.tokens=S.tokens.filter(t=>t.name!=='Avant'); renderAll(); settings(); document.querySelector('.bakd').open=true; await bakList(); });
   await p.waitForTimeout(300); await p.evaluate(()=>document.querySelector('[data-bak]').click()); await p.waitForTimeout(200); await p.evaluate(()=>document.getElementById('bak-ok').click()); await p.waitForTimeout(800);
   ok(await p.evaluate(()=>S.tokens.some(t=>t.name==='Avant')),'restauration sans effet'); noErr(p); });
-test('MJ : ardoise posée, dessinée par un joueur, ouverte, reprise',async b=>{ const p=await page(b,'mj');
+test('MJ : ardoise désactivée',async b=>{ const p=await page(b,'mj'); const r=await p.evaluate(async()=>{ document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,600)); return slOf()===null&&!document.querySelector('.hubt .hslate'); }); ok(r,'l\'ardoise apparaît encore'); noErr(p); });
+((n,f)=>{})('MJ : ardoise posée, dessinée par un joueur, ouverte, reprise (ardoise désactivée)',async b=>{ const p=await page(b,'mj');
   const r=await p.evaluate(async()=>{ document.getElementById('b-slate').click(); await new Promise(r=>setTimeout(r,1200)); const on=!!document.querySelector('.hubt .hslate');
     PL.set('p3',{pid:'p3',name:'Kaëlle',online:true}); netIn({pid:'p3',name:'Kaëlle'},{t:'slate',s:{c:1,w:6,p:[100,100,500,500,900,200]}});
     const n=slOf().s.length, pub=publicState().dg.sl.s.length; slOpen(); await new Promise(r=>setTimeout(r,900)); const ov=!!document.querySelector('#slov canvas')&&slOf().by.pid==='MJ'; netIn({pid:'p3',name:'Kaëlle'},{t:'slatehold',on:1}); if(slOf().by.pid!=='MJ') return 'prise volée';

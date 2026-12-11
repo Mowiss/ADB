@@ -66,6 +66,7 @@ function hubOrInfo(el){ let b=el.querySelector(':scope>.hb-orinfo'); if(!b){ b=d
   const html=`<span class="orp">${IB(IC[w[1]]?w[1]:'fine',1.7)}<b>${esc(w[2])}</b></span><span class="orp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</b></span>`; if(b.innerHTML!==html) b.innerHTML=html; }   /* en bas à gauche : prendre l'ardoise (grisé si quelqu'un l'a déjà en main) */
 function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow()&&!S.combat;
   if(isPlayer&&HB.on!==on){ HB.on=on; up({t:'hub',on}); }
+  if(!isPlayer){ const b=document.getElementById('b-ortho'); if(b&&b.hidden!==!on) b.hidden=!on; }   /* le bouton de vue n'existe que quand la table est affichée */
   if(!on){ if(el) el.remove(); HB.sig=''; return; } hubPaint();
   if(!el){ el=document.createElement('div'); el.className='hubt'; board.appendChild(el); hubWire(el); }
   if(!isPlayer&&typeof PL!=='undefined'){ let n=0; PL.forEach(P=>{ if(P.online&&P.sheet&&!S.tokens.some(x=>x.owner===P.pid&&x.type==='player')){ placePlayer(P.pid,2.5*CELL,2.5*CELL); n++; } }); if(n){ markDirty(); sync(); } }   /* chaque aventurier connecté a sa place, sans que le MJ ait à le poser */

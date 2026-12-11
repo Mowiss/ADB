@@ -115,7 +115,7 @@ function settings(){
     <div class="subttl">Table et appareil</div>
     <div class="kv"><label for="p-tview">Vue de la table</label><select class="line-in" id="p-tview">${[['3d','3D rotative'],['ortho','Vue de dessus'],['min','Minimale (volets)']].map(([v,l])=>`<option value="${v}"${(prefs.tview||'3d')===v?' selected':''}>${l}</option>`).join('')}</select></div>
     <label class="switch"><input type="checkbox" id="p-ess" ${prefs.ess?'checked':''}>Mode essentiel : cacher les outils avancés</label>
-    <p class="meta" style="text-align:left;margin-top:-4px">Garde la table, les MOBs, les PNJ, les items, les notes, le jet libre et les règles. Cache le butin, le tarot, la fame, le narakéen, le GPS, l'ardoise, le second écran et le ciel. Rien n'est supprimé : on les retrouve en décochant.</p>
+    <p class="meta" style="text-align:left;margin-top:-4px">Garde la table, les MOBs, les PNJ, les items, les notes, le jet libre et les règles. Cache le butin, le tarot, la fame, le narakéen, le GPS, le second écran et le ciel. Rien n'est supprimé : on les retrouve en décochant.</p>
     <label class="switch"><input type="checkbox" id="p-wake">Empêcher la mise en veille de l'écran</label>
     <div class="inst"><div><b>Partie locale</b><span id="loc-msg">${LOC_TXT}</span></div><button class="btn" type="button" id="p-srv" title="PC du MJ uniquement — Windows. Les joueurs n'installent rien." ${isWinPC()?'':'disabled'}>${IB('server')}Télécharger le serveur</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>

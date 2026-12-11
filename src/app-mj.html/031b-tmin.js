@@ -18,7 +18,6 @@ const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const TM_SEC=[['msg','Messagerie'],['wx','Météo'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce']];
 
 function tminSet(v){ v=v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
-  document.documentElement.classList.toggle('tmin',TMIN.on);
   { const o=v==='ortho'; if(!!HB.ortho!==o&&typeof hubOrtho==='function') hubOrtho(o); }   /* minimale : l'ambiance, pas le fond noir de la vue de dessus */
   if(was!==v&&typeof hubRender==='function') hubRender(true);
   tminRender(); }
@@ -49,7 +48,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   return w; }
 
 function tmPop(id){ const w=tminBuild(); w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); { const o=board.querySelector('.hubt .hb-pop'); if(o) o.remove(); } hubPop(id,1); const p=board.querySelector('.hubt .hb-pop'); if(p){ let pw=w.querySelector('.tm-pw'); if(!pw){ pw=document.createElement('div'); pw.className='hubt tm-pw'; w.appendChild(pw); } p.classList.add('tm-pop'); pw.appendChild(p); } }   /* la fiche passe au-dessus des volets (même habillage que sur la table) */
-function tminOpen(k,on){ TMIN.open[k]=!!on; try{ localStorage.setItem('adb-tmin-open',JSON.stringify(TMIN.open)); }catch(e){} if(k==='msg'&&on) TMIN.unread=0; tminRender();
+function tminOpen(k,on){ document.querySelectorAll('#tmin .hb-pop').forEach(x=>x.remove()); TMIN.open[k]=!!on; try{ localStorage.setItem('adb-tmin-open',JSON.stringify(TMIN.open)); }catch(e){} if(k==='msg'&&on) TMIN.unread=0; tminRender();
   if(k==='msg'&&on){ const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) setTimeout(()=>c.scrollTop=c.scrollHeight,30); } }
 
 /* --- contenus --- */
@@ -80,13 +79,14 @@ function tmShop(){ const L=S.tokens.filter(t=>hubIsShop(t)&&!t.hidden); if(!L.le
 const TM_WXR={acid:'Pluie radio-acide',demo:'Démorage',comet:'Comète millénaire',align:'Alignement boréal',hot:'Dérèglement climatique',cold:'Dérèglement climatique'};
 function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=S.hour??14, hh=Math.floor(h), mm=Math.round((h-hh)*60);
   let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/ {2,}/g,' ').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
-  return [esc(w[2]),`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
+  return [`${esc(w[2])} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
 function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'','<p class="tm-e">Aucun message. Écrivez à tous, ou commencez par @nom pour un message privé.</p>'];
   return [TMIN.unread?String(TMIN.unread):'',TMIN.log.map(m=>`<div class="tm-m${m.sys?' sys':''}${m.priv?' priv':''}${m.mine?' mine':''}">${m.sys?'':`<b>${esc(m.who||'?')}</b>`}${m.priv?`<small>${m.mine||!isPlayer?'→ '+esc(m.to||''):'message privé'}</small>`:''}<span>${esc(m.text||'')}</span></div>`).join('')]; }
 
 function tminPush(m){ TMIN.log.push(m); if(TMIN.log.length>120) TMIN.log.shift(); const i=document.querySelector('#tmin .tm-t'); if(!TMIN.open.msg||document.activeElement!==i) TMIN.unread++; tminRender(); const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) c.scrollTop=c.scrollHeight; }
 
-function tminRender(){ const w=TMIN.on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!TMIN.on; if(!TMIN.on) return;
+function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
+  const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   const F={wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
     const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='turn'&&n==='À vous'||k==='msg'&&!!TMIN.unread);
@@ -109,9 +109,19 @@ if(!isPlayer) setTimeout(()=>{ if(typeof prefs!=='undefined'&&prefs.tview) tminS
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #tmin{position:absolute;inset:0;z-index:1650;pointer-events:none;overflow:hidden}
 #tmin[hidden]{display:none}
+/* fiche d'examen : la même fiche sombre que sur mobile, partout */
+#tmin .tm-pw.hubt .hb-pop{position:absolute;left:12px!important;right:12px;top:12px!important;transform:none;z-index:1700;background:#2b2e37;color:#f4f1ea;border-radius:8px;padding:16px 16px 14px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.45);font:500 14px Quicksand,sans-serif;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+#tmin .tm-pw.hubt .hb-pop>b{flex:1 0 100%;padding:0 30px 6px 0;font-weight:500;font-size:15px;letter-spacing:.22em;text-transform:uppercase}
+#tmin .tm-pw.hubt .hb-pop .hbx{flex:1 0 100%;margin:0 0 6px;max-width:none;color:#cfd2da;font:400 13px/1.5 Quicksand,sans-serif}
+#tmin .tm-pw.hubt .hb-pop small{color:#9aa0ab}
+#tmin .tm-pw.hubt .hb-pop button{background:#3b3f4b;color:#fff;border-radius:6px;padding:8px 14px;letter-spacing:.08em;text-transform:uppercase;font:500 12px Quicksand,sans-serif}
+#tmin .tm-pw.hubt .hb-pop button:hover{background:#4a4f5d}
+#tmin .tm-pw.hubt .hb-pop button svg{width:16px;height:16px}
+#tmin .tm-pw.hubt .hb-pop.loot{max-height:55%}#tmin .tm-pw.hubt .hb-pop.loot li{border-color:#3b3f4b;color:#f4f1ea}
+#tmin .tm-pw.hubt .hb-pop>button{flex:1 1 0;justify-content:center}
 #tmin .tm-pw{position:absolute;inset:0;z-index:5;background:none;pointer-events:none;cursor:auto;overflow:visible}
 #tmin .tm-pw .hb-pop.tm-pop{position:absolute;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;pointer-events:auto;width:min(360px,calc(100% - 24px))!important;max-width:none!important;box-sizing:border-box}
-#tmin .tm-col{position:absolute;top:60px;bottom:16px;left:16px;right:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:none;padding-bottom:8px}
+#tmin .tm-col{position:absolute;top:16px;bottom:16px;left:16px;right:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:none;padding-bottom:8px}
 #tmin .tm-col::-webkit-scrollbar{display:none}
 #tmin .tm-s{pointer-events:auto;flex:none;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(18,16,26,.22);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#f4f1ea;font-family:Quicksand,sans-serif;transition:background .3s,backdrop-filter .3s,-webkit-backdrop-filter .3s}
 #tmin .tm-s.open{background:rgba(16,14,24,.46);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
@@ -179,9 +189,9 @@ if(!isPlayer) setTimeout(()=>{ if(typeof prefs!=='undefined'&&prefs.tview) tminS
 /* la table elle-même disparaît : il reste l'ambiance, la météo, l'heure */
 html.tmin .hubt>.hb-deco{top:0!important;bottom:0!important;height:auto!important;transform:none!important;background-position:center!important}
 html.tmin .hubt>*:not(.hb-deco):not(.hb-fx):not(.hb-orinfo):not(.hb-pop){visibility:hidden!important;pointer-events:none!important}
-html.tmin .hubt .hb-orinfo{display:flex!important}
+html.tmin .hubt .hb-orinfo{display:none!important}
 html.tmin .hubt .hb-pop{position:absolute;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1800}
 html.tmin #chatbtn,html.tmin #chatpop,html.tmin .chatac{display:none!important}
-@media (max-width:820px){#tmin .tm-col{top:56px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
+@media (max-width:820px){#tmin .tm-col{top:12px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
 #tmin *{scrollbar-width:none}#tmin *::-webkit-scrollbar{display:none}
 `; document.head.appendChild(st); })();
