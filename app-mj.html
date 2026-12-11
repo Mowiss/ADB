@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.fg-typo{display:flex;gap:6px;margin-top:8px}.fg-typo span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line,#ddd);border-radius:8px;padding:5px 4px;font-size:12px;opacity:.7}.fg-typo span.on{opacity:1;border-color:var(--brown);color:var(--brown)}.fg-typo svg{width:16px;height:16px}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.fg-opt{margin-top:8px;border-top:1px dashed var(--brown);padding-top:4px}.fg-opt .switch em{font-style:normal;color:var(--brown);margin-left:4px;font-weight:600}
+.fg-typo{display:flex;gap:6px;margin-top:8px}.fg-typo span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line,#ddd);border-radius:8px;padding:5px 4px;font-size:12px;opacity:.7}.fg-typo span.on{opacity:1;border-color:var(--brown);color:var(--brown)}.fg-typo svg{width:16px;height:16px}
 .fg{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
 .fg .fg-name{font-size:16px;font-weight:600}
 .fg-fam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fg-fam .wxb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}.fg-fam .fg-e{line-height:0}.fg-fam .fg-e svg{width:22px;height:22px}
@@ -8784,7 +8785,9 @@ const FG_CAP={   /* [nom, effet] par catégorie ; prix de la table de création 
   adf:{l:'Défauts d\'armure',p:0,lv:1,L:[['Faiblesse','−1/2/3 🎲 FOR'],['Fragile','−1/2/3 🎲 RES'],['Effacement','−1/2/3 🎲 CHA'],['Ignorance','−1/2/3 🎲 SAV'],['Maladresse','−1/2/3 🎲 DEX'],['Aveuglé','−1/2/3 🎲 PER']]} };
 const FG_NOLV=['Injecteur'];
 const FG=window.FG={f:null,q:'',open:new Set()};
-function fgNew(){ return {name:'',fam:'fire',stat:'PER',hands:1,dice:0,thr:8,pc:1,pp:0,caps:{},rar:'Commune',desc:'',price:0,shot:''}; }
+function fgNew(){ return {name:'',fam:'fire',stat:'PER',hands:1,dice:0,thr:8,pc:1,pp:0,caps:{},rar:'Commune',desc:'',price:0,shot:'',opt:{}}; }
+const FG_OPT=[['rep','Enchantement d\'autoréparation',1000],['ass','Assurance décès',1000]];   /* potions appliquées à l'objet : s'ajoutent au prix de vente, pas à la valeur */
+const fgOptSum=f=>FG_OPT.reduce((a,[k,,p])=>a+(f.opt&&f.opt[k]?p:0),0);
 const fgFam=k=>FG_FAM.find(x=>x[0]===k)||FG_FAM[0];
 const fgWeapon=f=>['fire','energy','melee','weapon'].includes(f.fam);
 /* étalonnage : lignes de calcul, valeur brute et prix final */
@@ -8805,11 +8808,11 @@ function fgCalc(f){ const R=[], add=(l,v)=>R.push([l,v]);
   return {R,raw,mult:m,final:Math.max(0,fin),neg:fin<0,typo}; }
 function fgShot(f){ return f.fam==='fire'?(f.shot!==''&&f.shot!=null?String(f.shot):String(5*Math.max(1,f.dice))):'-'; }
 function fgData(f){ const c=fgCalc(f), caps=Object.entries(f.caps).map(([n,c])=>FG_CAP[c.k].lv&&!FG_NOLV.includes(n)?`${n} ${c.lv||1}`:n);
-  const d={name:f.name.trim(),itemType:fgWeapon(f)?'weapon':f.fam==='armor'?'armor':'misc',hands:fgWeapon(f)?f.hands:null,stat:f.stat,diceBonus:f.dice,successThreshold:f.thr,weight:f.pc,armorPoints:f.fam==='armor'?f.pp:0,bastosCost:fgShot(f),specialAbility:[caps.join(', '),f.desc.trim()].filter(Boolean).join(' — '),price:c.final,rarity:f.rar,forge:(()=>{ const o=JSON.parse(JSON.stringify(f)); delete o.cur; return o; })()};
+  const d={name:f.name.trim(),itemType:fgWeapon(f)?'weapon':f.fam==='armor'?'armor':'misc',hands:fgWeapon(f)?f.hands:null,stat:f.stat,diceBonus:f.dice,successThreshold:f.thr,weight:f.pc,armorPoints:f.fam==='armor'?f.pp:0,bastosCost:fgShot(f),specialAbility:[caps.join(', '),f.desc.trim(),...FG_OPT.filter(([k])=>f.opt&&f.opt[k]).map(([,l])=>l)].filter(Boolean).join(' — '),price:c.final+fgOptSum(f),value:c.final,opts:FG_OPT.filter(([k])=>f.opt&&f.opt[k]).map(([k])=>k),rarity:f.rar,forge:(()=>{ const o=JSON.parse(JSON.stringify(f)); delete o.cur; return o; })()};
   if(['fire','energy','melee'].includes(f.fam)) d.cat=f.fam; if(f.fam==='weapon') d.cat='explo'; if(f.fam==='armor') d.cat='armor';
   return d; }
 /* un objet existant → formulaire (pour l'étalonner) */
-function fgFrom(M){ const d=M.data||itemData(M); if(d.forge) return JSON.parse(JSON.stringify(d.forge));
+function fgFrom(M){ const d=M.data||itemData(M); if(d.forge){ const o=JSON.parse(JSON.stringify(d.forge)); o.opt=o.opt||{}; return o; }
   const f=fgNew(), g=M.g||objGroup(d); f.fam=FG_FAM.some(x=>x[0]===g)?g:d.itemType==='weapon'?'weapon':d.itemType==='armor'?'armor':'misc';
   Object.assign(f,{name:d.name||M.name||'',stat:d.stat||fgFam(f.fam)[3],hands:+d.hands||1,dice:+d.diceBonus||0,thr:+d.successThreshold||8,pc:d.weight!=null?+d.weight:1,pp:+d.armorPoints||0,price:priceOf(d,d.name)});
   let rest=String(d.specialAbility||d.ability||'');   /* reconnaît les capacités de la table dans le texte */
@@ -8838,11 +8841,14 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
       ${W?`${c.R.map(([l,v])=>`<div class="fg-l"><span>${esc(l)}</span><b class="${v<0?'neg':v>0?'pos':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR')} ₿</b></div>`).join('')}
         <div class="fg-l tot"><span>Valeur brute</span><b>${c.raw.toLocaleString('fr-FR')} ₿</b></div>
         ${f.fam==='weapon'?`<div class="fg-l"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:`<div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>`}
-        <div class="fg-l fin"><span>Prix final</span><b>${c.final.toLocaleString('fr-FR')} ₿</b></div>
+        <div class="fg-l fin"><span>Valeur de l'objet</span><b>${c.final.toLocaleString('fr-FR')} ₿</b></div>
         ${c.typo?`<div class="fg-typo">${[['fire','Balistique'],['energy','Énergétique'],['melee','Corps à corps']].map(([k,l])=>`<span class="${f.fam===k?'on':''}" title="${l}">${IB('o_'+k,1.7)}<b>${c.typo[k].toLocaleString('fr-FR')} ₿</b></span>`).join('')}</div>`:''}
         ${c.neg?'<p class="meta" style="text-align:left;color:var(--danger)">Valeur négative : le prix est ramené à 0 ₿.</p>':''}
         ${f.fam==='fire'?`<div class="fg-row"><label class="cap" for="fg-shot">Coût par tir</label><input class="line-in" id="fg-shot" inputmode="numeric" value="${esc(fgShot(f))}" style="width:80px"><small>5 ₿ par 🎲</small></div>`:''}`
       :`<div class="fg-row"><label class="cap" for="fg-p">Prix</label><input class="line-in" id="fg-p" inputmode="numeric" value="${f.price||0}" style="width:100px"> ₿</div>`}
+      <div class="fg-opt"><div class="subttl">Options (potions)</div>${FG_OPT.map(([k,l,p])=>`<label class="switch"><input type="checkbox" data-opt="${k}"${f.opt&&f.opt[k]?' checked':''}>${l} <em>+${p.toLocaleString('fr-FR')} ₿</em></label>`).join('')}
+        <p class="meta" style="text-align:left;margin:2px 0 0">Elles s'ajoutent au prix de vente sans changer la valeur de l'objet.</p>
+        <div class="fg-l fin"><span>Prix de vente</span><b>${(c.final+fgOptSum(f)).toLocaleString('fr-FR')} ₿</b></div></div>
       ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
     </div>
     <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">${IB('plus')}Nouveau</button><button class="btn ghost" type="button" id="fg-put">${IB('target')}Poser sur la table</button><button class="btn" type="button" id="fg-save">${IB('save')}Enregistrer</button></div>
@@ -8852,6 +8858,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   keep('fg-n',v=>f.name=v); keep('fg-d',v=>f.desc=v); keep('fg-p',v=>f.price=Math.max(0,parseInt(v.replace(/\D/g,''))||0)); keep('fg-shot',v=>f.shot=v.replace(/\D/g,''));
   box.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{ const grp=k=>k==='weapon'?'jet':fgWeapon({fam:k})?'arme':k, g0=grp(f.fam); f.fam=b.dataset.fam; f.stat=fgFam(f.fam)[3]; if(grp(f.fam)!==g0) f.caps={}; re(); });
   $('fg-stat').onchange=e=>{ f.stat=e.target.value; re(); }; if($('fg-rar')) $('fg-rar').onchange=e=>{ f.rar=e.target.value; re(); };
+  box.querySelectorAll('[data-opt]').forEach(i=>i.onchange=()=>{ f.opt=f.opt||{}; f.opt[i.dataset.opt]=i.checked; re(); });
   box.querySelectorAll('[data-hands]').forEach(b=>b.onclick=()=>{ f.hands=+b.dataset.hands; re(); });
   const LIM={dice:[-5,10],thr:[2,10],pc:[0,10],pp:[0,10]};
   box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const k=b.dataset.st; f[k]=clamp(f[k]+(+b.dataset.d),...LIM[k]); re(); });
@@ -8861,7 +8868,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   box.querySelectorAll('details.fg-cg').forEach(d=>d.ontoggle=()=>{ FG.open[d.open?'add':'delete'](d.dataset.cg); });
   $('fg-new').onclick=()=>{ FG.f=fgNew(); re(); };
   const item=()=>{ if(!f.name.trim()){ toast('Donnez un nom à l\'objet',true); $('fg-n').focus(); return null; } const d=fgData(f), g=f.fam; return Object.assign(itemProfile(objItem(d,g,'mj')),{data:d}); };
-  $('fg-save').onclick=()=>{ const t=item(); if(!t) return; if(!Array.isArray(S.items)) S.items=[]; const i=S.items.findIndex(x=>normTxt(x.name)===normTxt(t.name)); if(i>=0) S.items[i]=t; else S.items.push(t); delete f.cur; markDirty(); toast(`« ${t.name} » forgé : ${t.data.price.toLocaleString('fr-FR')} ₿, rangé dans Items › Inventaire`); re(); };
+  $('fg-save').onclick=()=>{ const t=item(); if(!t) return; if(!Array.isArray(S.items)) S.items=[]; const i=S.items.findIndex(x=>normTxt(x.name)===normTxt(t.name)); if(i>=0) S.items[i]=t; else S.items.push(t); delete f.cur; markDirty(); toast(`« ${t.name} » forgé : valeur ${t.data.value.toLocaleString('fr-FR')} ₿, vendu ${t.data.price.toLocaleString('fr-FR')} ₿, rangé dans Items › Inventaire`); re(); };
   $('fg-put').onclick=()=>{ const t=item(); if(!t) return; t.hx=+((Math.random()-.5)*.5).toFixed(3); t.hy=+((Math.random()-.5)*.4).toFixed(3); addToken(t); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); toast(`${t.name} posé sur la table`); };
   box.querySelectorAll('[data-mine]').forEach(r=>{ const M=mine.find(x=>x.name===r.dataset.mine); r.onclick=e=>{ if(e.target.closest('[data-del]')){ S.items=S.items.filter(x=>x!==M); markDirty(); toast(`« ${M.name} » supprimé`); re(); return; } FG.f=fgFrom(M); re(); }; });
   const ql=()=>{ const qq=normTxt(FG.q), L=$('fg-ql'); if(!L) return; if(!qq){ L.innerHTML=''; return; } const A=invAll().filter(x=>x.g!=='cyb'&&x.g!=='book'&&normTxt(x.name).includes(qq)).slice(0,12);
