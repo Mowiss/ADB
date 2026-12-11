@@ -1,9 +1,16 @@
+/* Rareté des armes : classe donnée par la valeur, selon des seuils étalonnés par famille d'arme */
+const RARS=[['Commune','#8b5a2b'],['Remarquable','#2f6fdb'],['Rare','#2e9b47'],['Convoitée','#d9a400'],['Légendaire','#8e44ad'],['Unique','#d0312d']];
+const RAR_TH={melee:[400,750,1100,2000,3000],fire:[300,800,1200,1800,2500],energy:[600,1000,1500,2800,3600],weapon:[250,400,600,1000,2000]};   /* valeur minimale de Remarquable, Rare, Convoitée, Légendaire, Unique */
+function rarFam(d,g){ d=d||{}; if(['melee','fire','energy'].includes(g)) return g; if(['melee','fire','energy'].includes(d.cat)) return d.cat; if(g==='weapon'||d.cat==='explo'||(d.itemType==='weapon'&&g!=='cyb')) return 'weapon'; return null; }
+function rarOf(d,g,name){ const k=rarFam(d,g); if(!k) return null; const v=d&&d.value!=null?+d.value:priceOf(d,name||(d&&d.name)); const T=RAR_TH[k]; let i=0; while(i<T.length&&v>=T[i]) i++; return i; }
+const rarCol=i=>i==null?'':RARS[i][1];
+const rarSty=i=>i==null?'':` style="color:${RARS[i][1]}" title="${RARS[i][0]}"`;
 /* =========================================================
    Forge : créer et étalonner des items (Table de création d'armes du livre de règles)
    ========================================================= */
 const FORGE_ICO='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h12.5c.4 2.2 2.3 3.6 5.5 3.6v1.4h-5.2c-1 0-1.8.7-2 1.6l-.3 1.4"/><path d="M3 7.5c.3 2.8 2.4 4.6 5.6 5l.6 2.5"/><path d="M8.6 15h5.9"/><path d="M7 15l-1 3.5h10.8l-1-3.5"/><path d="M5 18.5v2h12.8v-2"/></svg>';
 const FG_FAM=[['fire','💥','Balistique','PER',1,'Consomme des Bastos à chaque tir'],['energy','⚡','Énergétique','PER',2,'Munitions illimitées'],['melee','⚔️','Corps à corps','FOR',.75,'Arrondi au supérieur'],['weapon','🎯','Jet / explosif','DEX',1,'Objet lancé à dégâts fixes : seuil, dégâts (50 ₿ l\'un) et effets (400 ₿ l\'un)'],['armor','🛡️','Armure / habit','RES',null,'Pas de barème de prix dans les règles : prix libre'],['misc','📦','Divers','',null,'Pas de barème de prix dans les règles : prix libre']];
-const FG_RAR=[['Commune',0],['Remarquable',50],['Rare',100],['Convoitée',500],['Légendaire',800],['Unique',1100]];
+const FG_RAR=[['Commune',0],['Remarquable',50],['Rare',100],['Convoitée',500],['Légendaire',800],['Unique',1100]];   /* disponibilité : supplément de prix (table de création d'armes) */
 const FG_CAP={   /* [nom, effet] par catégorie ; prix de la table de création d'armes */
   leg:{l:'Capacités légendaires',p:500,L:[['Tue-Mouche','Exécute un arthropode sans lancer les dés'],['Re-Mort','Exécute un mort-vivant sans lancer les dés'],['Sac à Main','Exécute un reptile sans lancer les dés']]},
   atout:{l:'Atouts',p:400,L:[['Fragmentation','Chaque 10 compte pour 2 réussites'],['Discret','Camouflable lors d\'une fouille (test DEX)'],['Silencieux','Aucun bruit'],['Solide','Virtuellement indestructible'],['Perforant','Traverse à peu près toute matière'],['Traversant','Traverse plusieurs cibles'],['Respect','+1 🎲 FOR en intimidation'],['Démon-Run','Renvoie un sort (test FOR, 1 PA)'],['Home-Run','Renvoie un tir à énergie (test FOR, 1 PA)'],['Aller-Retour','Arme de jet qui revient'],['Vampirisme','Chaque 10 vole 1 PV'],['Chirurgien','Ampute sur une majorité de 10'],['Tir Critique','+1 dégât si au moins un 10'],['Assassin','+5 🎲 FOR en attaque discrète par derrière'],['Seconde Chance','Relance en payant un 2e tir'],['Cassssssé !','Plus de 3 🏆 : provoque 🦴'],['Tranchant','Provoque 🩸'],['Taser','Provoque 💫'],['Brûlant','Provoque 🔥'],['Laxatif','Provoque 💩'],['Scotché','Provoque 🔗'],['Anti-Char','Ignore armure et blindage']]},
@@ -25,19 +32,19 @@ function fgCalc(f){ const R=[], add=(l,v)=>R.push([l,v]);
   if(f.fam==='weapon'){   /* objet lancé à dégâts fixes (calculateur d'origine des objets à lancer) */
     add(`Précision : seuil ${f.thr}+ 🏆`,(8-f.thr)*150); add(`Dégâts fixes : ${f.dice}`,f.dice*50);
     Object.entries(f.caps).forEach(([n,c])=>{ if(c.k==='eff') add(`Effet : ${n}`,400); });
-    const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Rareté : ${rr[0]}`,rr[1]);
+    const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Disponibilité : ${rr[0]}`,rr[1]);
     const raw=R.reduce((a,x)=>a+x[1],0); return {R,raw,mult:1,final:Math.max(0,raw),neg:raw<0,radius:f.dice*2}; }
   add(`Puissance de feu : ${f.dice>0?'+':''}${f.dice} 🎲`,f.dice*100);
   add(`Précision : seuil ${f.thr}+ 🏆`,(8-f.thr)*150);
   Object.entries(f.caps).forEach(([n,c])=>{ const C=FG_CAP[c.k]; if(C&&C.p) add(`${C.l.replace(/s$/,'').replace(/s (\w)/,' $1')} : ${n}`,C.p); });
   if(f.pc>1) add(`Encombrement : ${f.pc} PC 📦`,-(f.pc-1)*50);
-  const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Rareté : ${rr[0]}`,rr[1]);
+  const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Disponibilité : ${rr[0]}`,rr[1]);
   const raw=R.reduce((a,x)=>a+x[1],0), m=fgFam(f.fam)[4]; let fin=f.fam==='melee'?Math.ceil(raw*.75):Math.round(raw*m);
   const typo={fire:Math.max(0,raw),energy:Math.max(0,raw*2),melee:Math.max(0,Math.ceil(raw*.75))};   /* les trois typologies côte à côte */
   return {R,raw,mult:m,final:Math.max(0,fin),neg:fin<0,typo}; }
 function fgShot(f){ return f.fam==='fire'?(f.shot!==''&&f.shot!=null?String(f.shot):String(5*Math.max(1,f.dice))):'-'; }
 function fgData(f){ const c=fgCalc(f), caps=Object.entries(f.caps).map(([n,c])=>FG_CAP[c.k].lv&&!FG_NOLV.includes(n)?`${n} ${c.lv||1}`:n);
-  const d={name:f.name.trim(),itemType:fgWeapon(f)?'weapon':f.fam==='armor'?'armor':'misc',hands:fgWeapon(f)?f.hands:null,stat:f.stat,diceBonus:f.dice,successThreshold:f.thr,weight:f.pc,armorPoints:f.fam==='armor'?f.pp:0,bastosCost:fgShot(f),specialAbility:[caps.join(', '),f.desc.trim(),...FG_OPT.filter(([k])=>f.opt&&f.opt[k]).map(([,l])=>l)].filter(Boolean).join(' — '),price:c.final+fgOptSum(f),value:c.final,opts:FG_OPT.filter(([k])=>f.opt&&f.opt[k]).map(([k])=>k),rarity:f.rar,forge:(()=>{ const o=JSON.parse(JSON.stringify(f)); delete o.cur; return o; })()};
+  const d={name:f.name.trim(),itemType:fgWeapon(f)?'weapon':f.fam==='armor'?'armor':'misc',hands:fgWeapon(f)?f.hands:null,stat:f.stat,diceBonus:f.dice,successThreshold:f.thr,weight:f.pc,armorPoints:f.fam==='armor'?f.pp:0,bastosCost:fgShot(f),specialAbility:[caps.join(', '),f.desc.trim(),...FG_OPT.filter(([k])=>f.opt&&f.opt[k]).map(([,l])=>l)].filter(Boolean).join(' — '),price:c.final+fgOptSum(f),value:c.final,rar:rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam),dispo:f.rar,opts:FG_OPT.filter(([k])=>f.opt&&f.opt[k]).map(([k])=>k),forge:(()=>{ const o=JSON.parse(JSON.stringify(f)); delete o.cur; return o; })()};
   if(['fire','energy','melee'].includes(f.fam)) d.cat=f.fam; if(f.fam==='weapon') d.cat='explo'; if(f.fam==='armor') d.cat='armor';
   return d; }
 /* un objet existant → formulaire (pour l'étalonner) */
@@ -53,7 +60,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   const mine=(S.items||[]).filter(x=>x.kind==='item'&&x.data&&x.data.forge);
   box.innerHTML=`<div class="fg">
     <div class="fg-load"><input class="line-in" id="fg-q" placeholder="Étalonner un objet existant : chercher…" autocomplete="off" value="${esc(FG.q)}"><div class="jlist" id="fg-ql"></div></div>
-    <input class="line-in fg-name" id="fg-n" placeholder="Nom de l'objet" value="${esc(f.name)}">
+    <input class="line-in fg-name" id="fg-n" placeholder="Nom de l'objet" value="${esc(f.name)}"${W?(()=>{ const r=rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam); return r==null?'':` style="color:${RARS[r][1]}"`; })():''}>
     <div class="fg-fam">${FG_FAM.map(([k,e,l])=>`<button type="button" class="wxb${f.fam===k?' on':''}" data-fam="${k}" style="--tc:var(--brown)"><span class="fg-e">${IB('o_'+k,1.7)}</span><span>${l}</span></button>`).join('')}</div>
     <p class="meta fg-hint">${esc(fam[5])}</p>
     <div class="fg-row"><label class="cap" for="fg-stat">Statistique</label><select class="line-in" id="fg-stat">${['FOR','DEX','PER','CHA','SAV','RES'].map(s=>`<option${f.stat===s?' selected':''}>${s}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select>
@@ -62,7 +69,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
     ${step('thr',f.thr+'+ 🏆','Seuil',W?'150 ₿ par cran':'')}
     ${step('pc',f.pc+' 📦','Encombrement',W&&f.fam!=='weapon'?'−50 ₿ par PC au-delà de 1':'')}
     ${f.fam==='armor'?step('pp',f.pp+' 💙','Protection',''):''}
-    ${W?`<div class="fg-row"><label class="cap" for="fg-rar">Rareté</label><select class="line-in" id="fg-rar">${FG_RAR.map(([r,p])=>`<option value="${r}"${f.rar===r?' selected':''}>${r}${p?` (+${p} ₿)`:''}</option>`).join('')}</select></div>`:''}
+    ${W?`<div class="fg-row"><label class="cap" for="fg-rar">Disponibilité</label><select class="line-in" id="fg-rar">${FG_RAR.map(([r,p])=>`<option value="${r}"${f.rar===r?' selected':''}>${r}${p?` (+${p} ₿)`:''}</option>`).join('')}</select></div>`:''}
     <div class="subttl">Capacités</div>
     ${(f.fam==='weapon'?['eff']:W?['leg','atout','alt','def']:f.fam==='armor'?['aat','adf']:[]).map(capGrp).join('')||'<p class="meta" style="text-align:left">Pas de capacités de table pour ce type : décrivez-les ci-dessous.</p>'}
     <textarea class="line-in" id="fg-d" rows="3" placeholder="Description, effets particuliers…">${esc(f.desc)}</textarea>
@@ -71,6 +78,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
         <div class="fg-l tot"><span>Valeur brute</span><b>${c.raw.toLocaleString('fr-FR')} ₿</b></div>
         ${f.fam==='weapon'?`<div class="fg-l"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:`<div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>`}
         <div class="fg-l fin"><span>Valeur de l'objet</span><b>${c.final.toLocaleString('fr-FR')} ₿</b></div>
+        ${(()=>{ const r=rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam); return r==null?'':`<div class="fg-rar" style="--rc:${RARS[r][1]}"><span>Rareté</span><b>${RARS[r][0]}</b></div>`; })()}
         ${c.typo?`<div class="fg-typo">${[['fire','Balistique'],['energy','Énergétique'],['melee','Corps à corps']].map(([k,l])=>`<span class="${f.fam===k?'on':''}" title="${l}">${IB('o_'+k,1.7)}<b>${c.typo[k].toLocaleString('fr-FR')} ₿</b></span>`).join('')}</div>`:''}
         ${c.neg?'<p class="meta" style="text-align:left;color:var(--danger)">Valeur négative : le prix est ramené à 0 ₿.</p>':''}
         ${f.fam==='fire'?`<div class="fg-row"><label class="cap" for="fg-shot">Coût par tir</label><input class="line-in" id="fg-shot" inputmode="numeric" value="${esc(fgShot(f))}" style="width:80px"><small>5 ₿ par 🎲</small></div>`:''}`
@@ -81,7 +89,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
       ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
     </div>
     <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">${IB('plus')}Nouveau</button><button class="btn ghost" type="button" id="fg-put">${IB('target')}Poser sur la table</button><button class="btn" type="button" id="fg-save">${IB('save')}Enregistrer</button></div>
-    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
+    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
   </div>`;
   const re=()=>renderForge(), keep=(id,fn)=>{ const e=$(id); if(e) e.oninput=ev=>{ fn(ev.target.value); const p=ev.target.selectionStart; re(); const n=$(id); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } }; };
   keep('fg-n',v=>f.name=v); keep('fg-d',v=>f.desc=v); keep('fg-p',v=>f.price=Math.max(0,parseInt(v.replace(/\D/g,''))||0)); keep('fg-shot',v=>f.shot=v.replace(/\D/g,''));
@@ -101,6 +109,6 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   $('fg-put').onclick=()=>{ const t=item(); if(!t) return; t.hx=+((Math.random()-.5)*.5).toFixed(3); t.hy=+((Math.random()-.5)*.4).toFixed(3); addToken(t); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); toast(`${t.name} posé sur la table`); };
   box.querySelectorAll('[data-mine]').forEach(r=>{ const M=mine.find(x=>x.name===r.dataset.mine); r.onclick=e=>{ if(e.target.closest('[data-del]')){ S.items=S.items.filter(x=>x!==M); markDirty(); toast(`« ${M.name} » supprimé`); re(); return; } FG.f=fgFrom(M); re(); }; });
   const ql=()=>{ const qq=normTxt(FG.q), L=$('fg-ql'); if(!L) return; if(!qq){ L.innerHTML=''; return; } const A=invAll().filter(x=>x.g!=='cyb'&&x.g!=='book'&&normTxt(x.name).includes(qq)).slice(0,12);
-    L.innerHTML=A.map((x,i)=>`<div class="jrow brow" data-i="${i}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`).join('')||'<p class="meta" style="text-align:left;padding:4px 2px">Rien trouvé.</p>';
+    L.innerHTML=A.map((x,i)=>`<div class="jrow brow" data-i="${i}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`).join('')||'<p class="meta" style="text-align:left;padding:4px 2px">Rien trouvé.</p>';
     L.querySelectorAll('[data-i]').forEach(r=>r.onclick=()=>{ FG.f=fgFrom(A[+r.dataset.i]); FG.q=''; re(); }); };
   $('fg-q').oninput=e=>{ FG.q=e.target.value; ql(); }; ql(); }

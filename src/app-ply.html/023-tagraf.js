@@ -28,7 +28,7 @@ function rowInv(it){
   return `<div class="row ${handsOf(it).length||it.zone==='Équip'?'equipped':''}" data-id="${it.id}" data-col="inv">
     <div class="r1"><button type="button" class="grip" data-drag title="Glisser sur le corps" aria-label="Glisser sur le corps">${GRIP}</button>
       <span class="tico" data-drag title="${T.label}">${svgI(T.ico,T.col)}</span>
-      <input class="nm" data-f="name" value="${esc(it.name)}" aria-label="Nom" title="${T.label}">
+      <input class="nm" data-f="name" value="${esc(it.name)}" aria-label="Nom" title="${T.label}${rarIt(it)!=null?' · '+RARS[rarIt(it)][0]:''}"${rarSty(it).replace(/ title="[^"]*"/,'')}>
       ${zoneCell}${isEat(it)?`<button type="button" class="ib eat" data-a="eat" title="Consommer" aria-label="Consommer">${svgI('pill','#c0392b',1.8)}</button>`:''}<button type="button" class="ib info ${it.specialAbility||it.cat==='book'?'has':''} ${openDesc.has('inv'+it.id)?'on':''}" data-a="${it.cat==='book'?'read':'info'}" title="${it.cat==='book'?'Lire le livre':'Afficher ou masquer la description'}" aria-expanded="${openDesc.has('inv'+it.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
     <div class="r2">${f.join('')}</div>
     <input class="ds" data-f="specialAbility" value="${esc(it.specialAbility)}" placeholder="Effets & description" aria-label="Effets et description" ${openDesc.has('inv'+it.id)?'':'hidden'}>

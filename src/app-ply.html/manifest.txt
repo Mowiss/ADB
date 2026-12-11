@@ -20,6 +20,7 @@
 020-dia.js
 021-data-nk-lex.js
 022-nk-ready.js
+022a-rarete.js
 023-tagraf.js
 024-tipzone.js
 025-catfilter.js
