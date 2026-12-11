@@ -113,6 +113,7 @@ function settings(){
     <details class="bakd"><summary>Historique des sauvegardes</summary><div id="bak-list"><p class="meta">Chargement…</p></div></details>
     ${A11Y.html()}
     <div class="subttl">Table et appareil</div>
+    <div class="kv"><label for="p-tview">Vue de la table</label><select class="line-in" id="p-tview">${[['3d','3D rotative'],['ortho','Vue de dessus'],['min','Minimale (volets)']].map(([v,l])=>`<option value="${v}"${(prefs.tview||'3d')===v?' selected':''}>${l}</option>`).join('')}</select></div>
     <label class="switch"><input type="checkbox" id="p-ess" ${prefs.ess?'checked':''}>Mode essentiel : cacher les outils avancés</label>
     <p class="meta" style="text-align:left;margin-top:-4px">Garde la table, les MOBs, les PNJ, les items, les notes, le jet libre et les règles. Cache le butin, le tarot, la fame, le narakéen, le GPS, l'ardoise, le second écran et le ciel. Rien n'est supprimé : on les retrouve en décochant.</p>
     <label class="switch"><input type="checkbox" id="p-wake">Empêcher la mise en veille de l'écran</label>
@@ -122,6 +123,7 @@ function settings(){
   $('p-open').onclick=()=>{ dlg.close(); openFile(); }; $('p-save').onclick=()=>{ dlg.close(); save(); }; $('p-saveas').onclick=()=>{ dlg.close(); saveAs(); };
   $('p-share').onclick=()=>{ dlg.close(); shareSave(serialize(),fileName||CAMP,()=>{ saveLocal(true); dirty=false; lastSaved=new Date(); updateSaveState(); }); };
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; savePrefs(); setupAutosave(); }; wakeBind();
+  $('p-tview').onchange=e=>{ prefs.tview=e.target.value; savePrefs(); tminSet(prefs.tview); };
   $('p-ess').onchange=e=>{ prefs.ess=e.target.checked; savePrefs(); essApply(); toast(prefs.ess?'Mode essentiel : outils avancés cachés':'Tous les outils sont de retour'); };
   $('p-srv').onclick=srvDownload; locMsg(); A11Y.wire(); dlgTabs('mj'); { const d=document.querySelector('.bakd'); if(d) d.ontoggle=()=>{ if(d.open) bakList(); }; } $('p-install').onclick=doInstall; $('p-guide').onclick=showGuide; if($('p-home')) $('p-home').onclick=()=>{ saveLocal(true); location.href=location.pathname; }; updateSaveState();
 }

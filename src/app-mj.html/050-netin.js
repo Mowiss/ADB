@@ -93,10 +93,10 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     addToken(t); toast(`${c.name} invoque : ${t.name}`); }
   else if(d.t==='say'&&c.pid){ let text=String(d.text||'').trim().slice(0,140); if(!text) return; const m=text.match(/^@(\S+)\s+([\s\S]+)$/);
     if(m){ const k=normTxt(m[1].replace(/_/g,' ')), msg=m[2].trim();
-      if(k==='mj'||k==='md'||k==='maitre'){ bubble(c.pid,`<span><small class="to">→ MJ (privé)</small>${esc(msg)}</span>`,'say priv',c.name); netTo(c.pid,{t:'say',pid:c.pid,who:c.name,text:msg,priv:1,to:'MJ'}); return; }
+      if(k==='mj'||k==='md'||k==='maitre'){ if(typeof tminPush==='function') tminPush({who:c.name,text:msg,priv:1,to:'MJ'}); bubble(c.pid,`<span><small class="to">→ MJ (privé)</small>${esc(msg)}</span>`,'say priv',c.name); netTo(c.pid,{t:'say',pid:c.pid,who:c.name,text:msg,priv:1,to:'MJ'}); return; }
       const P=[...PL.values()].find(P=>P.pid!==c.pid&&(normTxt(P.name).startsWith(k)||normTxt(P.name).split(/\s+/).includes(k)));
-      if(P){ bubble(c.pid,`<span><small class="to">→ ${esc(P.name)}</small>${esc(msg)}</span>`,'say priv',c.name); const o={t:'say',pid:c.pid,who:c.name,text:msg,priv:1,to:P.name}; netTo(P.pid,o); netTo(c.pid,o); return; } }
-    bubble(c.pid,esc(text),'say',c.name); send({t:'say',pid:c.pid,who:c.name,text}); }
+      if(P){ if(typeof tminPush==='function') tminPush({who:c.name,text:msg,priv:1,to:P.name}); bubble(c.pid,`<span><small class="to">→ ${esc(P.name)}</small>${esc(msg)}</span>`,'say priv',c.name); const o={t:'say',pid:c.pid,who:c.name,text:msg,priv:1,to:P.name}; netTo(P.pid,o); netTo(c.pid,o); return; } }
+    if(typeof tminPush==='function') tminPush({who:c.name,text}); bubble(c.pid,esc(text),'say',c.name); send({t:'say',pid:c.pid,who:c.name,text}); }
 }
 const PL_GRACE=20000;   /* un joueur qui décroche garde sa place 20 s (reconnexion d'un téléphone) */
 const plSeated=pid=>{ const P=pid&&PL.get(pid); return !!P&&(P.online||(P.offAt&&Date.now()-P.offAt<PL_GRACE)); };
