@@ -63,7 +63,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
   else if(d.t==='buy'&&c.pid){ const sh=tok(String(d.sid)); if(!sh||sh.kind!=='shop') return; const x=sh.shop.stock.find(y=>y.k===d.k); if(!x||x.qty<1){ netTo(c.pid,{t:'sys',text:'Cet article n\'est plus disponible.',priv:1}); return; }
     const price=shopPrice(sh,x); if(+d.price!==price){ netTo(c.pid,{t:'sys',text:'Le prix a changé : réessayez.',priv:1}); sync(); return; }
     if(x.on===false){ netTo(c.pid,{t:'sys',text:'Cet article n\'est plus disponible.',priv:1}); return; } x.qty--; tokenEl(sh); if(cardId===sh.id) renderCard();
-    const item=x.veh?null:objClean(x.data); if(item){ if(item.rar==null){ const r=rarOf(x.data,x.g); if(r!=null) item.rar=r; } delete item.price; delete item.value; }
+    const item=x.veh?null:objClean(x.data); if(item){ if(!item.photo&&objImg(item.name)) item.photo=objImg(item.name); if(item.rar==null){ const r=rarOf(x.data,x.g); if(r!=null) item.rar=r; } delete item.price; delete item.value; }
     let paid=price; if(x.perPC&&item){ const n=Math.max(1,Math.min(30,Math.round(+d.n||1))); paid=price*n; item.weight=n; item.name=`${item.name} (${n} PC)`; item.fixed=1; }   /* sac à dos : capacité choisie, payée au PC */
     netTo(c.pid,{t:'bought',price:paid,g:x.g,item,veh:x.veh?Object.fromEntries(Object.entries(x.veh).filter(([k])=>k!=='price')):null});
     toast(`${c.name} achète ${x.data.name} (${paid.toLocaleString('fr-FR')} ₿)`); markDirty(); sync(); if($('litem').classList.contains('open')&&IP.sec==='shop') renderItemPanel(); if(cardId===sh.id) renderCard(); }

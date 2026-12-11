@@ -39,6 +39,7 @@
 039-stampwanted.js
 040-data-obj-book.js
 040a-data-food.js
+040b-data-obj-img.js
 041-obj-g.js
 041a-forge.js
 042-drawers.js

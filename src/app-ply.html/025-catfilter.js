@@ -17,7 +17,7 @@ function catDialog(){
     <div class="actions"><button class="btn ghost" type="button" data-close>Fermer</button></div>`);
   const ord=x=>{ const i=BASE_CAT.findIndex(b=>b.cid===x.cid); return i<0?1e6:i; };
   const row=x=>{ const T=catTypeOf(x), ds=x.data.specialAbility||x.data.ability||'';
-    return `<div class="cat-it" data-cid="${x.cid}"><button type="button" class="cat-add" data-catadd="${x.cid}" title="Ajouter à l'inventaire">${svgI(T.ico,T.col)}<span class="t"><b${rarSty(x.data)}>${esc(x.data.name||'Sans nom')}</b><i>${T.label}${catMeta(x).map(m=>' · '+esc(m)).join('')}</i>${ds?`<em>${esc(ds)}</em>`:''}</span></button>${x.base?'':`<button type="button" class="cat-del" data-catdel="${x.cid}" title="Retirer du catalogue">×</button>`}</div>`; };
+    return `<div class="cat-it" data-cid="${x.cid}"><button type="button" class="cat-add" data-catadd="${x.cid}" title="Ajouter à l'inventaire">${objPh(x.data)?`<img class="cat-ph" src="${esc(objPh(x.data))}" alt="" draggable="false">`:svgI(T.ico,T.col)}<span class="t"><b${rarSty(x.data)}>${esc(x.data.name||'Sans nom')}</b><i>${T.label}${catMeta(x).map(m=>' · '+esc(m)).join('')}</i>${ds?`<em>${esc(ds)}</em>`:''}</span></button>${x.base?'':`<button type="button" class="cat-del" data-catdel="${x.cid}" title="Retirer du catalogue">×</button>`}</div>`; };
   const draw=()=>{ const q=catQ.trim().toLowerCase();
     const L=catAll().filter(x=>catFilter==='all'||catGroup(x)===catFilter)
       .filter(x=>!q||[x.data.name,x.data.specialAbility,x.data.ability].join(' ').toLowerCase().includes(q))

@@ -21,6 +21,7 @@
 021-data-nk-lex.js
 022-nk-ready.js
 022a-rarete.js
+022b-objimg.js
 023-tagraf.js
 024-tipzone.js
 025-catfilter.js

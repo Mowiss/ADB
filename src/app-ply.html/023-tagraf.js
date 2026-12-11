@@ -27,7 +27,7 @@ function rowInv(it){
     w?fld(L_B(),'Consommation en Bastos à chaque tir',`<input class="c n" data-f="bastosCost" value="${esc(it.bastosCost??'-')}">`):NAF(L_B(),'Consommation en Bastos')];
   return `<div class="row ${handsOf(it).length||it.zone==='Équip'?'equipped':''}" data-id="${it.id}" data-col="inv">
     <div class="r1"><button type="button" class="grip" data-drag title="Glisser sur le corps" aria-label="Glisser sur le corps">${GRIP}</button>
-      <span class="tico" data-drag title="${T.label}">${svgI(T.ico,T.col)}</span>
+      <span class="tico${objPh(it)?' tph':''}" data-drag title="${T.label}">${objPh(it)?`<img src="${esc(objPh(it))}" alt="" draggable="false">`:svgI(T.ico,T.col)}</span>
       <input class="nm" data-f="name" value="${esc(it.name)}" aria-label="Nom" title="${T.label}${rarIt(it)!=null?' · '+RARS[rarIt(it)][0]:''}"${rarSty(it).replace(/ title="[^"]*"/,'')}>
       ${zoneCell}${isEat(it)?`<button type="button" class="ib eat" data-a="eat" title="Consommer" aria-label="Consommer">${svgI('pill','#c0392b',1.8)}</button>`:''}<button type="button" class="ib info ${it.specialAbility||it.cat==='book'?'has':''} ${openDesc.has('inv'+it.id)?'on':''}" data-a="${it.cat==='book'?'read':'info'}" title="${it.cat==='book'?'Lire le livre':'Afficher ou masquer la description'}" aria-expanded="${openDesc.has('inv'+it.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
     <div class="r2">${f.join('')}</div>
@@ -38,7 +38,7 @@ function rowCyb(c){
   const T=CYB_TYPES[c.type]||CYB_TYPES.particularity;
   return `<div class="row cyb" data-id="${c.id}" data-col="cyb">
     <div class="r1"><button type="button" class="grip" data-drag title="Glisser sur le corps" aria-label="Glisser sur le corps">${GRIP}</button>
-      <span class="tico" data-drag title="${T.label}">${svgI(T.ico,T.col)}</span>
+      <span class="tico${objPh(c)?' tph':''}" data-drag title="${T.label}">${objPh(c)?`<img src="${esc(objPh(c))}" alt="" draggable="false">`:svgI(T.ico,T.col)}</span>
       <input class="nm" data-f="name" value="${esc(c.name)}" aria-label="Nom">
       <select class="zc" data-f="bodyPart" aria-label="Zone">${[['',cybZones(c).length?'Non placée':'Non implantable'],...cybZones(c).map(z=>[z,z])].map(([k,l])=>`<option value="${k}" ${c.bodyPart===k?'selected':''}>${l}</option>`).join('')}</select>
       <button type="button" class="ib info ${c.ability?'has':''} ${openDesc.has('cyb'+c.id)?'on':''}" data-a="info" title="Afficher ou masquer la description" aria-expanded="${openDesc.has('cyb'+c.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.4"/></svg></button></div>
