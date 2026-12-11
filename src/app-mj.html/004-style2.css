@@ -1,3 +1,4 @@
+.fg-typo{display:flex;gap:6px;margin-top:8px}.fg-typo span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line,#ddd);border-radius:8px;padding:5px 4px;font-size:12px;opacity:.7}.fg-typo span.on{opacity:1;border-color:var(--brown);color:var(--brown)}.fg-typo svg{width:16px;height:16px}
 .fg{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
 .fg .fg-name{font-size:16px;font-weight:600}
 .fg-fam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fg-fam .wxb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}.fg-fam .fg-e{line-height:0}.fg-fam .fg-e svg{width:22px;height:22px}

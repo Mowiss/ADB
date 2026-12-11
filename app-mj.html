@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.fg{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.fg-typo{display:flex;gap:6px;margin-top:8px}.fg-typo span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line,#ddd);border-radius:8px;padding:5px 4px;font-size:12px;opacity:.7}.fg-typo span.on{opacity:1;border-color:var(--brown);color:var(--brown)}.fg-typo svg{width:16px;height:16px}
+.fg{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
 .fg .fg-name{font-size:16px;font-weight:600}
 .fg-fam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fg-fam .wxb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}.fg-fam .fg-e{line-height:0}.fg-fam .fg-e svg{width:22px;height:22px}
 .fg .fg-hint{text-align:left;margin:-2px 0 0;font-size:12px}
@@ -8771,12 +8772,13 @@ $('timers').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; cons
    Forge : créer et étalonner des items (Table de création d'armes du livre de règles)
    ========================================================= */
 const FORGE_ICO='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h12.5c.4 2.2 2.3 3.6 5.5 3.6v1.4h-5.2c-1 0-1.8.7-2 1.6l-.3 1.4"/><path d="M3 7.5c.3 2.8 2.4 4.6 5.6 5l.6 2.5"/><path d="M8.6 15h5.9"/><path d="M7 15l-1 3.5h10.8l-1-3.5"/><path d="M5 18.5v2h12.8v-2"/></svg>';
-const FG_FAM=[['fire','💥','Balistique','PER',1,'Consomme des Bastos à chaque tir'],['energy','⚡','Énergétique','PER',2,'Munitions illimitées'],['melee','⚔️','Corps à corps','FOR',.75,'Arrondi au supérieur'],['weapon','🎯','Jet / explosif','DEX',1,'Type non prévu par la table : valeur brute'],['armor','🛡️','Armure / habit','RES',null,'Pas de barème de prix dans les règles : prix libre'],['misc','📦','Divers','',null,'Pas de barème de prix dans les règles : prix libre']];
+const FG_FAM=[['fire','💥','Balistique','PER',1,'Consomme des Bastos à chaque tir'],['energy','⚡','Énergétique','PER',2,'Munitions illimitées'],['melee','⚔️','Corps à corps','FOR',.75,'Arrondi au supérieur'],['weapon','🎯','Jet / explosif','DEX',1,'Objet lancé à dégâts fixes : seuil, dégâts (50 ₿ l\'un) et effets (400 ₿ l\'un)'],['armor','🛡️','Armure / habit','RES',null,'Pas de barème de prix dans les règles : prix libre'],['misc','📦','Divers','',null,'Pas de barème de prix dans les règles : prix libre']];
 const FG_RAR=[['Commune',0],['Remarquable',50],['Rare',100],['Convoitée',500],['Légendaire',800],['Unique',1100]];
 const FG_CAP={   /* [nom, effet] par catégorie ; prix de la table de création d'armes */
   leg:{l:'Capacités légendaires',p:500,L:[['Tue-Mouche','Exécute un arthropode sans lancer les dés'],['Re-Mort','Exécute un mort-vivant sans lancer les dés'],['Sac à Main','Exécute un reptile sans lancer les dés']]},
   atout:{l:'Atouts',p:400,L:[['Fragmentation','Chaque 10 compte pour 2 réussites'],['Discret','Camouflable lors d\'une fouille (test DEX)'],['Silencieux','Aucun bruit'],['Solide','Virtuellement indestructible'],['Perforant','Traverse à peu près toute matière'],['Traversant','Traverse plusieurs cibles'],['Respect','+1 🎲 FOR en intimidation'],['Démon-Run','Renvoie un sort (test FOR, 1 PA)'],['Home-Run','Renvoie un tir à énergie (test FOR, 1 PA)'],['Aller-Retour','Arme de jet qui revient'],['Vampirisme','Chaque 10 vole 1 PV'],['Chirurgien','Ampute sur une majorité de 10'],['Tir Critique','+1 dégât si au moins un 10'],['Assassin','+5 🎲 FOR en attaque discrète par derrière'],['Seconde Chance','Relance en payant un 2e tir'],['Cassssssé !','Plus de 3 🏆 : provoque 🦴'],['Tranchant','Provoque 🩸'],['Taser','Provoque 💫'],['Brûlant','Provoque 🔥'],['Laxatif','Provoque 💩'],['Scotché','Provoque 🔗'],['Anti-Char','Ignore armure et blindage']]},
   alt:{l:'Fonctionnements alternatifs',p:100,L:[['Plasmique','Transmute des Bastos en 🎲'],['Munitions Low-cost','Tire n\'importe quel objet (🎲 = PC de l\'objet)']]},
+  eff:{l:'Effets',p:400,L:[['Brûlant','Provoque 🔥'],['Taser','Provoque 💫'],['Tranchant','Provoque 🩸'],['Laxatif','Provoque 💩'],['Scotché','Provoque 🔗'],['Cassssssé !','Provoque 🦴']]},
   def:{l:'Défauts notables',p:-300,L:[['Non létal','Aucun dégât'],['Usage Unique','Un seul coup'],['Et rien d\'autre','0 🎲 hors de son usage prévu'],['Pas pratique','−3 DEX tant qu\'elle est équipée'],['Encombrant','Sans 10, dégâts divisés par 2'],['Pisse pas loin','Portée ~10 m'],['Fragile','Se brise sur un échec avec un 1'],['Lent','Un tour d\'attente entre deux tirs'],['Recul','Tire avec la FOR'],['Instable','Les 10 touchent tout le monde autour'],['Technique','Tire avec le SAV']]},
   aat:{l:'Atouts d\'armure',p:0,lv:1,L:[['Poches','+1/2/3 PC 📦'],['Antibalistique','1/2/3 PP contre le balistique'],['Antilaser','1/2/3 PP contre l\'énergie'],['Antitranchant','1/2/3 PP contre le tranchant'],['Antichoc','1/2/3 PP contre le contondant'],['Injecteur','Injecte un consommable sans action'],['Thaumaturge','Absorbe 1/2/3 PT 🌀'],['Force','+1/2/3 🎲 FOR'],['Résistance','+1/2/3 🎲 RES'],['Charisme','+1/2/3 🎲 CHA'],['Savoir','+1/2/3 🎲 SAV'],['Dextérité','+1/2/3 🎲 DEX'],['Perception','+1/2/3 🎲 PER']]},
   adf:{l:'Défauts d\'armure',p:0,lv:1,L:[['Faiblesse','−1/2/3 🎲 FOR'],['Fragile','−1/2/3 🎲 RES'],['Effacement','−1/2/3 🎲 CHA'],['Ignorance','−1/2/3 🎲 SAV'],['Maladresse','−1/2/3 🎲 DEX'],['Aveuglé','−1/2/3 🎲 PER']]} };
@@ -8788,13 +8790,19 @@ const fgWeapon=f=>['fire','energy','melee','weapon'].includes(f.fam);
 /* étalonnage : lignes de calcul, valeur brute et prix final */
 function fgCalc(f){ const R=[], add=(l,v)=>R.push([l,v]);
   if(!fgWeapon(f)) return {R,raw:null,final:Math.max(0,Math.round(+f.price||0)),free:true};
+  if(f.fam==='weapon'){   /* objet lancé à dégâts fixes (calculateur d'origine des objets à lancer) */
+    add(`Précision : seuil ${f.thr}+ 🏆`,(8-f.thr)*150); add(`Dégâts fixes : ${f.dice}`,f.dice*50);
+    Object.entries(f.caps).forEach(([n,c])=>{ if(c.k==='eff') add(`Effet : ${n}`,400); });
+    const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Rareté : ${rr[0]}`,rr[1]);
+    const raw=R.reduce((a,x)=>a+x[1],0); return {R,raw,mult:1,final:Math.max(0,raw),neg:raw<0,radius:f.dice*2}; }
   add(`Puissance de feu : ${f.dice>0?'+':''}${f.dice} 🎲`,f.dice*100);
   add(`Précision : seuil ${f.thr}+ 🏆`,(8-f.thr)*150);
   Object.entries(f.caps).forEach(([n,c])=>{ const C=FG_CAP[c.k]; if(C&&C.p) add(`${C.l.replace(/s$/,'').replace(/s (\w)/,' $1')} : ${n}`,C.p); });
   if(f.pc>1) add(`Encombrement : ${f.pc} PC 📦`,-(f.pc-1)*50);
   const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Rareté : ${rr[0]}`,rr[1]);
   const raw=R.reduce((a,x)=>a+x[1],0), m=fgFam(f.fam)[4]; let fin=f.fam==='melee'?Math.ceil(raw*.75):Math.round(raw*m);
-  return {R,raw,mult:m,final:Math.max(0,fin),neg:fin<0}; }
+  const typo={fire:Math.max(0,raw),energy:Math.max(0,raw*2),melee:Math.max(0,Math.ceil(raw*.75))};   /* les trois typologies côte à côte */
+  return {R,raw,mult:m,final:Math.max(0,fin),neg:fin<0,typo}; }
 function fgShot(f){ return f.fam==='fire'?(f.shot!==''&&f.shot!=null?String(f.shot):String(5*Math.max(1,f.dice))):'-'; }
 function fgData(f){ const c=fgCalc(f), caps=Object.entries(f.caps).map(([n,c])=>FG_CAP[c.k].lv&&!FG_NOLV.includes(n)?`${n} ${c.lv||1}`:n);
   const d={name:f.name.trim(),itemType:fgWeapon(f)?'weapon':f.fam==='armor'?'armor':'misc',hands:fgWeapon(f)?f.hands:null,stat:f.stat,diceBonus:f.dice,successThreshold:f.thr,weight:f.pc,armorPoints:f.fam==='armor'?f.pp:0,bastosCost:fgShot(f),specialAbility:[caps.join(', '),f.desc.trim()].filter(Boolean).join(' — '),price:c.final,rarity:f.rar,forge:(()=>{ const o=JSON.parse(JSON.stringify(f)); delete o.cur; return o; })()};
@@ -8818,19 +8826,20 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
     <p class="meta fg-hint">${esc(fam[5])}</p>
     <div class="fg-row"><label class="cap" for="fg-stat">Statistique</label><select class="line-in" id="fg-stat">${['FOR','DEX','PER','CHA','SAV','RES'].map(s=>`<option${f.stat===s?' selected':''}>${s}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select>
       ${W?`<span class="fg-hands"><button type="button" class="pmb${f.hands===1?' on':''}" data-hands="1">1 main</button><button type="button" class="pmb${f.hands===2?' on':''}" data-hands="2">2 mains</button></span>`:''}</div>
-    ${step('dice',(f.dice>0?'+':'')+f.dice+' 🎲',W?'Puissance':'Bonus de dés',W?'100 ₿ par 🎲':'')}
+    ${f.fam==='weapon'?step('dice',f.dice+' ❌','Dégâts fixes','50 ₿ l\'un · rayon 2 m par dégât'):step('dice',(f.dice>0?'+':'')+f.dice+' 🎲',W?'Puissance':'Bonus de dés',W?'100 ₿ par 🎲':'')}
     ${step('thr',f.thr+'+ 🏆','Seuil',W?'150 ₿ par cran':'')}
-    ${step('pc',f.pc+' 📦','Encombrement',W?'−50 ₿ par PC au-delà de 1':'')}
+    ${step('pc',f.pc+' 📦','Encombrement',W&&f.fam!=='weapon'?'−50 ₿ par PC au-delà de 1':'')}
     ${f.fam==='armor'?step('pp',f.pp+' 💙','Protection',''):''}
     ${W?`<div class="fg-row"><label class="cap" for="fg-rar">Rareté</label><select class="line-in" id="fg-rar">${FG_RAR.map(([r,p])=>`<option value="${r}"${f.rar===r?' selected':''}>${r}${p?` (+${p} ₿)`:''}</option>`).join('')}</select></div>`:''}
     <div class="subttl">Capacités</div>
-    ${(W?['leg','atout','alt','def']:f.fam==='armor'?['aat','adf']:[]).map(capGrp).join('')||'<p class="meta" style="text-align:left">Pas de capacités de table pour ce type : décrivez-les ci-dessous.</p>'}
+    ${(f.fam==='weapon'?['eff']:W?['leg','atout','alt','def']:f.fam==='armor'?['aat','adf']:[]).map(capGrp).join('')||'<p class="meta" style="text-align:left">Pas de capacités de table pour ce type : décrivez-les ci-dessous.</p>'}
     <textarea class="line-in" id="fg-d" rows="3" placeholder="Description, effets particuliers…">${esc(f.desc)}</textarea>
     <div class="fg-cal"><div class="subttl">Étalonnage</div>
       ${W?`${c.R.map(([l,v])=>`<div class="fg-l"><span>${esc(l)}</span><b class="${v<0?'neg':v>0?'pos':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR')} ₿</b></div>`).join('')}
         <div class="fg-l tot"><span>Valeur brute</span><b>${c.raw.toLocaleString('fr-FR')} ₿</b></div>
-        <div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>
+        ${f.fam==='weapon'?`<div class="fg-l"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:`<div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>`}
         <div class="fg-l fin"><span>Prix final</span><b>${c.final.toLocaleString('fr-FR')} ₿</b></div>
+        ${c.typo?`<div class="fg-typo">${[['fire','Balistique'],['energy','Énergétique'],['melee','Corps à corps']].map(([k,l])=>`<span class="${f.fam===k?'on':''}" title="${l}">${IB('o_'+k,1.7)}<b>${c.typo[k].toLocaleString('fr-FR')} ₿</b></span>`).join('')}</div>`:''}
         ${c.neg?'<p class="meta" style="text-align:left;color:var(--danger)">Valeur négative : le prix est ramené à 0 ₿.</p>':''}
         ${f.fam==='fire'?`<div class="fg-row"><label class="cap" for="fg-shot">Coût par tir</label><input class="line-in" id="fg-shot" inputmode="numeric" value="${esc(fgShot(f))}" style="width:80px"><small>5 ₿ par 🎲</small></div>`:''}`
       :`<div class="fg-row"><label class="cap" for="fg-p">Prix</label><input class="line-in" id="fg-p" inputmode="numeric" value="${f.price||0}" style="width:100px"> ₿</div>`}
@@ -8841,7 +8850,7 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   </div>`;
   const re=()=>renderForge(), keep=(id,fn)=>{ const e=$(id); if(e) e.oninput=ev=>{ fn(ev.target.value); const p=ev.target.selectionStart; re(); const n=$(id); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } }; };
   keep('fg-n',v=>f.name=v); keep('fg-d',v=>f.desc=v); keep('fg-p',v=>f.price=Math.max(0,parseInt(v.replace(/\D/g,''))||0)); keep('fg-shot',v=>f.shot=v.replace(/\D/g,''));
-  box.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{ const w0=fgWeapon(f); f.fam=b.dataset.fam; f.stat=fgFam(f.fam)[3]; if(fgWeapon(f)!==w0) f.caps={}; re(); });
+  box.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{ const grp=k=>k==='weapon'?'jet':fgWeapon({fam:k})?'arme':k, g0=grp(f.fam); f.fam=b.dataset.fam; f.stat=fgFam(f.fam)[3]; if(grp(f.fam)!==g0) f.caps={}; re(); });
   $('fg-stat').onchange=e=>{ f.stat=e.target.value; re(); }; if($('fg-rar')) $('fg-rar').onchange=e=>{ f.rar=e.target.value; re(); };
   box.querySelectorAll('[data-hands]').forEach(b=>b.onclick=()=>{ f.hands=+b.dataset.hands; re(); });
   const LIM={dice:[-5,10],thr:[2,10],pc:[0,10],pp:[0,10]};
