@@ -190,6 +190,8 @@ function hubBody(t){ let b=HB.ph[t.id]; const [tx,ty]=hubItemPos(t);
 function hubPhysStep(dt){ const ids=S.tokens.filter(t=>hubIsItem(t)&&HB.ph[t.id]&&!(HB.drag&&HB.drag.id===t.id)).map(t=>t.id), B=ids.map(id=>HB.ph[id]); let act=false;
   for(const b of B){ b.x+=b.vx*dt; b.y+=b.vy*dt; const f=Math.pow(HB_FR,dt); b.vx*=f; b.vy*=f; const sp=Math.hypot(b.vx,b.vy); if(sp<.012){ b.vx=b.vy=0; } else act=true;
     const L=Math.hypot(b.x,b.y), lim=1-b.r*.4; if(L>lim){ const nx=b.x/L, ny=b.y/L, vn=b.vx*nx+b.vy*ny; b.x=nx*lim; b.y=ny*lim; if(vn>0){ b.vx-=1.55*vn*nx; b.vy-=1.55*vn*ny; } } }   /* rebord : rebond amorti */
+  const SO=Object.entries(HB.shopObs||{}).filter(([id])=>{ const t=tok(id); return t&&hubIsShop(t); }).map(e=>e[1]);
+  for(let it=0;it<3;it++) for(const b of B) for(const o of SO){ let dx=b.x-o.x, dy=b.y-o.y, d=Math.hypot(dx,dy); const m=b.r+o.r; if(d>=m) continue; if(d<1e-5){ dx=1; dy=0; d=1; } else { dx/=d; dy/=d; } b.x=o.x+dx*m; b.y=o.y+dy*m; act=act||(m-d)>.0015; const vn=b.vx*dx+b.vy*dy; if(vn<0){ b.vx-=1.5*vn*dx; b.vy-=1.5*vn*dy; } }   /* la caisse ne bouge pas : on la contourne */
   for(let it=0;it<3;it++) for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i], c=B[j]; let dx=c.x-a.x, dy=c.y-a.y, d=Math.hypot(dx,dy); const m=a.r+c.r; if(d>=m) continue;
     if(d<1e-5){ dx=Math.cos(i+j); dy=Math.sin(i+j); d=1; } else { dx/=d; dy/=d; } const o=(m-Math.min(d,m))/2; a.x-=dx*o; a.y-=dy*o; c.x+=dx*o; c.y+=dy*o; act=act||o>.0015;
     const rv=(c.vx-a.vx)*dx+(c.vy-a.vy)*dy; if(rv<0){ const k=-(1.45)*rv/2; a.vx-=k*dx; a.vy-=k*dy; c.vx+=k*dx; c.vy+=k*dy; }   /* choc : la boîte percutée part à son tour */
@@ -198,7 +200,7 @@ function hubPhysStep(dt){ const ids=S.tokens.filter(t=>hubIsItem(t)&&HB.ph[t.id]
 function hubPhysCommit(){ let n=0; S.tokens.forEach(t=>{ const b=HB.ph[t.id]; if(!b||!b.own||!hubIsItem(t)) return; b.own=false; const x=+b.x.toFixed(3), y=+b.y.toFixed(3); b.tx=x; b.ty=y; t.hx=x; t.hy=y; n++; if(isPlayer&&!window.DGTEST) up({t:'tmove',id:t.id,hx:x,hy:y}); });
   if(n&&!isPlayer){ markDirty(); sync(); } }
 function hubPhysNeed(){ const B=S.tokens.filter(t=>hubIsItem(t)&&HB.ph[t.id]&&!(HB.drag&&HB.drag.id===t.id)).map(t=>HB.ph[t.id]); if(B.some(b=>b.vx||b.vy||b.own)) return true;
-  for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++) if(B[i].r+B[j].r-Math.hypot(B[j].x-B[i].x,B[j].y-B[i].y)>.004) return true; return false; }
+  for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++) if(B[i].r+B[j].r-Math.hypot(B[j].x-B[i].x,B[j].y-B[i].y)>.004) return true; const SO=Object.values(HB.shopObs||{}); return B.some(b=>SO.some(o=>b.r+o.r-Math.hypot(b.x-o.x,b.y-o.y)>.004)); }
 function hubToss(t,me){ if(!hubNow()||!me) return; const sa=hubSeatA(me.id); if(sa==null) return; const a=Math.random()*Math.PI*2, r=Math.random()*.22;   /* lancé vers le centre de la table */
   t.hx=+(Math.cos(a)*r+Math.cos(sa)*.08).toFixed(3); t.hy=+(Math.sin(a)*r+Math.sin(sa)*.08).toFixed(3); t.ta=+sa.toFixed(3); }
 function hubPhysKick(){ if(HB.praf) return; let last=performance.now(); const step=now=>{ const dt=Math.min(.033,(now-last)/1000); last=now; const act=hubPhysStep(dt);
