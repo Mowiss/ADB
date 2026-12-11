@@ -105,9 +105,9 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(
   const FOV=fp?clamp(HB.fov||1,.6,1.8):1, PS=fp?.11+.32*(FOV-.6):.11;   /* vue à sa place : le champ de vision (pincer). Large : on voit plus de table, ce qui est proche grossit, le loin rapetisse */
   if(fp) TR=Math.min(H*.19/k,W*1.25)/Math.pow(FOV,.75);
   if(OR){ ps=clamp(Math.min(W,H)*.1,40,76); TR=Math.max(60,(Math.min(W,H)/2-ps*1.35)/HB_SEAT); }
-  let A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=OR?H/2+ps*.15:fp?(W>H?H+2-Math.min(1.04*W,.89*innerHeight)*302/688*(1-(HAND_WRIST[meT.race]||.6))-TR*k:H+30-H*.18-HB_SEAT*TR*k):cy0, cx=W/2+(fp?(HB.fpx=clamp(HB.fpx||0,-TR*.9,TR*.9)):0), th=Math.max(6,TR*.065)*Math.min(1,Math.max(0,(1-k)*6)), lg=TR*.42, is=clamp(TR*.17,30,54);
+  let A=HB_SEAT*TR*k, lo=10+A+ps*1.05+40, hi=H-10-Math.max(A+ps*.25,TR*k+Math.max(6,TR*.065)+TR*.05), cy=OR?H/2+ps*.15:fp?(W>H?H+2-Math.min(1.04*W,.89*innerHeight)*302/688*(1-(HAND_WRIST[meT.race]||.6))-TR*k:H+30-H*.18-HB_SEAT*TR*k):cy0, cx=W/2+(fp?(HB.fpx=clamp(HB.fpx||0,-TR*.9,TR*.9)):0), th=Math.max(6,TR*.065)*Math.min(1,Math.max(0,(1-k)*6)), lg=TR*.42, is=clamp(TR*.17,14,54);
   { const tg={k,TR,cy,cx,ps}; const a=HB.anim; if(a){ const u=Math.min(1,(performance.now()-a.t0)/a.d), e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, L2=(x,y)=>x+(y-x)*e;   /* changement de vue : la caméra glisse d'une vue à l'autre */
-      k=L2(a.f.k,tg.k); TR=L2(a.f.TR,tg.TR); cy=L2(a.f.cy,tg.cy); cx=L2(a.f.cx,tg.cx); ps=L2(a.f.ps,tg.ps); A=HB_SEAT*TR*k; th=Math.max(6,TR*.065)*Math.min(1,Math.max(0,(1-k)*6)); is=clamp(TR*.17,30,54); }
+      k=L2(a.f.k,tg.k); TR=L2(a.f.TR,tg.TR); cy=L2(a.f.cy,tg.cy); cx=L2(a.f.cx,tg.cx); ps=L2(a.f.ps,tg.ps); A=HB_SEAT*TR*k; th=Math.max(6,TR*.065)*Math.min(1,Math.max(0,(1-k)*6)); is=clamp(TR*.17,14,54); }
     HB.lastG={k,TR,cy,cx,ps}; }
   HB.geo={cx,cy,TR,k,yaw}; const deg=yaw*180/Math.PI, P=(u,v,r)=>{ const [x,y]=hubRotP(u*r,v*r,yaw); return [cx+x*TR,cy+y*TR*k,y]; };
   const put=(sel,css)=>{ const e=el.querySelector(sel); if(e) for(const k in css){ if(k.startsWith('--')) e.style.setProperty(k,css[k]); else e.style[k]=css[k]; } };
