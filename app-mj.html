@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.shopdlg header b{min-width:0;overflow-wrap:anywhere}.shopdlg header #shop-x{flex:none}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.hubt .aci img[src*="res/persos/"],#tmin .tm-av img[src*="res/persos/"]{object-fit:cover!important;object-position:50% 4%!important;background:#2b2e37}
+#b-wash,html #b-wash{display:none!important}   /* nettoyer la table (bandeau) : retiré */
+.shopdlg header b{min-width:0;overflow-wrap:anywhere}.shopdlg header #shop-x{flex:none}
 .hubt.ortho .hs .pf .aci{opacity:1}
 #b-slate,html.inhub #b-slate,.hubt .hslb,.hubt .hslate{display:none!important}
 .hubt.ortho .hi.hdoc .dcw img,.hubt.ortho .hi.hdoc.doss .dcw img{transform:rotateZ(var(--rz,0deg))!important;transform-origin:50% 50%!important}
@@ -3482,7 +3484,7 @@ function hubBrandKey(t){ const d=t.data||{}, g=t.g||'', c=d.cat||''; return (typ
 function hubBrandLogo(t){ const k=hubBrandKey(t);
   const B=BRANDS.find(x=>x.k===k); return B?B.logo:'res/marques/prospector.png'; }
 /* vue de dessus : la pastille montre l'image du personnage (portrait de sa fiche), pas le sprite photo */
-function hubCharFace(t){ const P=typeof PL!=='undefined'&&t.owner?PL.get(t.owner):null, mine=isPlayer&&typeof VEHME!=='undefined'&&VEHME&&VEHME.ph&&(t.id==='me'||(t.owner&&String(t.owner)===String(ME))), ci=(mine?VEHME.ph:'')||t.pim||(P&&P.sheet&&P.sheet.img)||t.img||''; return `<span class="aci">${ci?`<img src="${esc(ci)}" alt="" draggable="false">`:faceHTML(Object.assign({},t,{avf:null}),'sm')}</span>`; }
+function hubCharFace(t){ const P=typeof PL!=='undefined'&&t.owner?PL.get(t.owner):null, mine=isPlayer&&typeof VEHME!=='undefined'&&VEHME&&VEHME.ph&&(t.id==='me'||(t.owner&&String(t.owner)===String(ME))), ci=(mine?VEHME.ph:'')||t.pim||(P&&P.sheet&&P.sheet.img)||t.img||(t.type==='player'?`res/persos/${['humain','elfe','demon','droide','trifide','troll'].includes(t.race)?t.race:'humain'}-${t.sexe==='f'?'f':'h'}.png`:'');   /* aventurier sans photo : l'avatar de sa race */ return `<span class="aci">${ci?`<img src="${esc(ci)}" alt="" draggable="false">`:faceHTML(Object.assign({},t,{avf:null}),'sm')}</span>`; }
 /* vue de dessus (ortho) : la caméra s'envole, pastilles, fond noir, météo et heure en haut à gauche */
 const ORTHO_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="3.6" r="1.6"/><circle cx="12" cy="20.4" r="1.6"/><circle cx="3.6" cy="12" r="1.6"/><circle cx="20.4" cy="12" r="1.6"/></svg>';
 function hubOrtho(on){ HB.ortho=!!on; try{ localStorage.setItem(isPlayer?'adb-hbortho-j':'adb-hbortho',HB.ortho?'1':'0'); }catch(e){}
@@ -5587,7 +5589,7 @@ function tmShop(){ const L=S.tokens.filter(t=>hubIsShop(t)&&!t.hidden); if(!L.le
   return [String(L.length),`<div class="tm-shops">${L.map(t=>`<button type="button" class="tm-sh" data-shop="${esc(t.id)}">${t.img?`<img src="${esc(String(t.img).replace('res/marques/','res/marques/brut/').replace(/\.png$/,'.webp'))}" alt="" draggable="false">`:tmIco('shop')}<b>${esc(t.name||'Boutique')}</b></button>`).join('')}</div>`]; }
 const TM_WXR={acid:'Pluie radio-acide',demo:'Démorage',comet:'Comète millénaire',align:'Alignement boréal',hot:'Dérèglement climatique',cold:'Dérèglement climatique'};
 function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=S.hour??14, hh=Math.floor(h), mm=Math.round((h-hh)*60);
-  let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/ {2,}/g,' ').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
+  let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[ \u00a0]{2,}/g,' ').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
   return [`${esc(w[2])} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
 function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'','<p class="tm-e">Aucun message. Écrivez à tous, ou commencez par @nom pour un message privé.</p>'];
   return [TMIN.unread?String(TMIN.unread):'',TMIN.log.map(m=>`<div class="tm-m${m.sys?' sys':''}${m.priv?' priv':''}${m.mine?' mine':''}">${m.sys?'':`<b>${esc(m.who||'?')}</b>`}${m.priv?`<small>${m.mine||!isPlayer?'→ '+esc(m.to||''):'message privé'}</small>`:''}<span>${esc(m.text||'')}</span></div>`).join('')]; }

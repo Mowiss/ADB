@@ -1,3 +1,5 @@
+.hubt .aci img[src*="res/persos/"],#tmin .tm-av img[src*="res/persos/"]{object-fit:cover!important;object-position:50% 4%!important;background:#2b2e37}
+#b-wash,html #b-wash{display:none!important}   /* nettoyer la table (bandeau) : retiré */
 .shopdlg header b{min-width:0;overflow-wrap:anywhere}.shopdlg header #shop-x{flex:none}
 .hubt.ortho .hs .pf .aci{opacity:1}
 #b-slate,html.inhub #b-slate,.hubt .hslb,.hubt .hslate{display:none!important}
