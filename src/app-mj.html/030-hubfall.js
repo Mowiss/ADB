@@ -49,9 +49,10 @@ const BRANDS=[
   {k:'prospector',name:'Le Prospector',g:'misc',lbl:'Objets divers',logo:'res/marques/prospector.png'},
   {k:'pharma',name:'Pharma Fun',g:'care',lbl:'Soins & drogues',logo:'res/marques/pharma-fun.png'},
   {k:'cirius',name:'Cybernétique de Cirius',g:'cyb',lbl:'Cyberware',logo:'res/marques/cirius.png'},
-  {k:'ourse',name:'Éditions de la Petite Ourse',g:'book',lbl:'Livres',logo:'res/marques/petite-ourse.png'}];
+  {k:'ourse',name:'Éditions de la Petite Ourse',g:'book',lbl:'Livres',logo:'res/marques/petite-ourse.png'},
+  {k:'tasty',name:'Tasty Fuel',g:'food',lbl:'Fruits, légumes & boissons',logo:'res/marques/tasty-fuel.png'}];
 const isExplo=x=>/grenad|explos|mine|dynamit|c4|bombe|roquet|missile|lance-?roquette|détonat|molotov|charge/i.test(String((x.data&&x.data.name)||x.name||''));
-const isExploI=x=>(x.data&&x.data.cat==='explo')||isExplo(x);
+const isExploI=x=>(x.data&&x.data.cat==='explo')||(!(x.data&&x.data.cat==='food')&&x.g!=='food'&&isExplo(x));   /* « Overcharge » est une boisson, pas une charge explosive */
 /* explosif à usage unique : boum au centre de la table, chez tout le monde */
 function hubBoom(){ const el=board.querySelector('.hubt'); if(!el||!HB.geo) return; const G=HB.geo, cx=G.cx, cy=G.cy, b=document.createElement('div'); b.className='hboom'; b.style.cssText=`left:${cx}px;top:${cy}px;--R:${Math.round(G.TR*.75)}px`;
   b.innerHTML='<i class="fl"></i><i class="sw"></i><i class="fb"></i>'+Array.from({length:16},(_,k)=>{ const a=Math.random()*Math.PI*2, d=.5+Math.random()*.9; return `<b style="--x:${(Math.cos(a)*d).toFixed(2)};--y:${(Math.sin(a)*d*.6-.35).toFixed(2)};--s:${(.6+Math.random()).toFixed(2)};animation-delay:${(Math.random()*.08).toFixed(2)}s"></b>`; }).join('')+Array.from({length:6},(_,k)=>`<u style="--x:${(Math.random()*1.2-.6).toFixed(2)};animation-delay:${(.15+k*.06).toFixed(2)}s"></u>`).join('');

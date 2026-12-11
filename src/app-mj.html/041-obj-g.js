@@ -1,5 +1,5 @@
-const OBJ_G=[['melee','Corps à corps'],['fire','Armes à feu'],['energy','Armes à énergie'],['weapon','Explosifs & autres armes'],['armor','Habits & armures'],['care','Soins & drogues'],['book','Livres'],['misc','Divers'],['backpack','Sacs'],['cyb','Cyber & mutations']], OBJ_GL=Object.fromEntries(OBJ_G);
-function objGroup(d,col){ if(col==='cyb') return 'cyb'; if(['melee','fire','energy','care','drug','book'].includes(d.cat)) return d.cat;
+const OBJ_G=[['melee','Corps à corps'],['fire','Armes à feu'],['energy','Armes à énergie'],['weapon','Explosifs & autres armes'],['armor','Habits & armures'],['care','Soins & drogues'],['food','Nourriture & boissons'],['book','Livres'],['misc','Divers'],['backpack','Sacs'],['cyb','Cyber & mutations']], OBJ_GL=Object.fromEntries(OBJ_G);
+function objGroup(d,col){ if(col==='cyb') return 'cyb'; if(['melee','fire','energy','care','drug','book','food'].includes(d.cat)) return d.cat;
   return d.itemType==='weapon'||+d.hands>0?'weapon':d.itemType==='armor'?'armor':d.itemType==='backpack'?'backpack':'misc'; }
 const objClean=d=>{ const o={}; Object.keys(d||{}).forEach(k=>{ if(!['id','cid','zone','equipped','bodyPart','_col'].includes(k)) o[k]=d[k]; }); return o; };
 /* ce que reçoit la fiche du joueur qui prend l'objet */

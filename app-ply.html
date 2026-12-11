@@ -2735,7 +2735,7 @@ function shellBurst(cost){
   return 1450+n*110;
 }
 /* soins et drogues : on les consomme (l'objet disparaît, la table est prévenue) */
-const isEat=it=>it&&(it.cat==='care'||it.cat==='drug');
+const isEat=it=>it&&(it.cat==='care'||it.cat==='drug'||it.cat==='food');
 function consumeItem(it,list){ openDialog(`<h3>Consommer ?</h3><p><b>${esc(it.name||'Objet')}</b></p>${it.specialAbility?`<p class="hint">${esc(it.specialAbility)}</p>`:''}<div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="eat-ok">Consommer</button></div>`);
   $('eat-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); const fx=eatFx(it); renderCards(); renderDerived(); markDirty(); dlg.close(); toast(`${it.name||'Objet'} consommé${fx?' · '+fx:''}`); if(typeof netUse==='function') netUse(it.name||'Objet',(it.specialAbility||'')+(fx?' → '+fx:'')); }; }
 /* effets appliqués seuls quand le texte est sans ambiguïté (PV, saignement, maladie, PE) ; le reste se gère à la main */
