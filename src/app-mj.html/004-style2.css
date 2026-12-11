@@ -1,3 +1,7 @@
+.shopdlg .si .f{width:44px!important;height:44px!important;overflow:hidden;border-radius:8px;display:grid;place-items:center;position:relative}.shopdlg .si .f img{position:static!important;width:100%!important;height:100%!important;object-fit:cover;display:block;transform:none!important}.shopdlg .si{grid-template-columns:44px minmax(0,1fr) auto!important}
+.hubt .hi.bx3.bxn{--bw:calc(var(--is)*1.15);--bd:calc(var(--is)*.95);--bh:calc(var(--is)*.34)}
+.hubt .hi.bx3.bxn .tp{background-image:url(res/hub/box/n_top.webp)}.hubt .hi.bx3.bxn .fr{background-image:url(res/hub/box/n_front.webp)}.hubt .hi.bx3.bxn .bk{background-image:url(res/hub/box/n_back.webp)}.hubt .hi.bx3.bxn .lf{background-image:url(res/hub/box/n_side.webp)}.hubt .hi.bx3.bxn .rt{background-image:url(res/hub/box/n_side2.webp)}
+.hubt .hi.bxn .tp .blogo{width:66%;height:66%;object-fit:contain;mix-blend-mode:multiply;opacity:.82;filter:contrast(1.1) saturate(.85)}   /* logo imprimé sur le carton */
 .hubt .hb-floor:not(.img):not(.tex){background:linear-gradient(rgba(8,8,12,.5),rgba(8,8,12,.5)),url(res/hub/sol/beton.webp) center/30% auto repeat}   /* salle sombre : sol en béton */
 html.player .hubt .hb-pop>button{flex:1 1 0;justify-content:center}
 .hubt .hb-pop .hbleave{display:none}
@@ -22,7 +26,7 @@ html.player @keyframes hbsnow{0%{background-position:0 0}25%{background-position
 .hubt.intro .hb-deco,.hubt.intro .hb-fx,.hubt.intro .hb-fade,.hubt.intro .hb-ground,.hubt.intro .hb-floor,.hubt.intro .hb-focus,.hubt.intro .hb-blood.fl{opacity:0!important}
 html.hbintro #wx,html.hbintro #mapwx{display:none!important}
 .hubt.ortho[data-wx]::before,.hubt.ortho[data-wx]::after{display:none!important}   /* vue de dessus : aucune météo à l'écran (seulement la pastille en haut à gauche) */
-html.player .hubt.ortho .hi.bx3 .bx{transform:translateY(calc(var(--lf)*-1px)) rotate(var(--sw)) rotateX(0deg) rotateZ(var(--rz,0deg))}   /* vue de dessus : les cartons à plat, on ne voit que le couvercle */
+html .hubt.ortho .hi.bx3 .bx{transform:translateY(calc(var(--lf)*-1px)) rotate(var(--sw)) rotateX(0deg) rotateZ(var(--rz,0deg))!important}   /* vue de dessus : les cartons à plat, on ne voit que le couvercle */
 .hubt.ortho .hi.bx3 .shd{opacity:.5}
 .hubt.hbfly .hi.bx3 .bx{transition:transform .85s cubic-bezier(.45,0,.2,1)}
 .hubt .hb-deco,.hubt .hb-fx,.hubt .hb-fade,.hubt .hb-ground,.hubt .hb-floor,.hubt .hb-focus,.hubt .hb-lamp,.hubt .hb-shd,.hubt .hb-edge,.hubt .hb-blood.fl{transition:opacity .6s}
