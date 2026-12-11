@@ -5518,10 +5518,11 @@ const TM_I={
   turn:'<path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2.6"/><circle cx="18" cy="12" r="2"/><path d="M12 5.5v1.5M12 17v1.5"/>',
   table:'<ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M5 12.5V19M19 12.5V19M12 14v6"/>',
   shop:'<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.5 1.2 2.5 2.7 2.5s2.6-1 2.6-2.5c0 1.5 1.2 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.1 2.5 2.6 2.5S20 11 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
+  wx:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M15 4.5a3.5 3.5 0 0 1 4.6 4.6"/>',
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
-const TM_SEC=[['msg','Messagerie'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce']];
+const TM_SEC=[['msg','Messagerie'],['wx','Météo'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce']];
 
 function tminSet(v){ v=v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
   document.documentElement.classList.toggle('tmin',TMIN.on);
@@ -5583,13 +5584,17 @@ function tmTable(){ const L=S.tokens.filter(t=>hubIsItem(t)&&!t.hidden); if(!L.l
     return `<button type="button" class="tm-it" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${ph?`<img src="${esc(ph)}" alt="" draggable="false">`:bz?TM_COIN:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}</div></div>`).join('')]; }
 function tmShop(){ const L=S.tokens.filter(t=>hubIsShop(t)&&!t.hidden); if(!L.length) return ['','<p class="tm-e">Aucune boutique ouverte ici.</p>'];
   return [String(L.length),`<div class="tm-shops">${L.map(t=>`<button type="button" class="tm-sh" data-shop="${esc(t.id)}">${t.img?`<img src="${esc(String(t.img).replace('res/marques/','res/marques/brut/').replace(/\.png$/,'.webp'))}" alt="" draggable="false">`:tmIco('shop')}<b>${esc(t.name||'Boutique')}</b></button>`).join('')}</div>`]; }
+const TM_WXR={acid:'Pluie radio-acide',demo:'Démorage',comet:'Comète millénaire',align:'Alignement boréal',hot:'Dérèglement climatique',cold:'Dérèglement climatique'};
+function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=S.hour??14, hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
+  return [esc(w[2]),`<div class="tm-wx"><span class="tm-wxi">${IB(IC[w[1]]?w[1]:'fine',2.4)}</span><div><b>${esc(w[2])}</b><span>${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span></div></div>${rule?`<div class="tm-wxr">${rule}</div>`:'<p class="tm-e">Pas d\'effet particulier sur le jeu.</p>'}`]; }
 function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'','<p class="tm-e">Aucun message. Écrivez à tous, ou commencez par @nom pour un message privé.</p>'];
   return [TMIN.unread?String(TMIN.unread):'',TMIN.log.map(m=>`<div class="tm-m${m.sys?' sys':''}${m.priv?' priv':''}${m.mine?' mine':''}">${m.sys?'':`<b>${esc(m.who||'?')}</b>`}${m.priv?`<small>${m.mine||!isPlayer?'→ '+esc(m.to||''):'message privé'}</small>`:''}<span>${esc(m.text||'')}</span></div>`).join('')]; }
 
 function tminPush(m){ TMIN.log.push(m); if(TMIN.log.length>120) TMIN.log.shift(); const i=document.querySelector('#tmin .tm-t'); if(!TMIN.open.msg||document.activeElement!==i) TMIN.unread++; tminRender(); const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) c.scrollTop=c.scrollHeight; }
 
 function tminRender(){ const w=TMIN.on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!TMIN.on; if(!TMIN.on) return;
-  const F={team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg};
+  const F={wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
     const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='turn'&&n==='À vous'||k==='msg'&&!!TMIN.unread);
     const c=s.querySelector('.tm-c'); if(TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='turn'){ const cu=c.querySelector('[data-cur]'); if(cu) setTimeout(()=>{ const fr=c.querySelector('.tm-fr'); if(fr) fr.scrollTo({left:Math.max(0,cu.offsetLeft-fr.offsetLeft-12),behavior:'smooth'}); },60); } } }); }
@@ -5652,6 +5657,9 @@ if(!isPlayer) setTimeout(()=>{ if(typeof prefs!=='undefined'&&prefs.tview) tminS
 #tmin .tm-fl{flex:none;width:12px;height:2px;margin-top:23px;background:rgba(255,255,255,.3)}
 #tmin .tm-nx{all:unset;cursor:pointer;margin-top:8px;display:inline-block;background:#f4f1ea;color:#1d1b22;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px;border-radius:999px}
 #tmin .tm-you{margin:4px 0 0;font-weight:700;color:#ffd34d;letter-spacing:.06em}
+#tmin .tm-wx{display:flex;align-items:center;gap:14px;padding:4px 0 8px}#tmin .tm-wxi svg{width:48px;height:48px;display:block}
+#tmin .tm-wx b{display:block;font-size:18px;letter-spacing:.08em}#tmin .tm-wx span{font-size:13px;opacity:.8}
+#tmin .tm-wxr{font-size:14px;line-height:1.45}#tmin .tm-wxr p{margin:0 0 8px}#tmin .tm-wxr ul{margin:0;padding-left:18px}#tmin .tm-wxr li{margin:2px 0}
 #tmin .tm-g+.tm-g{margin-top:10px}
 #tmin .tm-g h4{margin:4px 0 6px;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;opacity:.7;display:flex;gap:8px}#tmin .tm-g h4 span{opacity:.7}
 #tmin .tm-mz{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
