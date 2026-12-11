@@ -119,7 +119,7 @@ function hubLayout(el){ el=el||board.querySelector('.hubt'); if(!el) return; if(
     const tbd=hubTbl();
     if(tbd.sol){ const hz=Math.round(H*.4); put('.hb-ground',{top:hz+'px'}); put('.hb-deco',{height:(hz/(tbd.hz||.6)).toFixed(0)+'px',backgroundSize:'auto 100%'});   /* le décor s'arrête à l'horizon ; en dessous, le sol */
       const D=Math.hypot(W,H)*2.4/k; put('.hb-floor',{left:cx+'px',top:(fy-hz)+'px',width:D+'px',height:D+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); }
-    else put('.hb-floor',{left:cx+'px',top:fy+'px',width:TR*7+'px',height:TR*7+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`});
+    else put('.hb-floor',{left:cx+'px',top:fy+'px',width:TR*7+'px',height:TR*7+'px',transform:`translate(-50%,-50%) perspective(${(TR*6.5).toFixed(0)}px) rotateX(${(Math.acos(Math.min(.999,k))*180/Math.PI).toFixed(2)}deg) rotate(${deg}deg)`});   /* vraie perspective : le béton rapetisse au loin */
     { const f=el.querySelector('.hb-floor.tex'); if(f){ const D=TR*6; Object.assign(f.style,{left:cx+'px',top:fy+'px',width:D+'px',height:D+'px',backgroundSize:(TR*1.6).toFixed(0)+'px',transform:`translate(-50%,-50%) scaleY(${k}) rotate(${deg}deg)`}); } }
   { { const tbx=hubTbl(), port=H>W*1.15&&!tbx.sol, Hp=Math.round(H*.66);   /* téléphone en portrait : le décor monte en haut, fondu au noir vers le bas */
     el.querySelectorAll('.hb-deco.img').forEach(d=>{ d.style.bottom=port?'auto':''; d.style.height=port?(Hp+28)+'px':''; }); { const fd=el.querySelector('.hb-fade'); if(fd){ const t0=Math.round(Hp*.38), e=Hp+4-t0;   /* noir plein un peu avant le bas du décor : plus de limite visible */
