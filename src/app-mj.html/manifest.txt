@@ -39,6 +39,7 @@
 039-stampwanted.js
 040-data-obj-book.js
 041-obj-g.js
+041a-forge.js
 042-drawers.js
 043-imggc.js
 044-data-regles-base.js

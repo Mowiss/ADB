@@ -1,0 +1,92 @@
+/* =========================================================
+   Forge : créer et étalonner des items (Table de création d'armes du livre de règles)
+   ========================================================= */
+const FORGE_ICO='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h12.5c.4 2.2 2.3 3.6 5.5 3.6v1.4h-5.2c-1 0-1.8.7-2 1.6l-.3 1.4"/><path d="M3 7.5c.3 2.8 2.4 4.6 5.6 5l.6 2.5"/><path d="M8.6 15h5.9"/><path d="M7 15l-1 3.5h10.8l-1-3.5"/><path d="M5 18.5v2h12.8v-2"/></svg>';
+const FG_FAM=[['fire','💥','Balistique','PER',1,'Consomme des Bastos à chaque tir'],['energy','⚡','Énergétique','PER',2,'Munitions illimitées'],['melee','⚔️','Corps à corps','FOR',.75,'Arrondi au supérieur'],['weapon','🎯','Jet / explosif','DEX',1,'Type non prévu par la table : valeur brute'],['armor','🛡️','Armure / habit','RES',null,'Pas de barème de prix dans les règles : prix libre'],['misc','📦','Divers','',null,'Pas de barème de prix dans les règles : prix libre']];
+const FG_RAR=[['Commune',0],['Remarquable',50],['Rare',100],['Convoitée',500],['Légendaire',800],['Unique',1100]];
+const FG_CAP={   /* [nom, effet] par catégorie ; prix de la table de création d'armes */
+  leg:{l:'Capacités légendaires',p:500,L:[['Tue-Mouche','Exécute un arthropode sans lancer les dés'],['Re-Mort','Exécute un mort-vivant sans lancer les dés'],['Sac à Main','Exécute un reptile sans lancer les dés']]},
+  atout:{l:'Atouts',p:400,L:[['Fragmentation','Chaque 10 compte pour 2 réussites'],['Discret','Camouflable lors d\'une fouille (test DEX)'],['Silencieux','Aucun bruit'],['Solide','Virtuellement indestructible'],['Perforant','Traverse à peu près toute matière'],['Traversant','Traverse plusieurs cibles'],['Respect','+1 🎲 FOR en intimidation'],['Démon-Run','Renvoie un sort (test FOR, 1 PA)'],['Home-Run','Renvoie un tir à énergie (test FOR, 1 PA)'],['Aller-Retour','Arme de jet qui revient'],['Vampirisme','Chaque 10 vole 1 PV'],['Chirurgien','Ampute sur une majorité de 10'],['Tir Critique','+1 dégât si au moins un 10'],['Assassin','+5 🎲 FOR en attaque discrète par derrière'],['Seconde Chance','Relance en payant un 2e tir'],['Cassssssé !','Plus de 3 🏆 : provoque 🦴'],['Tranchant','Provoque 🩸'],['Taser','Provoque 💫'],['Brûlant','Provoque 🔥'],['Laxatif','Provoque 💩'],['Scotché','Provoque 🔗'],['Anti-Char','Ignore armure et blindage']]},
+  alt:{l:'Fonctionnements alternatifs',p:100,L:[['Plasmique','Transmute des Bastos en 🎲'],['Munitions Low-cost','Tire n\'importe quel objet (🎲 = PC de l\'objet)']]},
+  def:{l:'Défauts notables',p:-300,L:[['Non létal','Aucun dégât'],['Usage Unique','Un seul coup'],['Et rien d\'autre','0 🎲 hors de son usage prévu'],['Pas pratique','−3 DEX tant qu\'elle est équipée'],['Encombrant','Sans 10, dégâts divisés par 2'],['Pisse pas loin','Portée ~10 m'],['Fragile','Se brise sur un échec avec un 1'],['Lent','Un tour d\'attente entre deux tirs'],['Recul','Tire avec la FOR'],['Instable','Les 10 touchent tout le monde autour'],['Technique','Tire avec le SAV']]},
+  aat:{l:'Atouts d\'armure',p:0,lv:1,L:[['Poches','+1/2/3 PC 📦'],['Antibalistique','1/2/3 PP contre le balistique'],['Antilaser','1/2/3 PP contre l\'énergie'],['Antitranchant','1/2/3 PP contre le tranchant'],['Antichoc','1/2/3 PP contre le contondant'],['Injecteur','Injecte un consommable sans action'],['Thaumaturge','Absorbe 1/2/3 PT 🌀'],['Force','+1/2/3 🎲 FOR'],['Résistance','+1/2/3 🎲 RES'],['Charisme','+1/2/3 🎲 CHA'],['Savoir','+1/2/3 🎲 SAV'],['Dextérité','+1/2/3 🎲 DEX'],['Perception','+1/2/3 🎲 PER']]},
+  adf:{l:'Défauts d\'armure',p:0,lv:1,L:[['Faiblesse','−1/2/3 🎲 FOR'],['Fragile','−1/2/3 🎲 RES'],['Effacement','−1/2/3 🎲 CHA'],['Ignorance','−1/2/3 🎲 SAV'],['Maladresse','−1/2/3 🎲 DEX'],['Aveuglé','−1/2/3 🎲 PER']]} };
+const FG_NOLV=['Injecteur'];
+const FG=window.FG={f:null,q:'',open:new Set()};
+function fgNew(){ return {name:'',fam:'fire',stat:'PER',hands:1,dice:0,thr:8,pc:1,pp:0,caps:{},rar:'Commune',desc:'',price:0,shot:''}; }
+const fgFam=k=>FG_FAM.find(x=>x[0]===k)||FG_FAM[0];
+const fgWeapon=f=>['fire','energy','melee','weapon'].includes(f.fam);
+/* étalonnage : lignes de calcul, valeur brute et prix final */
+function fgCalc(f){ const R=[], add=(l,v)=>R.push([l,v]);
+  if(!fgWeapon(f)) return {R,raw:null,final:Math.max(0,Math.round(+f.price||0)),free:true};
+  add(`Puissance de feu : ${f.dice>0?'+':''}${f.dice} 🎲`,f.dice*100);
+  add(`Précision : seuil ${f.thr}+ 🏆`,(8-f.thr)*150);
+  Object.entries(f.caps).forEach(([n,c])=>{ const C=FG_CAP[c.k]; if(C&&C.p) add(`${C.l.replace(/s$/,'').replace(/s (\w)/,' $1')} : ${n}`,C.p); });
+  if(f.pc>1) add(`Encombrement : ${f.pc} PC 📦`,-(f.pc-1)*50);
+  const rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0]; if(rr[1]) add(`Rareté : ${rr[0]}`,rr[1]);
+  const raw=R.reduce((a,x)=>a+x[1],0), m=fgFam(f.fam)[4]; let fin=f.fam==='melee'?Math.ceil(raw*.75):Math.round(raw*m);
+  return {R,raw,mult:m,final:Math.max(0,fin),neg:fin<0}; }
+function fgShot(f){ return f.fam==='fire'?(f.shot!==''&&f.shot!=null?String(f.shot):String(5*Math.max(1,f.dice))):'-'; }
+function fgData(f){ const c=fgCalc(f), caps=Object.entries(f.caps).map(([n,c])=>FG_CAP[c.k].lv&&!FG_NOLV.includes(n)?`${n} ${c.lv||1}`:n);
+  const d={name:f.name.trim(),itemType:fgWeapon(f)?'weapon':f.fam==='armor'?'armor':'misc',hands:fgWeapon(f)?f.hands:null,stat:f.stat,diceBonus:f.dice,successThreshold:f.thr,weight:f.pc,armorPoints:f.fam==='armor'?f.pp:0,bastosCost:fgShot(f),specialAbility:[caps.join(', '),f.desc.trim()].filter(Boolean).join(' — '),price:c.final,rarity:f.rar,forge:(()=>{ const o=JSON.parse(JSON.stringify(f)); delete o.cur; return o; })()};
+  if(['fire','energy','melee'].includes(f.fam)) d.cat=f.fam; if(f.fam==='weapon') d.cat='explo'; if(f.fam==='armor') d.cat='armor';
+  return d; }
+/* un objet existant → formulaire (pour l'étalonner) */
+function fgFrom(M){ const d=M.data||itemData(M); if(d.forge) return JSON.parse(JSON.stringify(d.forge));
+  const f=fgNew(), g=M.g||objGroup(d); f.fam=FG_FAM.some(x=>x[0]===g)?g:d.itemType==='weapon'?'weapon':d.itemType==='armor'?'armor':'misc';
+  Object.assign(f,{name:d.name||M.name||'',stat:d.stat||fgFam(f.fam)[3],hands:+d.hands||1,dice:+d.diceBonus||0,thr:+d.successThreshold||8,pc:d.weight!=null?+d.weight:1,pp:+d.armorPoints||0,price:priceOf(d,d.name)});
+  let rest=String(d.specialAbility||d.ability||'');   /* reconnaît les capacités de la table dans le texte */
+  Object.entries(FG_CAP).forEach(([k,C])=>{ if(fgWeapon(f)===!!C.lv) return; C.L.forEach(([n])=>{ const re=new RegExp('(^|[^\\wÀ-ÿ])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:\\s*([123]))?(?=$|[^\\wÀ-ÿ])','i'), m=rest.match(re); if(m){ f.caps[n]={k,lv:+m[2]||1}; rest=rest.replace(m[0],m[1]); } }); });
+  f.desc=rest.replace(/^[\s,;—–-]+|[\s,;—–-]+$/g,'').replace(/\s*,\s*,\s*/g,', '); f.cur=priceOf(d,d.name); return f; }
+function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG.f=fgNew(); const f=FG.f, W=fgWeapon(f), c=fgCalc(f), fam=fgFam(f.fam);
+  const step=(id,v,lab,hint)=>`<div class="fg-st"><span class="cap">${lab}</span><button type="button" class="pmb" data-st="${id}" data-d="-1">−</button><b>${v}</b><button type="button" class="pmb" data-st="${id}" data-d="1">+</button>${hint?`<small>${hint}</small>`:''}</div>`;
+  const capGrp=k=>{ const C=FG_CAP[k]; return `<details class="fg-cg" data-cg="${k}"${FG.open.has(k)||Object.values(f.caps).some(x=>x.k===k)?' open':''}><summary>${C.l}${C.p?` <em>${C.p>0?'+':''}${C.p} ₿</em>`:''}</summary><div class="fg-chips">${C.L.map(([n,e])=>{ const on=f.caps[n]&&f.caps[n].k===k; return `<button type="button" class="fg-chip${on?' on':''}${k==='def'||k==='adf'?' bad':''}" data-cap="${esc(n)}" data-ck="${k}" title="${esc(e)}">${esc(n)}${on&&C.lv&&!FG_NOLV.includes(n)?` <i data-lv="${esc(n)}">${f.caps[n].lv||1}</i>`:''}</button>`; }).join('')}</div></details>`; };
+  const mine=(S.items||[]).filter(x=>x.kind==='item'&&x.data&&x.data.forge);
+  box.innerHTML=`<div class="fg">
+    <div class="fg-load"><input class="line-in" id="fg-q" placeholder="Étalonner un objet existant : chercher…" autocomplete="off" value="${esc(FG.q)}"><div class="jlist" id="fg-ql"></div></div>
+    <input class="line-in fg-name" id="fg-n" placeholder="Nom de l'objet" value="${esc(f.name)}">
+    <div class="fg-fam">${FG_FAM.map(([k,e,l])=>`<button type="button" class="wxb${f.fam===k?' on':''}" data-fam="${k}" style="--tc:var(--brown)"><span class="fg-e">${IB('o_'+k,1.7)}</span><span>${l}</span></button>`).join('')}</div>
+    <p class="meta fg-hint">${esc(fam[5])}</p>
+    <div class="fg-row"><label class="cap" for="fg-stat">Statistique</label><select class="line-in" id="fg-stat">${['FOR','DEX','PER','CHA','SAV','RES'].map(s=>`<option${f.stat===s?' selected':''}>${s}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select>
+      ${W?`<span class="fg-hands"><button type="button" class="pmb${f.hands===1?' on':''}" data-hands="1">1 main</button><button type="button" class="pmb${f.hands===2?' on':''}" data-hands="2">2 mains</button></span>`:''}</div>
+    ${step('dice',(f.dice>0?'+':'')+f.dice+' 🎲',W?'Puissance':'Bonus de dés',W?'100 ₿ par 🎲':'')}
+    ${step('thr',f.thr+'+ 🏆','Seuil',W?'150 ₿ par cran':'')}
+    ${step('pc',f.pc+' 📦','Encombrement',W?'−50 ₿ par PC au-delà de 1':'')}
+    ${f.fam==='armor'?step('pp',f.pp+' 💙','Protection',''):''}
+    ${W?`<div class="fg-row"><label class="cap" for="fg-rar">Rareté</label><select class="line-in" id="fg-rar">${FG_RAR.map(([r,p])=>`<option value="${r}"${f.rar===r?' selected':''}>${r}${p?` (+${p} ₿)`:''}</option>`).join('')}</select></div>`:''}
+    <div class="subttl">Capacités</div>
+    ${(W?['leg','atout','alt','def']:f.fam==='armor'?['aat','adf']:[]).map(capGrp).join('')||'<p class="meta" style="text-align:left">Pas de capacités de table pour ce type : décrivez-les ci-dessous.</p>'}
+    <textarea class="line-in" id="fg-d" rows="3" placeholder="Description, effets particuliers…">${esc(f.desc)}</textarea>
+    <div class="fg-cal"><div class="subttl">Étalonnage</div>
+      ${W?`${c.R.map(([l,v])=>`<div class="fg-l"><span>${esc(l)}</span><b class="${v<0?'neg':v>0?'pos':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR')} ₿</b></div>`).join('')}
+        <div class="fg-l tot"><span>Valeur brute</span><b>${c.raw.toLocaleString('fr-FR')} ₿</b></div>
+        <div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>
+        <div class="fg-l fin"><span>Prix final</span><b>${c.final.toLocaleString('fr-FR')} ₿</b></div>
+        ${c.neg?'<p class="meta" style="text-align:left;color:var(--danger)">Valeur négative : le prix est ramené à 0 ₿.</p>':''}
+        ${f.fam==='fire'?`<div class="fg-row"><label class="cap" for="fg-shot">Coût par tir</label><input class="line-in" id="fg-shot" inputmode="numeric" value="${esc(fgShot(f))}" style="width:80px"><small>5 ₿ par 🎲</small></div>`:''}`
+      :`<div class="fg-row"><label class="cap" for="fg-p">Prix</label><input class="line-in" id="fg-p" inputmode="numeric" value="${f.price||0}" style="width:100px"> ₿</div>`}
+      ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
+    </div>
+    <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">${IB('plus')}Nouveau</button><button class="btn ghost" type="button" id="fg-put">${IB('target')}Poser sur la table</button><button class="btn" type="button" id="fg-save">${IB('save')}Enregistrer</button></div>
+    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
+  </div>`;
+  const re=()=>renderForge(), keep=(id,fn)=>{ const e=$(id); if(e) e.oninput=ev=>{ fn(ev.target.value); const p=ev.target.selectionStart; re(); const n=$(id); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } }; };
+  keep('fg-n',v=>f.name=v); keep('fg-d',v=>f.desc=v); keep('fg-p',v=>f.price=Math.max(0,parseInt(v.replace(/\D/g,''))||0)); keep('fg-shot',v=>f.shot=v.replace(/\D/g,''));
+  box.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{ const w0=fgWeapon(f); f.fam=b.dataset.fam; f.stat=fgFam(f.fam)[3]; if(fgWeapon(f)!==w0) f.caps={}; re(); });
+  $('fg-stat').onchange=e=>{ f.stat=e.target.value; re(); }; if($('fg-rar')) $('fg-rar').onchange=e=>{ f.rar=e.target.value; re(); };
+  box.querySelectorAll('[data-hands]').forEach(b=>b.onclick=()=>{ f.hands=+b.dataset.hands; re(); });
+  const LIM={dice:[-5,10],thr:[2,10],pc:[0,10],pp:[0,10]};
+  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const k=b.dataset.st; f[k]=clamp(f[k]+(+b.dataset.d),...LIM[k]); re(); });
+  box.querySelectorAll('[data-cap]').forEach(b=>b.onclick=e=>{ const n=b.dataset.cap, k=b.dataset.ck;
+    if(e.target.closest('[data-lv]')){ f.caps[n].lv=(f.caps[n].lv||1)%3+1; re(); return; }
+    if(f.caps[n]&&f.caps[n].k===k) delete f.caps[n]; else f.caps[n]={k,lv:1}; re(); });
+  box.querySelectorAll('details.fg-cg').forEach(d=>d.ontoggle=()=>{ FG.open[d.open?'add':'delete'](d.dataset.cg); });
+  $('fg-new').onclick=()=>{ FG.f=fgNew(); re(); };
+  const item=()=>{ if(!f.name.trim()){ toast('Donnez un nom à l\'objet',true); $('fg-n').focus(); return null; } const d=fgData(f), g=f.fam; return Object.assign(itemProfile(objItem(d,g,'mj')),{data:d}); };
+  $('fg-save').onclick=()=>{ const t=item(); if(!t) return; if(!Array.isArray(S.items)) S.items=[]; const i=S.items.findIndex(x=>normTxt(x.name)===normTxt(t.name)); if(i>=0) S.items[i]=t; else S.items.push(t); delete f.cur; markDirty(); toast(`« ${t.name} » forgé : ${t.data.price.toLocaleString('fr-FR')} ₿, rangé dans Items › Inventaire`); re(); };
+  $('fg-put').onclick=()=>{ const t=item(); if(!t) return; t.hx=+((Math.random()-.5)*.5).toFixed(3); t.hy=+((Math.random()-.5)*.4).toFixed(3); addToken(t); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); toast(`${t.name} posé sur la table`); };
+  box.querySelectorAll('[data-mine]').forEach(r=>{ const M=mine.find(x=>x.name===r.dataset.mine); r.onclick=e=>{ if(e.target.closest('[data-del]')){ S.items=S.items.filter(x=>x!==M); markDirty(); toast(`« ${M.name} » supprimé`); re(); return; } FG.f=fgFrom(M); re(); }; });
+  const ql=()=>{ const qq=normTxt(FG.q), L=$('fg-ql'); if(!L) return; if(!qq){ L.innerHTML=''; return; } const A=invAll().filter(x=>x.g!=='cyb'&&x.g!=='book'&&normTxt(x.name).includes(qq)).slice(0,12);
+    L.innerHTML=A.map((x,i)=>`<div class="jrow brow" data-i="${i}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`).join('')||'<p class="meta" style="text-align:left;padding:4px 2px">Rien trouvé.</p>';
+    L.querySelectorAll('[data-i]').forEach(r=>r.onclick=()=>{ FG.f=fgFrom(A[+r.dataset.i]); FG.q=''; re(); }); };
+  $('fg-q').oninput=e=>{ FG.q=e.target.value; ql(); }; ql(); }

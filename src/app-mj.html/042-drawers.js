@@ -236,7 +236,7 @@ function fileBase(){ const sc=S.scenes[0]; return 'table_mj'+(sc&&sc.title?'_'+s
 function savePrefs(){ ls.set(LS_PREF,JSON.stringify(prefs)); }
 /* mode essentiel (Paramètres) : cache les outils avancés du MJ, sans rien supprimer */
 function essApply(){ document.documentElement.classList.toggle('ess',!!prefs.ess&&!isPlayer);
-  if(prefs.ess&&!isPlayer){ const open=document.querySelector('.rb.on'); if(open&&open.matches('#rb-loot,#rb-taro,#rb-fame,#rb-nara,#rb-map')) open.click(); } }
+  if(prefs.ess&&!isPlayer){ const open=document.querySelector('.rb[aria-pressed="true"]'); if(open&&open.matches('#rb-loot,#rb-taro,#rb-fame,#rb-nara,#rb-map')) open.click(); } }
 /* Dossier partagé avec les fiches Aventurier : la campagne (campagne.adb) va à côté des personnages */
 const CAMP='campagne.adb', LS_FILE='aldebaran.mj.fichier';
 /* historique horodaté : une copie de la table au plus toutes les 5 min (et à chaque ouverture), les 20 dernières, dans la base du navigateur */
