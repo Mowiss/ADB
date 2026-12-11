@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.fg-st{display:grid!important;grid-template-columns:128px 30px 72px 30px minmax(0,1fr);align-items:center;column-gap:6px}.fg-st .cap,.fg-row .cap{min-width:128px!important;max-width:128px;white-space:nowrap}.fg-st small{grid-column:5}.fg-st .pmb{justify-self:center}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.lt.lt-it{cursor:grab}.lt .lt-n{display:block;font-weight:500;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--ink-soft);margin-top:1px}
+.lv-bar{display:flex;gap:8px;align-items:center}.lv-bar .line-in{flex:1;min-width:0}.lv-sort{display:flex;border:1px solid var(--brown);border-radius:8px;overflow:hidden;flex:none}.lv-sort button{border:0;background:none;padding:5px 9px;font:600 11px inherit;color:var(--brown);cursor:pointer;letter-spacing:.04em}.lv-sort button.on{background:var(--brown);color:#fff}
+.fg-st{display:grid!important;grid-template-columns:128px 30px 72px 30px minmax(0,1fr);align-items:center;column-gap:6px}.fg-st .cap,.fg-row .cap{min-width:128px!important;max-width:128px;white-space:nowrap}.fg-st small{grid-column:5}.fg-st .pmb{justify-self:center}
 .fg-rar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:5px 10px;border-radius:8px;background:var(--rc);color:#fff;font-size:13px}.fg-rar b{letter-spacing:.08em;text-transform:uppercase}
 .fg-opt{margin-top:8px;border-top:1px dashed var(--brown);padding-top:4px}.fg-opt .switch em{font-style:normal;color:var(--brown);margin-left:4px;font-weight:600}
 .fg-typo{display:flex;gap:6px;margin-top:8px}.fg-typo span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line,#ddd);border-radius:8px;padding:5px 4px;font-size:12px;opacity:.7}.fg-typo span.on{opacity:1;border-color:var(--brown);color:var(--brown)}.fg-typo svg{width:16px;height:16px}
@@ -1967,9 +1969,9 @@ const TYPES={
   prop:{label:'Décor',col:'var(--brown)',icons:['box','barrel','chest','door','tree','rock','terminal','car','trap','shop'],def:'box'},
   light:{label:'Lumière',col:'var(--gold)',icons:['bulb'],def:'bulb'}
 };
-const LOOT=[{n:'Rien',t:0,c:'var(--ink-soft)'},{n:'Bastos ≈ 50',t:1,c:'var(--gold)',b:1},{n:'Bastos ≈ 100',t:2,c:'var(--gold)',b:1},{n:'Item commun',t:3,c:'var(--ink-strong)'},
-  {n:'Bastos ≈ 200',t:4,c:'var(--gold)',b:1},{n:'Item remarquable',t:5,c:'var(--ok)'},{n:'Bastos ≈ 500',t:6,c:'var(--gold)',b:1},{n:'Item rare',t:7,c:'var(--c-res)'},
-  {n:'Item convoité',t:8,c:'var(--c-per)'},{n:'Item légendaire',t:9,c:'var(--c-for)'},{n:'Item unique',t:10,c:'var(--danger)'}];
+const LOOT=[{n:'Rien',t:0,c:'var(--ink-soft)'},{n:'Bastos ≈ 50',t:1,c:'var(--gold)',b:1},{n:'Bastos ≈ 100',t:2,c:'var(--gold)',b:1},{n:'Item commun',t:3,c:'#8b5a2b',r:0},
+  {n:'Bastos ≈ 200',t:4,c:'var(--gold)',b:1},{n:'Item remarquable',t:5,c:'#2f6fdb',r:1},{n:'Bastos ≈ 500',t:6,c:'var(--gold)',b:1},{n:'Item rare',t:7,c:'#2e9b47',r:2},
+  {n:'Item convoité',t:8,c:'#d9a400',r:3},{n:'Item légendaire',t:9,c:'#8e44ad',r:4},{n:'Item unique',t:10,c:'#d0312d',r:5}];
 const PROF=[['Désertique','var(--ink-soft)'],['Pauvre','var(--brown)'],['Moyen','#e07b1a'],['Cossu','var(--ok)'],['Riche','var(--c-res)'],['Blindé','var(--c-per)']];
 const INKS=[['#2f3340','Encre'],['#ffffff','Blanc'],['#e3262b','Rouge'],['#2b79bd','Bleu'],['#33964d','Vert'],['#7556c2','Violet'],['#d19c00','Or']];
 const PX_M=72, CELL=72, CELL_M=CELL/PX_M;   // une case = un jeton (72 px) ≈ 1 m
@@ -8597,8 +8599,10 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
       $('sh-q').oninput=drawAdd; drawSt(); } }
   else if(IP.sec==='inv'){
     if(IP.cfg){ jetRead=propForm(body,IP.cfg,{pid:'iv',noIcons:1,top:top(esc(IP.cfg.name||'Objet')),onChange,save:saveItem}); $('it-back').onclick=()=>{ IP.cfg=null; renderItemPanel(); }; }
-    else { body.innerHTML=`<div class="bsearch"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off"></div><div class="jlist" id="lv-list"></div>`;
+    else { body.innerHTML=`<div class="bsearch lv-bar"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off"><span class="lv-sort" role="group" aria-label="Classer"><button type="button" data-sort="alpha" class="${IP.sort!=='rar'?'on':''}" title="Classer par ordre alphabétique">A→Z</button><button type="button" data-sort="rar" class="${IP.sort==='rar'?'on':''}" title="Classer par rareté (Unique en tête)">Rareté</button></span></div><div class="jlist" id="lv-list"></div>`;
+      body.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ IP.sort=b.dataset.sort; body.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
       const draw=()=>{ const qq=normTxt($('lv-q').value), ALL=invAll(), L=ALL.filter(x=>!qq||normTxt(x.name).includes(qq));
+        if(IP.sort==='rar'){ const rv=x=>{ const r=rarOf(x.data,x.g,x.name); return r==null?-1:r; }; L.sort((a,b)=>rv(b)-rv(a)||priceOf(b.data,b.name)-priceOf(a.data,a.name)||a.name.localeCompare(b.name,'fr')); }   /* rareté : Unique en tête, puis par valeur */
         const row=x=>`<div class="jrow brow" data-k="${esc(x.name)}" style="--c:var(--brown)" title="Glisser sur le plateau · cliquer pour régler"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp${x.src==='player'||x.src==='mj'?'':' px'}">${x.src==='player'?esc(x.who||'Joueur'):x.src==='mj'?'perso':priceOf(x.data,x.name).toLocaleString('fr-FR')+' ₿'}</span><span></span>${x.src==='mj'?`<button class="ib del" type="button" data-del title="Retirer de l'inventaire">${IB('bin')}</button>`:'<span></span>'}</div>`;
         const VL=VEH_CAT.filter(v=>!qq||normTxt(v.name+' '+v.kind).includes(qq)), ML=VMODS.filter(m=>!qq||normTxt(m.name).includes(qq));
         const vrow=v=>`<div class="jrow brow" data-v="${v.cid}" style="--c:#e0761f" title="Glisser sur le plateau (ou sur un Commerçant)"><span class="bface">${faceHTML({type:'prop',ico:'car'},'sm')}</span><b>${esc(v.name)}</b><span class="jhp px">F${v.factor} · ${v.price.toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`;
@@ -8746,7 +8750,12 @@ function renderProf(){ $('prof').innerHTML=PROF.map(([n,c],i)=>`<button type="bu
   $('prof').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.profusion=+b.dataset.p; renderProf(); markDirty(); }); }
 function genLoot(){ const prof=S.profusion, rows=[];
   for(let i=1;i<=10;i++){ let sel=LOOT[0]; if(Math.random()*100<10+i*8+prof*15){ const pool=LOOT.filter(l=>l.t>=Math.max(1,Math.floor(i/3))&&l.t<=Math.min(10,Math.ceil(i/2+prof+1))); if(pool.length) sel=pool[Math.floor(Math.random()*pool.length)]; } rows.push(sel); }
-  $('lt-out').innerHTML=rows.map((l,i)=>`<div class="lt ${l.t?'':'none'}" style="--lc:${l.c};animation-delay:${i*40}ms"><i>${i+1}</i><u></u><b>${l.b?l.n.replace('Bastos ','')+' ₿':l.n}${l.b?'<small>Bastos</small>':''}</b></div>`).join(''); }
+  /* un objet d'item : une arme du catalogue de la même rareté (couleurs du catalogue), à glisser sur la table */
+  const W=invAll().filter(x=>rarOf(x.data,x.g,x.name)!=null), pick=r=>{ const P=W.filter(x=>rarOf(x.data,x.g,x.name)===r); return P.length?P[Math.floor(Math.random()*P.length)]:null; };
+  const its=rows.map(l=>l.r!=null?pick(l.r):null);
+  $('lt-out').innerHTML=rows.map((l,i)=>`<div class="lt ${l.t?'':'none'}${its[i]?' lt-it':''}" style="--lc:${l.c};animation-delay:${i*40}ms"${its[i]?` data-li="${i}" title="Glisser sur la table, ou cliquer pour le poser au centre"`:''}><i>${i+1}</i><u></u><b>${l.b?l.n.replace('Bastos ','')+' ₿':l.n}${l.b?'<small>Bastos</small>':''}${its[i]?`<small class="lt-n">${esc(its[i].name)}</small>`:''}</b></div>`).join('');
+  $('lt-out').querySelectorAll('[data-li]').forEach(r=>{ const M=its[+r.dataset.li];
+    dragOut(r,()=>faceHTML(M),(x,y)=>{ const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },()=>{ const t=addToken(itemProfile(M)); toast(`${t.name} posé sur la table`); }); }); }
 
 /* =========================================================
    Sabliers

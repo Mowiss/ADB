@@ -80,8 +80,10 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
       $('sh-q').oninput=drawAdd; drawSt(); } }
   else if(IP.sec==='inv'){
     if(IP.cfg){ jetRead=propForm(body,IP.cfg,{pid:'iv',noIcons:1,top:top(esc(IP.cfg.name||'Objet')),onChange,save:saveItem}); $('it-back').onclick=()=>{ IP.cfg=null; renderItemPanel(); }; }
-    else { body.innerHTML=`<div class="bsearch"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off"></div><div class="jlist" id="lv-list"></div>`;
+    else { body.innerHTML=`<div class="bsearch lv-bar"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off"><span class="lv-sort" role="group" aria-label="Classer"><button type="button" data-sort="alpha" class="${IP.sort!=='rar'?'on':''}" title="Classer par ordre alphabétique">A→Z</button><button type="button" data-sort="rar" class="${IP.sort==='rar'?'on':''}" title="Classer par rareté (Unique en tête)">Rareté</button></span></div><div class="jlist" id="lv-list"></div>`;
+      body.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ IP.sort=b.dataset.sort; body.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
       const draw=()=>{ const qq=normTxt($('lv-q').value), ALL=invAll(), L=ALL.filter(x=>!qq||normTxt(x.name).includes(qq));
+        if(IP.sort==='rar'){ const rv=x=>{ const r=rarOf(x.data,x.g,x.name); return r==null?-1:r; }; L.sort((a,b)=>rv(b)-rv(a)||priceOf(b.data,b.name)-priceOf(a.data,a.name)||a.name.localeCompare(b.name,'fr')); }   /* rareté : Unique en tête, puis par valeur */
         const row=x=>`<div class="jrow brow" data-k="${esc(x.name)}" style="--c:var(--brown)" title="Glisser sur le plateau · cliquer pour régler"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp${x.src==='player'||x.src==='mj'?'':' px'}">${x.src==='player'?esc(x.who||'Joueur'):x.src==='mj'?'perso':priceOf(x.data,x.name).toLocaleString('fr-FR')+' ₿'}</span><span></span>${x.src==='mj'?`<button class="ib del" type="button" data-del title="Retirer de l'inventaire">${IB('bin')}</button>`:'<span></span>'}</div>`;
         const VL=VEH_CAT.filter(v=>!qq||normTxt(v.name+' '+v.kind).includes(qq)), ML=VMODS.filter(m=>!qq||normTxt(m.name).includes(qq));
         const vrow=v=>`<div class="jrow brow" data-v="${v.cid}" style="--c:#e0761f" title="Glisser sur le plateau (ou sur un Commerçant)"><span class="bface">${faceHTML({type:'prop',ico:'car'},'sm')}</span><b>${esc(v.name)}</b><span class="jhp px">F${v.factor} · ${v.price.toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`;
@@ -229,7 +231,12 @@ function renderProf(){ $('prof').innerHTML=PROF.map(([n,c],i)=>`<button type="bu
   $('prof').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.profusion=+b.dataset.p; renderProf(); markDirty(); }); }
 function genLoot(){ const prof=S.profusion, rows=[];
   for(let i=1;i<=10;i++){ let sel=LOOT[0]; if(Math.random()*100<10+i*8+prof*15){ const pool=LOOT.filter(l=>l.t>=Math.max(1,Math.floor(i/3))&&l.t<=Math.min(10,Math.ceil(i/2+prof+1))); if(pool.length) sel=pool[Math.floor(Math.random()*pool.length)]; } rows.push(sel); }
-  $('lt-out').innerHTML=rows.map((l,i)=>`<div class="lt ${l.t?'':'none'}" style="--lc:${l.c};animation-delay:${i*40}ms"><i>${i+1}</i><u></u><b>${l.b?l.n.replace('Bastos ','')+' ₿':l.n}${l.b?'<small>Bastos</small>':''}</b></div>`).join(''); }
+  /* un objet d'item : une arme du catalogue de la même rareté (couleurs du catalogue), à glisser sur la table */
+  const W=invAll().filter(x=>rarOf(x.data,x.g,x.name)!=null), pick=r=>{ const P=W.filter(x=>rarOf(x.data,x.g,x.name)===r); return P.length?P[Math.floor(Math.random()*P.length)]:null; };
+  const its=rows.map(l=>l.r!=null?pick(l.r):null);
+  $('lt-out').innerHTML=rows.map((l,i)=>`<div class="lt ${l.t?'':'none'}${its[i]?' lt-it':''}" style="--lc:${l.c};animation-delay:${i*40}ms"${its[i]?` data-li="${i}" title="Glisser sur la table, ou cliquer pour le poser au centre"`:''}><i>${i+1}</i><u></u><b>${l.b?l.n.replace('Bastos ','')+' ₿':l.n}${l.b?'<small>Bastos</small>':''}${its[i]?`<small class="lt-n">${esc(its[i].name)}</small>`:''}</b></div>`).join('');
+  $('lt-out').querySelectorAll('[data-li]').forEach(r=>{ const M=its[+r.dataset.li];
+    dragOut(r,()=>faceHTML(M),(x,y)=>{ const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },()=>{ const t=addToken(itemProfile(M)); toast(`${t.name} posé sur la table`); }); }); }
 
 /* =========================================================
    Sabliers

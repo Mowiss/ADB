@@ -131,9 +131,9 @@ const TYPES={
   prop:{label:'Décor',col:'var(--brown)',icons:['box','barrel','chest','door','tree','rock','terminal','car','trap','shop'],def:'box'},
   light:{label:'Lumière',col:'var(--gold)',icons:['bulb'],def:'bulb'}
 };
-const LOOT=[{n:'Rien',t:0,c:'var(--ink-soft)'},{n:'Bastos ≈ 50',t:1,c:'var(--gold)',b:1},{n:'Bastos ≈ 100',t:2,c:'var(--gold)',b:1},{n:'Item commun',t:3,c:'var(--ink-strong)'},
-  {n:'Bastos ≈ 200',t:4,c:'var(--gold)',b:1},{n:'Item remarquable',t:5,c:'var(--ok)'},{n:'Bastos ≈ 500',t:6,c:'var(--gold)',b:1},{n:'Item rare',t:7,c:'var(--c-res)'},
-  {n:'Item convoité',t:8,c:'var(--c-per)'},{n:'Item légendaire',t:9,c:'var(--c-for)'},{n:'Item unique',t:10,c:'var(--danger)'}];
+const LOOT=[{n:'Rien',t:0,c:'var(--ink-soft)'},{n:'Bastos ≈ 50',t:1,c:'var(--gold)',b:1},{n:'Bastos ≈ 100',t:2,c:'var(--gold)',b:1},{n:'Item commun',t:3,c:'#8b5a2b',r:0},
+  {n:'Bastos ≈ 200',t:4,c:'var(--gold)',b:1},{n:'Item remarquable',t:5,c:'#2f6fdb',r:1},{n:'Bastos ≈ 500',t:6,c:'var(--gold)',b:1},{n:'Item rare',t:7,c:'#2e9b47',r:2},
+  {n:'Item convoité',t:8,c:'#d9a400',r:3},{n:'Item légendaire',t:9,c:'#8e44ad',r:4},{n:'Item unique',t:10,c:'#d0312d',r:5}];
 const PROF=[['Désertique','var(--ink-soft)'],['Pauvre','var(--brown)'],['Moyen','#e07b1a'],['Cossu','var(--ok)'],['Riche','var(--c-res)'],['Blindé','var(--c-per)']];
 const INKS=[['#2f3340','Encre'],['#ffffff','Blanc'],['#e3262b','Rouge'],['#2b79bd','Bleu'],['#33964d','Vert'],['#7556c2','Violet'],['#d19c00','Or']];
 const PX_M=72, CELL=72, CELL_M=CELL/PX_M;   // une case = un jeton (72 px) ≈ 1 m

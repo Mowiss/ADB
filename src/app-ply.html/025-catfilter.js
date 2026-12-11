@@ -1,4 +1,4 @@
-let catFilter='all', catQ='';
+let catFilter='all', catQ='', catSort='alpha';
 function catTypeOf(x){ return x.col==='cyb'?(CYB_TYPES[x.data.type]||CYB_TYPES.particularity):(ITEM_TYPES[typeKey(x.data)]||ITEM_TYPES.misc); }
 function catMeta(x){ const d=x.data, m=[];
   if(d.stat) m.push(`${d.stat}${+d.diceBonus?` +${d.diceBonus}D`:''}`);
@@ -11,7 +11,7 @@ function catDialog(){
   const all=catAll(), has=new Set(all.map(catGroup)), groups=[['all','Tout'],...CAT_G.filter(([k])=>has.has(k))];
   if(catFilter!=='all'&&!has.has(catFilter)) catFilter='all';
   openDialog(`<h3>Catalogue</h3><p class="meta" style="text-align:left;margin:0">Objets de base d'ALDEBARAN (fixes) et tous ceux créés dans vos fiches. Un clic en ajoute un exemplaire ${ADD_T==='hold'?'dans la soute':'à l\'inventaire'}.</p>
-    <input class="line-in" type="search" id="cat-q" placeholder="Rechercher…" value="${esc(catQ)}">
+    <div class="cat-bar"><input class="line-in" type="search" id="cat-q" placeholder="Rechercher…" value="${esc(catQ)}"><span class="cat-sort" role="group" aria-label="Classer"><button type="button" data-cs="alpha" class="${catSort!=='rar'?'on':''}" title="Classer par ordre alphabétique">A→Z</button><button type="button" data-cs="rar" class="${catSort==='rar'?'on':''}" title="Classer par rareté (Unique en tête)">Rareté</button></span></div>
     <div class="cat-f">${groups.map(([k,l])=>`<button type="button" data-cf="${k}" class="${catFilter===k?'on':''}" title="${l}" aria-label="${l}" style="--fc:${CAT_GI[k][1]}">${svgI(CAT_GI[k][0])}</button>`).join('')}</div>
     <div class="cat-list" id="cat-list"></div>
     <div class="actions"><button class="btn ghost" type="button" data-close>Fermer</button></div>`);
@@ -21,14 +21,15 @@ function catDialog(){
   const draw=()=>{ const q=catQ.trim().toLowerCase();
     const L=catAll().filter(x=>catFilter==='all'||catGroup(x)===catFilter)
       .filter(x=>!q||[x.data.name,x.data.specialAbility,x.data.ability].join(' ').toLowerCase().includes(q))
-      .sort((a,b)=>ord(a)-ord(b)||(a.data.name||'').localeCompare(b.data.name||'','fr'));
+      .sort((a,b)=>{ const an=(a.data.name||''), bn=(b.data.name||''); if(catSort==='rar'){ const r=x=>{ const v=rarIt(x.data); return v==null?-1:v; }; return r(b)-r(a)||an.localeCompare(bn,'fr'); } return an.localeCompare(bn,'fr'); });
     let h='';
     CAT_G.forEach(([k,l])=>{ const G=L.filter(x=>catGroup(x)===k); if(!G.length) return;
       h+=`<div class="cat-h" style="--fc:${CAT_GI[k][1]}">${l}</div>`;
-      let sub=null; G.forEach(x=>{ const sb=x.data.sub||''; if(sb&&sb!==sub){ h+=`<div class="cat-sh">${esc(sb)}</div>`; } sub=sb; h+=row(x); }); });
+      G.forEach(x=>{ h+=row(x); }); });
     $('cat-list').innerHTML=h||`<p class="meta">Aucun objet ne correspond.</p>`; };
   draw();
   $('cat-q').oninput=e=>{ catQ=e.target.value; draw(); };
+  document.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{ catSort=b.dataset.cs; document.querySelectorAll('[data-cs]').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
   $('dlg-body').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{ catFilter=b.dataset.cf; $('dlg-body').querySelectorAll('[data-cf]').forEach(o=>o.classList.toggle('on',o===b)); draw(); });
   $('cat-list').onclick=e=>{
     const del=e.target.closest('[data-catdel]');

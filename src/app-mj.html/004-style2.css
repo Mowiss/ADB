@@ -1,3 +1,5 @@
+.lt.lt-it{cursor:grab}.lt .lt-n{display:block;font-weight:500;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--ink-soft);margin-top:1px}
+.lv-bar{display:flex;gap:8px;align-items:center}.lv-bar .line-in{flex:1;min-width:0}.lv-sort{display:flex;border:1px solid var(--brown);border-radius:8px;overflow:hidden;flex:none}.lv-sort button{border:0;background:none;padding:5px 9px;font:600 11px inherit;color:var(--brown);cursor:pointer;letter-spacing:.04em}.lv-sort button.on{background:var(--brown);color:#fff}
 .fg-st{display:grid!important;grid-template-columns:128px 30px 72px 30px minmax(0,1fr);align-items:center;column-gap:6px}.fg-st .cap,.fg-row .cap{min-width:128px!important;max-width:128px;white-space:nowrap}.fg-st small{grid-column:5}.fg-st .pmb{justify-self:center}
 .fg-rar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:5px 10px;border-radius:8px;background:var(--rc);color:#fff;font-size:13px}.fg-rar b{letter-spacing:.08em;text-transform:uppercase}
 .fg-opt{margin-top:8px;border-top:1px dashed var(--brown);padding-top:4px}.fg-opt .switch em{font-style:normal;color:var(--brown);margin-left:4px;font-weight:600}
