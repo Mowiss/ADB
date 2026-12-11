@@ -14,7 +14,7 @@ const TM_I={
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
-const TM_SEC=[['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['msg','Messagerie']];
+const TM_SEC=[['msg','Messagerie'],['team','État de l\'équipe'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce']];
 
 function tminSet(v){ v=v==='fps'||v==='ortho'?v:'min'; if(!isPlayer) return; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
   document.documentElement.classList.toggle('tmin',TMIN.on);
