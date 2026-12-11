@@ -244,7 +244,7 @@ function dotDialog(){ const B=()=>+C.bastos||0;
     renderCards(); renderDerived(); markDirty(); toast(`${E[0]} : ${E[1].toLocaleString('fr-FR')} ₿`); draw(); };
   $('dot-end').onclick=()=>{ openDialog(`<h3>Terminer la dotation ?</h3><p>La dotation de départ ne sera plus accessible ensuite. Il vous reste <b>${B().toLocaleString('fr-FR')} ₿</b>, gardés en Bastos.</p>
     <div class="actions"><button class="btn ghost" type="button" id="dot-back">Revenir à la dotation</button><button class="btn" type="button" id="dot-ok">Terminer</button></div>`);
-  $('dot-back').onclick=dotDialog; $('dot-ok').onclick=()=>{ C.dotation=false; markDirty(); dlg.close(); toast('Dotation terminée : le catalogue habituel reprend sa place'); }; } }
+  $('dot-back').onclick=dotDialog; $('dot-ok').onclick=()=>{ C.dotation=false; markDirty(); dlg.close(); addBtnSync(); toast('Dotation terminée : le catalogue habituel reprend sa place'); }; } }
 
 function newItemDialog(){
   const grid=(T)=>Object.entries(T).map(([k,t])=>`<button type="button" data-newtype="${k}">${svgI(t.ico,t.col)}<b>${t.label}</b><span>${t.hint}</span></button>`).join('');

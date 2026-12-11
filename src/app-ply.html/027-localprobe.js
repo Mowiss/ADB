@@ -91,7 +91,7 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
   if(d.t==='ck'){ let e=CK.get(d.id); if(!e){ e={n:d.n,p:[],got:0,at:Date.now()}; CK.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; }
     if(e.got>=e.n){ CK.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) tbIn(o); }
     CK.forEach((v,k)=>{ if(Date.now()-v.at>60000) CK.delete(k); }); return; }
-  if(d.t==='catok'){ const was=CATOK; CATOK=!!d.on; if(was!==CATOK) toast(CATOK?'Le maître du destin vous ouvre le catalogue d\'objets':'Le maître du destin ferme le catalogue d\'objets'); return; }
+  if(d.t==='catok'){ const was=CATOK; CATOK=!!d.on; if(was!==CATOK) toast(CATOK?'Le maître du destin vous ouvre le catalogue d\'objets':'Le maître du destin ferme le catalogue d\'objets'); addBtnSync(); return; }
   if(d.t==='sys'&&d.vib){ try{ navigator.vibrate&&navigator.vibrate([300,120,300,120,500]); }catch(e){} }
   if(d.t==='vinteg'){ const v=Math.round(+d.v); if(C.vehicle&&Number.isFinite(v)&&v!==C.vehicle.integ){ C.vehicle.integ=Math.max(0,Math.min(C.vehicle.integMax,v)); if($('engin').classList.contains('open')) renderEngin(); markDirty(); toast(`Intégrité du véhicule : ${C.vehicle.integ}`); } return; }
   if(d.t==='frac'&&FRACTURE_STAT[d.zone]){ const has=C.fractures.includes(d.zone); if(d.on&&!has) C.fractures.push(d.zone); if(!d.on&&has) C.fractures.splice(C.fractures.indexOf(d.zone),1); clampPv(); renderAll(); markDirty(); toast(`Fracture ${d.zone} : ${d.on?'infligée':'soignée'} par le maître du destin`); return; }

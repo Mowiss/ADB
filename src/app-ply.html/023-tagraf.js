@@ -46,7 +46,20 @@ function rowCyb(c){
     <input class="ds" data-f="ability" value="${esc(c.ability)}" placeholder="Effets & description" aria-label="Effets et description" ${openDesc.has('cyb'+c.id)?'':'hidden'}>
   </div>`;
 }
-function renderCards(){
+/* fiche complète d'un objet : photo, rareté, caractéristiques, effets, description */
+function itemSheet(it,col,onEdit){ const ph=objPh(it), r=rarIt(it), cyb=col==='cyb', T=cyb?(CYB_TYPES[it.type]||CYB_TYPES.particularity):(ITEM_TYPES[typeKey(it)]||ITEM_TYPES.misc);
+  const row=(k,v)=>v===''||v==null?'':`<div class="isr"><span>${k}</span><b>${v}</b></div>`, W=!cyb&&(it.itemType==='weapon'||+it.hands>0);
+  const rows=[row('Type',esc(T.label||''))+(it.sub?` `:''),it.sub?row('Rubrique',esc(it.sub)):'',W?row('Mains',+it.hands===2?'2 mains':'1 main'):'',it.stat?row('Statistique',esc(it.stat)):'',+it.diceBonus?row('Bonus de dés',`${+it.diceBonus>0?'+':''}${it.diceBonus} 🎲`):'',W?row('Seuil',`${it.successThreshold||8}+ 🏆`):'',
+    it.weight!=null&&it.weight!==''?row('Encombrement',`${it.weight} 📦`):'',+it.armorPoints?row('Protection',`${it.armorPoints} 💙`):'',it.bastosCost&&it.bastosCost!=='-'?row('Coût par tir',`${esc(it.bastosCost)} ₿`):'',
+    cyb&&it.loc?row('Emplacement',esc(it.loc)+(it.locN?` (${it.locN})`:'')):'',it.zone?row('Porté',esc(it.zone)):'',cyb&&it.bodyPart?row('Implanté',esc(it.bodyPart)):'',it.biotope?row('Biotope',esc(it.biotope)):'',r!=null?row('Rareté',`<span style="color:${RARS[r][1]}">${RARS[r][0]}</span>`):''].join('');
+  const eff=cyb?(it.ability||''):(it.specialAbility||''), ds=it.description||'';
+  openDialog(`<div class="isheet">${ph?`<img class="isph" src="${esc(ph)}" alt="" draggable="false">`:''}<h3${r!=null?` style="color:${RARS[r][1]}"`:''}>${esc(it.name||'Objet')}</h3><div class="isrows">${rows}</div>
+    ${eff?`<div class="isb"><span class="cap">Effets & capacités</span><p>${esc(eff).replace(/\n/g,'<br>')}</p></div>`:''}${ds?`<div class="isb"><span class="cap">Description</span><p>${esc(ds).replace(/\n/g,'<br>')}</p></div>`:''}
+    <div class="actions"><button class="btn ghost" type="button" id="is-edit">Modifier les effets</button><button class="btn" type="button" data-close>Fermer</button></div></div>`);
+  $('is-edit').onclick=()=>{ dlg.close(); if(onEdit) onEdit(); }; }
+/* bouton + : seulement pendant la dotation de départ, ou si le catalogue est ouvert (mode triche, ou le MJ à une table) */
+function addBtnSync(){ const b=document.getElementById('b-additem'); if(!b) return; let ok=true; try{ ok=!!C.dotation||canAdd(); }catch(e){} b.classList.toggle('locked',!ok); }
+function renderCards(){ setTimeout(addBtnSync,0);
   const rows=[...C.inventory.map(rowInv),...C.cybernetics.map(rowCyb)], SP=C.spells||[];
   $('inv').innerHTML=(rows.length?rows.join(''):`<div class="empty-frame">L'inventaire est vide. Le « + » ajoute un équipement, une cybernétique ou une mutation.</div>`);
   renderSpells();
@@ -218,8 +231,7 @@ document.addEventListener('click',e=>{
       $('del-ok').onclick=()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); dlg.close(); }; return; }
     else if(a.dataset.a==='eat'){ consumeItem(it,list); return; }
     else if(a.dataset.a==='read'){ bookRead(it,()=>{ const i=list.indexOf(it); if(i>=0) list.splice(i,1); renderCards(); renderDerived(); markDirty(); toast(`${it.name} s'est désintégré entre vos doigts.`); }); }
-    else if(a.dataset.a==='info'){ const k=card.dataset.col+it.id, on=!openDesc.has(k); on?openDesc.add(k):openDesc.delete(k);
-      const ds=card.querySelector('.ds'); ds.hidden=!on; a.classList.toggle('on',on); a.setAttribute('aria-expanded',on); if(on) ds.focus(); return; }
+    else if(a.dataset.a==='info'){ itemSheet(it,card.dataset.col,()=>{ const k=card.dataset.col+it.id; openDesc.add(k); const ds=card.querySelector('.ds'); if(ds){ ds.hidden=false; a.classList.add('on'); a.setAttribute('aria-expanded','true'); ds.focus(); } }); return; }   /* i : la fiche complète de l'objet */
     else if(a.dataset.a==='unassign'){ if(card.dataset.col==='cyb') it.bodyPart=''; else { it.zone=''; it.equipped=false; } }
     else if(a.dataset.a==='combi'){ it.zone=it.zone==='Combi'?'':'Combi'; }
     else if(a.dataset.a==='use'){ card.dataset.col==='inv'?useItem(it):rollItem(it.name||'Capacité',it.stat,it.diceBonus,it.successThreshold); return; }
