@@ -1,3 +1,4 @@
+.hubt.ortho[data-wx]::before,.hubt.ortho[data-wx]::after{display:none!important}   /* vue de dessus : aucune météo à l'écran (seulement la pastille en haut à gauche) */
 .hubt .hb-pop .hbph{display:block;width:100%;max-width:220px;max-height:160px;object-fit:contain;margin:4px auto 6px;border-radius:8px;background:#fff}
 html.player .hubt .hb-pop .hbph{flex:1 0 100%;max-width:none;max-height:200px}
 .hubt.ortho .hi.bx3 .bx{transform:translateY(calc(var(--lf)*-1px)) rotate(var(--sw)) rotateX(0deg) rotateZ(var(--rz,0deg))}   /* vue de dessus : les cartons à plat, on ne voit que le couvercle */
