@@ -131,7 +131,7 @@ ${cov?`<div class="pg cov"><img src="${new URL(cov,location.href).href}" alt="">
 
 /* ACCESSIBILITÉ (MJ et Aventurier) : animations réduites, taille du texte, contraste renforcé, libellés des boutons-icônes.
    Réglages propres à l'appareil (localStorage « adb-a11y »). « Animations réduites » suit par défaut le réglage du système. */
-const A11Y=(()=>{ let P={rm:'auto',fs:1,hc:false}; try{ Object.assign(P,JSON.parse(localStorage.getItem('adb-a11y')||'{}')); }catch(e){}
+const A11Y=(()=>{ let P={rm:'auto',fs:1,hc:false,tv:'min'}; try{ Object.assign(P,JSON.parse(localStorage.getItem('adb-a11y')||'{}')); }catch(e){}
   const mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null, H=document.documentElement;
   const rmOn=()=>P.rm==='on'||(P.rm==='auto'&&!!(mq&&mq.matches));
   const css=document.createElement('style'); css.id='a11y-css'; css.textContent=`
@@ -161,8 +161,9 @@ html.hc .meta,html.hc small,html.hc .cap{color:#222!important}
     html:()=>`<div class="subttl">Accessibilité</div>
       <div class="kv"><label for="a11y-rm">Animations</label><select class="line-in" id="a11y-rm"><option value="auto"${P.rm==='auto'?' selected':''}>Comme l'appareil</option><option value="on"${P.rm==='on'?' selected':''}>Réduites</option><option value="off"${P.rm==='off'?' selected':''}>Toutes</option></select></div>
       <div class="kv"><label for="a11y-fs">Taille du texte</label><select class="line-in" id="a11y-fs">${[[1,'Normale'],[1.15,'Grande'],[1.3,'Très grande']].map(([v,l])=>`<option value="${v}"${+P.fs===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="kv"><label for="a11y-tv">Vue de la table</label><select class="line-in" id="a11y-tv">${[['min','Minimale (volets)'],['fps','À la première personne'],['ortho','Vue de dessus']].map(([v,l])=>`<option value="${v}"${(P.tv||'min')===v?' selected':''}>${l}</option>`).join('')}</select></div>
       <label class="switch"><input type="checkbox" id="a11y-hc"${P.hc?' checked':''}>Contraste renforcé (décor assombri, noms et états plus lisibles)</label>`,
-    wire:()=>{ const g=id=>document.getElementById(id); if(!g('a11y-rm')) return; g('a11y-rm').onchange=e=>{ P.rm=e.target.value; save(); }; g('a11y-fs').onchange=e=>{ P.fs=+e.target.value; save(); }; g('a11y-hc').onchange=e=>{ P.hc=e.target.checked; save(); }; } }; })();
+    wire:()=>{ const g=id=>document.getElementById(id); if(!g('a11y-rm')) return; g('a11y-rm').onchange=e=>{ P.rm=e.target.value; save(); }; g('a11y-fs').onchange=e=>{ P.fs=+e.target.value; save(); }; g('a11y-hc').onchange=e=>{ P.hc=e.target.checked; save(); }; if(g('a11y-tv')) g('a11y-tv').onchange=e=>{ P.tv=e.target.value; save(); if(typeof vehToFrame==='function') vehToFrame(); }; } }; })();
 
 /* paramètres en onglets : chaque intertitre (.subttl) devient un onglet ; le pied de fenêtre reste visible */
 function dlgTabs(key){ const B=document.getElementById('dlg-body')||document.querySelector('dialog[open]'); if(!B) return; const H=[...B.children].filter(e=>e.classList&&e.classList.contains('subttl')); if(H.length<2) return;

@@ -29,6 +29,7 @@
 029-doorp.js
 030-hubfall.js
 031-npc-base.js
+031b-tmin.js
 032-combatping.js
 033-dia.js
 034-data-nk-lex.js
