@@ -1,3 +1,6 @@
+.hubt.ortho .hs .pf .aci{opacity:1}
+#b-slate,html.inhub #b-slate,.hubt .hslb,.hubt .hslate{display:none!important}
+.hubt.ortho .hi.hdoc .dcw img,.hubt.ortho .hi.hdoc.doss .dcw img{transform:rotateZ(var(--rz,0deg))!important;transform-origin:50% 50%!important}
 .shopdlg .si .f{width:44px!important;height:44px!important;overflow:hidden;border-radius:8px;display:grid;place-items:center;position:relative}.shopdlg .si .f img{position:static!important;width:100%!important;height:100%!important;object-fit:cover;display:block;transform:none!important}.shopdlg .si{grid-template-columns:44px minmax(0,1fr) auto!important}
 .hubt .hi.bx3.bxn{--bw:calc(var(--is)*1.15);--bd:calc(var(--is)*.95);--bh:calc(var(--is)*.34)}
 .hubt .hi.bx3.bxn .tp{background-image:url(res/hub/box/n_top.webp)}.hubt .hi.bx3.bxn .fr{background-image:url(res/hub/box/n_front.webp)}.hubt .hi.bx3.bxn .bk{background-image:url(res/hub/box/n_back.webp)}.hubt .hi.bx3.bxn .lf{background-image:url(res/hub/box/n_side.webp)}.hubt .hi.bx3.bxn .rt{background-image:url(res/hub/box/n_side2.webp)}
@@ -119,7 +122,7 @@ html.ess #rb-loot,html.ess #rb-taro,html.ess #rb-fame,html.ess #rb-nara,html.ess
 .tspd button b{font-size:12px;font-weight:700;letter-spacing:.04em}.tspd button svg{display:block}.tspd button.on{background:#e0b545;border-color:#e0b545;color:#14110a}
 #guideov{position:fixed;inset:0;z-index:100000;background:#fff}#guideov iframe{width:100%;height:100%;border:0;display:block}#guideov .gclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:#fff;color:#222;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 html.player .hubt .hs:not(.lbl) .nm,html.player .hubt .hs:not(.lbl) .hp,html.player .hubt .hs:not(.lbl) .hst{display:none!important}
-@media (max-width:820px){html.player .hubt .hfpb{display:none!important}html.player .hubt:has(.hfpb) .hslb{right:78px}}
+@media (max-width:820px){html.player .hubt .hfpb:not(.hortb){display:none!important}html.player .hubt:has(.hfpb) .hslb{right:78px}}
 /* caisse : le logo du commerce en hologramme dans l'écran (plus de bulle) */
 .hubt .hshop .if .rg{position:absolute;left:0;width:100%;top:50%;translate:0 -50%;aspect-ratio:1399/1262;display:block}
 .hubt .hshop .if .rg>img.reg{position:absolute;inset:0;width:100%;height:100%;z-index:2}

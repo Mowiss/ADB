@@ -3591,7 +3591,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
     const fits=d.itemType==='backpack'||(t.g==='cyb'&&d.type!=='cybernetic')||derive(C).room-w>=0;
     if(!fits){ tbToFrame({t:'full',id:t.id}); toast('Plus de place dans l\'inventaire'); return; }
     NETP.conn.send({t:'take',id:String(t.id)}); } });
-function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain',av3:C.avatar3d||null,av:C.avatarImg||null}); }
+function vehToFrame(){ const v=C.vehicle; let per=null; try{ per=derive(C).r.PER; }catch(e){} tbToFrame({t:'veh',has:!!v,name:v?(v.name||'Véhicule'):'',purse:+C.bastos||0,per,race:C.race||'humain',av3:C.avatar3d||null,av:C.avatarImg||null,ph:netImg||null}); const sent=netImg||null; if(C.photo) sheetImg().then(ph=>{ if(ph&&ph!==sent) vehToFrame(); }); }
 function netBoom(){ if(netOpen()) NETP.conn.send({t:'boom'}); }
 function netUse(name,eff){ if(netOpen()) NETP.conn.send({t:'use',name:String(name).slice(0,60),eff:String(eff||'').slice(0,160)}); }
 function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.min(12,Math.round(+n)||1)),b:Math.max(0,Math.round(+n)||0)}); }

@@ -16,9 +16,9 @@ setInterval(()=>{ if(isPlayer||!hubNow()||document.hidden) return; let n=0; hubC
     if(E.includes('saignement')) drop(K==='rob'?'o':K==='green'?'g':'d'); if(E.includes('maladie')) drop('m'); if(E.includes('trempe')) drop('w'); });
   if(n){ const T=S.dg.tbb; if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); } },3500);
 /* rang d'un MOB (étoiles de sa famille au bestiaire) : il fixe la taille de sa pastille à la table */
-function mobRank(t){ if(!t||t.type==='player') return 0; if(t.rk!=null) return +t.rk; const B=(S.bestiary||[]), nm=String(t.name||'').replace(/\s+\d+$/,'').trim().toLowerCase(), m=B.find(b=>String(b.name||'').trim().toLowerCase()===nm);
+function mobRank(t){ if(!t||t.type==='player') return 0; if(t.rk!=null) return +t.rk; const B=(S.bestiary||[]), nm=String(t.name||'').replace(/\s+\d+$/,'').trim().toLowerCase(), eq=b=>String(b.name||'').trim().toLowerCase()===nm, m=B.find(eq)||(typeof BOOK_BEST!=='undefined'?BOOK_BEST.find(eq):null);
   return m&&typeof CAT_STARS!=='undefined'?(CAT_STARS[m.cat]||0):0; }
-const RANK_SZ=[1,1,1.12,1.26,1.42,1.62];
+const RANK_SZ=[1,1,1.15,1.35,1.65,2.3];
 /* bouton du bandeau : nettoyer la table (sang, huile, traces) */
 function hubWash(){ const n=((S.dg&&S.dg.tbb)||[]).length+(S.blood||[]).length; if(!n){ toast('La table est déjà propre'); return; } if(S.dg) S.dg.tbb=[]; S.blood=[]; if(typeof renderBlood==='function') renderBlood(); markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); toast('Table nettoyée 🧹'); }
 setTimeout(()=>{ const b=document.getElementById('b-wash'); if(b) b.onclick=hubWash; },0);
