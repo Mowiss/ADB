@@ -23,6 +23,15 @@ function saveItem(r){ if(!r.name){ toast('Donnez un nom à l\'objet',true); retu
   const i=S.items.findIndex(x=>normTxt(x.name)===normTxt(r.name)), p=itemProfile(r);
   if(i>=0) S.items[i]=p; else S.items.push(p); markDirty(); toast(`« ${r.name} » enregistré à l'inventaire`); }
 function openItem(o){ Object.assign(IP,{edit:null},o||{}); const P=$('litem'); if(!P.classList.contains('open')){ closeLeft(); P.classList.add('open'); document.querySelector('.rb[data-left="litem"]').setAttribute('aria-pressed','true'); } renderItemPanel(); }
+/* fiche complète d'un objet (consultation) */
+function itemSheetHTML(t){ const d=t.data||itemData(t), g=t.g||objGroup(d), r=rarOf(d,g,d.name), ph=t.img||d.photo||objImg(d.name), pr=priceOf(d,d.name);
+  const W=d.itemType==='weapon'||+d.hands>0, row=(k,v)=>v===''||v==null?'':`<div class="isr"><span>${k}</span><b>${v}</b></div>`;
+  const rows=[row('Catégorie',esc(OBJ_GL[g]||'Objet')+(d.sub?` · ${esc(d.sub)}`:'')),W?row('Mains',d.hands==2?'2 mains':'1 main'):'',d.stat?row('Statistique',esc(d.stat)):'',+d.diceBonus?row('Bonus de dés',`${+d.diceBonus>0?'+':''}${d.diceBonus} 🎲`):'',W||+d.successThreshold!==8?row('Seuil',`${d.successThreshold||8}+ 🏆`):'',
+    d.weight!=null?row('Encombrement',`${d.weight} 📦`):'',+d.armorPoints?row('Protection',`${d.armorPoints} 💙`):'',d.bastosCost&&d.bastosCost!=='-'?row('Coût par tir',`${esc(d.bastosCost)} ₿`):'',
+    d.loc?row('Emplacement',esc(d.loc)+(d.locN?` (${d.locN})`:'')):'',d.biotope?row('Biotope',esc(d.biotope)):'',pr?row('Prix',`${pr.toLocaleString('fr-FR')} ₿`):'',r!=null?row('Rareté',`<span style="color:${RARS[r][1]}">${RARS[r][0]}</span>`):'',d.dispo?row('Disponibilité',esc(d.dispo)):''].join('');
+  const eff=d.specialAbility||d.ability||'', ds=d.description||(d.cat==='book'?d.text:'')||'';
+  return `<div class="isheet">${ph?`<img class="isph" src="${esc(ph)}" alt="" draggable="false">`:`<div class="isic">${faceHTML(t,'sm')}</div>`}<h4${r!=null?` style="color:${RARS[r][1]}"`:''}>${esc(d.name||t.name||'Objet')}</h4>
+    <div class="isrows">${rows}</div>${eff?`<div class="isb"><span class="cap">Effets & capacités</span><p>${esc(eff).replace(/\n/g,'<br>')}</p></div>`:''}${ds?`<div class="isb"><span class="cap">Description</span><p>${esc(ds).replace(/\n/g,'<br>')}</p></div>`:''}</div>`; }
 function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=null;
   const back=()=>{ IP.edit=null; renderItemPanel(); }, onChange=()=>stampGhost();
   const top=t=>`<div class="jback"><button class="btn ghost" type="button" id="it-back">${IB('left')}Retour</button><b>${t}</b></div>`;
@@ -80,7 +89,7 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
         $('sh-add').querySelectorAll('.jrow').forEach(r=>r.onclick=()=>{ const x=A[+r.dataset.i]; shopAdd(sh,x.veh?{name:x.veh.name}:x.data,x.g,x.veh); drawSt(); }); };
       $('sh-q').oninput=drawAdd; drawSt(); } }
   else if(IP.sec==='inv'){
-    if(IP.cfg){ jetRead=propForm(body,IP.cfg,{pid:'iv',noIcons:1,top:top(esc(IP.cfg.name||'Objet')),onChange,save:saveItem}); $('it-back').onclick=()=>{ IP.cfg=null; renderItemPanel(); }; }
+    if(IP.cfg){ body.innerHTML=top(esc(IP.cfg.name||'Objet'))+itemSheetHTML(IP.cfg); $('it-back').onclick=()=>{ IP.cfg=null; renderItemPanel(); }; }   /* consulter : toute la fiche de l'objet, en lecture */
     else { body.innerHTML=`<div class="bsearch lv-bar"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off"><span class="lv-sort" role="group" aria-label="Classer"><button type="button" data-sort="alpha" class="${IP.sort!=='rar'?'on':''}" title="Classer par ordre alphabétique">A→Z</button><button type="button" data-sort="rar" class="${IP.sort==='rar'?'on':''}" title="Classer par rareté (Unique en tête)">Rareté</button></span></div><div class="jlist" id="lv-list"></div>`;
       body.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ IP.sort=b.dataset.sort; body.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
       const draw=()=>{ const qq=normTxt($('lv-q').value), ALL=invAll(), L=ALL.filter(x=>!qq||normTxt(x.name).includes(qq));

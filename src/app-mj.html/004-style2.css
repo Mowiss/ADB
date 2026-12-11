@@ -1,3 +1,14 @@
+.nbsep{align-self:center;margin:0 6px}
+.isheet{display:flex;flex-direction:column;gap:10px;padding:4px 0 16px}
+.isheet .isph{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--rule)}
+.isheet .isic{width:72px;height:72px;align-self:center}
+.isheet h4{margin:0;font-family:var(--f-title);font-size:20px;letter-spacing:.08em;font-weight:500}
+.isrows{border-top:1px solid var(--rule)}.isr{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dashed var(--rule);font-size:13px}.isr span{color:var(--ink-soft)}.isr b{text-align:right;font-weight:600}
+.isb p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--ink-strong)}
+.hubt.intro,.hubt.intro.ortho{background:#000!important}
+.hubt.intro[data-wx]::before,.hubt.intro[data-wx]::after{display:none!important}
+.hubt.intro .hb-deco,.hubt.intro .hb-fx,.hubt.intro .hb-fade,.hubt.intro .hb-ground,.hubt.intro .hb-floor,.hubt.intro .hb-focus,.hubt.intro .hb-blood.fl{opacity:0!important}
+html.hbintro #wx,html.hbintro #mapwx{display:none!important}
 .hubt.ortho[data-wx]::before,.hubt.ortho[data-wx]::after{display:none!important}   /* vue de dessus : aucune météo à l'écran (seulement la pastille en haut à gauche) */
 .hubt .hb-pop .hbph{display:block;width:100%;max-width:220px;max-height:160px;object-fit:contain;margin:4px auto 6px;border-radius:8px;background:#fff}
 html.player .hubt .hb-pop .hbph{flex:1 0 100%;max-width:none;max-height:200px}
