@@ -235,8 +235,16 @@ function genLoot(){ const prof=S.profusion, rows=[];
   const W=invAll().filter(x=>rarOf(x.data,x.g,x.name)!=null), pick=r=>{ const P=W.filter(x=>rarOf(x.data,x.g,x.name)===r); return P.length?P[Math.floor(Math.random()*P.length)]:null; };
   const its=rows.map(l=>l.r!=null?pick(l.r):null);
   $('lt-out').innerHTML=rows.map((l,i)=>`<div class="lt ${l.t?'':'none'}${its[i]?' lt-it':''}" style="--lc:${l.c};animation-delay:${i*40}ms"${its[i]?` data-li="${i}" title="Glisser sur la table, ou cliquer pour le poser au centre"`:''}><i>${i+1}</i><u></u><b>${l.b?l.n.replace('Bastos ','')+' ₿':l.n}${l.b?'<small>Bastos</small>':''}${its[i]?`<small class="lt-n">${esc(its[i].name)}</small>`:''}</b></div>`).join('');
-  $('lt-out').querySelectorAll('[data-li]').forEach(r=>{ const M=its[+r.dataset.li];
-    dragOut(r,()=>faceHTML(M),(x,y)=>{ const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },()=>{ const t=addToken(itemProfile(M)); toast(`${t.name} posé sur la table`); }); }); }
+  $('lt-out').insertAdjacentHTML('beforeend',`<button class="btn" type="button" id="lt-drop" disabled>${IB('down',1.8)}Lâcher sur la table</button>`);
+  const sel=new Set(), btn=$('lt-drop'), upd=()=>{ btn.disabled=!sel.size; btn.lastChild.textContent=sel.size?`Lâcher sur la table (${sel.size})`:'Lâcher sur la table'; };
+  $('lt-out').querySelectorAll('[data-li]').forEach(r=>{ const i=+r.dataset.li, M=its[i];
+    r.insertAdjacentHTML('beforeend','<span class="lt-ck" aria-hidden="true"></span>'); r.setAttribute('role','checkbox'); r.setAttribute('aria-checked','false'); r.title='Cocher pour lâcher sur la table · glisser pour le poser à un endroit précis';
+    const tog=()=>{ if(sel.has(i)) sel.delete(i); else sel.add(i); r.classList.toggle('on',sel.has(i)); r.setAttribute('aria-checked',sel.has(i)); upd(); };
+    dragOut(r,()=>faceHTML(M),(x,y)=>{ const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },tog); });
+  btn.onclick=()=>{ const ids=[]; [...sel].forEach(i=>{ const t=itemProfile(its[i]); t.hx=+((Math.random()-.5)*.6).toFixed(3); t.hy=+((Math.random()-.5)*.45).toFixed(3); const k=addToken(t); ids.push(k.id); const r=$('lt-out').querySelector(`[data-li="${i}"]`); if(r){ r.classList.remove('on'); r.classList.add('dropped'); r.setAttribute('aria-checked','false'); } });   /* lâchés : décochés */
+    const n=sel.size; sel.clear(); upd(); markDirty(); sync();
+    if(typeof hubRender==='function'&&hubNow()){ hubRender(true); const el=board.querySelector('.hubt'); if(el) ids.forEach((id,k)=>setTimeout(()=>hubFall(el,id),k*140)); }
+    toast(n>1?`${n} objets lâchés sur la table`:'Objet lâché sur la table'); }; }
 
 /* =========================================================
    Sabliers

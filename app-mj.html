@@ -11,7 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.lt.lt-it{cursor:grab}.lt .lt-n{display:block;font-weight:500;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--ink-soft);margin-top:1px}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.lt.lt-it{grid-template-columns:26px 18px minmax(0,1fr) 20px;cursor:pointer;border-radius:6px}.lt.lt-it:hover{background:color-mix(in srgb,var(--lc) 7%,transparent)}
+.lt .lt-ck{width:18px;height:18px;border:1.6px solid var(--lc);border-radius:4px;display:grid;place-items:center}.lt.on .lt-ck{background:var(--lc)}.lt.on .lt-ck::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.lt.dropped b{opacity:.55}.lt.dropped .lt-n::after{content:" · sur la table";font-style:italic}
+#lt-drop{width:100%;margin-top:12px}
+.lt.lt-it{cursor:grab}.lt .lt-n{display:block;font-weight:500;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--ink-soft);margin-top:1px}
 .lv-bar{display:flex;gap:8px;align-items:center}.lv-bar .line-in{flex:1;min-width:0}.lv-sort{display:flex;border:1px solid var(--brown);border-radius:8px;overflow:hidden;flex:none}.lv-sort button{border:0;background:none;padding:5px 9px;font:600 11px inherit;color:var(--brown);cursor:pointer;letter-spacing:.04em}.lv-sort button.on{background:var(--brown);color:#fff}
 .fg-st{display:grid!important;grid-template-columns:128px 30px 72px 30px minmax(0,1fr);align-items:center;column-gap:6px}.fg-st .cap,.fg-row .cap{min-width:128px!important;max-width:128px;white-space:nowrap}.fg-st small{grid-column:5}.fg-st .pmb{justify-self:center}
 .fg-rar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:5px 10px;border-radius:8px;background:var(--rc);color:#fff;font-size:13px}.fg-rar b{letter-spacing:.08em;text-transform:uppercase}
@@ -8754,8 +8758,16 @@ function genLoot(){ const prof=S.profusion, rows=[];
   const W=invAll().filter(x=>rarOf(x.data,x.g,x.name)!=null), pick=r=>{ const P=W.filter(x=>rarOf(x.data,x.g,x.name)===r); return P.length?P[Math.floor(Math.random()*P.length)]:null; };
   const its=rows.map(l=>l.r!=null?pick(l.r):null);
   $('lt-out').innerHTML=rows.map((l,i)=>`<div class="lt ${l.t?'':'none'}${its[i]?' lt-it':''}" style="--lc:${l.c};animation-delay:${i*40}ms"${its[i]?` data-li="${i}" title="Glisser sur la table, ou cliquer pour le poser au centre"`:''}><i>${i+1}</i><u></u><b>${l.b?l.n.replace('Bastos ','')+' ₿':l.n}${l.b?'<small>Bastos</small>':''}${its[i]?`<small class="lt-n">${esc(its[i].name)}</small>`:''}</b></div>`).join('');
-  $('lt-out').querySelectorAll('[data-li]').forEach(r=>{ const M=its[+r.dataset.li];
-    dragOut(r,()=>faceHTML(M),(x,y)=>{ const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },()=>{ const t=addToken(itemProfile(M)); toast(`${t.name} posé sur la table`); }); }); }
+  $('lt-out').insertAdjacentHTML('beforeend',`<button class="btn" type="button" id="lt-drop" disabled>${IB('down',1.8)}Lâcher sur la table</button>`);
+  const sel=new Set(), btn=$('lt-drop'), upd=()=>{ btn.disabled=!sel.size; btn.lastChild.textContent=sel.size?`Lâcher sur la table (${sel.size})`:'Lâcher sur la table'; };
+  $('lt-out').querySelectorAll('[data-li]').forEach(r=>{ const i=+r.dataset.li, M=its[i];
+    r.insertAdjacentHTML('beforeend','<span class="lt-ck" aria-hidden="true"></span>'); r.setAttribute('role','checkbox'); r.setAttribute('aria-checked','false'); r.title='Cocher pour lâcher sur la table · glisser pour le poser à un endroit précis';
+    const tog=()=>{ if(sel.has(i)) sel.delete(i); else sel.add(i); r.classList.toggle('on',sel.has(i)); r.setAttribute('aria-checked',sel.has(i)); upd(); };
+    dragOut(r,()=>faceHTML(M),(x,y)=>{ const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },tog); });
+  btn.onclick=()=>{ const ids=[]; [...sel].forEach(i=>{ const t=itemProfile(its[i]); t.hx=+((Math.random()-.5)*.6).toFixed(3); t.hy=+((Math.random()-.5)*.45).toFixed(3); const k=addToken(t); ids.push(k.id); const r=$('lt-out').querySelector(`[data-li="${i}"]`); if(r){ r.classList.remove('on'); r.classList.add('dropped'); r.setAttribute('aria-checked','false'); } });   /* lâchés : décochés */
+    const n=sel.size; sel.clear(); upd(); markDirty(); sync();
+    if(typeof hubRender==='function'&&hubNow()){ hubRender(true); const el=board.querySelector('.hubt'); if(el) ids.forEach((id,k)=>setTimeout(()=>hubFall(el,id),k*140)); }
+    toast(n>1?`${n} objets lâchés sur la table`:'Objet lâché sur la table'); }; }
 
 /* =========================================================
    Sabliers
