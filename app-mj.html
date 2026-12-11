@@ -11,10 +11,12 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.hubt .hb-pop .hbsnow{width:100%;max-width:220px;height:130px;background-size:128px 128px;image-rendering:pixelated;display:grid!important;place-items:center;animation:hbsnow .35s steps(4) infinite;border-radius:8px;filter:contrast(1.2)}
-html.player .hubt .hb-pop .hbsnow{max-width:none;height:170px}
-.hubt .hb-pop .hbsnow b{font:400 22px VT323,monospace;letter-spacing:.2em;color:#fff;background:rgba(0,0,0,.65);padding:2px 10px;text-transform:none}
-@keyframes hbsnow{0%{background-position:0 0}25%{background-position:-37px 61px}50%{background-position:53px -29px}75%{background-position:-71px -83px}100%{background-position:0 0}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.hubt .hb-pop .hbrow{display:flex;gap:10px;align-items:flex-start;flex:1 0 100%;max-width:300px}
+html.player .hubt .hb-pop .hbrow{max-width:none}
+.hubt .hb-pop .hbrow .hbx{flex:1 1 0;min-width:0;margin:0!important}
+.hubt .hb-pop .hbph{flex:none;width:76px;height:76px;object-fit:cover;border-radius:8px;background:#fff;display:block}
+.hubt .hb-pop .hbsnow{background-size:128px 128px;image-rendering:pixelated;animation:hbsnow .35s steps(4) infinite;filter:contrast(1.2)}
+html.player @keyframes hbsnow{0%{background-position:0 0}25%{background-position:-37px 61px}50%{background-position:53px -29px}75%{background-position:-71px -83px}100%{background-position:0 0}}
 .nbsep{align-self:center;margin:0 6px}
 .isheet{display:flex;flex-direction:column;gap:10px;padding:4px 0 16px}
 .isheet .isph{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--rule)}
@@ -27,9 +29,7 @@ html.player .hubt .hb-pop .hbsnow{max-width:none;height:170px}
 .hubt.intro .hb-deco,.hubt.intro .hb-fx,.hubt.intro .hb-fade,.hubt.intro .hb-ground,.hubt.intro .hb-floor,.hubt.intro .hb-focus,.hubt.intro .hb-blood.fl{opacity:0!important}
 html.hbintro #wx,html.hbintro #mapwx{display:none!important}
 .hubt.ortho[data-wx]::before,.hubt.ortho[data-wx]::after{display:none!important}   /* vue de dessus : aucune météo à l'écran (seulement la pastille en haut à gauche) */
-.hubt .hb-pop .hbph{display:block;width:100%;max-width:220px;max-height:160px;object-fit:contain;margin:4px auto 6px;border-radius:8px;background:#fff}
-html.player .hubt .hb-pop .hbph{flex:1 0 100%;max-width:none;max-height:200px}
-.hubt.ortho .hi.bx3 .bx{transform:translateY(calc(var(--lf)*-1px)) rotate(var(--sw)) rotateX(0deg) rotateZ(var(--rz,0deg))}   /* vue de dessus : les cartons à plat, on ne voit que le couvercle */
+html.player .hubt.ortho .hi.bx3 .bx{transform:translateY(calc(var(--lf)*-1px)) rotate(var(--sw)) rotateX(0deg) rotateZ(var(--rz,0deg))}   /* vue de dessus : les cartons à plat, on ne voit que le couvercle */
 .hubt.ortho .hi.bx3 .shd{opacity:.5}
 .hubt.hbfly .hi.bx3 .bx{transition:transform .85s cubic-bezier(.45,0,.2,1)}
 .hubt .hb-deco,.hubt .hb-fx,.hubt .hb-fade,.hubt .hb-ground,.hubt .hb-floor,.hubt .hb-focus,.hubt .hb-lamp,.hubt .hb-shd,.hubt .hb-edge,.hubt .hb-blood.fl{transition:opacity .6s}
@@ -3626,7 +3626,7 @@ function hubPop(id,exam){ const el=board.querySelector('.hubt'), t=tok(id), it=e
   const me=hubMe(), pop=document.createElement('div'); pop.className='hb-pop'; pop.dataset.id=id; pop.style.left=it.style.left; pop.style.top=(parseFloat(it.style.top)-it.offsetHeight-6)+'px';
   const desc=exam?String(objNote(t.data||{})||t.note||'').trim():'';
   if(isPlayer&&HB_MOB.matches){ const c=el.querySelector('.hcard'); if(c) c.remove(); HB.card=null; }
-  pop.innerHTML=`<i class="hbclose" aria-label="Fermer">X</i><b>${esc(t.name||'Objet')}</b>${exam&&!t.doc?(()=>{ const ph=t.img||(t.data&&t.data.photo)||objImg(t.name||''); return ph?`<img class="hbph" src="${esc(ph)}" alt="" draggable="false">`:`<div class="hbph hbsnow" style="background-image:url(${hubSnow()})"><b>NO SIGNAL</b></div>`; })():''}${exam?`<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p>`:''}${(t.g==='book'||(t.data&&t.data.cat==='book'))?`<button type="button" data-hb="read">${IB('o_book',1.8)}Lire</button>`:''}${isPlayer?`${exam||t.g==='book'||(t.data&&t.data.cat==='book')?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
+  pop.innerHTML=`<i class="hbclose" aria-label="Fermer">X</i><b>${esc(t.name||'Objet')}</b>${exam?`<div class="hbrow">${t.doc?'':(()=>{ const ph=t.img||(t.data&&t.data.photo)||objImg(t.name||''); return ph?`<img class="hbph" src="${esc(ph)}" alt="" draggable="false">`:`<div class="hbph hbsnow" style="background-image:url(${hubSnow()})"></div>`; })()}<p class="hbx">${desc?esc(desc).replace(/\n/g,'<br>'):'Rien de particulier.'}</p></div>`:''}${(t.g==='book'||(t.data&&t.data.cat==='book'))?`<button type="button" data-hb="read">${IB('o_book',1.8)}Lire</button>`:''}${isPlayer?`${exam||t.g==='book'||(t.data&&t.data.cat==='book')?'':`<button type="button" data-hb="exam">${IB('eye',1.8)}Examiner</button>`}${me?`<button type="button" data-hb="take">${IB('o_backpack',1.8)}Prendre</button>`:''}`:`<button type="button" data-hb="card">${IB('note',1.8)}Détails</button>`}`;
   el.appendChild(pop); }
 /* joueur : demande au MJ ; MJ : direct */
 function hubGiveReq(id,toId){ const t=tok(id), P=tok(toId); if(!t||!P) return;
