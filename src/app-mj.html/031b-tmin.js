@@ -51,6 +51,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
     if(e.target.closest('[data-fight]')){ hubFightToggle(); setTimeout(()=>{ TMIN.sig.turn=null; tminRender(); },80); return; }   /* le bouton Combat du bandeau vit ici : relancer = fin du combat */
     if(e.target.closest('[data-shuf]')){ $('b-shuffle').click(); setTimeout(tminRender,50); return; }
     const wb=e.target.closest('[data-twx]'); if(wb){ setWeather(wb.dataset.twx); TMIN.sig.wx=null; tminRender(); return; }
+    const ed=e.target.closest('[data-shed]'); if(ed){ const k=ed.dataset.shed; let t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k); if(!t){ tmBrand(k,true); t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k); } if(t) toggleCard(t.id); return; }   /* paramètres de la boutique (stock, prix) */
     const br=e.target.closest('[data-brand]'); if(br){ tmBrand(br.dataset.brand); return; }
     const pk=e.target.closest('[data-at]'); if(pk){ const i=w.querySelector('.tm-t'); i.value='@'+pk.dataset.at+' '+i.value.replace(/^@\S*\s?/,''); w.querySelector('.tm-ac').hidden=true; i.focus(); return; } });
   const f=w.querySelector('.tm-f'), inp=w.querySelector('.tm-t'), ac=w.querySelector('.tm-ac');
@@ -94,11 +95,11 @@ const tmShTile=t=>`<button type="button" class="tm-sh" data-shop="${esc(t.id)}">
 /* MJ : toutes les marques ; un clic ouvre / ferme la boutique aux joueurs */
 function tmShop(){ const on=BRANDS.filter(B=>S.tokens.some(t=>hubIsShop(t)&&t.brand===B.k&&!t.hidden)).length;
   return [`${on} ouverte${on>1?'s':''}`,`<div class="tm-shops">${BRANDS.map(B=>{ const t=S.tokens.find(x=>hubIsShop(x)&&x.brand===B.k), o=!!(t&&!t.hidden);
-    return `<button type="button" class="tm-sh${o?' on':' off'}" data-brand="${B.k}" aria-pressed="${o}"><img src="${esc(tmBrut(B.logo))}" alt="" draggable="false"><b>${esc(B.lbl)}</b><em>${o?'Ouverte':'Fermée'}</em></button>`; }).join('')}</div>${S.tokens.some(t=>hubIsShop(t)&&!t.brand)?`<div class="tm-shops" style="margin-top:10px">${S.tokens.filter(t=>hubIsShop(t)&&!t.brand).map(tmShTile).join('')}</div>`:''}`]; }
-function tmBrand(k){ const B=BRANDS.find(x=>x.k===k); if(!B) return; let t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k);
+    return `<div class="tm-shw"><button type="button" class="tm-sh${o?' on':' off'}" data-brand="${B.k}" aria-pressed="${o}"><img src="${esc(tmBrut(B.logo))}" alt="" draggable="false"><b>${esc(B.lbl)}</b><em>${o?'Ouverte':'Fermée'}</em></button><button type="button" class="tm-shed" data-shed="${B.k}" title="Modifier la boutique" aria-label="Modifier ${esc(B.name)}">${IB('edit',1.6)}</button></div>`; }).join('')}</div>${S.tokens.some(t=>hubIsShop(t)&&!t.brand)?`<div class="tm-shops" style="margin-top:10px">${S.tokens.filter(t=>hubIsShop(t)&&!t.brand).map(tmShTile).join('')}</div>`:''}`]; }
+function tmBrand(k,closed){ const B=BRANDS.find(x=>x.k===k); if(!B) return; let t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k);
   if(t){ t.hidden=!t.hidden; toast(`${B.name} : ${t.hidden?'fermée aux joueurs':'ouverte aux joueurs'}`); }
   else { t=shopToken(); t.x=2.5*CELL; t.y=2.5*CELL; t.name=B.name; t.brand=B.k; t.img=B.logo; const ns=S.tokens.filter(hubIsShop).length, a=-Math.PI/2+ns*2.4, rr=ns?.5:0; t.hx=+(Math.cos(a)*rr).toFixed(3); t.hy=+(Math.sin(a)*rr).toFixed(3);
-    brandStock(B).forEach(x=>{ const d=objClean(itemData(x)); t.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:3}); }); brandExtra(B).forEach(x=>t.shop.stock.push(x)); addToken(t); toast(`${B.name} : ouverte aux joueurs`); }
+    brandStock(B).forEach(x=>{ const d=objClean(itemData(x)); t.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:3}); }); brandExtra(B).forEach(x=>t.shop.stock.push(x)); if(closed) t.hidden=true; addToken(t); if(!closed) toast(`${B.name} : ouverte aux joueurs`); }
   markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig.shop=null; tminRender(); }
 /* MJ : la chronologie devient un volet */
 const tmNoEmo=s=>String(s||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[ \u00a0]{2,}/g,' ').trim();
@@ -246,6 +247,8 @@ html:not(.player) #tmin .tm-s:not(.open){display:none}
 #tmin .tm-tc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#tmin .tm-nx.fight{background:#d0312d;color:#fff;letter-spacing:.16em}#tmin .tm-nx.fight.on{background:transparent;color:#ff8a80;box-shadow:inset 0 0 0 2px #d0312d}
 #tmin .tm-nx.ghost{background:rgba(255,255,255,.14);color:#f4f1ea}
 #tmin .tm-sh.off{opacity:.5;filter:grayscale(.7)}#tmin .tm-sh.on{box-shadow:0 0 0 2px #3fb56a}#tmin .tm-sh em{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:0 6px 8px;opacity:.8}
+#tmin .tm-shw{position:relative;display:flex}#tmin .tm-shw .tm-sh{flex:1}
+#tmin .tm-shed{all:unset;position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(18,16,26,.7);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}#tmin .tm-shed:hover,#tmin .tm-shed:focus-visible{background:#f4f1ea;color:#1d1b22}#tmin .tm-shed svg{width:15px;height:15px}
 #tmin .tm-shrow{margin-bottom:12px}
 #tmin [data-k="chr"] .tm-c{max-height:40vh;overflow-y:auto}#tmin .tm-ce{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;padding:4px 0;font-size:13px}#tmin .tm-ce time{font-size:11px;opacity:.6}#tmin .tm-ce b{font-size:12px;letter-spacing:.06em;white-space:nowrap}#tmin .tm-cs{margin:10px 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
 #tmin .tm-wxg{margin-bottom:12px}#tmin .tm-clk{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:10px}#tmin .tm-clk .dgclock{position:static!important;margin:0}

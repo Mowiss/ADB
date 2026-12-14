@@ -2,7 +2,7 @@ const DRAWERS=['scenario','notes','roller','loot','mapdrw','regles'];
 /* clic hors d'un volet : il se ferme (sauf pendant qu'un outil dessine ou pose sur le plateau) */
 document.addEventListener('pointerdown',e=>{ if(isPlayer||!document.querySelector('.ldrawer.open')||e.button>0) return; const t=e.target;
   if(!t.closest||t.closest('.ldrawer,[data-left],.rail,dialog,#card,#openask,#fpsprev,.msgbar,.timbar,.bbx,.toast,#covertip,.chatac,.fracfly,#selbox')) return;
-  if(t.closest('#board')&&(tool||(typeof jetStampOn!=='undefined'&&jetStampOn))) return;
+  if(t.closest('#board,#tmin')&&(tool||(typeof jetStampOn!=='undefined'&&jetStampOn))) return;
   closeLeft(); },true);
 /* volets de création : chaque section (titre .subttl) se replie ; l'état est retenu */
 const FOLD=(()=>{ try{ return new Set(JSON.parse(localStorage.getItem('adb-fold')||'[]')); }catch(e){ return new Set(); } })();

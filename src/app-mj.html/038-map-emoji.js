@@ -162,11 +162,11 @@ function bindBestList(list,onPick,drag){ { const bh=list.querySelector('.bhead')
     r.querySelectorAll('img').forEach(i=>i.draggable=false);
     r.onpointerdown=e=>{ if(e.button!==0||e.target.closest('[data-del]')) return; if(e.pointerType==='mouse') e.preventDefault();   /* sinon le navigateur glisse l'image et la pastille ne se pose jamais */ const M=m(), sx=e.clientX, sy=e.clientY; let gh=null;
       const mv=ev=>{ if(!gh){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; gh=document.createElement('div'); gh.className='bghost'; gh.innerHTML=faceHTML({...M,type:'mob'}); document.body.appendChild(gh); }
-        ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY); gh.classList.toggle('ok',!!(ob&&ob.closest('#board'))); };
+        ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY); gh.classList.toggle('ok',!!(ob&&ob.closest('#board,#tmin'))); };
       const up=ev=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
         if(!gh){ if(ev.type==='pointerup') onPick(M); return; } gh.remove(); if(ev.type!=='pointerup') return;
         const ob=document.elementFromPoint(ev.clientX,ev.clientY);
-        if(ob&&ob.closest('#board')){ const [wx,wy]=toWorld(ev.clientX,ev.clientY), t=Object.assign(clone(M),{type:'mob',hp:M.hpMax,x:Math.round(wx),y:Math.round(wy)}); delete t.cat; addToken(t); } };
+        if(ob&&ob.closest('#board,#tmin')){ const [wx,wy]=toWorld(ev.clientX,ev.clientY), t=Object.assign(clone(M),{type:'mob',hp:M.hpMax,x:Math.round(wx),y:Math.round(wy)}); delete t.cat; addToken(t); } };
       document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); }; }); }
 /* Volet JETONS : créer (cliquer, ou glisser sur le plateau) et retrouver les jetons de la scène */
 /* =========================================================
@@ -183,10 +183,10 @@ function newTokenAt(k,x,y){ const pos=x!=null?{x:Math.round(x),y:Math.round(y)}:
   if(k==='light') addToken(Object.assign({type:'light',name:'',ico:'bulb',r:200},pos)); else if(k==='prop') addToken(Object.assign({type:'prop',name:'',ico:'box',note:''},pos)); else addToken(Object.assign(mobBase(),pos)); }
 function dragOut(btn,face,onDrop,onClick){ btn.querySelectorAll('img').forEach(i=>i.draggable=false); btn.onpointerdown=e=>{ if(e.button!==0) return; if(e.pointerType==='mouse') e.preventDefault(); const sx=e.clientX, sy=e.clientY; let gh=null;
   const mv=ev=>{ if(!gh){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; gh=document.createElement('div'); gh.className='bghost'; gh.innerHTML=face(); document.body.appendChild(gh); }
-    ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY); gh.classList.toggle('ok',!!(ob&&ob.closest('#board'))); };
+    ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY); gh.classList.toggle('ok',!!(ob&&ob.closest('#board,#tmin'))); };
   const up=ev=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
     if(!gh){ if(ev.type==='pointerup') onClick(); return; } gh.remove(); if(ev.type!=='pointerup') return; const ob=document.elementFromPoint(ev.clientX,ev.clientY);
-    if(ob&&ob.closest('#board')){ const [wx,wy]=toWorld(ev.clientX,ev.clientY); onDrop(wx,wy); } };
+    if(ob&&ob.closest('#board,#tmin')){ const [wx,wy]=toWorld(ev.clientX,ev.clientY); onDrop(wx,wy); } };
   document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); }; }
 /* tampon : actif tant qu'un jeton est configuré dans le volet (pas en modification d'un jeton posé) */
 function jetStamp(on){ jetStampOn=!!on; board.classList.toggle('stamping',jetStampOn); if(!jetStampOn) stampGhost(null); else stampGhost(); }
