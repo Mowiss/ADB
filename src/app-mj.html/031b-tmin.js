@@ -30,12 +30,12 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   w.innerHTML=`<div class="tm-scene"></div>${isPlayer?'':`<div class="tm-bar" role="toolbar" aria-label="Volets">${TM_SEC.map(([k,l])=>`<button type="button" class="tm-bb" data-bb="${k}" title="${l}" aria-label="${l}" aria-pressed="false">${tmIco(k)}</button>`).join('')}</div>`}<div class="tm-col">${TM_SEC.map(([k,l])=>`<section class="tm-s" data-k="${k}"><button type="button" class="tm-h" aria-expanded="false"><span class="tm-ic">${tmIco(k)}</span><b>${l}</b><em class="tm-n"></em><span class="tm-ch">${tmIco('chev')}</span></button><div class="tm-b"><div class="tm-in"><div class="tm-c"></div>${k==='msg'?`<div class="tm-ac" hidden></div><form class="tm-f" autocomplete="off"><input type="text" class="tm-t" maxlength="140" placeholder="Message à tous… ou @nom pour un message privé" aria-label="Message"><button type="submit" class="tm-go" aria-label="Envoyer">${tmIco('send')}</button></form>`:''}</div></div></section>`).join('')}</div>`;
   (document.getElementById('stage')||document.body).appendChild(w);
   w.addEventListener('pointerdown',e=>e.stopPropagation());
-  if(!isPlayer){ const tr=document.createElement('div'); tr.className='tm-trash'; tr.title='Glisser ici pour retirer de la scène'; tr.setAttribute('aria-label','Corbeille : glisser ici pour retirer de la scène'); tr.innerHTML=IB('bin',2); w.appendChild(tr);   /* MJ : la corbeille, toujours là */
+  if(!isPlayer){ const tr=document.createElement('div'); tr.className='tm-trash hbtrash'; tr.title='Glisser ici pour retirer de la scène'; tr.setAttribute('aria-label','Corbeille : glisser ici pour retirer de la scène'); tr.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path class="tzf" d="M28 200A172 172 0 0 1 200 28V200Z"/><path class="tzl" d="M28 200A172 172 0 0 1 200 28"/><path id="tzp2" fill="none" d="M52 200A148 148 0 0 1 200 52"/><text class="tzt"><textPath href="#tzp2" startOffset="50%" text-anchor="middle">TRASH ZONE</textPath></text><g class="tzb" transform="translate(150 150) scale(1.5)"><path d="M-8-6h16M-5-6v-2.5h10V-6M-6.5-6l1 13h11l1-13M-2-3v7M2-3v7" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;   /* la même TRASH ZONE que sur la table : quart de cercle en pointillé jaune */ w.appendChild(tr);   /* MJ : la corbeille, toujours là */
     w.addEventListener('pointerdown',e=>{ const src=e.target.closest('.tp-f[data-pt],.tm-it[data-it]'); if(!src||e.button>0) return; const id=src.dataset.pt||src.dataset.it, x0=e.clientX, y0=e.clientY; let g=null;
-      const over=ev=>{ const b=tr.getBoundingClientRect(); return ev.clientX>=b.left-10&&ev.clientX<=b.right+10&&ev.clientY>=b.top-10&&ev.clientY<=b.bottom+10; };
-      const mv=ev=>{ if(!g){ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6) return; g=(src.querySelector('.tp-fa')||src).cloneNode(true); g.className+=' tm-ghost'; document.body.appendChild(g); tr.classList.add('live'); }
+      const over=ev=>{ const b=tr.getBoundingClientRect(); return Math.hypot(b.right-ev.clientX,b.bottom-ev.clientY)<=b.width*.9; };
+      const mv=ev=>{ if(!g){ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6) return; g=(src.querySelector('.tp-fa')||src).cloneNode(true); g.className+=' tm-ghost'; document.body.appendChild(g); tr.classList.add('live','on'); }
         g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; tr.classList.toggle('over',over(ev)); };
-      const upf=ev=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',upf); if(!g) return; g.remove(); tr.classList.remove('live','over'); TMIN.noClick=Date.now();
+      const upf=ev=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',upf); if(!g) return; g.remove(); tr.classList.remove('live','over','on'); TMIN.noClick=Date.now();
         if(over(ev)&&tok(id)){ removeToken(id); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); } };
       addEventListener('pointermove',mv); addEventListener('pointerup',upf); }); } w.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
   w.addEventListener('click',e=>{ e.stopPropagation(); if(TMIN.noClick&&Date.now()-TMIN.noClick<300) return;
@@ -157,9 +157,9 @@ if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.t
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #tmin{position:absolute;inset:0;z-index:1650;pointer-events:none;overflow:hidden}
 #tmin[hidden]{display:none}
-#tmin .tm-trash{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#f4f1ea;background:rgba(18,16,26,.4);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:auto;z-index:3;transition:transform .15s,background .15s}
-#tmin .tm-trash svg{width:24px;height:24px}
-#tmin .tm-trash.live{transform:scale(1.12);background:rgba(208,49,45,.45)}#tmin .tm-trash.over{transform:scale(1.3);background:#d0312d}
+#tmin .tm-trash{position:absolute;right:0;bottom:0;width:190px;height:190px;z-index:3;pointer-events:auto;opacity:1;padding:0;border:0;border-radius:0;background:none;display:block;transform-origin:100% 100%;transform:scale(.7);transition:transform .2s}
+#tmin .tm-trash svg{width:100%;height:100%;overflow:visible}
+#tmin .tm-trash.on{transform:none}#tmin .tm-trash.over{background:none;transform:scale(1.08)}
 .tm-ghost{position:fixed!important;z-index:99999;pointer-events:none;transform:translate(-50%,-50%) scale(1.05);opacity:.85;width:56px!important;height:56px!important;border-radius:50%;overflow:hidden}
 .tm-ghost img{width:100%;height:100%;object-fit:cover}
 #tmin .tp-f[data-pt],#tmin .tm-it{touch-action:none}
