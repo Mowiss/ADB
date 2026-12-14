@@ -151,7 +151,7 @@ if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.t
 #tmin .tp-p{position:relative;flex:0 1 240px;min-width:0;max-height:100%;aspect-ratio:400/340;overflow:hidden;pointer-events:auto;cursor:default}   /* coupés à la taille */
 html:not(.player) #tmin .tp-p{cursor:pointer}
 #tmin .tp-p img{width:100%;height:auto;display:block;filter:brightness(.3) contrast(1.9) blur(1.6px);-webkit-user-drag:none}
-#tmin .tp-p.away{opacity:.45}
+#tmin .tp-p.away .tp-lab b{opacity:.7}
 #tmin .tp-p.ko img{filter:brightness(.2) contrast(1.6) blur(2.4px) grayscale(1);opacity:.6}
 #tmin .tp-lab{position:absolute;left:4px;right:4px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center}
 #tmin .tp-lab b{font:600 clamp(11px,1.2vw,15px)/1.1 Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.7);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
