@@ -5670,9 +5670,9 @@ if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.t
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #tmin{position:absolute;inset:0;z-index:1650;pointer-events:none;overflow:hidden}
 #tmin[hidden]{display:none}
-#tmin .tm-trash{position:absolute;right:0;bottom:0;width:190px;height:190px;z-index:3;pointer-events:auto;opacity:1;padding:0;border:0;border-radius:0;background:none;display:block;transform-origin:100% 100%;transform:scale(.7);transition:transform .2s}
+#tmin .tm-trash{position:absolute;right:0;bottom:0;width:190px;height:190px;z-index:3;pointer-events:auto;opacity:1;padding:0;border:0;border-radius:0;background:none;display:block;transform-origin:100% 100%;transform:scale(0);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .2s}
 #tmin .tm-trash svg{width:100%;height:100%;overflow:visible}
-#tmin .tm-trash.on{transform:none}#tmin .tm-trash.over{background:none;transform:scale(1.08)}
+#tmin .tm-trash.on{transform:none;opacity:1}#tmin .tm-trash.over{background:none;transform:scale(1.08)}
 .tm-ghost{position:fixed!important;z-index:99999;pointer-events:none;transform:translate(-50%,-50%) scale(1.05);opacity:.85;width:56px!important;height:56px!important;border-radius:50%;overflow:hidden}
 .tm-ghost img{width:100%;height:100%;object-fit:cover}
 #tmin .tp-f[data-pt],#tmin .tm-it{touch-action:none}
