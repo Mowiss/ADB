@@ -13,8 +13,8 @@ const STAT_INFO={
 };
 const STATUS={
   burn:{name:'Brûlures',desc:'Perte de 1 PV par tour.',col:'#e8732a',kind:'malus'},
-  bleed:{name:'Saignements',desc:'Chaque action coûte 1 PV.',col:'var(--danger)',kind:'malus'},
-  stun:{name:'Étourdissement',desc:'Inerte pour la durée de la crise.',col:'#8a8f9e',kind:'malus'},
+  bleed:{name:'Hémorragie',desc:'Chaque action coûte 1 PV.',col:'var(--danger)',kind:'malus'},
+  stun:{name:'Sonné',desc:'Le sujet est inerte. Test de RES en fin de tour pour en sortir.',col:'#8a8f9e',kind:'malus'},
   hypoesthesia:{name:'Hypoesthésie',desc:'PER / 2, perte possible d\'autres sens.',col:'var(--c-per)',kind:'malus'},
   pasTop:{name:'Pas top top',desc:'Seuil de réussite de toutes les actions malussé de 1.',col:'var(--gold)',kind:'malus'},
   snare:{name:'Entrave',desc:'Ne peut plus se déplacer.',col:'#6b7080',kind:'malus'},
