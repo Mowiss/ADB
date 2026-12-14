@@ -5525,12 +5525,13 @@ const TM_I={
   table:'<ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M5 12.5V19M19 12.5V19M12 14v6"/>',
   shop:'<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.5 1.2 2.5 2.7 2.5s2.6-1 2.6-2.5c0 1.5 1.2 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.1 2.5 2.6 2.5S20 11 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
   wx:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M15 4.5a3.5 3.5 0 0 1 4.6 4.6"/>',
+  sab:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
   chr:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
-  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['chr','Chronologie']];
+  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie']];
 
 const TM_FORCE=true;   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
@@ -5562,6 +5563,9 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
     const sh=e.target.closest('[data-shop]'); if(sh){ if(isPlayer) shopDlg(sh.dataset.shop); else toggleCard(sh.dataset.shop); return; }
     if(e.target.closest('[data-next]')){ $('b-next').click(); setTimeout(tminRender,50); return; }
     if(e.target.closest('[data-fight]')){ hubFightToggle(); setTimeout(()=>{ TMIN.sig.turn=null; tminRender(); },80); return; }   /* le bouton Combat du bandeau vit ici : relancer = fin du combat */
+    { const st=e.target.closest('[data-tms]'); if(st){ const i=w.querySelector('#tms-m'); i.value=Math.max(1,(parseInt(i.value)||0)+(+st.dataset.tms)); return; }
+      const sp=e.target.closest('[data-tmsp]'); if(sp){ sp.setAttribute('aria-pressed',sp.getAttribute('aria-pressed')!=='true'); return; }
+      if(e.target.closest('[data-tmsgo]')){ tmSabGo(w); return; } }
     if(e.target.closest('[data-shuf]')){ $('b-shuffle').click(); setTimeout(tminRender,50); return; }
     const wb=e.target.closest('[data-twx]'); if(wb){ setWeather(wb.dataset.twx); TMIN.sig.wx=null; tminRender(); return; }
     const ed=e.target.closest('[data-shed]'); if(ed){ const k=ed.dataset.shed; let t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k); if(!t){ tmBrand(k,true); t=S.tokens.find(x=>hubIsShop(x)&&x.brand===k); } if(t) toggleCard(t.id); return; }   /* paramètres de la boutique (stock, prix) */
@@ -5614,6 +5618,12 @@ function tmBrand(k,closed){ const B=BRANDS.find(x=>x.k===k); if(!B) return; let 
   else { t=shopToken(); t.x=2.5*CELL; t.y=2.5*CELL; t.name=B.name; t.brand=B.k; t.img=B.logo; const ns=S.tokens.filter(hubIsShop).length, a=-Math.PI/2+ns*2.4, rr=ns?.5:0; t.hx=+(Math.cos(a)*rr).toFixed(3); t.hy=+(Math.sin(a)*rr).toFixed(3);
     brandStock(B).forEach(x=>{ const d=objClean(itemData(x)); t.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:3}); }); brandExtra(B).forEach(x=>t.shop.stock.push(x)); if(closed) t.hidden=true; addToken(t); if(!closed) toast(`${B.name} : ouverte aux joueurs`); }
   markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig.shop=null; tminRender(); }
+/* MJ : l'éditeur de sablier a son volet ; la bande du bas ne montre que les sabliers en cours */
+function tmSab(){ return [timers.length?`${timers.length} en cours`:'',`<div class="tm-sab"><input class="tm-t" id="tms-l" maxlength="40" placeholder="Libellé : renforts, effondrement…" aria-label="Libellé du sablier"><div class="tm-sabr"><span class="tm-sabl">Minutes</span><div class="tm-stp"><button type="button" data-tms="-1" aria-label="Moins">−</button><input id="tms-m" inputmode="numeric" value="5" aria-label="Minutes"><button type="button" data-tms="1" aria-label="Plus">+</button></div></div>
+  ${PL.size?`<span class="tm-sabl">Prévenir à la fin</span><div class="tm-sabp">${[...PL.values()].map(P=>`<button type="button" class="tm-sp" data-tmsp="${esc(P.pid)}" aria-pressed="false">${esc(P.name)}</button>`).join('')}</div>`:''}
+  <button type="button" class="tm-nx" data-tmsgo>Démarrer le sablier</button></div>`]; }
+function tmSabGo(w){ const m=Math.max(.1,parseFloat(w.querySelector('#tms-m').value)||5), lb=w.querySelector('#tms-l').value.trim()||'Sablier', pids=[...w.querySelectorAll('[data-tmsp][aria-pressed="true"]')].map(b=>b.dataset.tmsp);
+  timers.push({id:nid(),label:lb,total:m*60000,rem:m*60000,paused:false,pids}); const who=pids.map(pid=>(PL.get(pid)||{}).name).filter(Boolean); chronoAdd('MJ','',`⏳ sablier « ${lb} » lancé · ${m} min${who.length?' → '+who.join(', '):''}`); renderTimers(); TMIN.sig.sab=null; tminRender(); toast(`Sablier « ${lb} » lancé`); }
 /* MJ : la chronologie devient un volet */
 const tmNoEmo=s=>String(s||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[ \u00a0]{2,}/g,' ').trim();
 function tmChr(){ const L=(S.chrono||[]).slice(-150); if(!L.length) return ['','<p class="tm-e">Rien pour l\'instant.</p>'];
@@ -5633,7 +5643,7 @@ function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=
   const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   tmScene(w);
   w.querySelectorAll('[data-bb]').forEach(b=>{ const k=b.dataset.bb, o=!!TMIN.open[k]; b.classList.toggle('on',o); b.setAttribute('aria-pressed',o); b.classList.toggle('alert',k==='msg'&&!!TMIN.unread); });
-  const F={wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
+  const F={sab:tmSab,wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
     const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='msg'&&!!TMIN.unread);
     const c=s.querySelector('.tm-c'); if(TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='chr') c.scrollTop=c.scrollHeight; if(k==='wx'&&!isPlayer){ const ck=c.querySelector('.tm-clk'); if(ck&&typeof clockHTML==='function'){ const o=document.getElementById('dg-clk'); if(o&&!ck.contains(o)) o.closest('.dgclock').remove(); ck.innerHTML=clockHTML()+tspdHTML(); clockWire(); tspdWire(); } } if(k==='turn'){ const cu=c.querySelector('[data-cur]'); if(cu) setTimeout(()=>{ const fr=c.querySelector('.tm-fr'); if(fr) fr.scrollTo({left:Math.max(0,cu.offsetLeft-fr.offsetLeft-12),behavior:'smooth'}); },60); } } }); }
@@ -5765,6 +5775,10 @@ html:not(.player) #tmin .tm-s:not(.open){display:none}
 #tmin .tm-tc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#tmin .tm-nx.fight{background:#d0312d;color:#fff;letter-spacing:.16em}#tmin .tm-nx.fight.on{background:transparent;color:#ff8a80;box-shadow:inset 0 0 0 2px #d0312d}
 #tmin .tm-nx.ghost{background:rgba(255,255,255,.14);color:#f4f1ea}
 #tmin .tm-sh.off{opacity:.5;filter:grayscale(.7)}#tmin .tm-sh.on{box-shadow:0 0 0 2px #3fb56a}#tmin .tm-sh em{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:0 6px 8px;opacity:.8}
+#tmin .tm-sab{display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:560px}#tmin .tm-sab .tm-t{width:100%;box-sizing:border-box}
+#tmin .tm-sabr{display:flex;align-items:center;gap:12px}#tmin .tm-sabl{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+#tmin .tm-stp{display:flex;align-items:center;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3)}#tmin .tm-stp button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;font-size:18px}#tmin .tm-stp input{width:44px;text-align:center;background:none;border:0;color:#fff;font:700 15px Quicksand,sans-serif;outline:none}
+#tmin .tm-sabp{display:flex;flex-wrap:wrap;gap:6px}#tmin .tm-sp{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14)}#tmin .tm-sp[aria-pressed="true"]{background:#f4f1ea;color:#1d1b22}
 #tmin .tm-shw{position:relative;display:flex}#tmin .tm-shw .tm-sh{flex:1}
 #tmin .tm-shed{all:unset;position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(18,16,26,.7);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}#tmin .tm-shed:hover,#tmin .tm-shed:focus-visible{background:#f4f1ea;color:#1d1b22}#tmin .tm-shed svg{width:15px;height:15px}
 #tmin .tm-shrow{margin-bottom:12px}
@@ -5807,7 +5821,7 @@ html.tmin .hubt .hb-pop{position:absolute;left:50%!important;top:50%!important;t
 html.tmin #chatbtn,html.tmin #chatpop,html.tmin .chatac{display:none!important}
 html.tmin #mapwx{display:none!important}
 html.tmin:not(.player) #b-fightx,html.tmin:not(.player) #msgbar,html.tmin:not(.player) #bottom .bsec.ini,html.tmin:not(.player) #clk-tab,html.tmin:not(.player) #clkp,html.tmin:not(.player) #chr-tab,html.tmin:not(.player) #chrono{display:none!important}
-html.tmin:not(.player) #bottom{display:none!important}html.tmin:not(.player){--bot:0px}
+html.tmin:not(.player) #bottom{display:none!important}html.tmin:not(.player){--bot:0px;--tim:30px}html.tmin:not(.player) #b-timer{display:none!important}   /* bande du bas : seulement les sabliers en cours */
 #tmin .wxb{background:rgba(255,255,255,.1)!important;color:#f4f1ea!important;border:1px solid rgba(255,255,255,.18)!important}#tmin .wxb.on{background:#f4f1ea!important;color:#1d1b22!important}#tmin .wxb:hover{background:rgba(255,255,255,.2)!important}#tmin .wxb.on:hover{background:#fff!important}
 html:not(.player) #tmin .tm-col{right:64px;left:16px}   /* MJ : les boutons ronds du bord droit restent libres */
 #b-ortho,#p-tview,.kv:has(#p-tview){display:none!important}
