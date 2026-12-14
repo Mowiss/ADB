@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Aldebaran MJ">
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.hubt .aci img[src*="res/persos/"],#tmin .tm-av img[src*="res/persos/"]{object-fit:cover!important;object-position:50% 4%!important;background:#2b2e37}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.tbp .tbclk{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}.tbp .tbclk .dgclock{position:static!important;margin:0}
+.hubt .aci img[src*="res/persos/"],#tmin .tm-av img[src*="res/persos/"]{object-fit:cover!important;object-position:50% 4%!important;background:#2b2e37}
 #b-wash,html #b-wash{display:none!important}   /* nettoyer la table (bandeau) : retiré */
 .shopdlg header b{min-width:0;overflow-wrap:anywhere}.shopdlg header #shop-x{flex:none}
 .hubt.ortho .hs .pf .aci{opacity:1}
@@ -4971,11 +4972,13 @@ function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const 
   const curD=((S.dg&&S.dg.tbl)||{}).k||'noir';
   box.innerHTML=`<div class="tbp">
     <details class="tbsec" data-k="dec" ${TBOPEN.has('dec')?'open':''}><summary class="cap2">Décor<i></i>${esc(/^p_/.test(curD)?((S.decos||[]).find(d=>'p_'+d.id===curD)||{lbl:'Fond importé'}).lbl:(TB_DECOR[curD]||{}).lbl||'')}</summary><div class="tbdec"><button type="button" class="tbimp" title="Importer une image de fond"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Importer</span></button>${(S.decos||[]).map(d=>`<button type="button" data-pdec="${d.id}" class="${curD==='p_'+d.id?'on':''}" style="background-image:url('${d.deco}')"><span>${esc(d.lbl)}</span><i class="tbdel" data-del="${d.id}" title="Retirer ce fond">×</i></button>`).join('')}${Object.entries(TB_DECOR).map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></details>
+    <details class="tbsec" data-k="wx" ${TBOPEN.has('wx')?'open':''}><summary class="cap2">Météo et heure<i></i>${esc((WXS.find(w=>w[0]===(S.weather||''))||[,,''])[2])}</summary><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div><div class="tbclk">${typeof clockHTML==='function'?clockHTML()+tspdHTML():''}</div></details>
     <div class="acts"><button type="button" class="wxb" id="tb-mob">${IB('skull',1.7)}<span>Ajouter un MOB</span></button><button type="button" class="wxb" id="tb-obj">${IB('box',1.7)}<span>Poser un objet</span></button><button type="button" class="wxb" id="tb-shop">${IB('shop',1.7)}<span>Boutique</span></button></div>
     <div>
       ${I.length?`<button class="btn ghost" type="button" id="tb-clear" style="margin-top:10px">${IB('eraser',1.8)}Débarrasser la table</button>`:''}${S.tokens.some(hubIsShop)?`<button class="btn ghost" type="button" id="tb-shopx" style="margin-top:10px;margin-left:6px">${IB('shop',1.8)}Fermer les boutiques</button>`:''}${(S.dg&&S.dg.tbb||[]).length?`<button class="btn ghost" type="button" id="tb-wash" style="margin-top:10px;margin-left:6px">${IB('drop',1.8)}Nettoyer le sang</button>`:''}</div></div>`;
   box.querySelectorAll('details.tbsec').forEach(d=>d.ontoggle=()=>{ d.open?TBOPEN.add(d.dataset.k):TBOPEN.delete(d.dataset.k); });
   box.querySelectorAll('[data-twx]').forEach(b=>b.onclick=()=>{ setWeather(b.dataset.twx); renderTablePanel(); });
+  if(box.querySelector('.tbclk #dg-clk')){ clockWire(); tspdWire(); }   /* l'heure se règle ici (plus d'horloge à part) */
   box.querySelectorAll('[data-sol]').forEach(b=>b.onclick=()=>{ if(!S.dg) S.dg=hubDg(); const k=b.dataset.sol; if(k==='none') delete S.dg.solk; else S.dg.solk=k; markDirty(); sync(); hubRender(true); renderTablePanel(); });
   { const bi=box.querySelector('.tbimp'); if(bi) bi.onclick=()=>{ const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.multiple=true; f.onchange=async()=>{ const F=[...f.files]; if(!F.length) return; S.decos=S.decos||[]; let last=null;   /* fonds importés : une bibliothèque, un par scène si on veut */
       for(const fl of F){ try{ const u=URL.createObjectURL(fl), im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=u; }); URL.revokeObjectURL(u);
@@ -5527,7 +5530,7 @@ const TM_I={
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
-  :[['msg','Messagerie'],['wx','Météo'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['chr','Chronologie']];
+  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['chr','Chronologie']];
 
 const TM_FORCE=true;   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';

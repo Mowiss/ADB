@@ -1,3 +1,4 @@
+.tbp .tbclk{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}.tbp .tbclk .dgclock{position:static!important;margin:0}
 .hubt .aci img[src*="res/persos/"],#tmin .tm-av img[src*="res/persos/"]{object-fit:cover!important;object-position:50% 4%!important;background:#2b2e37}
 #b-wash,html #b-wash{display:none!important}   /* nettoyer la table (bandeau) : retiré */
 .shopdlg header b{min-width:0;overflow-wrap:anywhere}.shopdlg header #shop-x{flex:none}
