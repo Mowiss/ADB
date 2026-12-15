@@ -153,18 +153,21 @@ function showRoll(label,n){ const th=threshold(), R=diceBlock(n,th); logRoll(lab
 /* =========================================================
    Scénario : scènes (fond, nuit/jour, tracés, jetons de scène)
    ========================================================= */
-function snapshot(){ if(S.hub) return; if(S.scene<0||!S.scenes[S.scene]||S.scenes[S.scene].locked) return; S.tokens.forEach(t=>t.scene=true); const sc=S.scenes[S.scene], ids=new Set(S.tokens.filter(t=>t.scene).map(t=>t.id));
+function snapshot(){ if(S.hub) return; if(S.scene<0||!S.scenes[S.scene]||S.scenes[S.scene].locked) return; if(S.scEdit!==S.scene) return;   /* la scène ne s'enregistre qu'en mode chantier */ S.tokens.forEach(t=>t.scene=true); const sc=S.scenes[S.scene], ids=new Set(S.tokens.filter(t=>t.scene).map(t=>t.id));
   Object.assign(sc,{bg:S.bg,bgKind:S.bgKind||'',bgW:S.bgW||0,bgH:S.bgH||0,bgNW:S.bgNW||0,bgNH:S.bgNH||0,bgScale:S.bgScale||1,geo:S.geo?{...S.geo}:null,light:S.light,weather:S.weather||'',ground:S.ground?{...S.ground}:null,seen:clone(S.seen||{}),blood:clone(S.blood||[]),fogAuto:S.fogAuto,hour:S.hour,fight:S.fight?clone(S.fight):null,combat:S.combat?clone(S.combat):null,dg:S.dg?clone(S.dg):null,drawings:clone(S.drawings),tokens:clone(S.tokens.filter(t=>t.scene)),order:S.order.filter(id=>ids.has(id))}); }
-function loadScene(i){
+function loadScene(i){ const wasPlay=S.scPlay!=null&&S.scPlay===S.scene; if(S.scEdit!==i) S.scEdit=null; SCJ.sel=i; SCJ.open=null;
+  const livePl=S.tokens.filter(t=>t.type==='player');   /* les aventuriers restent tels qu'ils sont (PV, place) */
   closeCard(); const keep=S.tokens.filter(t=>!t.scene); S.tokens=keep; S.order=S.order.filter(id=>keep.some(t=>t.id===id)); S.scene=i; { const sc0=S.scenes[i], last=(S.chrono||[]).slice(-1)[0]; if(sc0&&!(last&&last.sep&&last.sc===i)) chronoAdd('MJ','',`SCÈNE N°${i+1}${sc0.title?' · '+sc0.title:''}`,1); }
   const sc=S.scenes[i]; S.dg=sc&&sc.dg?clone(sc.dg):null; S.combat=sc&&sc.combat?clone(sc.combat):null; S.fight=sc&&sc.fight?clone(sc.fight):null; if(typeof fightBtnPaint==='function') fightBtnPaint(); S.hour=sc&&sc.hour!=null?sc.hour:undefined;
   if(sc){ S.bg=sc.bg||''; S.bgKind=sc.bgKind||''; S.bgW=sc.bgW||0; S.bgH=sc.bgH||0; S.bgNW=sc.bgNW||0; S.bgNH=sc.bgNH||0; S.bgScale=sc.bgScale||1; S.geo=sc.geo?{...sc.geo}:null; S.light=sc.light!==false; S.weather=sc.weather||''; S.seen=clone(sc.seen||{}); S.blood=clone(sc.blood||[]); S.fogAuto=sc.fogAuto; FOG.sig=''; S.ground=sc.ground?{...sc.ground}:null; S.drawings=clone(sc.drawings||[]); S.tokens.push(...clone(sc.tokens||[])); S.order.push(...(sc.order||[]).filter(id=>tok(id))); }
+  livePl.forEach(p=>{ const k=S.tokens.findIndex(t=>t.id===p.id); if(k>=0){ const o=S.tokens[k]; S.tokens[k]=Object.assign(clone(p),{x:o.x,y:o.y,scene:true}); } else if(!S.tokens.some(t=>t.type==='player'&&p.owner&&t.owner===p.owner)){ const c=clone(p); c.scene=true; S.tokens.push(c); if(!S.order.includes(c.id)) S.order.push(c.id); } });
+  S.scPlay=wasPlay?i:null;
   if(typeof PL!=='undefined') S.tokens.forEach(t=>{ const P=t.owner&&t.kind!=='vehicle'&&PL.get(t.owner); if(P&&P.sheet) Object.assign(t,tokenData(P.sheet)); });
   S.turn=-1; renderAllBoard(); renderScenes(); markDirty(); sync(); if(typeof renderPtabs==='function') renderPtabs();
   if(sc) send({t:'scene',title:sc.title||`Scène ${i+1}`,idx:i+1});
 }
 function gotoScene(i){ if(S.hub) hubOff(); setTimeout(histInit,400); if(i<0||i>=S.scenes.length||i===S.scene) return; snapshot(); loadScene(i); }
-function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ hubScene(); return; }   /* en veille : une scène, c'est une nouvelle table */
+function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ if(S.scEdit!=null&&S.scEdit===S.scene) snapshot(); hubScene(); S.scEdit=S.scene; S.scPlay=null; renderScenes(); toast('Nouvelle scène en chantier'); return; }   /* en veille : une scène, c'est une nouvelle table */
   const t3=true;   /* toutes les scènes sont en 3D */
   /* toujours une scène vierge : une table de jeu, ou un donjon 3D à creuser */
   openDialog(`<h3>Nouvelle scène</h3>
@@ -178,10 +181,11 @@ function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ hubScene()
   $('ns-dg').onclick=()=>{ dlg.close(); snapshot(); S.scenes.push({id:nid(),title:`Scène ${S.scenes.length+1}`,content:'',bg:'',bgW:0,bgH:0,geo:null,light:true,ground:GROUND0(),drawings:[],tokens:[],order:[],dg:{on:true,v2:true,th:'pierre',c:{},d:{},ew:{}}}); loadScene(S.scenes.length-1); startCreation(); };
 }
 function focusScene(){ setTimeout(()=>{ const i=document.querySelector('.scn.on .stt'); if(i){ i.focus({preventScroll:true}); i.select(); i.scrollLeft=0; $('scenes').scrollLeft=0; i.scrollIntoView({block:'nearest',inline:'nearest'}); $('scenes').scrollLeft=0; } },340); }
-function deleteScene(){ if(S.scene<0) return; const sc=S.scenes[S.scene];
-  confirmDialog('Supprimer la scène',`« ${esc(sc.title||'Scène')} » et ses jetons de scène seront retirés.`,'Supprimer',()=>{
-    S.scenes.splice(S.scene,1);
-    if(S.scenes.length){ loadScene(Math.max(0,S.scene-1)); } else { S.tokens=S.tokens.filter(t=>!t.scene); S.order=S.order.filter(id=>tok(id)); S.scene=-1; renderAllBoard(); renderScenes(); markDirty(); sync(); } }); }
+function deleteScene(i){ if(i==null) i=S.scene; const sc=S.scenes[i]; if(!sc) return;
+  confirmDialog('Supprimer la scène',`« ${esc(sc.title||'Scène')} » et tout ce qu'elle contient seront effacés. C'est définitif.`,'Supprimer',()=>{
+    if(i!==S.scene){ S.scenes.splice(i,1); const fix=v=>v==null?v:v>i?v-1:v===i?null:v; if(i<S.scene) S.scene--; S.scEdit=fix(S.scEdit); S.scPlay=fix(S.scPlay); SCJ.sel=S.scene; SCJ.open=null; renderScenes(); markDirty(); return; }
+    S.scEdit=null; S.scPlay=null; S.scenes.splice(i,1);
+    if(S.scenes.length){ loadScene(Math.max(0,i-1)); } else { S.tokens=S.tokens.filter(t=>!t.scene); S.order=S.order.filter(id=>tok(id)); S.scene=-1; renderAllBoard(); renderScenes(); markDirty(); sync(); } }); }
 function sceneCounts(sc,live){ const L=live?S.tokens:(sc.tokens||[]); return {m:L.filter(t=>t.type==='mob'&&t.scene).length,p:L.filter(t=>(t.type==='prop'||t.type==='light')&&t.scene).length}; }
 const lockBtn=sc=>`<button type="button" class="slock${sc.locked?' on':''}" data-lock title="${sc.locked?'Scène terminée (verrouillée) — cliquer pour déverrouiller':'Verrouiller : la scène est terminée, le plateau ne la modifiera plus'}">${IB(sc.locked?'lock':'unlock',1.8)}</button>`;
 /* première ouverture : couverture animée, rien n'est dessinable tant qu'aucune scène n'existe */
@@ -195,27 +199,75 @@ function placeTip(){ const c=$('cover'); if(c&&!c.hidden){ const r=c.getBounding
   const t=$('covertip'), b=$('b-scen'); if(!t||t.hidden||!b) return; const r=b.getBoundingClientRect(); t.style.left=Math.max(8,r.left+r.width/2-34)+'px'; t.style.top=(r.bottom+14)+'px'; }
 /* nouvelle scène : on passe directement aux outils de création (dessin en 2D, donjon en 3D) */
 function startCreation(){ closeLeft(); fitBoard(); if(sceneIs3D()){ DG.tool='sel'; openLeft('dgdrw'); if(tool!=='dgn') setTool('dgn'); } else openLeft('ldraw'); }
+/* ---------- scénario : chaque scène se prépare en mode chantier, se lance avec Play ; ses jalons (heure, météo, décor, MOBs, items, documents) se lisent sous le cadre ---------- */
+const SCJ=window.SCJ=window.SCJ||{sel:null,open:null};
+if(typeof IC==='object'&&IC){
+  IC.play=IC.play||'<path d="M8 5.2v13.6L18.6 12z"/>';
+  IC.chantier='<circle cx="7.2" cy="4.4" r="1.9"/><path d="M7.4 6.6 8.6 12.6M8.6 12.6 6.2 20M8.6 12.6l2.6 3.2V20M7.8 8.6l4.4 2.2M6.6 8.9 4.6 12"/><path d="M10.4 4.6 15.6 15"/><path d="m14.4 14.2 3 1.6-1.4 2.6-2.8-1.6z"/><path d="M13.6 21c1.6-3.4 3.4-5 5.2-5s2.4 1.6 3.2 5z"/>';
+  IC.chrono='<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M10 2.6h4M12 2.6V6M18.2 6.8l1.6-1.6"/>';
+  IC.cloudsun='<path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/>'; }
+const SCJAL=[['hr','chrono','Heure'],['wx','cloudsun','Météo'],['dec','image','Décor'],['mob','skull','MOBs'],['it','box','Items'],['doc','scroll','Docs']];
+const scIsDoc=t=>t.type==='prop'&&!!(t.doc||t.noteId);
+const scIsIt=t=>hubIsItem(t)&&!scIsDoc(t);
+/* l'état d'une scène : en direct si elle est sur la table, sinon tel qu'enregistré */
+function scSrc(i){ const sc=S.scenes[i]; if(i===S.scene) return {hour:S.hour,weather:S.weather||'',tbl:S.dg&&S.dg.tbl,tokens:S.tokens,live:true};
+  return {hour:sc.hour,weather:sc.weather||'',tbl:sc.dg&&sc.dg.tbl,tokens:sc.tokens||[],live:false}; }
+function scDecor(tbl){ if(!tbl||!tbl.k) return null; if(TB_DECOR[tbl.k]) return {lbl:TB_DECOR[tbl.k].lbl,img:TB_DECOR[tbl.k].deco};
+  if(/^p_/.test(tbl.k)){ const d=(S.decos||[]).find(x=>'p_'+x.id===tbl.k); return {lbl:d?d.lbl:'Fond importé',img:d?d.deco:tbl.deco||''}; } return null; }
+function wxRule(k){ const nm=typeof TM_WXR!=='undefined'&&TM_WXR[k]; if(!nm||typeof REGLES_BASE==='undefined') return ''; const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(!e) return '';
+  const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a<0) return ''; const b=e.h.indexOf('<h2>',a+4); return e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}️?/gu,'').replace(/[  ]{2,}/g,' ').replace(/\s+([.,])/g,'$1'); }
+function scJal(i){ const R=scSrc(i), T=R.tokens.filter(t=>t.scene!==false);
+  return {hr:R.hour!=null, wx:!!R.weather, dec:!!scDecor(R.tbl), mob:T.filter(t=>t.type==='mob'), it:T.filter(scIsIt), doc:T.filter(scIsDoc), R}; }
+const scFull=(J,k)=>Array.isArray(J[k])?J[k].length>0:!!J[k];
+function scDetail(i,k){ const J=scJal(i), R=J.R;
+  if(k==='hr'){ const h=R.hour; return `<div class="scjh">${IB(typeof dgDay==='function'&&dgDay(h)<.5?'moon':'sun',1.7)}<b>${hhmm(h)}</b></div>`; }
+  if(k==='wx'){ const w=WXS.find(x=>x[0]===R.weather)||['','fine','Beau temps'], r=wxRule(w[0]); return `<div class="scjh">${IB(w[1],1.7)}<b>${esc(w[2])}</b></div>${r?`<div class="scjr">${r}</div>`:''}`; }
+  if(k==='dec'){ const d=scDecor(R.tbl); return `<div class="scjh">${IB('image',1.7)}<b>${esc(d?d.lbl:'')}</b></div>`; }
+  const L=J[k]; return `<div class="scjl">${L.map(t=>`<div class="scjrow${t.hidden?' hid':''}"><span class="f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(k==='doc'?'Document':'Objet'))}</b><button type="button" class="scje" data-jeye="${esc(t.id)}" aria-pressed="${!t.hidden}" aria-label="${t.hidden?'Montrer aux joueurs':'Cacher aux joueurs'}">${IB(t.hidden?'eyeoff':'eye',1.8)}</button></div>`).join('')}</div>`; }
+function tminRefresh(){ if(typeof TMIN!=='undefined'&&TMIN.sig){ for(const k in TMIN.sig) TMIN.sig[k]=null; if(typeof tminRender==='function') tminRender(); } }
+function scEye(i,id){ const R=scSrc(i), t=R.tokens.find(x=>x.id===id); if(!t) return; t.hidden=!t.hidden;
+  if(R.live){ if(typeof tokenEl==='function'&&!MAP_OFF) tokenEl(t); renderTracker(); if(typeof hubRender==='function') hubRender(true); tminRefresh(); sync(); }
+  toast(`${t.name||'Élément'} : ${t.hidden?'caché aux joueurs':'visible par les joueurs'}`); markDirty(); renderScenes(); }
+/* chantier : la scène est sur la table, on l'édite ; en sortant, elle est enregistrée telle quelle */
+function scChantier(i){ if(S.scEdit===i){ snapshot(); S.scEdit=null; toast(`Scène ${i+1} enregistrée`); renderScenes(); markDirty(); return; }
+  if(S.scEdit!=null&&S.scEdit===S.scene) snapshot();
+  if(S.hub) hubOff(); if(i!==S.scene) loadScene(i); S.scEdit=i; S.scPlay=null; SCJ.open=null; renderScenes(); markDirty(); toast(`Chantier : la scène ${i+1} est en préparation, cliquez un jalon pour l'éditer`); }
+function scPlay(i){ const go=()=>{ if(S.scEdit!=null&&S.scEdit===S.scene) snapshot(); S.scEdit=null; if(S.hub) hubOff(); loadScene(i); S.scPlay=i; renderScenes(); toast(`Scène ${i+1} lancée`); };
+  if(S.scPlay===i&&S.scene===i){ confirmDialog('Relancer la scène',`« ${esc(S.scenes[i].title||'Scène')} » repart de sa préparation : les MOBs, objets et documents reviennent comme au départ.`,'Relancer',go); return; } go(); }
+function scEditJal(k){ if(k==='hr'||k==='wx'||k==='dec'){ TBOPEN.add(k); openLeft('ltable'); if(typeof renderTablePanel==='function') renderTablePanel(); return; }
+  if(k==='mob'){ openJet({view:'home',secBoard:false,secCreate:false,secBest:true,cfg:null}); return; }
+  IP.sec=k==='doc'?'doc':'inv'; IP.edit=null; openLeft('litem'); if(typeof renderItemPanel==='function') renderItemPanel(); }
 function renderScenes(){ coverPaint();
-  const box=$('scenes');
-  box.innerHTML=S.scenes.length?S.scenes.map((sc,i)=>{ const on=i===S.scene, k=sceneCounts(sc,on), light=on?S.light:sc.light!==false, bg=on?S.bg:sc.bg;
-    return `<div class="scn ${on?'on':''}" data-i="${i}">${on?`<div class="sb" style="padding-top:12px"><div class="shead"><span class="cap" style="color:var(--c-per)">Scène ${i+1} · en jeu</span><span class="spacer"></span><button class="scdel" type="button" data-scdel title="Supprimer cette scène">${IB('bin')}</button>${lockBtn(sc)}</div><input class="stt" value="${esc(sc.title)}" placeholder="Titre de la scène"><textarea placeholder="Description, déroulé, répliques…">${esc(sc.content||'')}</textarea>
-      <div class="meta2"><span>${IB(light?'sun':'moon')}${light?'Jour':'Nuit'}</span>${bg?`<span>${IB('image')}Fond</span>`:''}${k.m?`<span style="color:var(--danger)">${IB('skull')}${k.m}</span>`:''}${k.p?`<span style="color:var(--brown)">${IB('box')}${k.p}</span>`:''}</div></div>`
-      :`<div class="shrow"><button class="sh" type="button"><i>${i+1}</i><b>${esc(sc.title||'Sans titre')}</b>${IB(light?'sun':'moon')}</button>${lockBtn(sc)}</div>`}</div>`; }).join('')
-    :`<div class="empty">Aucune scène.<br>Une scène garde le fond de carte, la nuit, les tracés, les monstres et les décors : on passe de l'une à l'autre d'un clic, depuis ce volet ou la barre du haut.</div>`;
-  box.querySelectorAll('.scn:not(.on) .sh').forEach(b=>b.onclick=()=>gotoScene(+b.closest('.scn').dataset.i));
-  box.querySelectorAll('[data-scdel]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); deleteScene(); });
-  box.querySelectorAll('[data-lock]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.closest('.scn').dataset.i, sc=S.scenes[i];
-    if(!sc.locked){ if(i===S.scene) snapshot(); sc.locked=true; toast(`Scène ${i+1} terminée : verrouillée, le plateau ne la modifie plus`); }
-    else { sc.locked=false; toast(`Scène ${i+1} déverrouillée`); } markDirty(); renderScenes(); });
+  const box=$('scenes'); if(SCJ.sel==null||!S.scenes[SCJ.sel]) SCJ.sel=S.scene; const sel=SCJ.sel;
+  box.innerHTML=S.scenes.length?S.scenes.map((sc,i)=>{ const on=i===sel, play=S.scPlay===i&&S.scene===i, ch=S.scEdit===i;
+    if(!on) return `<div class="scn" data-i="${i}"><div class="shrow"><button class="sh" type="button"><i>${i+1}</i><b>${esc(sc.title||'Sans titre')}</b>${play?`<span class="scst play">${IB('play',1.8)}</span>`:ch?`<span class="scst ch">${IB('chantier',1.6)}</span>`:''}</button></div></div>`;
+    const J=scJal(i), d=scDecor(J.R.tbl);
+    return `<div class="scn on${ch?' ch':''}${play?' play':''}" data-i="${i}">${d&&d.img?`<div class="scbg" style="background-image:url('${String(d.img).replace(/'/g,'%27')}')"></div>`:''}<div class="sb" style="padding-top:12px"><div class="shead"><span class="cap">Scène ${i+1}${play?' · en jeu':ch?' · en chantier':''}</span><span class="spacer"></span>
+      <button class="scbt${ch?' on':''}" type="button" data-scch aria-pressed="${ch}" aria-label="Mode chantier">${IB('chantier',1.6)}</button><button class="scbt${play?' on':''}" type="button" data-scplay aria-label="Lancer la scène">${IB('play',1.8)}</button><button class="scbt del" type="button" data-scdel aria-label="Supprimer la scène">${IB('bin',1.7)}</button></div>
+      <input class="stt" value="${esc(sc.title)}" placeholder="Titre de la scène"><textarea placeholder="Description, déroulé, répliques…">${esc(sc.content||'')}</textarea>
+      <div class="scj">${SCJAL.map(([k,ic,l])=>{ const f=scFull(J,k), n=Array.isArray(J[k])&&J[k].length?`<small>${J[k].length}</small>`:''; return `<button type="button" class="scjb${f?' full':''}${SCJ.open===k?' open':''}" data-jal="${k}" aria-pressed="${SCJ.open===k}">${IB(ic,1.6)}<span>${l}</span>${n}</button>`; }).join('')}</div></div></div>${SCJ.open&&scFull(J,SCJ.open)&&!ch?`<div class="scjd" data-i="${i}"><div class="cap">${esc((SCJAL.find(x=>x[0]===SCJ.open)||[])[2]||'')}</div>${scDetail(i,SCJ.open)}</div>`:''}`; }).join('')
+    :`<div class="empty">Aucune scène.<br>Une scène garde le décor, la météo, l'heure, les MOBs, les objets et les documents : préparez-la en mode chantier, puis lancez-la avec Play.</div>`;
+  box.querySelectorAll('.scn:not(.on) .sh').forEach(b=>b.onclick=()=>{ SCJ.sel=+b.closest('.scn').dataset.i; SCJ.open=null; renderScenes(); });
+  box.querySelectorAll('[data-scdel]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); deleteScene(+b.closest('.scn').dataset.i); });
+  box.querySelectorAll('[data-scch]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); scChantier(+b.closest('.scn').dataset.i); });
+  box.querySelectorAll('[data-scplay]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); scPlay(+b.closest('.scn').dataset.i); });
+  box.querySelectorAll('[data-jal]').forEach(b=>b.onclick=()=>{ const i=+b.closest('.scn').dataset.i, k=b.dataset.jal;
+    if(S.scEdit===i){ scEditJal(k); return; }
+    if(!b.classList.contains('full')){ SCJ.open=null; renderScenes(); return; }
+    SCJ.open=SCJ.open===k?null:k; renderScenes(); });
+  box.querySelectorAll('[data-jeye]').forEach(b=>b.onclick=()=>scEye(+b.closest('.scjd').dataset.i,b.dataset.jeye));
   const on=box.querySelector('.scn.on');
-  if(on){ const sc=S.scenes[S.scene], ti=on.querySelector('.stt'), ta=on.querySelector('textarea');
+  if(on){ const sc=S.scenes[sel], ti=on.querySelector('.stt'), ta=on.querySelector('textarea');
     ti.oninput=()=>{ sc.title=ti.value; renderSceneNav(); markDirty(); };
     ta.oninput=()=>{ sc.content=ta.value; markDirty(); }; }
-  $('sc-up').disabled=S.scene<=0; $('sc-down').disabled=S.scene<0||S.scene>=S.scenes.length-1;
+  if($('sc-up')){ $('sc-up').disabled=S.scene<=0; $('sc-down').disabled=S.scene<0||S.scene>=S.scenes.length-1; }
   renderSceneNav();
 }
+/* les jalons se tiennent à jour quand la table change (heure qui tourne, MOB posé…) */
+setInterval(()=>{ if(isPlayer) return; const d=$('scenario'); if(!d||!d.classList.contains('open')||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#scenes')) return;
+  const sig=S.scenes.length+'|'+SCJ.sel+'|'+SCJ.open+'|'+S.hour+'|'+S.weather+'|'+JSON.stringify(S.dg&&S.dg.tbl&&S.dg.tbl.k)+'|'+S.tokens.map(t=>t.id+(t.hidden?'h':'')).join(','); if(sig===renderScenes.sig) return; renderScenes.sig=sig; renderScenes(); },1500);
 function renderSceneNav(){ const sc=S.scenes[S.scene], b=$('sc-title');
-  b.textContent=S.scene+1; $('sc-num').title=sc?(sc.title||`Scène ${S.scene+1}`)+` — ${S.scene+1} / ${S.scenes.length}`:'Aucune scène'; b.classList.toggle('none',!sc);
+  b.textContent=S.scene+1; document.documentElement.classList.toggle('scplay',S.scPlay!=null&&S.scPlay===S.scene&&S.scene>=0); $('sc-num').title=sc?(sc.title||`Scène ${S.scene+1}`)+` — ${S.scene+1} / ${S.scenes.length}`:'Aucune scène'; b.classList.toggle('none',!sc);
   $('sc-prev').disabled=S.scene<=0; $('sc-next').disabled=S.scene<0||S.scene>=S.scenes.length-1; }
 function exportScenario(){
   if(!S.scenes.length){ toast('Le scénario est vide',true); return; } snapshot();
