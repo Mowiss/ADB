@@ -219,11 +219,15 @@ function wxRule(k){ const nm=typeof TM_WXR!=='undefined'&&TM_WXR[k]; if(!nm||typ
 function scJal(i){ const R=scSrc(i), T=R.tokens.filter(t=>t.scene!==false);
   return {hr:R.hour!=null, wx:!!R.weather, dec:!!scDecor(R.tbl), mob:T.filter(t=>t.type==='mob'), it:T.filter(scIsIt), doc:T.filter(scIsDoc), R}; }
 const scFull=(J,k)=>Array.isArray(J[k])?J[k].length>0:!!J[k];
+function scPic(t,k){ if(k==='it'){ const ph=t.img||(t.data&&(t.data.photo||t.data.cover))||(typeof objImg==='function'?objImg(t.name||''):''); if(ph) return `<img src="${esc(ph)}" alt="" draggable="false">`; }
+  if(k==='doc'){ const a=t.doc&&t.doc.att; if(a&&/^image\//.test(a.type||'')) return `<img src="${a.data}" alt="" draggable="false">`; } return faceHTML(t,'sm'); }
+function scRang(t,k){ if(k==='mob'){ const r=typeof mobRank==='function'?mobRank(t):0; return r?`<span class="scrg">${'★'.repeat(r)}</span>`:''; }
+  if(k==='it'&&t.data&&typeof rarOf==='function'){ const r=rarOf(t.data,t.g,t.name); return r!=null&&RARS[r]?`<span class="scrg" style="color:${RARS[r][1]}">${RARS[r][0]}</span>`:''; } return ''; }
 function scDetail(i,k){ const J=scJal(i), R=J.R;
   if(k==='hr'){ const h=R.hour; return `<div class="scjh">${IB(typeof dgDay==='function'&&dgDay(h)<.5?'moon':'sun',1.7)}<b>${hhmm(h)}</b></div>`; }
   if(k==='wx'){ const w=WXS.find(x=>x[0]===R.weather)||['','fine','Beau temps'], r=wxRule(w[0]); return `<div class="scjh">${IB(w[1],1.7)}<b>${esc(w[2])}</b></div>${r?`<div class="scjr">${r}</div>`:''}`; }
   if(k==='dec'){ const d=scDecor(R.tbl); return `<div class="scjh">${IB('image',1.7)}<b>${esc(d?d.lbl:'')}</b></div>`; }
-  const L=J[k]; return `<div class="scjl">${L.map(t=>`<div class="scjrow${t.hidden?' hid':''}"><span class="f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(k==='doc'?'Document':'Objet'))}</b><button type="button" class="scje" data-jeye="${esc(t.id)}" aria-pressed="${!t.hidden}" aria-label="${t.hidden?'Montrer aux joueurs':'Cacher aux joueurs'}">${IB(t.hidden?'eyeoff':'eye',1.8)}</button></div>`).join('')}</div>`; }
+  const L=J[k]; return `<div class="scjl">${L.map(t=>`<div class="scjrow${t.hidden?' hid':''}"><span class="f">${scPic(t,k)}</span><b>${esc(t.name||(k==='doc'?'Document':'Objet'))}</b>${scRang(t,k)}<button type="button" class="scje" data-jeye="${esc(t.id)}" aria-pressed="${!t.hidden}" aria-label="${t.hidden?'Montrer aux joueurs':'Cacher aux joueurs'}">${IB(t.hidden?'eyeoff':'eye',1.8)}</button></div>`).join('')}</div>`; }
 function tminRefresh(){ if(typeof TMIN!=='undefined'&&TMIN.sig){ for(const k in TMIN.sig) TMIN.sig[k]=null; if(typeof tminRender==='function') tminRender(); } }
 function scEye(i,id){ const R=scSrc(i), t=R.tokens.find(x=>x.id===id); if(!t) return; t.hidden=!t.hidden;
   if(R.live){ if(typeof tokenEl==='function'&&!MAP_OFF) tokenEl(t); renderTracker(); if(typeof hubRender==='function') hubRender(true); tminRefresh(); sync(); }

@@ -343,3 +343,7 @@ html:not(.scplay) .scenenav #sc-prev,html:not(.scplay) .scenenav #sc-next{max-wi
 .scjrow .f{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none}
 .scjrow .f>*{width:30px!important;height:30px!important;font-size:15px}
 .scjrow .f img{width:100%!important;height:100%!important;object-fit:cover;display:block}
+.scjrow{min-height:32px}.scjrow .f{width:28px;height:28px}
+.scjrow .f *{max-width:28px!important;max-height:28px!important;width:28px!important;height:28px!important;min-width:0!important;margin:0!important}
+.scjrow .scrg{flex:none;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+.scjrow .f{background:var(--wash);display:grid;place-items:center}.scjrow .f img{object-fit:cover;border-radius:50%}
