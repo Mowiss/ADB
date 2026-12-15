@@ -67,7 +67,8 @@ function removeTokens(ids){ ids=ids.filter(id=>tok(id)); if(!ids.length) return;
 function removeToken(id){ const t=tok(id); if(!t) return; chrTokDel(t); if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard(); document.querySelectorAll(`.hb-pop[data-id="${CSS.escape(id)}"],.hcard[data-id="${CSS.escape(id)}"]`).forEach(x=>x.remove()); if(typeof HB!=='undefined'&&HB.card===id) HB.card=null;
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
   renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${t.name||TYPES[t.type].label} retiré du plateau`); }
-function addToken(t){ chrTokAdd(t); if(!isPlayer&&S.scEdit!=null&&S.scEdit===S.scene&&(t.type==='mob'||(t.type==='prop'&&t.kind==='item'))) t.hidden=true;   /* chantier : ce qu'on prépare reste caché aux joueurs */
+function addToken(t){ if(window.DROP_PT&&!isPlayer&&typeof hubIsItem==='function'&&hubIsItem(t)&&tok(window.DROP_PT)){ const to=window.DROP_PT; window.DROP_PT=null; t.id=t.id||nid(); S.tokens.push(t); hubGive(t.id,to,'Le maître du destin'); if(typeof hubRender==='function') hubRender(true); if(typeof TMIN!=='undefined'){ TMIN.sig={}; tminRender(); } return t; }   /* lâché sur une pastille : directement dans son inventaire */
+  chrTokAdd(t); if(!isPlayer&&S.scEdit!=null&&S.scEdit===S.scene&&(t.type==='mob'||(t.type==='prop'&&t.kind==='item'))) t.hidden=true;   /* chantier : ce qu'on prépare reste caché aux joueurs */
   const r=board.getBoundingClientRect(); const [cx,cy]=toWorld(r.left+r.width/2,r.top+r.height/2);
   const n=S.tokens.filter(x=>Math.hypot(x.x-cx,x.y-cy)<30).length;
   Object.assign(t,{id:t.id||nid(),x:bx(t.x??Math.round(cx+n*24),t),y:by(t.y??Math.round(cy+n*24),t),s:t.s||1});

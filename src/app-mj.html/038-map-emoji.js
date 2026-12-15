@@ -186,7 +186,7 @@ function dragOut(btn,face,onDrop,onClick){ btn.querySelectorAll('img').forEach(i
     ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY); gh.classList.toggle('ok',!!(ob&&ob.closest('#board,#tmin'))); };
   const up=ev=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
     if(!gh){ if(ev.type==='pointerup') onClick(); return; } gh.remove(); if(ev.type!=='pointerup') return; const ob=document.elementFromPoint(ev.clientX,ev.clientY);
-    if(ob&&ob.closest('#board,#tmin')){ const [wx,wy]=toWorld(ev.clientX,ev.clientY); onDrop(wx,wy); } };
+    if(ob&&ob.closest('#board,#tmin')){ const pt=ob.closest('[data-pt]'); window.DROP_PT=pt?pt.dataset.pt:null; const [wx,wy]=toWorld(ev.clientX,ev.clientY); try{ onDrop(wx,wy); } finally{ window.DROP_PT=null; } } };
   document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); }; }
 /* tampon : actif tant qu'un jeton est configuré dans le volet (pas en modification d'un jeton posé) */
 function jetStamp(on){ jetStampOn=!!on; board.classList.toggle('stamping',jetStampOn); if(!jetStampOn) stampGhost(null); else stampGhost(); }

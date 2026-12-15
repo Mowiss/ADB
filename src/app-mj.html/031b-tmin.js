@@ -37,7 +37,9 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
       const mv=ev=>{ if(!g){ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6) return; g=(src.querySelector('.tp-fa')||src).cloneNode(true); g.className+=' tm-ghost'; document.body.appendChild(g); tr.classList.add('live','on'); }
         g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; tr.classList.toggle('over',over(ev)); };
       const upf=ev=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',upf); if(!g) return; g.remove(); tr.classList.remove('live','over','on'); TMIN.noClick=Date.now();
-        if(over(ev)&&tok(id)){ removeToken(id); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); } };
+        if(over(ev)&&tok(id)){ removeToken(id); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); return; }
+        const pt=src.dataset.it&&document.elementFromPoint(ev.clientX,ev.clientY), to=pt&&pt.closest&&pt.closest('[data-pt]');   /* un objet lâché sur une pastille : il entre dans son inventaire */
+        if(to&&to.dataset.pt!==id&&tok(id)){ hubGiveReq(id,to.dataset.pt); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); } };
       addEventListener('pointermove',mv); addEventListener('pointerup',upf); }); } w.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
   w.addEventListener('click',e=>{ e.stopPropagation(); if(TMIN.noClick&&Date.now()-TMIN.noClick<300) return;
     const bb=e.target.closest('[data-bb]'); if(bb){ const k=bb.dataset.bb; tminOpen(k,!TMIN.open[k]); return; }
