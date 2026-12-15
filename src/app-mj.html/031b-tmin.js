@@ -88,7 +88,9 @@ function tmTeam(){ const me=hubMe(), L=S.tokens.filter(t=>t.type==='player'&&!t.
       <div class="tm-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${p>.5?'#3fb56a':p>.25?'#e0a526':'#d6453d'}"></i><em>${t.hp??t.hpMax??'?'} / ${t.hpMax??'?'} PV</em></div>
       ${sts.length?`<div class="tm-st">${sts.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</div>`:''}</div></div>`; }).join('')]; }
 function tmTurn(){ const L=typeof orderToks==='function'?orderToks():[], i=S.turn;
-  if(!(i>=0&&L.length)) return ['',`<p class="tm-e">Pas de tour de jeu en cours.</p>${isPlayer?'':TM_TCTL()}`];
+  if(!(i>=0&&L.length)){ if(isPlayer) return ['','<p class="tm-e">Pas de tour de jeu en cours.</p>'];   /* hors combat : aperçu de l'ordre d'initiative (DEX) */
+    const C=[...new Set([...(typeof hubChars==='function'?hubChars():[]),...S.tokens.filter(t=>t.type==='player'&&!t.inveh)])].filter(t=>!t.hidden&&ALIVE(t)).sort((a,b)=>dexOf(b)-dexOf(a)||String(a.name).localeCompare(String(b.name),'fr'));
+    return ['Hors combat',`${C.length?`<p class="tm-e">Aperçu de l'ordre d'initiative (selon la DEX) :</p><div class="tm-fr prev">${C.map((t,j)=>`<div class="tm-fi">${tmFace(t)}<b>${esc(t.name||'?')}</b><em class="tm-dx">${j+1}</em></div>`).join('<i class="tm-fl"></i>')}</div>`:'<p class="tm-e">Personne dans la scène.</p>'}${TM_TCTL()}`]; }
   const me=hubMe(), cur=L[i], mine=!!(me&&cur&&cur.id===me.id);
   const n=L.length, K=4, R=[]; for(let d=-K;d<=K;d++) R.push([d,L[((i+d)%n+n)%n]]);   /* la frise continue des deux côtés (elle boucle) */
   return [mine?'À vous':esc(cur&&cur.name||''),`<div class="tm-fr">${R.map(([d,t])=>`<div class="tm-fi${d<0?' past':''}${d===0?' cur':''}${me&&t.id===me.id?' me':''}" style="--d:${Math.abs(d)}">${tmFace(t)}<b>${esc(me&&t.id===me.id?'Vous':t.name||'?')}</b>${d===0?'<em>joue</em>':''}</div>`).join('<i class="tm-fl"></i>')}</div>${mine?'<p class="tm-you">C\'est à vous de jouer.</p>':''}${isPlayer?'':TM_TCTL()}`]; }
@@ -286,6 +288,7 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 #tmin .tm-fi{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding-top:13px;opacity:calc(1 - var(--d,0)*.16);transform:scale(calc(1 - var(--d,0)*.06))}
 #tmin .tm-fi b{font-size:10px;font-weight:600;line-height:1.2;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tmin .tm-fi em{font-style:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#ffd34d;font-weight:700}
+#tmin .tm-fr.prev{-webkit-mask:none;mask:none;flex-wrap:wrap;row-gap:10px}#tmin .tm-fr.prev .tm-fi{opacity:1;transform:none}#tmin .tm-fr.prev .tm-dx{color:#f4f1ea;opacity:.6}
 #tmin .tm-fi.cur{width:96px;opacity:1;transform:none;padding-top:0}
 #tmin .tm-fi.cur .tm-av{width:72px;height:72px;border:3px solid #ffd34d;animation:tmPulse 1.4s ease-in-out infinite}
 #tmin .tm-fi.cur b{font-size:12px;max-width:96px}
