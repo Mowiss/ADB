@@ -141,7 +141,9 @@ const uiDeEmo=s=>typeof s==='string'?s.replace(/^\s*(?:\p{Extended_Pictographic}
 html.tmin .hubt.intro>.hb-deco:not(.blur):not(.hb-nuit){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
 html.tmin .hubt.intro>.hb-deco.hb-nuit{filter:brightness(.28) saturate(.7)!important}
 html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
-#tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoIn 2.6s cubic-bezier(.22,.9,.3,1) both,tmLogoFloat 6s ease-in-out 2.6s infinite}
+#tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoFade 1.6s ease both,tmLogoFloat 6s ease-in-out infinite}
+#tmin .tm-logo.out img{animation:tmLogoFade 1.2s ease reverse both}
+@keyframes tmLogoFade{0%{opacity:0;filter:blur(6px)}100%{opacity:1;filter:none}}
 #tmin .tm-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.3)) drop-shadow(0 0 4px rgba(255,255,255,.45))}
 @keyframes tmLogoIn{0%{transform:translate(-50%,calc(-50% - 70vh)) rotate(-4deg);opacity:0}25%{opacity:1}70%{transform:translate(-50%,calc(-50% + 14px)) rotate(1.5deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
 @keyframes tmLogoFloat{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + 4px),calc(-50% - 12px)) rotate(.8deg)}50%{transform:translate(-50%,calc(-50% - 18px)) rotate(0)}75%{transform:translate(calc(-50% - 4px),calc(-50% - 8px)) rotate(-.8deg)}}

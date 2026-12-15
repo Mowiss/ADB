@@ -5713,7 +5713,7 @@ function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; co
       return `<div class="tp-p${(t.hp??1)<=0?' ko':''}${hubAway(t)&&!window.DGTEST?' away':''}${me&&t.id===me.id?' me':''}${(t.hp??1)>0?FC(t):''}" data-pt="${esc(t.id)}" style="--sil:url(res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp)">${t.id===cur?ARR:''}${(t.hp??1)>0&&typeof fxHTMLP==='function'?fxHTMLP(t):''}<img src="res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp" alt="" draggable="false">${(t.hp??1)<=0&&typeof goreKind==='function'?`<img class="tp-gore" src="${GORE_IMG[goreKind(t)]}" alt="" draggable="false">`:''}<div class="tp-lab">${tim(t)}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}<b>${esc(me&&t.id===me.id?(t.name||'Vous'):t.name||'')}</b><i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i></div></div>`; }).join('')}</div>`;
   if(TMIN.sig.scene!==html){ TMIN.sig.scene=html; box.innerHTML=html; }
   box.querySelectorAll('.tp-fx').forEach(f=>{ const host=f.parentElement, a=host.querySelector('.tp-fa'), w=a?a.offsetWidth:host.offsetWidth*.42; if(w) f.style.setProperty('--fk',(w/72).toFixed(3)); });   /* les effets suivent la taille de chaque pastille (rang, écran) */
-  const empty=!!board.querySelector('.hubt.intro:not(.tm-pw)'); if(w.classList.contains('empty')!==empty){ w.classList.toggle('empty',empty); const o=w.querySelector('.tm-logo'); if(o) o.remove();
+  const empty=!!board.querySelector('.hubt.intro:not(.tm-pw)'); if(w.classList.contains('empty')!==empty){ w.classList.toggle('empty',empty); w.querySelectorAll('.tm-logo:not(.out)').forEach(o=>{ o.classList.add('out'); setTimeout(()=>o.remove(),1300); });
     if(empty&&typeof LIVRET_LOGO!=='undefined'){ const l=document.createElement('div'); l.className='tm-logo'; l.innerHTML=`<img src="${LIVRET_LOGO}" alt="Aldebaran" draggable="false">`; w.insertBefore(l,w.querySelector('.tm-bar')); } }   /* personne en scène : le décor s'assombrit, le logo descend et flotte */
   tmPanWire(box); tmPanApply(); }
 
@@ -6064,7 +6064,9 @@ const uiDeEmo=s=>typeof s==='string'?s.replace(/^\s*(?:\p{Extended_Pictographic}
 html.tmin .hubt.intro>.hb-deco:not(.blur):not(.hb-nuit){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
 html.tmin .hubt.intro>.hb-deco.hb-nuit{filter:brightness(.28) saturate(.7)!important}
 html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
-#tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoIn 2.6s cubic-bezier(.22,.9,.3,1) both,tmLogoFloat 6s ease-in-out 2.6s infinite}
+#tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoFade 1.6s ease both,tmLogoFloat 6s ease-in-out infinite}
+#tmin .tm-logo.out img{animation:tmLogoFade 1.2s ease reverse both}
+@keyframes tmLogoFade{0%{opacity:0;filter:blur(6px)}100%{opacity:1;filter:none}}
 #tmin .tm-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.3)) drop-shadow(0 0 4px rgba(255,255,255,.45))}
 @keyframes tmLogoIn{0%{transform:translate(-50%,calc(-50% - 70vh)) rotate(-4deg);opacity:0}25%{opacity:1}70%{transform:translate(-50%,calc(-50% + 14px)) rotate(1.5deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
 @keyframes tmLogoFloat{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + 4px),calc(-50% - 12px)) rotate(.8deg)}50%{transform:translate(-50%,calc(-50% - 18px)) rotate(0)}75%{transform:translate(calc(-50% - 4px),calc(-50% - 8px)) rotate(-.8deg)}}
