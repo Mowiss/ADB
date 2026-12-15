@@ -3686,7 +3686,7 @@ function encCircle(P){ let c=P[0].slice(), r=0; for(let it=0;it<3;it++) P.forEac
   return {x:c[0],y:c[1],r}; }
 function fightEnd(pts){ const hub=pts==='hub'; if(!hub&&pts.length<3){ toast('Tracez une boucle autour des combattants',true); return; }
   const c=hub?{x:2.5,y:2.5,r:9}:encCircle(pts.map(p=>[p[0]/CELL,p[1]/CELL])); c.r=Math.max(1.5,c.r);
-  const ins=hub?hubChars().filter(t=>!t.hidden&&!(t.hp!=null&&t.hp<=0)):S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.hidden&&!t.inveh&&ALIVE(t)&&Math.hypot(t.x/CELL-c.x,t.y/CELL-c.y)<=c.r+.2);
+  const ins=hub?[...new Set([...hubChars(),...S.tokens.filter(t=>t.type==='player'&&!t.inveh)])].filter(t=>!t.hidden&&!(t.hp!=null&&t.hp<=0)):S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.hidden&&!t.inveh&&ALIVE(t)&&Math.hypot(t.x/CELL-c.x,t.y/CELL-c.y)<=c.r+.2);
   if(!ins.length){ toast(hub?'Personne autour de la table':'Aucun combattant dans la zone',true); return; }
   ins.sort((a,b)=>dexOf(b)-dexOf(a)||Math.random()-.5);
   S.fight={c,ids:ins.map(t=>t.id)}; S.order=ins.map(t=>t.id).concat(S.order.filter(id=>!ins.some(t=>t.id===id))); S.turn=0;
@@ -5749,7 +5749,7 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 #tmin .tm-bb:hover{background:rgba(18,16,26,.5)}#tmin .tm-bb:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #tmin .tm-bb.on{background:#f4f1ea;color:#1d1b22}
 #tmin .tm-bb.alert::after{content:'';position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#e8433a;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
-#tmin .tm-col{top:70px!important;align-items:stretch}
+#tmin .tm-col{top:70px!important;align-items:stretch!important}#tmin .tm-s.open{width:100%!important;box-sizing:border-box}   /* lignes pleine largeur */
 #tmin .tm-s{width:auto!important}
 #tmin .tm-s:not(.open){display:none}
 /* fiche d'examen : la même fiche sombre que sur mobile, partout */

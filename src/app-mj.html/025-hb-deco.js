@@ -254,7 +254,7 @@ function encCircle(P){ let c=P[0].slice(), r=0; for(let it=0;it<3;it++) P.forEac
   return {x:c[0],y:c[1],r}; }
 function fightEnd(pts){ const hub=pts==='hub'; if(!hub&&pts.length<3){ toast('Tracez une boucle autour des combattants',true); return; }
   const c=hub?{x:2.5,y:2.5,r:9}:encCircle(pts.map(p=>[p[0]/CELL,p[1]/CELL])); c.r=Math.max(1.5,c.r);
-  const ins=hub?hubChars().filter(t=>!t.hidden&&!(t.hp!=null&&t.hp<=0)):S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.hidden&&!t.inveh&&ALIVE(t)&&Math.hypot(t.x/CELL-c.x,t.y/CELL-c.y)<=c.r+.2);
+  const ins=hub?[...new Set([...hubChars(),...S.tokens.filter(t=>t.type==='player'&&!t.inveh)])].filter(t=>!t.hidden&&!(t.hp!=null&&t.hp<=0)):S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.hidden&&!t.inveh&&ALIVE(t)&&Math.hypot(t.x/CELL-c.x,t.y/CELL-c.y)<=c.r+.2);
   if(!ins.length){ toast(hub?'Personne autour de la table':'Aucun combattant dans la zone',true); return; }
   ins.sort((a,b)=>dexOf(b)-dexOf(a)||Math.random()-.5);
   S.fight={c,ids:ins.map(t=>t.id)}; S.order=ins.map(t=>t.id).concat(S.order.filter(id=>!ins.some(t=>t.id===id))); S.turn=0;

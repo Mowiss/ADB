@@ -236,7 +236,7 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 #tmin .tm-bb:hover{background:rgba(18,16,26,.5)}#tmin .tm-bb:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #tmin .tm-bb.on{background:#f4f1ea;color:#1d1b22}
 #tmin .tm-bb.alert::after{content:'';position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#e8433a;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
-#tmin .tm-col{top:70px!important;align-items:stretch}
+#tmin .tm-col{top:70px!important;align-items:stretch!important}#tmin .tm-s.open{width:100%!important;box-sizing:border-box}   /* lignes pleine largeur */
 #tmin .tm-s{width:auto!important}
 #tmin .tm-s:not(.open){display:none}
 /* fiche d'examen : la même fiche sombre que sur mobile, partout */
