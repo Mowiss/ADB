@@ -64,7 +64,7 @@ function removeTokens(ids){ ids=ids.filter(id=>tok(id)); if(!ids.length) return;
   const K=new Set(ids); S.tokens=S.tokens.filter(x=>!K.has(x.id)); S.order=S.order.filter(x=>!K.has(x)); ids.forEach(id=>SEL.delete(id)); if(K.has(cardId)) closeCard();
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
   renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${ids.length} éléments retirés du plateau`); }
-function removeToken(id){ const t=tok(id); if(!t) return; chrTokDel(t); if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard();
+function removeToken(id){ const t=tok(id); if(!t) return; chrTokDel(t); if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard(); document.querySelectorAll(`.hb-pop[data-id="${CSS.escape(id)}"],.hcard[data-id="${CSS.escape(id)}"]`).forEach(x=>x.remove()); if(typeof HB!=='undefined'&&HB.card===id) HB.card=null;
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
   renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${t.name||TYPES[t.type].label} retiré du plateau`); }
 function addToken(t){ chrTokAdd(t); if(!isPlayer&&S.scEdit!=null&&S.scEdit===S.scene&&(t.type==='mob'||(t.type==='prop'&&t.kind==='item'))) t.hidden=true;   /* chantier : ce qu'on prépare reste caché aux joueurs */

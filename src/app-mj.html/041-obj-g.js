@@ -167,7 +167,7 @@ function loadScene(i){ const wasPlay=S.scPlay!=null&&S.scPlay===S.scene; if(S.sc
   if(sc) send({t:'scene',title:sc.title||`Scène ${i+1}`,idx:i+1});
 }
 function gotoScene(i){ if(S.hub) hubOff(); setTimeout(histInit,400); if(i<0||i>=S.scenes.length||i===S.scene) return; snapshot(); loadScene(i); }
-function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ if(S.scEdit!=null&&S.scEdit===S.scene) snapshot(); hubScene(); S.scEdit=S.scene; S.scPlay=null; renderScenes(); toast('Nouvelle scène en chantier'); return; }   /* en veille : une scène, c'est une nouvelle table */
+function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ if(S.scEdit!=null&&S.scEdit===S.scene) snapshot(); hubScene(); S.scEdit=S.scene; S.scPlay=null; renderScenes(); if(typeof hubRender==='function') hubRender(true); toast('Nouvelle scène en chantier'); return; }   /* en veille : une scène, c'est une nouvelle table */
   const t3=true;   /* toutes les scènes sont en 3D */
   /* toujours une scène vierge : une table de jeu, ou un donjon 3D à creuser */
   openDialog(`<h3>Nouvelle scène</h3>
@@ -233,10 +233,10 @@ function scEye(i,id){ const R=scSrc(i), t=R.tokens.find(x=>x.id===id); if(!t) re
   if(R.live){ if(typeof tokenEl==='function'&&!MAP_OFF) tokenEl(t); renderTracker(); if(typeof hubRender==='function') hubRender(true); tminRefresh(); sync(); }
   toast(`${t.name||'Élément'} : ${t.hidden?'caché aux joueurs':'visible par les joueurs'}`); markDirty(); renderScenes(); }
 /* chantier : la scène est sur la table, on l'édite ; en sortant, elle est enregistrée telle quelle */
-function scChantier(i){ if(S.scEdit===i){ snapshot(); S.scEdit=null; toast(`Scène ${i+1} enregistrée`); renderScenes(); markDirty(); return; }
+function scChantier(i){ setTimeout(()=>{ if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} },0); if(S.scEdit===i){ snapshot(); S.scEdit=null; toast(`Scène ${i+1} enregistrée`); renderScenes(); markDirty(); return; }
   if(S.scEdit!=null&&S.scEdit===S.scene) snapshot();
   if(S.hub) hubOff(); if(i!==S.scene) loadScene(i); S.scEdit=i; S.scPlay=null; SCJ.open=null; renderScenes(); markDirty(); toast(`Chantier : la scène ${i+1} est en préparation, cliquez un jalon pour l'éditer`); }
-function scPlay(i){ const go=()=>{ if(S.scEdit!=null&&S.scEdit===S.scene) snapshot(); S.scEdit=null; if(S.hub) hubOff(); loadScene(i); S.scPlay=i; renderScenes(); toast(`Scène ${i+1} lancée`); };
+function scPlay(i){ const go=()=>{ if(S.scEdit!=null&&S.scEdit===S.scene) snapshot(); S.scEdit=null; if(S.hub) hubOff(); loadScene(i); S.scPlay=i; renderScenes(); if(typeof hubRender==='function') hubRender(true); toast(`Scène ${i+1} lancée`); };
   if(S.scPlay===i&&S.scene===i){ confirmDialog('Relancer la scène',`« ${esc(S.scenes[i].title||'Scène')} » repart de sa préparation : les MOBs, objets et documents reviennent comme au départ.`,'Relancer',go); return; } go(); }
 function scEditJal(k){ if(k==='hr'||k==='wx'||k==='dec'){ TBOPEN.add(k); openLeft('ltable'); if(typeof renderTablePanel==='function') renderTablePanel(); return; }
   if(k==='mob'){ openJet({view:'home',secBoard:false,secCreate:false,secBest:true,cfg:null}); return; }
