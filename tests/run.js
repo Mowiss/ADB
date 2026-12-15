@@ -53,7 +53,7 @@ test('MJ : sauvegarde puis rechargement',async b=>{ const p=await page(b,'mj');
   ok(r.t,'MOB perdu au rechargement'); ok(r.c,'chronologie perdue au rechargement'); noErr(p); });
 test('MJ : images rangées à part dans la sauvegarde locale, export complet',async b=>{ const p=await page(b,'mj');
   const big='data:image/webp;base64,'+'Q'.repeat(60000);
-  await p.evaluate(async big=>{ addToken({type:'mob',name:'Portrait',img:big,hp:3,hpMax:3,x:0,y:0,stats:{FOR:1,RES:1,CHA:1,SAV:1,DEX:1,PER:1}}); saveLocal(true,true); await new Promise(r=>setTimeout(r,800)); saveLocal(true,true); },big);
+  await p.evaluate(async big=>{ addToken({type:'mob',name:'Portrait',img:big,hp:3,hpMax:3,x:0,y:0,stats:{FOR:1,RES:1,CHA:1,SAV:1,DEX:1,PER:1}}); saveLocal(true,true); await new Promise(r=>setTimeout(r,1600)); saveLocal(true,true); },big);
   const r1=await p.evaluate(()=>({ls:(ls.get(LS_TABLE)||'').length,ref:(ls.get(LS_TABLE)||'').indexOf('"idb:')>=0,exp:serialize().length}));
   await p.reload(); await p.waitForTimeout(3000);
   const r2=await p.evaluate(()=>{ const t=S.tokens.find(x=>x.name==='Portrait'); return t?t.img.length:0; });

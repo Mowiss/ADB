@@ -1,4 +1,4 @@
-const dgHour=()=>S.hour!=null?+S.hour:(S.light===false?23:13);
+const dgHour=()=>{ if(window.TM_INTRO&&TM_INTRO.on){ const d=new Date(); return d.getHours()+d.getMinutes()/60; } return S.hour!=null?+S.hour:(S.light===false?23:13); };
 function dgDay(h){ const e=Math.sin((h-6)/12*Math.PI); return Math.max(0,Math.min(1,(e+.12)/.42)); }
 const SKYK=[[0,'#04060e','#121a33'],[4.5,'#070b1c','#1c2647'],[5.6,'#2a2f5e','#e3895a'],[6.6,'#4a78c2','#f2c48a'],[8,'#3d82d6','#bfe0f5'],[16.5,'#3d82d6','#cfe7f7'],[18.2,'#4a5fa8','#f4a66a'],[19.2,'#2a2652','#d9624a'],[20.3,'#0b0f24','#2a2d55'],[24,'#04060e','#121a33']];
 const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];

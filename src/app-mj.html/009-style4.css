@@ -30,7 +30,7 @@ html.nomap #b-fight,html.nomap #b-dex,html.nomap #b-fit,html.nomap #b-prev,html.
 /* Table de jeu : vue 3D isométrique, on tourne autour au doigt ou aux flèches */
 /* perf : sous la table, la carte cachée ne se peint plus ; les grands calques filtrés (décor, flou, lumières) ont chacun leur texture, rendue une seule fois */
 #board:has(>.hubt) #world{visibility:hidden}#board:has(>.hubt) #world *{animation-play-state:paused!important}
-.hubt .hb-deco.img.baked{filter:none}.hubt[data-wx=hot] .hb-deco.img.baked{filter:url(#fxw1)}
+.hubt .hb-deco.img.baked{filter:none}.hubt[data-wx=hot] .hb-deco.img.baked{filter:url(#fxheat)}
 .hubt{position:absolute;inset:0;z-index:29;overflow:hidden;background:#050507;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab}
 .hubt>div,.hubt>i,.hubt>svg{position:absolute}
 .hubt .hb-deco{inset:0 0 auto 0;height:62%;background:linear-gradient(180deg,#0b0b10,#050507) ;background-repeat:repeat-x;background-size:auto 100%;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent);pointer-events:none}

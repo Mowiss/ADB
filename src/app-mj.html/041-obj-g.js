@@ -203,7 +203,7 @@ function startCreation(){ closeLeft(); fitBoard(); if(sceneIs3D()){ DG.tool='sel
 const SCJ=window.SCJ=window.SCJ||{sel:null,open:null};
 if(typeof IC==='object'&&IC){
   IC.play=IC.play||'<path d="M8 5.2v13.6L18.6 12z"/>';
-  IC.chantier='<circle cx="7.2" cy="4.4" r="1.9"/><path d="M7.4 6.6 8.6 12.6M8.6 12.6 6.2 20M8.6 12.6l2.6 3.2V20M7.8 8.6l4.4 2.2M6.6 8.9 4.6 12"/><path d="M10.4 4.6 15.6 15"/><path d="m14.4 14.2 3 1.6-1.4 2.6-2.8-1.6z"/><path d="M13.6 21c1.6-3.4 3.4-5 5.2-5s2.4 1.6 3.2 5z"/>';
+  IC.chantier='<path d="M12.4 8.2 17.2 2.9a1.5 1.5 0 0 1 2.2 2l-4.9 5.4"/><path d="M16.1 4.1l2.2 2"/><path d="M8.9 12.6 7 14.6l-2.4 5.6 5.4-2.8 1.2-1.3"/><path d="M7 14.6l3 2.8"/><path d="M10.4 10.2c1.4-1.4 3.6-1.5 5-.1l2.3 2.3c1.4 1.4 1.4 3.6 0 5l-1.3 1.3"/><path d="M9.5 11.6c.5-.9 1.5-1.2 2.4-.8l2.6 1.1c.9.4 1.1 1.6.4 2.3"/><path d="M9.2 13.7c.9.9 2.3 1.1 3.4.4"/><path d="M11 16.3c1.2 1.1 3 1.1 4.1 0"/><path d="M15.2 18.8l2.9-2.9 2.3 2.3-2.9 2.9z"/>';
   IC.chrono='<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M10 2.6h4M12 2.6V6M18.2 6.8l1.6-1.6"/>';
   IC.cloudsun='<path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/>'; }
 const SCJAL=[['hr','chrono','Heure'],['wx','cloudsun','Météo'],['dec','image','Décor'],['mob','skull','MOBs'],['it','box','Items'],['doc','scroll','Docs']];
@@ -244,12 +244,12 @@ function scEditJal(k){ if(k==='hr'||k==='wx'||k==='dec'){ TBOPEN.add(k); openLef
 function renderScenes(){ coverPaint();
   const box=$('scenes'); if(SCJ.sel==null||!S.scenes[SCJ.sel]) SCJ.sel=S.scene; const sel=SCJ.sel;
   box.innerHTML=S.scenes.length?S.scenes.map((sc,i)=>{ const on=i===sel, play=S.scPlay===i&&S.scene===i, ch=S.scEdit===i;
-    if(!on) return `<div class="scn" data-i="${i}"><div class="shrow"><button class="sh" type="button"><i>${i+1}</i><b>${esc(sc.title||'Sans titre')}</b>${play?`<span class="scst play">${IB('play',1.8)}</span>`:ch?`<span class="scst ch">${IB('chantier',1.6)}</span>`:''}</button></div></div>`;
+    if(!on) return `<div class="scn" data-i="${i}"><div class="shrow"><button class="sh" type="button"><i>${i+1}</i><b>${esc(sc.title||'Sans titre')}</b>${play?`<span class="scst play">${IB('play',1.8)}</span>`:ch?`<span class="scst chan">${IB('chantier',1.6)}</span>`:''}</button></div></div>`;
     const J=scJal(i), d=scDecor(J.R.tbl);
-    return `<div class="scn on${ch?' ch':''}${play?' play':''}" data-i="${i}">${d&&d.img?`<div class="scbg" style="background-image:url('${String(d.img).replace(/'/g,'%27')}')"></div>`:''}<div class="sb" style="padding-top:12px"><div class="shead"><span class="cap">Scène ${i+1}${play?' · en jeu':ch?' · en chantier':''}</span><span class="spacer"></span>
+    return `<div class="scn on${ch?' chan':''}${play?' play':''}" data-i="${i}">${d&&d.img?`<div class="scbg" style="background-image:url('${String(d.img).replace(/'/g,'%27')}')"></div>`:''}<div class="sb" style="padding-top:12px"><div class="shead"><span class="cap">Scène ${i+1}${play?' · en jeu':ch?' · en chantier':''}</span><span class="spacer"></span>
       <button class="scbt${ch?' on':''}" type="button" data-scch aria-pressed="${ch}" aria-label="Mode chantier">${IB('chantier',1.6)}</button><button class="scbt${play?' on':''}" type="button" data-scplay aria-label="Lancer la scène">${IB('play',1.8)}</button><button class="scbt del" type="button" data-scdel aria-label="Supprimer la scène">${IB('bin',1.7)}</button></div>
       <input class="stt" value="${esc(sc.title)}" placeholder="Titre de la scène"><textarea placeholder="Description, déroulé, répliques…">${esc(sc.content||'')}</textarea>
-      <div class="scj">${SCJAL.map(([k,ic,l])=>{ const f=scFull(J,k), n=Array.isArray(J[k])&&J[k].length?`<small>${J[k].length}</small>`:''; return `<button type="button" class="scjb${f?' full':''}${SCJ.open===k?' open':''}" data-jal="${k}" aria-pressed="${SCJ.open===k}">${IB(ic,1.6)}<span>${l}</span>${n}</button>`; }).join('')}</div></div></div>${SCJ.open&&scFull(J,SCJ.open)&&!ch?`<div class="scjd" data-i="${i}"><div class="cap">${esc((SCJAL.find(x=>x[0]===SCJ.open)||[])[2]||'')}</div>${scDetail(i,SCJ.open)}</div>`:''}`; }).join('')
+      <div class="scj">${SCJAL.map(([k,ic,l])=>{ const f=scFull(J,k), n=Array.isArray(J[k])&&J[k].length?`<small>${J[k].length}</small>`:''; return `<button type="button" class="scjb${f?' full':''}${SCJ.open===k?' open':''}" data-jal="${k}" aria-pressed="${SCJ.open===k}">${IB(ic,1.6)}<span>${l}</span>${n}</button>`; }).join('')}</div></div></div>${SCJ.open&&scFull(J,SCJ.open)&&!ch?`<div class="scjd${SCJ.anim?' anim':''}" data-i="${i}"><div class="cap">${esc((SCJAL.find(x=>x[0]===SCJ.open)||[])[2]||'')}</div>${scDetail(i,SCJ.open)}</div>`:''}`; }).join('')
     :`<div class="empty">Aucune scène.<br>Une scène garde le décor, la météo, l'heure, les MOBs, les objets et les documents : préparez-la en mode chantier, puis lancez-la avec Play.</div>`;
   box.querySelectorAll('.scn:not(.on) .sh').forEach(b=>b.onclick=()=>{ SCJ.sel=+b.closest('.scn').dataset.i; SCJ.open=null; renderScenes(); });
   box.querySelectorAll('[data-scdel]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); deleteScene(+b.closest('.scn').dataset.i); });
@@ -258,7 +258,7 @@ function renderScenes(){ coverPaint();
   box.querySelectorAll('[data-jal]').forEach(b=>b.onclick=()=>{ const i=+b.closest('.scn').dataset.i, k=b.dataset.jal;
     if(S.scEdit===i){ scEditJal(k); return; }
     if(!b.classList.contains('full')){ SCJ.open=null; renderScenes(); return; }
-    SCJ.open=SCJ.open===k?null:k; renderScenes(); });
+    SCJ.open=SCJ.open===k?null:k; SCJ.anim=1; renderScenes(); SCJ.anim=0; });
   box.querySelectorAll('[data-jeye]').forEach(b=>b.onclick=()=>scEye(+b.closest('.scjd').dataset.i,b.dataset.jeye));
   const on=box.querySelector('.scn.on');
   if(on){ const sc=S.scenes[sel], ti=on.querySelector('.stt'), ta=on.querySelector('textarea');
