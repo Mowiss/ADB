@@ -233,7 +233,8 @@ function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=nu
   const SECS=typeof MAP_OFF!=='undefined'&&MAP_OFF?[['secBest','Bestiaire','book','var(--danger)'],['secCreate','Créer un MOB','plus','var(--danger)']]:[['secBoard','Sur le plateau','target','var(--ink-strong)'],['secCreate','Créer un MOB','plus','var(--danger)'],['secBest','Bestiaire','book','var(--danger)']];
   if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&JP.secBoard){ JP.secBoard=false; if(!JP.secCreate) JP.secBest=true; }   /* à la table, le bestiaire d'abord */
   const cur=SECS.find(x=>JP[x[0]]);
-  box.innerHTML=`<div class="jtabs">${SECS.map(([k,l,ic,col])=>`<button type="button" class="wxb${JP[k]?' on':''}" data-sec="${k}" style="--tc:${col}" aria-pressed="${JP[k]?'true':'false'}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div>
+  const MO1=typeof MAP_OFF!=='undefined'&&MAP_OFF;   /* à la table : pas d'onglets, le bestiaire directement ; « + » à côté de la recherche pour créer */
+  box.innerHTML=`${MO1?(cur&&cur[0]==='secCreate'?top('Créer un MOB'):''):`<div class="jtabs">${SECS.map(([k,l,ic,col])=>`<button type="button" class="wxb${JP[k]?' on':''}" data-sec="${k}" style="--tc:${col}" aria-pressed="${JP[k]?'true':'false'}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div>`}
     <div class="jbody" id="jt-body">${!cur?''
       :cur[0]==='secBoard'?`<div class="bsearch"><input class="line-in" id="lj-q" placeholder="Rechercher un jeton…" autocomplete="off"></div><div class="jlist" id="lj-list"></div>`
       :cur[0]==='secCreate'?'<div id="jt-create"></div>':cur[0]==='secBest'?'<div id="jt-best"></div>'
@@ -242,9 +243,11 @@ function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=nu
   box.querySelectorAll('.jtabs [data-sec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.sec, was=JP[k]; SECS.forEach(x=>JP[x[0]]=false); JP[k]=!was; renderJetPanel(); });
   const FORMS=['secCreate','secBest','secProp'], readers={};
   if(JP.secCreate){ if(!JP.newMob) JP.newMob=mobBase(); readers.secCreate=mobForm($('jt-create'),JP.newMob,{look:true,onChange}); }
+  if(MO1&&JP.secCreate&&$('jt-back')) $('jt-back').onclick=()=>{ JP.secCreate=false; JP.secBest=true; renderJetPanel(); };
   if(JP.secBest){ const host=$('jt-best');
     if(JP.cfg){ readers.secBest=mobForm(host,JP.cfg,{top:top(esc(JP.cfg.name||'MOB')),onChange}); $('jt-back').onclick=()=>{ JP.cfg=null; renderJetPanel(); }; }
-    else { importBook(); host.innerHTML=`<div class="bsearch"><input class="line-in" id="lb-q" placeholder="Rechercher un MOB…" autocomplete="off"></div><div class="blist" id="lb-list"></div>`;
+    else { importBook(); host.innerHTML=`<div class="bsearch"><input class="line-in" id="lb-q" placeholder="Rechercher un MOB…" autocomplete="off"><button type="button" class="ib lb-new" id="lb-new" aria-label="Créer un MOB">${IB('plus',2)}</button></div><div class="blist" id="lb-list"></div>`;
+      $('lb-new').onclick=()=>{ SECS.forEach(x=>JP[x[0]]=false); JP.secCreate=true; renderJetPanel(); };
       const draw=()=>{ const l=$('lb-list'); l.innerHTML=bestRows($('lb-q').value); bindBestList(l,m=>{ if(m){ JP.cfg=Object.assign(mobBase(),clone(m),{type:'mob',hp:m.hpMax}); delete JP.cfg.cat; renderJetPanel(); } else draw(); },true); };
       $('lb-q').oninput=draw; draw(); } }
   if(JP.secProp){ if(!JP.prop) JP.prop={type:'prop',name:'',ico:'box',img:null,note:''}; readers.secProp=propForm($('jt-prop'),JP.prop,{pid:'pp',onChange});
