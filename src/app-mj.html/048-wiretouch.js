@@ -144,7 +144,7 @@ function atkStart(a,tg){ const seesAny=p=>p===a||p===tg||sees(p,a)||sees(p,tg)||
   S.fight={c:C,ids:L.map(t=>t.id),dx:!S.dexLock}; S.order=L.map(t=>t.id).concat(S.order.filter(id=>!L.some(t=>t.id===id))); S.turn=0; S.dexLock=true; dexPaint();
   L.forEach(t=>{ delete t.paU; if(t.type==='player') dexAnchor(t); }); fightBtnPaint(); markTurn(); toast(`FIGHT ! ${L.length} combattant${L.length>1?'s':''}`); }
 /* fin de tour : rappel du test de [RES] pour chaque effet actif (sauf Fracture, Trempé, Encombré et l'ivresse) */
-const ST_NORES=['fracture','trempe','encombre','pompette','pinte','eclate'];   /* l'ivresse passe avec le temps (conseil : un sablier) */
+const ST_NORES=['fracture','trempe','encombre','pompette','pinte','eclate','terrifie','piteux','crado'];   /* l'ivresse passe avec le temps (conseil : un sablier) */
 function endTurnRes(t){ if(!t||!ALIVE(t)) return; const K=effSt(t).filter(k=>!ST_NORES.includes(k)); if(!K.length) return; const N=K.map(k=>(STATUS.find(x=>x[0]===k)||[0,k])[1]);
   const txt=`Fin de tour : test de RES pour mettre fin à ${N.join(', ')}`; toast(`${t.name||'?'} · ${txt}`,true); chronoAdd('MJ','',`${t.name||'?'} · ${txt}`);
   if(t.type==='player'&&t.owner&&typeof netTo==='function') netTo(t.owner,{t:'sys',text:txt,priv:1,vib:1}); }
