@@ -94,6 +94,14 @@ function goreGaugeHTML(id,v){ v=v==null?.1:v; return `<div class="gl-gauge"><lab
         b.onclick=e=>{ e.stopPropagation(); goreWipe(); }; bar.appendChild(b); } } return w; }; }
 { const _p=tmPanApply; tmPanApply=function(){ _p(); gorePan(); }; }
 
+/* ===== garde-fous d'interface (toutes vues) =====
+   pas d'infobulles : le texte d'aide devient le nom lu par les lecteurs d'écran, sans bulle au survol */
+(()=>{ const fix=()=>document.querySelectorAll('[title]').forEach(e=>{ if(e instanceof SVGElement&&e.tagName.toLowerCase()!=='svg') return; const t=e.getAttribute('title'); if(t&&!e.hasAttribute('aria-label')&&!e.textContent.trim()) e.setAttribute('aria-label',t); e.removeAttribute('title'); });
+  let q=0; const go=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; fix(); }); };
+  new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['title']}); fix(); })();
+/* messages : pas d'emoji décoratif en tête ou en fin de toast */
+const uiDeEmo=s=>typeof s==='string'?s.replace(/^\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)+|(?:\s*\p{Extended_Pictographic}\uFE0F?)+\s*$/gu,'').trim()||s:s;
+{ const _t=toast; toast=function(m,...a){ return _t(uiDeEmo(m),...a); }; }
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #tmin .tm-col{z-index:2}
 .gl-gauge{margin:10px 0 12px}.gl-gauge label{display:block;font:600 13px Quicksand,sans-serif;margin-bottom:6px}.gl-gauge input{width:100%;accent-color:#8a0f12}.gl-gl{display:flex;justify-content:space-between;font:600 10.5px Quicksand,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.75}.gl-gl b{color:#a3201a;letter-spacing:.16em}

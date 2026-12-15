@@ -12,7 +12,7 @@ const STAT_INFO={
   PER:{name:'Perception',col:'var(--c-per)',ico:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'}
 };
 const STATUS={
-  burn:{name:'Brûlures',desc:'Perte de 1 PV par tour.',col:'#e8732a',kind:'malus'},
+  burn:{name:'Brûlure',desc:'Perte de 1 PV par tour.',col:'#e8732a',kind:'malus'},
   bleed:{name:'Hémorragie',desc:'Chaque action coûte 1 PV.',col:'var(--danger)',kind:'malus'},
   stun:{name:'Sonné',desc:'Le sujet est inerte. Test de RES en fin de tour pour en sortir.',col:'#8a8f9e',kind:'malus'},
   hypoesthesia:{name:'Hypoesthésie',desc:'PER / 2, perte possible d\'autres sens.',col:'var(--c-per)',kind:'malus'},
@@ -27,13 +27,14 @@ const STATUS={
   terrified:{name:'Terrifié',desc:'Tous les PT que vous subissez sont doublés. Prend fin au repos dans un endroit sécurisé.',col:'#d08a1c',kind:'malus',sit:'PT subis doublés'},
   piteux:{name:'Piteux',desc:'Chaque jet sans au moins une réussite compte comme un échec critique. Seul le temps efface la honte.',col:'#7a3fa8',kind:'malus'},
   encumbered:{name:'Encombré',desc:'−1 DEX par PC au-delà de votre limite (au moins −1) ; touche aussi vos PA et votre initiative.',col:'#8a6a3a',kind:'malus'},
+  fracture:{name:'Fracture',desc:'Malus de statistique selon la zone : jambe FOR / 2, bras DEX / 2, corps RES / 2, tête PER / 2 (arrondi au supérieur). Dure jusqu\'à ce que des soins soient appliqués.',col:'#5a4636',kind:'malus'},
   soaked:{name:'Trempé',desc:'DEX −1 🎲 ; RES −2 🎲 contre le froid. Un bon feu en vient à bout.',col:'#2f7fc4',kind:'malus',sit:'RES −2 🎲 contre le froid'}
 };
 const RACES={
-  humain:{name:'Dividendes',desc:'50 ₿ par dé de CHA toutes les 4 h.'},
+  humain:{name:'Dividendes',desc:'50 ₿ par dé de CHA toutes les 4 h ou par partie.'},
   troll:{name:'Résistance naturelle',desc:'Résistance x2 contre toxines, poisons, radiations.'},
   elfe:{name:'Organisé',desc:'+2 PC supplémentaires.'},
-  demon:{name:'Savoir ancestral',desc:'-1 PT lors de l\'utilisation de la magie.'},
+  demon:{name:'Savoir arcanique',desc:'+1 🎲 en SAV pour lancer un sort.'},
   droide:{name:'Peau de fer',desc:'+1 PP permanent.'},
   trifide:{name:'Photosynthèse',desc:'Soin total 1 fois par partie.'}
 };

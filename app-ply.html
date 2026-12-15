@@ -972,7 +972,7 @@ const STAT_INFO={
   PER:{name:'Perception',col:'var(--c-per)',ico:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'}
 };
 const STATUS={
-  burn:{name:'Brûlures',desc:'Perte de 1 PV par tour.',col:'#e8732a',kind:'malus'},
+  burn:{name:'Brûlure',desc:'Perte de 1 PV par tour.',col:'#e8732a',kind:'malus'},
   bleed:{name:'Hémorragie',desc:'Chaque action coûte 1 PV.',col:'var(--danger)',kind:'malus'},
   stun:{name:'Sonné',desc:'Le sujet est inerte. Test de RES en fin de tour pour en sortir.',col:'#8a8f9e',kind:'malus'},
   hypoesthesia:{name:'Hypoesthésie',desc:'PER / 2, perte possible d\'autres sens.',col:'var(--c-per)',kind:'malus'},
@@ -987,13 +987,14 @@ const STATUS={
   terrified:{name:'Terrifié',desc:'Tous les PT que vous subissez sont doublés. Prend fin au repos dans un endroit sécurisé.',col:'#d08a1c',kind:'malus',sit:'PT subis doublés'},
   piteux:{name:'Piteux',desc:'Chaque jet sans au moins une réussite compte comme un échec critique. Seul le temps efface la honte.',col:'#7a3fa8',kind:'malus'},
   encumbered:{name:'Encombré',desc:'−1 DEX par PC au-delà de votre limite (au moins −1) ; touche aussi vos PA et votre initiative.',col:'#8a6a3a',kind:'malus'},
+  fracture:{name:'Fracture',desc:'Malus de statistique selon la zone : jambe FOR / 2, bras DEX / 2, corps RES / 2, tête PER / 2 (arrondi au supérieur). Dure jusqu\'à ce que des soins soient appliqués.',col:'#5a4636',kind:'malus'},
   soaked:{name:'Trempé',desc:'DEX −1 🎲 ; RES −2 🎲 contre le froid. Un bon feu en vient à bout.',col:'#2f7fc4',kind:'malus',sit:'RES −2 🎲 contre le froid'}
 };
 const RACES={
-  humain:{name:'Dividendes',desc:'50 ₿ par dé de CHA toutes les 4 h.'},
+  humain:{name:'Dividendes',desc:'50 ₿ par dé de CHA toutes les 4 h ou par partie.'},
   troll:{name:'Résistance naturelle',desc:'Résistance x2 contre toxines, poisons, radiations.'},
   elfe:{name:'Organisé',desc:'+2 PC supplémentaires.'},
-  demon:{name:'Savoir ancestral',desc:'-1 PT lors de l\'utilisation de la magie.'},
+  demon:{name:'Savoir arcanique',desc:'+1 🎲 en SAV pour lancer un sort.'},
   droide:{name:'Peau de fer',desc:'+1 PP permanent.'},
   trifide:{name:'Photosynthèse',desc:'Soin total 1 fois par partie.'}
 };
@@ -1348,10 +1349,10 @@ html.hc .meta,html.hc small,html.hc .cap{color:#222!important}
   /* les animations lancées en JavaScript (douilles, chocs, explosions…) sont raccourcies aussi */
   const an=Element.prototype.animate; Element.prototype.animate=function(k,o){ if(H.classList.contains('rm')){ o=typeof o==='number'?1:Object.assign({},o,{duration:1,delay:0,iterations:1}); } return an.call(this,k,o); };
   /* boutons-icônes sans texte : leur infobulle devient leur nom pour les lecteurs d'écran */
-  const label=root=>{ (root||document).querySelectorAll('button[title]:not([aria-label]),[role=button][title]:not([aria-label])').forEach(b=>{ if(!b.textContent.trim()) b.setAttribute('aria-label',b.title); }); };
-  let lt=0; new MutationObserver(()=>{ if(lt) return; lt=setTimeout(()=>{ lt=0; label(); },400); }).observe(document.documentElement,{childList:true,subtree:true});
+  const label=root=>{ (root||document).querySelectorAll('button[title]:not([aria-label]),[role=button][title]:not([aria-label])').forEach(b=>{ if(!b.textContent.trim()) b.setAttribute('aria-label',b.title); }); (root||document).querySelectorAll('[title]').forEach(e=>{ if(e instanceof SVGElement&&e.tagName.toLowerCase()!=='svg') return; const t=e.getAttribute('title'); if(t&&!e.hasAttribute('aria-label')&&!e.textContent.trim()) e.setAttribute('aria-label',t); e.removeAttribute('title'); });   /* pas d'infobulles */ };
+  let lt=0; new MutationObserver(()=>{ if(lt) return; lt=setTimeout(()=>{ lt=0; label(); },120); }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['title']});
   const save=()=>{ try{ localStorage.setItem('adb-a11y',JSON.stringify(P)); }catch(e){} apply(); };
-  apply(); setTimeout(label,1500);
+  apply(); setTimeout(label,300);
   return { P, apply, rmOn,
     html:()=>`<div class="subttl">Accessibilité</div>
       <div class="kv"><label for="a11y-rm">Animations</label><select class="line-in" id="a11y-rm"><option value="auto"${P.rm==='auto'?' selected':''}>Comme l'appareil</option><option value="on"${P.rm==='on'?' selected':''}>Réduites</option><option value="off"${P.rm==='off'?' selected':''}>Toutes</option></select></div>
@@ -2811,7 +2812,7 @@ const dlg=$('dlg');
 function openDialog(html){ dlg.classList.remove('dtop'); $('dlg-body').innerHTML=html; if(!dlg.open) dlg.showModal(); dlg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dlg.close()); }
 dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
 let toastT=null;
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+function toast(msg){ const t=$('toast'); if(typeof msg==='string') msg=msg.replace(/^\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)+|(?:\s*\p{Extended_Pictographic}\uFE0F?)+\s*$/gu,'').trim()||msg; t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 
 function fxDialog(edit){
   const e=edit||{name:'',kind:'buff',stat:'',mod:0,turns:'',desc:''};

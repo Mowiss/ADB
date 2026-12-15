@@ -134,7 +134,7 @@ function tokenData(sh){ sh=sh||{}; const st={}; STATS.forEach(s=>st[s]=Math.max(
   if(typeof sh.img==='string'&&sh.img.startsWith('data:image/')&&sh.img.length<120000) data.img=sh.img;
   const F=sh.full||{}, ast=[]; data.race=F.race||'humain'; data.sexe=F.sexe==='f'?'f':'h'; data.frac=(F.fractures||[]).slice(); if((F.fractures||[]).length) ast.push('fracture');
   const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=undefined; { const V=AV3_ON&&(F.avatar3d||{}).v; data.av3=Array.isArray(V)&&V.length===8&&V.every(avOk)?V.slice():undefined; }   /* scan 3D : 8 vues, tous les 45° */   /* plus de photo de dos : de dos, silhouette noire */   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
-  const PK={burn:'brulure',bleed:'saignement',stun:'etourdi',hypoesthesia:'hypostasie',pasTop:'pastop',snare:'entrave',sick:'maladie',frenzy:'frenesie',pompette1:'pompette',pompette2:'pinte',pompette3:'eclate',crado:'crado',terrified:'terrifie',piteux:'piteux',encumbered:'encombre',soaked:'trempe'};
+  const PK={burn:'brulure',bleed:'saignement',stun:'etourdi',hypoesthesia:'hypostasie',pasTop:'pastop',snare:'entrave',sick:'maladie',frenzy:'frenesie',pompette1:'pompette',pompette2:'pinte',pompette3:'eclate',crado:'crado',terrified:'terrifie',piteux:'piteux',encumbered:'encombre',soaked:'trempe',fracture:'fracture'};
   (F.effects||[]).forEach(e=>{ const k=PK[e&&e.key]; if(k&&!ast.includes(k)) ast.push(k); }); data.ast=ast;
   data.cfx=(F.effects||[]).filter(e=>e&&!PK[e.key]&&e.name).slice(0,8).map(e=>({n:String(e.name).slice(0,24),k:['buff','malus'].includes(e.kind)?e.kind:'etat'}));   /* effets créés à la main : affichés aussi à la table */
   return data; }

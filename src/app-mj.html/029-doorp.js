@@ -239,7 +239,7 @@ function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const 
 /* sang sur la table (et à côté) : rouge (humains, elfes, démons, bêtes), vert (trifides, trolls), huile noire et boulons (robots) */
 function hubBloodKind(t){ if(t&&t.type==='npc'&&!t.race&&typeof NPC_BASE!=='undefined'){ const nm=String(t.name||'').replace(/\s+\d+$/,'').trim(), b=NPC_BASE.flatMap(g=>g[1]).find(x=>x.name===nm); if(b) t.race=npcRace(b); }   /* PNJ posé avant que sa race soit notée */
   if(isRobot(t)) return 'rob'; const s=((t.race||'')+' '+(t.name||'')+' '+(t.cat||'')).toLowerCase(); if(/trifid|troll|peau-?verte|gobelin|orc|ork/.test(s)||t.emo==='👽') return 'green'; const b=(S.bestiary||[]).find(x=>x.name===String(t.name||'').replace(/\s+\d+$/,'').trim()); return b&&b.emo==='👽'?'green':'red'; }
-function hubBleed(t,n,dead){ if(!hubNow()) return; if(!S.dg) S.dg=hubDg(); const a=hubSeatA(t.id); if(a==null) return; const K=hubBloodKind(t), T=S.dg.tbb=S.dg.tbb||[], rnd0=()=>(Math.random()*1e5)|0;
+function hubBleed(t,n,dead){ if(!hubNow()||(typeof TMIN!=='undefined'&&TMIN.on)) return;   /* vue minimale : le sang est sur l'écran de chacun, pas dans l'état partagé */ if(!S.dg) S.dg=hubDg(); const a=hubSeatA(t.id); if(a==null) return; const K=hubBloodKind(t), T=S.dg.tbb=S.dg.tbb||[], rnd0=()=>(Math.random()*1e5)|0;
   const at=(r,j)=>{ const b=a+(Math.random()-.5)*j; return [Math.round(Math.cos(b)*r*100),Math.round(Math.sin(b)*r*100)]; };
   const drop=K==='rob'?'o':K==='green'?'g':'d', big=K==='rob'?'b':K==='green'?'G':'s';
   const N=Math.min(dead?12:7,2+Math.round(n));

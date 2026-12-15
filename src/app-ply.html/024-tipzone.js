@@ -171,7 +171,7 @@ const dlg=$('dlg');
 function openDialog(html){ dlg.classList.remove('dtop'); $('dlg-body').innerHTML=html; if(!dlg.open) dlg.showModal(); dlg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dlg.close()); }
 dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
 let toastT=null;
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+function toast(msg){ const t=$('toast'); if(typeof msg==='string') msg=msg.replace(/^\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)+|(?:\s*\p{Extended_Pictographic}\uFE0F?)+\s*$/gu,'').trim()||msg; t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 
 function fxDialog(edit){
   const e=edit||{name:'',kind:'buff',stat:'',mod:0,turns:'',desc:''};

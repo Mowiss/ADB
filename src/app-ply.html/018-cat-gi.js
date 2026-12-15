@@ -153,10 +153,10 @@ html.hc .meta,html.hc small,html.hc .cap{color:#222!important}
   /* les animations lancées en JavaScript (douilles, chocs, explosions…) sont raccourcies aussi */
   const an=Element.prototype.animate; Element.prototype.animate=function(k,o){ if(H.classList.contains('rm')){ o=typeof o==='number'?1:Object.assign({},o,{duration:1,delay:0,iterations:1}); } return an.call(this,k,o); };
   /* boutons-icônes sans texte : leur infobulle devient leur nom pour les lecteurs d'écran */
-  const label=root=>{ (root||document).querySelectorAll('button[title]:not([aria-label]),[role=button][title]:not([aria-label])').forEach(b=>{ if(!b.textContent.trim()) b.setAttribute('aria-label',b.title); }); };
-  let lt=0; new MutationObserver(()=>{ if(lt) return; lt=setTimeout(()=>{ lt=0; label(); },400); }).observe(document.documentElement,{childList:true,subtree:true});
+  const label=root=>{ (root||document).querySelectorAll('button[title]:not([aria-label]),[role=button][title]:not([aria-label])').forEach(b=>{ if(!b.textContent.trim()) b.setAttribute('aria-label',b.title); }); (root||document).querySelectorAll('[title]').forEach(e=>{ if(e instanceof SVGElement&&e.tagName.toLowerCase()!=='svg') return; const t=e.getAttribute('title'); if(t&&!e.hasAttribute('aria-label')&&!e.textContent.trim()) e.setAttribute('aria-label',t); e.removeAttribute('title'); });   /* pas d'infobulles */ };
+  let lt=0; new MutationObserver(()=>{ if(lt) return; lt=setTimeout(()=>{ lt=0; label(); },120); }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['title']});
   const save=()=>{ try{ localStorage.setItem('adb-a11y',JSON.stringify(P)); }catch(e){} apply(); };
-  apply(); setTimeout(label,1500);
+  apply(); setTimeout(label,300);
   return { P, apply, rmOn,
     html:()=>`<div class="subttl">Accessibilité</div>
       <div class="kv"><label for="a11y-rm">Animations</label><select class="line-in" id="a11y-rm"><option value="auto"${P.rm==='auto'?' selected':''}>Comme l'appareil</option><option value="on"${P.rm==='on'?' selected':''}>Réduites</option><option value="off"${P.rm==='off'?' selected':''}>Toutes</option></select></div>
