@@ -138,7 +138,8 @@ const uiDeEmo=s=>typeof s==='string'?s.replace(/^\s*(?:\p{Extended_Pictographic}
 #tmin .tp-lb b{font:600 11px/1.15 Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 4px #000;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tmin .tp-fx{--s:1}   /* l'échelle vient de --fk (taille réelle de la pastille), pas du rang en double */
 #tmin.empty .tm-scene{display:none}
-html.tmin .hubt.intro>.hb-deco:not(.blur){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
+html.tmin .hubt.intro>.hb-deco:not(.blur):not(.hb-nuit){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
+html.tmin .hubt.intro>.hb-deco.hb-nuit{filter:brightness(.28) saturate(.7)!important}
 html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
 #tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoIn 2.6s cubic-bezier(.22,.9,.3,1) both,tmLogoFloat 6s ease-in-out 2.6s infinite}
 #tmin .tm-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.3)) drop-shadow(0 0 4px rgba(255,255,255,.45))}
