@@ -30,6 +30,7 @@
 030-hubfall.js
 031-npc-base.js
 031b-tmin.js
+031c-gore.js
 032-combatping.js
 033-dia.js
 034-data-nk-lex.js
