@@ -6004,7 +6004,7 @@ function goreWipe(){ const w=document.getElementById('tmin'); if(!w||GORE.busy) 
 #tmin .tp-f.dead .tp-gore{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:230%;max-width:none;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));-webkit-user-drag:none;pointer-events:none}
 #tmin .tp-p.ko{overflow:visible}
 #tmin .tp-p.ko>img:not(.tp-gore){display:none}
-#tmin .tp-p .tp-gore{position:absolute;left:-2%;width:104%;max-width:none;bottom:-16%;height:auto;filter:blur(3.2px) brightness(.9) saturate(1.1)!important;opacity:1!important;-webkit-user-drag:none;pointer-events:none}   /* au premier plan : hors de la mise au point */
+#tmin .tp-p .tp-gore{position:absolute;left:-2%;width:104%;max-width:none;bottom:-16%;height:auto;filter:blur(3.2px) brightness(.42) saturate(.9)!important;opacity:1!important;-webkit-user-drag:none;pointer-events:none}   /* au premier plan : hors de la mise au point */
 #tmin .tp-p.ko .tp-lab{z-index:2}
 `; document.head.appendChild(st); })();
 function combatPing(){ if(isPlayer||!S.combat||S.combat.phase!=='lit') return; const t=orderToks()[S.turn]; if(t&&t.owner) netTo(t.owner,{t:'sys',text:'À vous de jouer !',priv:1,vib:1}); }
