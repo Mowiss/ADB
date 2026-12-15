@@ -23,7 +23,7 @@ const RANK_SZ=[1,1,1.15,1.35,1.65,2.3];
 function hubWash(){ const n=((S.dg&&S.dg.tbb)||[]).length+(S.blood||[]).length; if(!n){ toast('La table est déjà propre'); return; } if(S.dg) S.dg.tbb=[]; S.blood=[]; if(typeof renderBlood==='function') renderBlood(); markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); toast('Table nettoyée 🧹'); }
 setTimeout(()=>{ const b=document.getElementById('b-wash'); if(b) b.onclick=hubWash; },0);
 /* PV qui bougent à la table : croix vertes qui montent (soin) ; tremblement + éclaboussures (blessure) */
-function hubHpFx(id,d,shakeOnly){ const hs=document.querySelector(`.hubt .hs[data-id="${CSS.escape(id)}"]`), t=tok(id); if(!hs||!t) return; const pf=hs.querySelector('.pf'), r=pf.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+function hubHpFx(id,d,shakeOnly){ if(typeof tmHpFx==='function'&&tmHpFx(id,d)) return; const hs=document.querySelector(`.hubt .hs[data-id="${CSS.escape(id)}"]`), t=tok(id); if(!hs||!t) return; const pf=hs.querySelector('.pf'), r=pf.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
   if(d>0){ const w=document.createElement('div'); w.className='healfx fix'; w.style.left=cx+'px'; w.style.top=(cy-r.height*.1)+'px'; let h='';
     for(let i=0;i<8;i++) h+=`<i style="--x:${((Math.random()-.5)*r.width*1.1).toFixed(0)}px;--d:${(Math.random()*.5).toFixed(2)}s;--h:${(r.height*.7+Math.random()*r.height*.6).toFixed(0)}px">✚</i>`;
     w.innerHTML=h; document.body.appendChild(w); setTimeout(()=>w.remove(),2400); pf.animate([{boxShadow:'0 0 0 3px #4dff7a,0 0 30px 10px rgba(77,255,122,.7)'},{boxShadow:'0 0 0 3px var(--rc,#2b6cb0),0 10px 24px rgba(0,0,0,.7)'}],{duration:1200,easing:'ease-out'}); return; }
