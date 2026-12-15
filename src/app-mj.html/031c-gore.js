@@ -83,7 +83,7 @@ function goreWipe(){ const w=document.getElementById('tmin'); if(!w||GORE.busy) 
 
 /* branchement sur la vue minimale : bouton dans la barre, calques, panorama */
 { const _b=tminBuild; tminBuild=function(){ const had=document.getElementById('tmin'), w=_b(); if(!had&&w){ goreLayers(w); const bar=w.querySelector('.tm-bar'); if(bar&&!bar.querySelector('.tm-wipe')){ const b=document.createElement('button'); b.type='button'; b.className='tm-bb tm-wipe'; b.setAttribute('aria-label','Nettoyer l\'écran');
-        b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M12 19.5 6.8 9.6"/><path d="M8.2 12.3 6 13.4"/><circle cx="12" cy="19.5" r="1"/><path d="M16.8 8.4c.9 1.2 1.4 2 1.4 2.7a1.4 1.4 0 0 1-2.8 0c0-.7.5-1.5 1.4-2.7z"/></svg>';
+        b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><mask id="tmw-m" maskUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><g transform="translate(13.4 14.8) rotate(-28) scale(.8) translate(-9.5 -11)"><path d="M7.6 19.4 6.8 15.6 4.1 12.4a1 1 0 0 1 1.5-1.3L7.6 13V5.4a1 1 0 0 1 2 0V4.2a1 1 0 0 1 2 0V5a1 1 0 0 1 2 0V7a1 1 0 0 1 2 0V13.8c0 2.4-.7 4-1.5 5.6z" fill="#000" stroke="#000" stroke-width="2.6"/></g></mask></defs><path d="M2.2 10.8 15 4.4 21.6 16.2 8.8 22.6z" mask="url(#tmw-m)"/><g transform="translate(13.4 14.8) rotate(-28) scale(.8) translate(-9.5 -11)"><path d="M7.6 19.4 6.8 15.6 4.1 12.4a1 1 0 0 1 1.5-1.3L7.6 13V5.4a1 1 0 0 1 2 0V11V4.2a1 1 0 0 1 2 0V11V5a1 1 0 0 1 2 0V11.4V7a1 1 0 0 1 2 0V13.8c0 2.4-.7 4-1.5 5.6"/></g><path d="M5.4 2.4Q5.4 5.2 8.2 5.2Q5.4 5.2 5.4 8Q5.4 5.2 2.6 5.2Q5.4 5.2 5.4 2.4z"/><path d="M10.4 1.4Q10.4 3.2 12.2 3.2Q10.4 3.2 10.4 5Q10.4 3.2 8.6 3.2Q10.4 3.2 10.4 1.4z"/></svg>';   /* chiffon, main, étincelles */
         b.onclick=e=>{ e.stopPropagation(); goreWipe(); }; bar.appendChild(b); } } return w; }; }
 { const _p=tmPanApply; tmPanApply=function(){ _p(); gorePan(); }; }
 
@@ -107,7 +107,7 @@ function goreWipe(){ const w=document.getElementById('tmin'); if(!w||GORE.busy) 
 #tmin .gl-wiper{position:absolute;width:clamp(26px,2.6vw,40px);transform-origin:50% 100%;translate:0 -100%;z-index:4;pointer-events:none;filter:blur(2.5px)}   /* tout près de l'œil : hors mise au point */
 #tmin .gl-wiper svg{width:100%;height:100%;display:block}
 #tmin .gl-wiper .gl-hub{position:absolute;left:50%;bottom:-14px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#000}
-#tmin .tm-wipe{margin-left:10px;opacity:.55}
+#tmin .tm-wipe{opacity:.55}
 #tmin .tm-wipe.dirty{opacity:1;border-color:rgba(255,120,110,.7)}
 /* dépouilles */
 #tmin .tp-f{width:max(110px,calc(clamp(46px,5vw,68px) * var(--s,1)));max-width:none!important;flex:none}   /* emprise fixe : une mort ne déplace personne */
