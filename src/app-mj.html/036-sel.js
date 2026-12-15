@@ -88,7 +88,7 @@ function openCard(id){
   const el=document.querySelector(`.tk[data-id="${id}"]`); if(el) el.classList.add('open');
   renderCard(); $('card').hidden=false; if(typeof dgDockCard==='function') dgDockCard(); placeCard();
 }
-const boxChk=(t,id)=>`<label class="boxchk${t.inbox?' on':''}" title="Dans un contenant (caisse, coffre…) : invisible des joueurs"><input type="checkbox" ${id?`id="${id}"`:'data-box'} ${t.inbox?'checked':''}>${IB('chest',1.7)}<span>Dans un contenant</span></label>`;
+const boxChk=(t,id)=>'', boxChkOld=(t,id)=>`<label class="boxchk${t.inbox?' on':''}" title="Dans un contenant (caisse, coffre…) : invisible des joueurs"><input type="checkbox" ${id?`id="${id}"`:'data-box'} ${t.inbox?'checked':''}>${IB('chest',1.7)}<span>Dans un contenant</span></label>`;
 function setInbox(t,v){ t.inbox=!!v; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty(); sync(); }
 /* envoi aux joueurs groupé à la frame : une réglette ne noie pas le réseau */
 let sendQ=null; function sendLater(m){ const first=!sendQ; sendQ=m; if(first) requestAnimationFrame(()=>{ const q=sendQ; sendQ=null; if(q) send(q); }); }
