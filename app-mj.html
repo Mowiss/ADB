@@ -169,7 +169,7 @@ html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;to
 .brgrid button.brl{padding:0;overflow:hidden;gap:0}.brgrid button.brl img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;max-width:none}.brgrid button.brl small{padding:7px 6px 8px;font-weight:700;letter-spacing:.04em}   /* mosaïque des boutiques : logos bruts, avec leur fond */
 
 /* vitesse du temps : 4 boutons de même largeur, sur toute la largeur disponible */
-.tspd{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tspd button{min-width:0;width:100%;padding:8px 0 7px}
+.tspd{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tspd button{min-width:0;width:100%;padding:8px 0 7px}
 .tbp .tspd button:not(.on){color:var(--ink,#4a4f5c);border-color:rgba(160,120,40,.45)}.tbp .tspd button{padding:12px 0 10px;gap:5px}.tbp .tspd button b{font-size:13px}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
@@ -9746,7 +9746,7 @@ function clkToggle(on){ const p=$('clkp'), tb=$('clk-tab'); if(!p) return; on=on
   else p.innerHTML=''; }
 /* le temps qui passe : ×1 (temps réel), ×2, ×4 ; recliquer le bouton actif met en pause */
 const TRI=n=>'<svg viewBox="0 0 '+(n*8+4)+' 12" width="'+(n*8+4)+'" height="12" fill="currentColor">'+Array.from({length:n},(_,i)=>`<path d="M${2+i*8} 1.5l7 4.5-7 4.5z"/>`).join('')+'</svg>';
-function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4,10].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
+function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4,10,50].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
 function tspdWire(){ document.querySelectorAll('[data-tspd]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.tspd; S.tspd=S.tspd===k?0:k; TSPD.last=performance.now(); markDirty(); const g=b.closest('.tspd'); if(g) g.outerHTML=tspdHTML(); tspdWire(); toast(S.tspd?`Le temps passe ×${S.tspd}`:'Temps en pause'); }); }
 const TSPD={last:performance.now(),acc:0};
 /* le temps passe : ×1 = temps réel ; l'horloge avance à la minute */

@@ -156,5 +156,5 @@ html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;to
 .brgrid button.brl{padding:0;overflow:hidden;gap:0}.brgrid button.brl img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;max-width:none}.brgrid button.brl small{padding:7px 6px 8px;font-weight:700;letter-spacing:.04em}   /* mosaïque des boutiques : logos bruts, avec leur fond */
 
 /* vitesse du temps : 4 boutons de même largeur, sur toute la largeur disponible */
-.tspd{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tspd button{min-width:0;width:100%;padding:8px 0 7px}
+.tspd{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tspd button{min-width:0;width:100%;padding:8px 0 7px}
 .tbp .tspd button:not(.on){color:var(--ink,#4a4f5c);border-color:rgba(160,120,40,.45)}.tbp .tspd button{padding:12px 0 10px;gap:5px}.tbp .tspd button b{font-size:13px}
