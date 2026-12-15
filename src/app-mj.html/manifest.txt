@@ -31,6 +31,7 @@
 031-npc-base.js
 031b-tmin.js
 031c-gore.js
+031d-fx.js
 032-combatping.js
 033-dia.js
 034-data-nk-lex.js
