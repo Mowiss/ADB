@@ -140,6 +140,8 @@ const uiDeEmo=s=>typeof s==='string'?s.replace(/^\s*(?:\p{Extended_Pictographic}
 #tmin.empty .tm-scene{display:none}
 html.tmin .hubt.intro>.hb-deco:not(.blur):not(.hb-nuit){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
 html.tmin .hubt.intro>.hb-deco.hb-nuit{filter:brightness(.28) saturate(.7)!important}
+html.tmin .hubt.intro>.hb-deco.hb-nuit{opacity:var(--nuit,0)!important}
+#tmin.empty{border:0!important;padding:0!important;border-radius:0!important;text-align:start;color:inherit;font-size:inherit;line-height:normal}   /* la classe générique .empty dessinait un cadre en tirets */
 html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
 #tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoFade 1.6s ease both,tmLogoFloat 6s ease-in-out infinite}
 #tmin .tm-logo.out img{animation:tmLogoFade 1.2s ease reverse both}
