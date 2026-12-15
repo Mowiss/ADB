@@ -5689,11 +5689,15 @@ function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; co
   const FX=t=>{ const h=typeof stHTML==='function'?stHTML(t):''; return h?`<div class="tk tp-fx${stClasses(t)}" aria-hidden="true">${h}</div>`:''; };   /* les effets se voient sur la pastille / la silhouette */
   const hp=t=>t.hpMax?Math.max(0,Math.min(1,(t.hp??t.hpMax)/t.hpMax)):1, col=p=>p>.5?'#3fb56a':p>.25?'#e0a526':'#d6453d';
   const html=`<div class="tp-foes">${M.map(t=>{ const r=typeof mobRank==='function'?mobRank(t):0, sc=(typeof RANK_SZ!=='undefined'&&RANK_SZ[r])||1, p=hp(t), st=sts(t);
-      if(typeof goreDead==='function'&&goreDead(t)) return `<div class="tp-f dead${t.type==='npc'?' npc':''}" data-pt="${esc(t.id)}" style="--s:${sc}"><img class="tp-gore" src="${GORE_IMG[goreKind(t)]}" alt="Dépouille : ${esc(t.name||'?')}" draggable="false"></div>`;   /* mort : sa dépouille reste sur le terrain */
-      return `<div class="tp-f${ALIVE(t)?'':' ko'}${t.type==='npc'?' npc':''}${t.id===cur?' cur':''}" data-pt="${esc(t.id)}" style="--s:${sc}">${t.id===cur?ARR:''}${tim(t)}<span class="tp-fa">${hubCharFace(t)}</span>${FX(t)}<b>${esc(t.name||'?')}</b>${!isPlayer&&t.hpMax?`<i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i>`:''}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}</div>`; }).join('')}</div>
+      if(typeof goreDead==='function'&&goreDead(t)) return `<div class="tp-f dead${t.type==='npc'?' npc':''}" data-pt="${esc(t.id)}" style="--s:${sc}"><span class="tp-gw"><img class="tp-gore" src="${GORE_IMG[goreKind(t)]}" alt="Dépouille : ${esc(t.name||'?')}" draggable="false"><i class="tp-hit"></i></span></div>`;   /* mort : sa dépouille reste sur le terrain */
+      return `<div class="tp-f${ALIVE(t)?'':' ko'}${t.type==='npc'?' npc':''}${t.id===cur?' cur':''}" data-pt="${esc(t.id)}" style="--s:${sc}"><span class="tp-top">${t.id===cur?ARR:''}${tim(t)}</span><span class="tp-fa">${hubCharFace(t)}</span>${FX(t)}<span class="tp-lb"><b>${esc(t.name||'?')}</b>${!isPlayer&&t.hpMax?`<i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i>`:''}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}</span></div>`; }).join('')}</div>
     <div class="tp-party">${P.map(t=>{ const rk=normTxt(t.race||''), race=TM_RACES.find(x=>rk.startsWith(x))||'humain', p=hp(t), st=sts(t);
       return `<div class="tp-p${(t.hp??1)<=0?' ko':''}${hubAway(t)&&!window.DGTEST?' away':''}${me&&t.id===me.id?' me':''}" data-pt="${esc(t.id)}">${t.id===cur?ARR:''}${FX(t)}<img src="res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp" alt="" draggable="false">${(t.hp??1)<=0&&typeof goreKind==='function'?`<img class="tp-gore" src="${GORE_IMG[goreKind(t)]}" alt="" draggable="false">`:''}<div class="tp-lab">${tim(t)}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}<b>${esc(me&&t.id===me.id?(t.name||'Vous'):t.name||'')}</b><i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i></div></div>`; }).join('')}</div>`;
-  if(TMIN.sig.scene!==html){ TMIN.sig.scene=html; box.innerHTML=html; box.querySelectorAll('.tp-fx').forEach(f=>{ const host=f.parentElement, a=host.querySelector('.tp-fa'), w=a?a.offsetWidth:host.offsetWidth*.42; f.style.setProperty('--fk',(w/72).toFixed(3)); }); } tmPanWire(box); tmPanApply(); }
+  if(TMIN.sig.scene!==html){ TMIN.sig.scene=html; box.innerHTML=html; }
+  box.querySelectorAll('.tp-fx').forEach(f=>{ const host=f.parentElement, a=host.querySelector('.tp-fa'), w=a?a.offsetWidth:host.offsetWidth*.42; if(w) f.style.setProperty('--fk',(w/72).toFixed(3)); });   /* les effets suivent la taille de chaque pastille (rang, écran) */
+  const empty=!!board.querySelector('.hubt.intro:not(.tm-pw)'); if(w.classList.contains('empty')!==empty){ w.classList.toggle('empty',empty); const o=w.querySelector('.tm-logo'); if(o) o.remove();
+    if(empty&&typeof LIVRET_LOGO!=='undefined'){ const l=document.createElement('div'); l.className='tm-logo'; l.innerHTML=`<img src="${LIVRET_LOGO}" alt="Aldebaran" draggable="false">`; w.insertBefore(l,w.querySelector('.tm-bar')); } }   /* personne en scène : le décor s'assombrit, le logo descend et flotte */
+  tmPanWire(box); tmPanApply(); }
 
 /* tour de jeu : quand ça passe à vous, le téléphone vibre et le volet s'ouvre (toutes vues) */
 function tminTurnCheck(){ if(!isPlayer) return; const L=typeof orderToks==='function'?orderToks():[], c=S.turn>=0?L[S.turn]:null, id=c?c.id:null; if(id===TMIN.turnId) return; TMIN.turnId=id;
@@ -6007,9 +6011,24 @@ function goreGaugeHTML(id,v){ v=v==null?.1:v; return `<div class="gl-gauge"><lab
 #tmin .tm-wipe{opacity:.55}
 #tmin .tm-wipe.dirty{opacity:1;border-color:rgba(255,120,110,.7)}
 /* dépouilles */
-#tmin .tp-f{width:max(110px,calc(clamp(46px,5vw,68px) * var(--s,1)));max-width:none!important;flex:none}   /* emprise fixe : une mort ne déplace personne */
-#tmin .tp-f.dead{gap:0;height:calc(clamp(46px,5vw,68px) * var(--s,1));overflow:visible}   /* même emprise que la pastille : les voisins ne bougent pas */
-#tmin .tp-f.dead .tp-gore{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:230%;max-width:none;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));-webkit-user-drag:none;pointer-events:none}
+#tmin .tp-f{width:max(110px,calc(clamp(46px,5vw,68px) * var(--s,1)));max-width:none!important;flex:none;gap:0!important;padding-bottom:50px;pointer-events:none!important}   /* emprise fixe : ni une mort ni un effet ne déplacent personne */
+#tmin .tp-f .tp-fa,#tmin .tp-f .tp-lb,#tmin .tp-f .tp-hit{pointer-events:auto}   /* seule la pastille (et son nom) répond au doigt */
+#tmin .tp-top{position:absolute;left:0;right:0;bottom:calc(100% + 2px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#tmin .tp-top .tp-arr{margin-bottom:0}
+#tmin .tp-lb{position:absolute;left:-10px;right:-10px;top:calc(clamp(46px,5vw,68px) * var(--s,1) + 5px);display:flex;flex-direction:column;align-items:center;gap:5px}
+#tmin .tp-lb b{font:600 11px/1.15 Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 4px #000;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tmin .tp-fx{--s:1}   /* l'échelle vient de --fk (taille réelle de la pastille), pas du rang en double */
+#tmin.empty .tm-scene{display:none}
+html.tmin .hubt.intro>.hb-deco:not(.blur){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
+html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
+#tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoIn 2.6s cubic-bezier(.22,.9,.3,1) both,tmLogoFloat 6s ease-in-out 2.6s infinite}
+#tmin .tm-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.3)) drop-shadow(0 0 4px rgba(255,255,255,.45))}
+@keyframes tmLogoIn{0%{transform:translate(-50%,calc(-50% - 70vh)) rotate(-4deg);opacity:0}25%{opacity:1}70%{transform:translate(-50%,calc(-50% + 14px)) rotate(1.5deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
+@keyframes tmLogoFloat{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + 4px),calc(-50% - 12px)) rotate(.8deg)}50%{transform:translate(-50%,calc(-50% - 18px)) rotate(0)}75%{transform:translate(calc(-50% - 4px),calc(-50% - 8px)) rotate(-.8deg)}}
+#tmin .tp-f.dead{height:calc(clamp(46px,5vw,68px) * var(--s,1));overflow:visible}
+#tmin .tp-gw{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:230%;pointer-events:none}
+#tmin .tp-hit{position:absolute;left:12%;right:12%;top:22%;bottom:8%;border-radius:50%;cursor:pointer}   /* le doigt attrape le tas, pas le rectangle de l'image */   /* même emprise que la pastille : les voisins ne bougent pas */
+#tmin .tp-f.dead .tp-gore{position:relative;width:100%;max-width:none;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));-webkit-user-drag:none;pointer-events:none}
 #tmin .tp-p.ko{overflow:visible}
 #tmin .tp-p.ko>img:not(.tp-gore){display:none}
 #tmin .tp-p .tp-gore{position:absolute;left:-2%;width:104%;max-width:none;bottom:-16%;height:auto;filter:blur(3.2px) brightness(.42) saturate(.9)!important;opacity:1!important;-webkit-user-drag:none;pointer-events:none}   /* au premier plan : hors de la mise au point */

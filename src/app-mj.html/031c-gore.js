@@ -118,9 +118,24 @@ function goreGaugeHTML(id,v){ v=v==null?.1:v; return `<div class="gl-gauge"><lab
 #tmin .tm-wipe{opacity:.55}
 #tmin .tm-wipe.dirty{opacity:1;border-color:rgba(255,120,110,.7)}
 /* dépouilles */
-#tmin .tp-f{width:max(110px,calc(clamp(46px,5vw,68px) * var(--s,1)));max-width:none!important;flex:none}   /* emprise fixe : une mort ne déplace personne */
-#tmin .tp-f.dead{gap:0;height:calc(clamp(46px,5vw,68px) * var(--s,1));overflow:visible}   /* même emprise que la pastille : les voisins ne bougent pas */
-#tmin .tp-f.dead .tp-gore{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:230%;max-width:none;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));-webkit-user-drag:none;pointer-events:none}
+#tmin .tp-f{width:max(110px,calc(clamp(46px,5vw,68px) * var(--s,1)));max-width:none!important;flex:none;gap:0!important;padding-bottom:50px;pointer-events:none!important}   /* emprise fixe : ni une mort ni un effet ne déplacent personne */
+#tmin .tp-f .tp-fa,#tmin .tp-f .tp-lb,#tmin .tp-f .tp-hit{pointer-events:auto}   /* seule la pastille (et son nom) répond au doigt */
+#tmin .tp-top{position:absolute;left:0;right:0;bottom:calc(100% + 2px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#tmin .tp-top .tp-arr{margin-bottom:0}
+#tmin .tp-lb{position:absolute;left:-10px;right:-10px;top:calc(clamp(46px,5vw,68px) * var(--s,1) + 5px);display:flex;flex-direction:column;align-items:center;gap:5px}
+#tmin .tp-lb b{font:600 11px/1.15 Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 4px #000;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tmin .tp-fx{--s:1}   /* l'échelle vient de --fk (taille réelle de la pastille), pas du rang en double */
+#tmin.empty .tm-scene{display:none}
+html.tmin .hubt.intro>.hb-deco:not(.blur){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
+html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
+#tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoIn 2.6s cubic-bezier(.22,.9,.3,1) both,tmLogoFloat 6s ease-in-out 2.6s infinite}
+#tmin .tm-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.3)) drop-shadow(0 0 4px rgba(255,255,255,.45))}
+@keyframes tmLogoIn{0%{transform:translate(-50%,calc(-50% - 70vh)) rotate(-4deg);opacity:0}25%{opacity:1}70%{transform:translate(-50%,calc(-50% + 14px)) rotate(1.5deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
+@keyframes tmLogoFloat{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + 4px),calc(-50% - 12px)) rotate(.8deg)}50%{transform:translate(-50%,calc(-50% - 18px)) rotate(0)}75%{transform:translate(calc(-50% - 4px),calc(-50% - 8px)) rotate(-.8deg)}}
+#tmin .tp-f.dead{height:calc(clamp(46px,5vw,68px) * var(--s,1));overflow:visible}
+#tmin .tp-gw{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);width:230%;pointer-events:none}
+#tmin .tp-hit{position:absolute;left:12%;right:12%;top:22%;bottom:8%;border-radius:50%;cursor:pointer}   /* le doigt attrape le tas, pas le rectangle de l'image */   /* même emprise que la pastille : les voisins ne bougent pas */
+#tmin .tp-f.dead .tp-gore{position:relative;width:100%;max-width:none;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));-webkit-user-drag:none;pointer-events:none}
 #tmin .tp-p.ko{overflow:visible}
 #tmin .tp-p.ko>img:not(.tp-gore){display:none}
 #tmin .tp-p .tp-gore{position:absolute;left:-2%;width:104%;max-width:none;bottom:-16%;height:auto;filter:blur(3.2px) brightness(.42) saturate(.9)!important;opacity:1!important;-webkit-user-drag:none;pointer-events:none}   /* au premier plan : hors de la mise au point */
