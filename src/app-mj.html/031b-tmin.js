@@ -12,7 +12,7 @@ const TM_I={
   table:'<ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M5 12.5V19M19 12.5V19M12 14v6"/>',
   shop:'<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.5 1.2 2.5 2.7 2.5s2.6-1 2.6-2.5c0 1.5 1.2 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.1 2.5 2.6 2.5S20 11 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
   wx:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M15 4.5a3.5 3.5 0 0 1 4.6 4.6"/>',
-  sab:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+  sab:'<path d="M7 3h10M7 21h10M8 3c0 4.5 3 6 3 9s-3 4.5-3 9M16 3c0 4.5-3 6-3 9s3 4.5 3 9"/>',
   chr:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
@@ -118,7 +118,7 @@ function tmBrand(k,closed){ const B=BRANDS.find(x=>x.k===k); if(!B) return; let 
     brandStock(B).forEach(x=>{ const d=objClean(itemData(x)); t.shop.stock.push({k:nid(),data:d,g:x.g,veh:null,bp:priceOf(d,d.name),qty:3}); }); brandExtra(B).forEach(x=>t.shop.stock.push(x)); if(closed) t.hidden=true; addToken(t); if(!closed) toast(`${B.name} : ouverte aux joueurs`); }
   markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); TMIN.sig.shop=null; tminRender(); }
 /* MJ : l'éditeur de sablier a son volet ; la bande du bas ne montre que les sabliers en cours */
-const TM_HG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>';
+const TM_HG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4.5 3 6 3 9s-3 4.5-3 9M16 3c0 4.5-3 6-3 9s3 4.5 3 9"/></svg>';
 TMIN.sab={m:5,tid:null};
 /* formulaire (stable : on ne le redessine pas pendant qu'on tape) */
 function tmSab(){ const C=S.tokens.filter(t=>(t.type==='player'||t.type==='mob'||t.type==='npc')&&!t.inveh), F=TMIN.sab;
