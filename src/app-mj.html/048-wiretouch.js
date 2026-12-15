@@ -75,7 +75,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   // haut
   if($('b-player')) $('b-player').onclick=openPlayerView; $('b-sky').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3v1.6M3.8 5.1l1.1 1.1M2 9.6h1.6M13.2 5.1l-1.1 1.1"/><path d="M5.3 12.3a3.4 3.4 0 1 1 6.2-2.9"/><path d="M8.8 20h8.7a3.6 3.6 0 0 0 .5-7.2 5 5 0 0 0-9.6 1.4 2.9 2.9 0 0 0 .4 5.8z"/></svg>'; $('b-sky').onclick=openSkyView; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet; netStatus('off'); $('b-settings').onclick=settings;
   $('b-full').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
-  $('sc-prev').onclick=()=>gotoScene(S.scene-1); $('sc-next').onclick=()=>gotoScene(S.scene+1); $('sc-num').onclick=()=>openDrawer('scenario',true);
+  $('sc-prev').onclick=()=>scNav(-1); $('sc-next').onclick=()=>scNav(1); $('sc-num').onclick=()=>openDrawer('scenario',true);
   // scénario
   $('sc-new').onclick=newSceneDialog; $('sc-clean').onclick=cleanTable; $('sc-wipe').onclick=newTable; $('sc-save').onclick=saveScenario; $('sc-up').onclick=()=>gotoScene(S.scene-1); $('sc-down').onclick=()=>gotoScene(S.scene+1); $('sc-pdf').onclick=exportScenario;
   $('mn-add').onclick=()=>{ mjNotes().unshift({id:Date.now(),title:'Nouvelle entrée',content:'',to:[]}); renderMjNotes(); markDirty(); const i=$('mn-list').querySelector('input'); if(i){ i.focus(); i.select(); } };
