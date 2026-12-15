@@ -172,12 +172,13 @@ function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; co
   const sts=t=>[...(ALIVE(t)&&Array.isArray(t.cfx)?t.cfx.map(c=>[c.n,CFX_COL[c.k]||CFX_COL.etat]):[]),...effSt(t).map(k=>{ const x=STATUS.find(y=>y[0]===k); return x?[x[1],x[2]]:null; }).filter(Boolean)];
   const OT=typeof orderToks==='function'?orderToks():[], cur=S.turn>=0&&OT[S.turn]?OT[S.turn].id:null, ARR='<i class="tp-arr" aria-label="À son tour"></i>';   /* une flèche sur celui dont c'est le tour */
   const tim=t=>{ const T=(typeof timers!=='undefined'?timers:[]).filter(x=>x.tid===t.id&&x.rem>0); return T.length&&!isPlayer?`<span class="tp-tim${T[0].paused?' paused':''}">${TM_HG}${fmt(T[0].rem)}</span>`:''; };
+  const FX=t=>{ const h=typeof stHTML==='function'?stHTML(t):''; return h?`<div class="tk tp-fx${stClasses(t)}" aria-hidden="true">${h}</div>`:''; };   /* les effets se voient sur la pastille / la silhouette */
   const hp=t=>t.hpMax?Math.max(0,Math.min(1,(t.hp??t.hpMax)/t.hpMax)):1, col=p=>p>.5?'#3fb56a':p>.25?'#e0a526':'#d6453d';
   const html=`<div class="tp-foes">${M.map(t=>{ const r=typeof mobRank==='function'?mobRank(t):0, sc=(typeof RANK_SZ!=='undefined'&&RANK_SZ[r])||1, p=hp(t), st=sts(t);
-      return `<div class="tp-f${ALIVE(t)?'':' ko'}${t.type==='npc'?' npc':''}${t.id===cur?' cur':''}" data-pt="${esc(t.id)}" style="--s:${sc}">${t.id===cur?ARR:''}${tim(t)}<span class="tp-fa">${hubCharFace(t)}</span><b>${esc(t.name||'?')}</b>${!isPlayer&&t.hpMax?`<i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i>`:''}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}</div>`; }).join('')}</div>
+      return `<div class="tp-f${ALIVE(t)?'':' ko'}${t.type==='npc'?' npc':''}${t.id===cur?' cur':''}" data-pt="${esc(t.id)}" style="--s:${sc}">${t.id===cur?ARR:''}${tim(t)}<span class="tp-fa">${hubCharFace(t)}</span>${FX(t)}<b>${esc(t.name||'?')}</b>${!isPlayer&&t.hpMax?`<i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i>`:''}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}</div>`; }).join('')}</div>
     <div class="tp-party">${P.map(t=>{ const rk=normTxt(t.race||''), race=TM_RACES.find(x=>rk.startsWith(x))||'humain', p=hp(t), st=sts(t);
-      return `<div class="tp-p${(t.hp??1)<=0?' ko':''}${hubAway(t)&&!window.DGTEST?' away':''}${me&&t.id===me.id?' me':''}" data-pt="${esc(t.id)}">${t.id===cur?ARR:''}<img src="res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp" alt="" draggable="false"><div class="tp-lab">${tim(t)}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}<b>${esc(me&&t.id===me.id?(t.name||'Vous'):t.name||'')}</b><i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i></div></div>`; }).join('')}</div>`;
-  if(TMIN.sig.scene!==html){ TMIN.sig.scene=html; box.innerHTML=html; } tmPanWire(box); tmPanApply(); }
+      return `<div class="tp-p${(t.hp??1)<=0?' ko':''}${hubAway(t)&&!window.DGTEST?' away':''}${me&&t.id===me.id?' me':''}" data-pt="${esc(t.id)}">${t.id===cur?ARR:''}${FX(t)}<img src="res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp" alt="" draggable="false"><div class="tp-lab">${tim(t)}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}<b>${esc(me&&t.id===me.id?(t.name||'Vous'):t.name||'')}</b><i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i></div></div>`; }).join('')}</div>`;
+  if(TMIN.sig.scene!==html){ TMIN.sig.scene=html; box.innerHTML=html; box.querySelectorAll('.tp-fx').forEach(f=>{ const host=f.parentElement, a=host.querySelector('.tp-fa'), w=a?a.offsetWidth:host.offsetWidth*.42; f.style.setProperty('--fk',(w/72).toFixed(3)); }); } tmPanWire(box); tmPanApply(); }
 
 /* tour de jeu : quand ça passe à vous, le téléphone vibre et le volet s'ouvre (toutes vues) */
 function tminTurnCheck(){ if(!isPlayer) return; const L=typeof orderToks==='function'?orderToks():[], c=S.turn>=0?L[S.turn]:null, id=c?c.id:null; if(id===TMIN.turnId) return; TMIN.turnId=id;
@@ -230,6 +231,9 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 #tmin .tp-p .tp-arr{position:absolute;left:50%;top:4px;margin-left:-13px;z-index:2}
 #tmin .tp-p.cur{overflow:visible}#tmin .tp-p.cur .tp-arr{top:-26px}
 @keyframes tpArr{50%{transform:translateY(6px)}}
+#tmin .tp-f{position:relative}
+#tmin .tp-fx{position:absolute!important;left:50%;top:0;width:72px!important;height:72px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:translateX(-50%) scale(var(--fk,1));transform-origin:50% 0;pointer-events:none;z-index:2}
+#tmin .tp-p .tp-fx{top:4%}
 #tmin .tp-f.ko{opacity:.4;filter:grayscale(1)}
 /* MJ : boutons des volets à l'horizontale, centrés sous le bandeau ; un volet ouvert se déplie dessous */
 #tmin .tm-bar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;z-index:2}
