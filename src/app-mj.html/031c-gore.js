@@ -70,6 +70,10 @@ function tmHpFx(id,d){ const w=document.getElementById('tmin'); if(!TMIN.on||!w|
     tg.animate([{filter:'drop-shadow(0 0 0 #4dff7a)'},{filter:'drop-shadow(0 0 14px #4dff7a) brightness(1.25)'},{filter:'none'}],{duration:1200,easing:'ease-out'}); return true; }
   tg.animate([{translate:'0 0'},{translate:'-7px 2px'},{translate:'6px -2px'},{translate:'-5px 1px'},{translate:'4px 0'},{translate:'0 0'}],{duration:420,easing:'ease-out'});
   tg.animate([{filter:'none'},{filter:'brightness(1.4) sepia(1) saturate(6) hue-rotate(-35deg)'},{filter:'none'}],{duration:450}); return true; }
+/* hémorragie d'un aventurier : de temps en temps, du sang se pose sur l'écran, au droit de sa silhouette */
+setInterval(()=>{ if(typeof TMIN==='undefined'||!TMIN.on||document.hidden) return; const L=goreLvl(); if(L<=0) return; const Ls=goreLayers(); if(!Ls||Ls.w.hidden) return; const {w,s}=Ls, wr=w.getBoundingClientRect(), u=Math.min(w.clientWidth,w.clientHeight)/800, m=Math.pow(L/.1,.6);
+  S.tokens.filter(t=>t.type==='player'&&(t.hp??1)>0&&effSt(t).includes('saignement')).forEach(t=>{ if(Math.random()>.55*Math.min(1.8,m)) return; const el=w.querySelector(`.tp-p[data-pt="${CSS.escape(t.id)}"]`); if(!el) return; const r=el.getBoundingClientRect();
+    const x=r.left-wr.left+r.width*(.2+Math.random()*.6), y=r.top-wr.top+r.height*(.15+Math.random()*.6); goreAdd(s,'gl-s',x,y,(40+Math.random()*55)*Math.max(.55,u),goreKind(t),false,Math.random()<.6); }); },3200);
 /* bouton essuie-glace : discret quand l'écran est propre */
 function goreBtn(){ const b=document.querySelector('#tmin .tm-wipe'); if(b) b.classList.toggle('dirty',GORE.items.length>0); }
 function goreWipe(){ const w=document.getElementById('tmin'); if(!w||GORE.busy) return; if(!GORE.items.length){ toast('L\'écran est propre'); return; } GORE.busy=true;
