@@ -154,3 +154,11 @@ html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
 #tmin .tp-p .tp-gore{position:absolute;left:-2%;width:104%;max-width:none;bottom:-16%;height:auto;filter:blur(3.2px) brightness(.42) saturate(.9)!important;opacity:1!important;-webkit-user-drag:none;pointer-events:none}   /* au premier plan : hors de la mise au point */
 #tmin .tp-p.ko .tp-lab{z-index:2}
 `; document.head.appendChild(st); })();
+
+/* morphing pastille -> tas de viande : la pastille s'affaisse, se brouille et coule ; la dépouille monte en s'étalant, avec un petit rebond */
+(function(){ const st=document.createElement('style'); st.textContent=`
+#tmin .tp-f.morph .tp-mo{position:absolute;z-index:2;pointer-events:none;animation:tpMoF 1.1s cubic-bezier(.5,0,.75,.2) var(--md,0ms) both}
+#tmin .tp-f.morph .tp-gw{animation:tpMoG 1.3s cubic-bezier(.2,.8,.3,1.15) var(--md,0ms) both;transform-origin:50% 100%}
+@keyframes tpMoF{0%{transform:none;filter:none;opacity:1;border-radius:50%}30%{transform:scale(1.06,.94);filter:brightness(.8) saturate(1.4)}65%{transform:translateY(22%) scale(1.25,.5);filter:blur(3px) brightness(.45) saturate(2.2);opacity:.85;border-radius:50% 50% 45% 45%/70% 70% 30% 30%}100%{transform:translateY(40%) scale(1.5,.15);filter:blur(7px) brightness(.3);opacity:0}}
+@keyframes tpMoG{0%{transform:translateX(-50%) scale(.35,.05);filter:blur(8px);opacity:0}35%{transform:translateX(-50%) scale(.6,.25);filter:blur(5px);opacity:.6}75%{transform:translateX(-50%) scale(1.04,1.08);filter:blur(0);opacity:1}100%{transform:translateX(-50%) scale(1);filter:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){#tmin .tp-f.morph .tp-mo{display:none}#tmin .tp-f.morph .tp-gw{animation:none}}`; document.head.appendChild(st); })();
