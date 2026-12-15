@@ -56,11 +56,12 @@ function clkToggle(on){ const p=$('clkp'), tb=$('clk-tab'); if(!p) return; on=on
   else p.innerHTML=''; }
 /* le temps qui passe : ×1 (temps réel), ×2, ×4 ; recliquer le bouton actif met en pause */
 const TRI=n=>'<svg viewBox="0 0 '+(n*8+4)+' 12" width="'+(n*8+4)+'" height="12" fill="currentColor">'+Array.from({length:n},(_,i)=>`<path d="M${2+i*8} 1.5l7 4.5-7 4.5z"/>`).join('')+'</svg>';
-function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
+function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4,10].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
 function tspdWire(){ document.querySelectorAll('[data-tspd]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.tspd; S.tspd=S.tspd===k?0:k; TSPD.last=performance.now(); markDirty(); const g=b.closest('.tspd'); if(g) g.outerHTML=tspdHTML(); tspdWire(); toast(S.tspd?`Le temps passe ×${S.tspd}`:'Temps en pause'); }); }
 const TSPD={last:performance.now(),acc:0};
-setInterval(()=>{ const now=performance.now(), dt=(now-TSPD.last)/3600000; TSPD.last=now; if(typeof isPlayer!=='undefined'&&isPlayer) return; if(!S||!S.tspd) return;
-  TSPD.acc+=dt*S.tspd; if(TSPD.acc>=.25){ const q=Math.floor(TSPD.acc*4)/4; TSPD.acc-=q; setHour(dgHour()+q); } },5000);
+/* le temps passe : ×1 = temps réel ; l'horloge avance à la minute */
+setInterval(()=>{ const now=performance.now(), dt=(now-TSPD.last)/3600000; TSPD.last=now; if(typeof isPlayer!=='undefined'&&isPlayer) return; if(!S||!S.tspd){ TSPD.acc=0; return; }
+  TSPD.acc+=dt*S.tspd; if(TSPD.acc>=1/60){ const q=Math.floor(TSPD.acc*60)/60; TSPD.acc-=q; setHour(dgHour()+q,true); } },1000);
 let skyWin=null;
 function openSkyView(){ skyWin=window.open(location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'res/ciel/ciel.html','aldebaran-ciel','width=1280,height=760');
   if(!skyWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Ciel ouvert : glissez-le sur le second affichage, double-clic pour le plein écran'); setTimeout(sync,900); }

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="res/lib/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Josefin+Sans:wght@300;400;600&family=Quicksand:wght@400;500;600;700&display=swap"><style>.fg-vig{position:relative;display:flex;justify-content:center;margin:4px 0 12px}.fg-pic{all:unset;box-sizing:border-box;width:150px;height:150px;border-radius:16px;border:1.5px dashed var(--brown,#9a6a2a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--brown,#9a6a2a);background:rgba(154,106,42,.06);overflow:hidden}.fg-pic.has{border-style:solid;background:#fff}.fg-pic img{width:100%;height:100%;object-fit:contain}.fg-pic .fg-pe svg{width:54px;height:54px}.fg-pic small{font:600 11px Quicksand,sans-serif;letter-spacing:.06em}.fg-pic:focus-visible{outline:2px solid var(--brown,#9a6a2a);outline-offset:3px}.fg-picx{all:unset;position:absolute;left:calc(50% + 62px);top:-6px;width:26px;height:26px;border-radius:50%;background:#2a2630;color:#fff;display:grid;place-items:center;cursor:pointer}.fg-picx svg{width:14px;height:14px}.fg .fg-name{margin-top:6px}
-.tbp .tbclk{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}.tbp .tbclk .dgclock{position:static!important;margin:0}
+.tbp .tbclk{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin-top:10px}.tbp .tbclk .tspd{margin:0}.tbp .tbclk .dgclock{position:static!important;margin:0}
 .hubt .aci img[src*="res/persos/"],#tmin .tm-av img[src*="res/persos/"]{object-fit:cover!important;object-position:50% 4%!important;background:#2b2e37}
 #b-wash,html #b-wash{display:none!important}   /* nettoyer la table (bandeau) : retiré */
 .shopdlg header b{min-width:0;overflow-wrap:anywhere}.shopdlg header #shop-x{flex:none}
@@ -167,6 +167,10 @@ html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;to
 }
 .hubt .hshop .if .scr>img.hl{filter:drop-shadow(0 0 1.5px rgba(90,240,255,.9)) drop-shadow(0 0 4px rgba(60,220,255,.55));mix-blend-mode:normal;opacity:.95}
 .brgrid button.brl{padding:0;overflow:hidden;gap:0}.brgrid button.brl img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;max-width:none}.brgrid button.brl small{padding:7px 6px 8px;font-weight:700;letter-spacing:.04em}   /* mosaïque des boutiques : logos bruts, avec leur fond */
+
+/* vitesse du temps : 4 boutons de même largeur, sur toute la largeur disponible */
+.tspd{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tspd button{min-width:0;width:100%;padding:8px 0 7px}
+.tbp .tspd button:not(.on){color:var(--ink,#4a4f5c);border-color:rgba(160,120,40,.45)}.tbp .tspd button{padding:12px 0 10px;gap:5px}.tbp .tspd button b{font-size:13px}
 </style>
 <script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
@@ -3466,7 +3470,7 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
     if(nw.length===keepBg.length){ nw.forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(!keepBg.includes(n)) n.remove(); }); el.appendChild(tp.content); hubLegend(el); return; } }   /* sans sortir les calques du DOM : leurs animations continuent */
   el.innerHTML=HTMLB; el.querySelectorAll('.hb-deco.img').forEach(d=>hubBake(d,d.classList.contains('hb-nuit')?tb.night:tb.deco,d.classList.contains('blur'))); hubLegend(el); }
 /* décor jour / nuit : la version nuit se fond par-dessus selon l'heure de la table (pleine nuit 21 h – 5 h, plein jour 8 h – 17 h) */
-function hubNuit(){ const h=S.hour??14; return typeof dgDay==='function'?1-dgDay(h):(h<6||h>20?1:0); }
+function hubNuit(){ const h=typeof dgHour==='function'?dgHour():(S.hour??14); return typeof dgDay==='function'?1-dgDay(h):(h<6||h>20?1:0); }
 setInterval(()=>{ const n=document.querySelector('.hubt>.hb-deco.hb-nuit'); if(n){ const v=hubNuit().toFixed(3); if(n.style.opacity!==v) n.style.opacity=v; } },400);
 /* décor : les filtres (couleurs, flou du tilt-shift) sont cuits une fois dans une image, au lieu d'être recalculés à chaque image d'animation */
 const HB_BAKE=new Map();
@@ -3923,7 +3927,8 @@ function setScene3D(on){ dgEnsure().on=!!on; if(on) S.tokens.forEach(t=>{ if(dgS
   drawDgLater(); renderAllBoard(); markDirty(); sync(); }
 function sceneMode(){ if(!isPlayer&&S.scene>=0&&!dgOn()&&!S.combat) dgEnsure().on=true; hubPaint(); document.documentElement.classList.toggle('sc3d',sceneIs3D()); if(sceneIs3D()&&$('ldraw').classList.contains('open')){ $('ldraw').classList.remove('open'); if(tool==='map') setTool('map'); } if(!sceneIs3D()&&$('dgdrw').classList.contains('open')){ $('dgdrw').classList.remove('open'); if(tool==='dgn') setTool('dgn'); } }
 /* heure du jour : pilote le ciel 3D, la lumière et le brouillard de la carte 2D (remplace Jour / Nuit) */
-function setHour(h){ S.hour=((Math.round(h*4)/4)%24+24)%24; const was=S.light; S.light=dgDay(S.hour)>=.35; dgClockPaint(); fpsLater(); if(was!==S.light){ fondHold=true; try{ renderBoard(); renderTracker(); } finally{ fondHold=false; } } markDirty(); syncLater(); }
+const hhmm=h=>{ let m=Math.round(((h%24)+24)%24*60)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+function setHour(h,fine){ S.hour=fine?((Math.round(h*60)/60)%24+24)%24:((Math.round(h*4)/4)%24+24)%24; { const e=document.getElementById('tb-hr'); if(e) e.textContent=hhmm(S.hour); } const was=S.light; S.light=dgDay(S.hour)>=.35; dgClockPaint(); fpsLater(); if(was!==S.light){ fondHold=true; try{ renderBoard(); renderTracker(); } finally{ fondHold=false; } } markDirty(); syncLater(); }
 function clockHTML(){ return `<div class="dgclock"><svg id="dg-clk" viewBox="0 0 120 120" aria-label="Heure du jour (glisser ou molette)"><defs><linearGradient id="dgclkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f5"/><stop offset=".5" stop-color="#f6c58c"/><stop offset="1" stop-color="#1a2244"/></linearGradient></defs>
       <circle cx="60" cy="60" r="54" fill="url(#dgclkg)" stroke="var(--rule)"/>${Array.from({length:24},(_,i)=>{ const a=i/24*2*Math.PI, r1=i%6?49:45; return `<line x1="${60-Math.sin(a)*r1}" y1="${60+Math.cos(a)*r1}" x2="${60-Math.sin(a)*53}" y2="${60+Math.cos(a)*53}" stroke="rgba(0,0,0,.35)" stroke-width="${i%6?1:2}"/>`; }).join('')}
       <circle cx="60" cy="60" r="30" fill="var(--paper)"/><g id="dg-clkh"></g><text id="dg-clkt" x="60" y="66" text-anchor="middle"></text></svg></div>`; }
@@ -3934,7 +3939,7 @@ function clockWire(){ const ck=$('dg-clk'); if(!ck) return; dgClockPaint();
   ck.addEventListener('wheel',e=>{ e.preventDefault(); setHour(dgHour()+(e.deltaY>0?.25:-.25)); },{passive:false}); }
 function dgClockPaint(){ const g=$('dg-clkh'), t=$('dg-clkt'); if(!g) return; const h=dgHour(), a=h/24*2*Math.PI, day=dgDay(h), px=60-Math.sin(a)*42, py=60+Math.cos(a)*42;
   g.innerHTML=`<line x1="${60-Math.sin(a)*31}" y1="${60+Math.cos(a)*31}" x2="${px}" y2="${py}" stroke="var(--ink)" stroke-width="2"/>`+(day>.35?`<circle cx="${px}" cy="${py}" r="8" fill="#ffd34d" stroke="#e39b1d" stroke-width="2"/>`:`<circle cx="${px}" cy="${py}" r="7.5" fill="#ecebdc" stroke="#8b8fa8" stroke-width="1.5"/><circle cx="${px+3.5}" cy="${py-2}" r="6" fill="#1a2244"/>`);
-  t.textContent=`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.round((h%1)*60)).padStart(2,'0')}`; }
+  t.textContent=hhmm(h); }
 /* ---------- vue à la première personne ---------- */
 const HAND_WRIST={troll:.5};   /* hauteur de la base du pouce dans l'image des mains (0 = haut) : le bord de la table s'y aligne sur PC */
 const HANDS={"humain": "res/mains/humain.webp", "troll": "res/mains/troll.webp", "demon": "res/mains/demon.webp", "trifide": "res/mains/trifide.webp", "droide": "res/mains/droide.webp"};HANDS.elfe=HANDS.humain;
@@ -4976,7 +4981,8 @@ function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const 
   const curD=((S.dg&&S.dg.tbl)||{}).k||'noir';
   box.innerHTML=`<div class="tbp">
     <details class="tbsec" data-k="dec" ${TBOPEN.has('dec')?'open':''}><summary class="cap2">Décor<i></i>${esc(/^p_/.test(curD)?((S.decos||[]).find(d=>'p_'+d.id===curD)||{lbl:'Fond importé'}).lbl:(TB_DECOR[curD]||{}).lbl||'')}</summary><div class="tbdec"><button type="button" class="tbimp" title="Importer une image de fond"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Importer</span></button>${(S.decos||[]).map(d=>`<button type="button" data-pdec="${d.id}" class="${curD==='p_'+d.id?'on':''}" style="background-image:url('${d.deco}')"><span>${esc(d.lbl)}</span><i class="tbdel" data-del="${d.id}" title="Retirer ce fond">×</i></button>`).join('')}${Object.entries(TB_DECOR).map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></details>
-    <details class="tbsec" data-k="wx" ${TBOPEN.has('wx')?'open':''}><summary class="cap2">Météo et heure<i></i>${esc((WXS.find(w=>w[0]===(S.weather||''))||[,,''])[2])}</summary><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div><div class="tbclk">${typeof clockHTML==='function'?clockHTML()+tspdHTML():''}</div></details>
+    <details class="tbsec" data-k="wx" ${TBOPEN.has('wx')?'open':''}><summary class="cap2">Météo<i></i>${esc((WXS.find(w=>w[0]===(S.weather||''))||[,,''])[2])}</summary><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div></details>
+    <details class="tbsec" data-k="hr" ${TBOPEN.has('hr')?'open':''}><summary class="cap2">Heure<i></i><span id="tb-hr">${typeof hhmm==='function'?hhmm(typeof dgHour==='function'?dgHour():(S.hour??14)):''}</span></summary><div class="tbclk">${typeof clockHTML==='function'?clockHTML()+tspdHTML():''}</div></details>
     <div>
       </div></div>`;
   box.querySelectorAll('details.tbsec').forEach(d=>d.ontoggle=()=>{ d.open?TBOPEN.add(d.dataset.k):TBOPEN.delete(d.dataset.k); });
@@ -9739,11 +9745,12 @@ function clkToggle(on){ const p=$('clkp'), tb=$('clk-tab'); if(!p) return; on=on
   else p.innerHTML=''; }
 /* le temps qui passe : ×1 (temps réel), ×2, ×4 ; recliquer le bouton actif met en pause */
 const TRI=n=>'<svg viewBox="0 0 '+(n*8+4)+' 12" width="'+(n*8+4)+'" height="12" fill="currentColor">'+Array.from({length:n},(_,i)=>`<path d="M${2+i*8} 1.5l7 4.5-7 4.5z"/>`).join('')+'</svg>';
-function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
+function tspdHTML(){ const v=S.tspd||0; return '<div class="tspd" role="group" aria-label="Vitesse du temps">'+[1,2,4,10].map((k,i)=>`<button type="button" data-tspd="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}" title="${v===k?'Mettre le temps en pause':'Le temps passe ×'+k}"><b>×${k}</b>${TRI(i+1)}</button>`).join('')+'</div>'; }
 function tspdWire(){ document.querySelectorAll('[data-tspd]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.tspd; S.tspd=S.tspd===k?0:k; TSPD.last=performance.now(); markDirty(); const g=b.closest('.tspd'); if(g) g.outerHTML=tspdHTML(); tspdWire(); toast(S.tspd?`Le temps passe ×${S.tspd}`:'Temps en pause'); }); }
 const TSPD={last:performance.now(),acc:0};
-setInterval(()=>{ const now=performance.now(), dt=(now-TSPD.last)/3600000; TSPD.last=now; if(typeof isPlayer!=='undefined'&&isPlayer) return; if(!S||!S.tspd) return;
-  TSPD.acc+=dt*S.tspd; if(TSPD.acc>=.25){ const q=Math.floor(TSPD.acc*4)/4; TSPD.acc-=q; setHour(dgHour()+q); } },5000);
+/* le temps passe : ×1 = temps réel ; l'horloge avance à la minute */
+setInterval(()=>{ const now=performance.now(), dt=(now-TSPD.last)/3600000; TSPD.last=now; if(typeof isPlayer!=='undefined'&&isPlayer) return; if(!S||!S.tspd){ TSPD.acc=0; return; }
+  TSPD.acc+=dt*S.tspd; if(TSPD.acc>=1/60){ const q=Math.floor(TSPD.acc*60)/60; TSPD.acc-=q; setHour(dgHour()+q,true); } },1000);
 let skyWin=null;
 function openSkyView(){ skyWin=window.open(location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'res/ciel/ciel.html','aldebaran-ciel','width=1280,height=760');
   if(!skyWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Ciel ouvert : glissez-le sur le second affichage, double-clic pour le plein écran'); setTimeout(sync,900); }
