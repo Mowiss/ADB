@@ -62,6 +62,8 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
     const br=e.target.closest('[data-brand]'); if(br){ tmBrand(br.dataset.brand); return; }
     const pk=e.target.closest('[data-at]'); if(pk){ const i=w.querySelector('.tm-t'); i.value='@'+pk.dataset.at+' '+i.value.replace(/^@\S*\s?/,''); w.querySelector('.tm-ac').hidden=true; i.focus(); return; } });
   const f=w.querySelector('.tm-f'), inp=w.querySelector('.tm-t'), ac=w.querySelector('.tm-ac');
+  w.addEventListener('submit',e=>{ const fz=e.target.closest('[data-bzf]'); if(!fz) return; e.preventDefault(); e.stopPropagation(); const i=fz.querySelector('#tm-bzn'), n=Math.min(1e9,Math.round(+String(i.value).replace(/\s/g,''))||0); if(n<1){ i.focus(); return; }
+    const t=objItem({name:`${n.toLocaleString('fr-FR')} ₿`,bastos:n,weight:0,itemType:'misc'},'misc','mj','MJ'); delete t.src; delete t.who; t.note=''; addToken(t); markDirty(); sync(); if(typeof hubRender==='function') hubRender(true); toast(`${t.name} posés sur la table`); TMIN.sig.table=null; tminRender(); },true);
   f.addEventListener('submit',e=>{ e.preventDefault(); const t=inp.value.trim(); if(!t) return; inp.value=''; ac.hidden=true;
     if(window.DGTEST){ const m=t.match(/^@(\S+)\s+([\s\S]+)$/); tminPush({who:'Vous',text:m?m[2]:t,priv:!!m,to:m?m[1].replace(/_/g,' '):'',mine:1}); return; }   /* démo : rien ne part, on l'affiche juste */
     if(!isPlayer){ const i=$('mb-in'); if(!i) return; i.value=t; sysSend(); const m=t.match(/^@(\S+)\s+([\s\S]+)$/); tminPush({who:'MJ',text:m?m[2]:t,priv:!!m,to:m?m[1].replace(/_/g,' '):'',mine:1}); return; }   /* MJ : message système (à tous, ou @nom) */
@@ -91,13 +93,15 @@ function tmTurn(){ const L=typeof orderToks==='function'?orderToks():[], i=S.tur
   const n=L.length, K=4, R=[]; for(let d=-K;d<=K;d++) R.push([d,L[((i+d)%n+n)%n]]);   /* la frise continue des deux côtés (elle boucle) */
   return [mine?'À vous':esc(cur&&cur.name||''),`<div class="tm-fr">${R.map(([d,t])=>`<div class="tm-fi${d<0?' past':''}${d===0?' cur':''}${me&&t.id===me.id?' me':''}" style="--d:${Math.abs(d)}">${tmFace(t)}<b>${esc(me&&t.id===me.id?'Vous':t.name||'?')}</b>${d===0?'<em>joue</em>':''}</div>`).join('<i class="tm-fl"></i>')}</div>${mine?'<p class="tm-you">C\'est à vous de jouer.</p>':''}${isPlayer?'':TM_TCTL()}`]; }
 const TM_TCTL=()=>`<div class="tm-tc"><button type="button" class="tm-nx fight${S.fight?' on':''}" data-fight aria-pressed="${!!S.fight}">${S.fight?'Fin du combat':'Combat !'}</button><button type="button" class="tm-nx ghost" data-shuf>Mélanger l\'ordre</button><button type="button" class="tm-nx" data-next>Tour suivant</button></div>`;
+/* MJ : poser des bastos sur la table */
+const TM_BZF=`<form class="tm-bzf" data-bzf autocomplete="off"><img src="res/objets/bastos.webp" alt=""><div class="tm-stp"><input id="tm-bzn" inputmode="numeric" placeholder="Montant" aria-label="Montant en bastos"><span>₿</span></div><button type="submit" class="tm-nx">Poser sur la table</button></form>`;
 const TM_COIN='<svg class="tm-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>';
 const TM_GRP=[['doc','Documents & notes'],['book','Livres'],['bastos','Bastos']];
-function tmTable(){ const L=S.tokens.filter(t=>hubIsItem(t)&&!t.hidden), SH=isPlayer?S.tokens.filter(t=>hubIsShop(t)&&!t.hidden):[]; if(!L.length&&!SH.length) return ['','<p class="tm-e">Rien sur la table.</p>'];
+function tmTable(){ const L=S.tokens.filter(t=>hubIsItem(t)&&!t.hidden), SH=isPlayer?S.tokens.filter(t=>hubIsShop(t)&&!t.hidden):[]; if(!L.length&&!SH.length) return ['',`<p class="tm-e">Rien sur la table.</p>${isPlayer?'':TM_BZF}`];
   return [String(L.length+SH.length),`${SH.length?`<div class="tm-shops tm-shrow">${SH.map(tmShTile).join('')}</div>`:''}<div class="tm-mz">${L.map(t=>{
     const de=document.querySelector(`.hubt .hi[data-id="${CSS.escape(t.id)}"] .dcw img:not(.th)`), ph=t.doc?(de&&de.src||''):(t.img||(t.data&&(t.data.photo||t.data.cover))||objImg(t.name||'')), r=t.doc||!t.data?null:rarOf(t.data,t.g,t.name);
     const bz=t.data&&+t.data.bastos>0, rc=r==null?'rgba(255,255,255,.25)':rarCol(r);
-    return `<button type="button" class="tm-it" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${ph?`<img src="${esc(ph)}" alt="" draggable="false">`:bz?TM_COIN:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}</div>`]; }
+    return `<button type="button" class="tm-it" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${bz?`<img src="${BASTOS_IMG}" alt="" draggable="false"><span class="tm-bz">${(+t.data.bastos).toLocaleString('fr-FR')}</span>`:ph?`<img src="${esc(ph)}" alt="" draggable="false">`:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}</div>${isPlayer?'':TM_BZF}`]; }
 const tmBrut=src=>String(src||'').replace('res/marques/','res/marques/brut/').replace(/\.png$/,'.webp');
 const tmShTile=t=>`<button type="button" class="tm-sh" data-shop="${esc(t.id)}">${t.img?`<img src="${esc(tmBrut(t.img))}" alt="" draggable="false">`:tmIco('shop')}<b>${esc(t.name||'Boutique')}</b></button>`;
 /* MJ : toutes les marques ; un clic ouvre / ferme la boutique aux joueurs */
@@ -316,6 +320,8 @@ html:not(.player) #tmin .tm-s:not(.open){display:none}
 #tmin .tm-it{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08);border:2px solid var(--rc);display:grid;place-items:center;transition:transform .15s}
 #tmin .tm-it:hover,#tmin .tm-it:focus-visible{transform:scale(1.05);box-shadow:0 0 0 2px #fff}
 #tmin .tm-it img,#tmin .tm-it>i{width:100%;height:100%;object-fit:cover;display:block;background-size:cover}
+#tmin .tm-it{position:relative}#tmin .tm-bz{position:absolute;right:3px;bottom:3px;padding:1px 6px;border-radius:999px;background:#e6b800;color:#1d1b22;font:700 10px Quicksand,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px rgba(0,0,0,.5);max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tmin .tm-bzf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}#tmin .tm-bzf img{width:42px;height:42px;border-radius:8px;object-fit:cover}#tmin .tm-bzf .tm-stp{padding:0 12px}#tmin .tm-bzf .tm-stp input{width:90px;text-align:right}#tmin .tm-bzf .tm-nx{margin:0}
 #tmin .tm-it .tm-coin{width:60%;height:60%;color:#e6b800}
 #tmin .tm-shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 #tmin .tm-sh{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.1);color:#f4f1ea;text-align:center}
