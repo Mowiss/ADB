@@ -5,13 +5,14 @@ const GORE_IMG={red:'res/gore/rouge.webp',vio:'res/gore/violet.webp',met:'res/go
 const GORE_PAL={red:['#1f0203','#5c0709','#a3201a'],vio:['#18020f','#4a0b3a','#86306f'],met:['#060504','#1d1813','#55493c']};
 const GORE={items:[],busy:false};
 /* rouge : Humanoïdes, Thaumaturges, Mollusques, Théropodes, Mammifères, Reptiles, Poissons, Chatrocités
-   violet : Végétaux, Arthropodes, Peaux-vertes, Morts-vivants — métal : Augmentés, Automates */
+   violet : Végétaux, Arthropodes, Peaux-vertes, Morts-vivants, Xénoïdes — métal : Augmentés, Automates */
 function goreKind(t){ if(!t) return 'red';
-  if(t.type==='player'){ const r=normTxt(t.race||''); if(r.startsWith('droide')||(typeof isRobot==='function'&&isRobot(t))) return 'met'; if(/^(trifide|troll)/.test(r)) return 'vio'; return 'red'; }
+  if(t.type==='npc'&&!t.race&&typeof NPC_BASE!=='undefined'&&typeof npcRace==='function'){ const nm=String(t.name||'').replace(/\s+\d+$/,'').trim(), b=NPC_BASE.flatMap(g=>g[1]).find(x=>x.name===nm); if(b) t.race=npcRace(b)||undefined; }   /* PNJ : sa race, comme un aventurier */
+  if(t.type==='player'||(t.type==='npc'&&t.race)){ const r=normTxt(t.race||''); if(r.startsWith('droide')||(typeof isRobot==='function'&&isRobot(t))) return 'met'; if(/^(trifide|troll)/.test(r)) return 'vio'; return 'red'; }
   const nm=String(t.name||'').replace(/\s+\d+$/,'').trim(), lo=nm.toLowerCase();
   let I=typeof MOB_INFO!=='undefined'?MOB_INFO[nm]:null; if(!I&&typeof MOB_INFO!=='undefined'){ const k=Object.keys(MOB_INFO).find(k=>k.toLowerCase()===lo); if(k) I=MOB_INFO[k]; }
   const x=normTxt(I&&I.x||'');
-  if(/augment|automate/.test(x)) return 'met'; if(/vegetal|arthropod|peau|mort/.test(x)) return 'vio'; if(x) return 'red';
+  if(/augment|automate/.test(x)) return 'met'; if(/vegetal|arthropod|peau|mort|xeno/.test(x)) return 'vio'; if(x) return 'red';
   if(typeof isRobot==='function'&&isRobot(t)) return 'met'; if(typeof hubBloodKind==='function'&&hubBloodKind(t)==='green') return 'vio'; return 'red'; }
 const goreDead=t=>!!t&&ALIVE(t)&&!!t.hpMax&&(t.hp??t.hpMax)<=0;
 
