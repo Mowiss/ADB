@@ -141,6 +141,7 @@ const uiDeEmo=s=>typeof s==='string'?s.replace(/^\s*(?:\p{Extended_Pictographic}
 html.tmin .hubt.intro>.hb-deco:not(.blur):not(.hb-nuit){opacity:1!important;filter:brightness(.28) saturate(.7)!important;transition:filter 1.2s ease}
 html.tmin .hubt.intro>.hb-deco.hb-nuit{filter:brightness(.28) saturate(.7)!important}
 html.tmin .hubt.intro>.hb-deco.hb-nuit{opacity:var(--nuit,0)!important}
+#tmin .tm-bar,#tmin .tm-col,#tmin .tm-hr{transition:opacity .8s ease}#tmin.empty .tm-bar,#tmin.empty .tm-col,#tmin.empty .tm-hr{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}   /* écran d'intro (logo) : ni outils ni heure */
 #tmin.empty{border:0!important;padding:0!important;border-radius:0!important;text-align:start;color:inherit;font-size:inherit;line-height:normal}   /* la classe générique .empty dessinait un cadre en tirets */
 html.tmin .hubt .hb-logo,html.tmin .hubt .hb-lshd{display:none!important}
 #tmin .tm-logo{position:absolute;left:50%;top:50%;width:min(56vw,460px);z-index:1;pointer-events:none;transform:translate(-50%,-50%);animation:tmLogoFade 1.6s ease both,tmLogoFloat 6s ease-in-out infinite}
