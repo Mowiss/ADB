@@ -40,13 +40,10 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     if(n){ removeToken(t.id); jetRefresh(); if(!(n.to||[]).includes(c.pid)) n.to=[...(n.to||[]),c.pid]; netTo(c.pid,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); toast(`${c.name} prend le document : ${n.title||'note'}`); renderMjNotes(); markDirty(); sync(); return; }   /* document : la note rejoint son bloc-notes */
     const it=itemData(t), g=t.g||'misc'; removeToken(t.id); jetRefresh(); toast(`${c.name} prend : ${it.name}`); netTo(c.pid,{t:'given',g,item:it}); sync(); }
   else if(d.t==='boom'&&c.pid){ hubBoom(); }
-  else if(d.t==='slate'&&c.pid){  }   /* ardoise : un trait de craie d'un joueur */
-  else if(d.t==='slateclr'&&c.pid){  }
   else if(d.t==='docget'&&c.pid&&tok(String(d.id))&&typeof tok(String(d.id)).doc==='object'){ const t=tok(String(d.id)); netTo(c.pid,{t:'docview',id:t.id,title:t.doc.title||t.name||'',content:t.doc.content||'',att:t.doc.att||null}); }
   else if(d.t==='docget'&&c.pid){ const t=tok(String(d.id)), n=t&&t.noteId&&mjNotes().find(x=>x.id===t.noteId); if(n) netTo(c.pid,{t:'docview',id:t.id,title:n.title||'',content:n.content||'',att:n.att||null}); }   /* lire un document posé sur la table */
-  else if(d.t==='slatehold'&&c.pid){  }
   else if(d.t==='cam'&&c.pid){ camRelay(c,d); }   /* webcam d'un joueur : affichée et renvoyée aux autres */
-  else if(d.t==='mqmv'&&c.pid){ const t=tok(String(d.id)); if(t&&t.owner===c.pid&&S.dg&&S.dg.maq&&isFinite(+d.x)&&isFinite(+d.y)){ S.dg.maq.p=S.dg.maq.p||{}; S.dg.maq.p[t.id]=[+d.x,+d.y]; markDirty(); sync(); } }
+
   else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
   else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
     CHR_NET=1; try{ logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ); }finally{ CHR_NET=0; }
