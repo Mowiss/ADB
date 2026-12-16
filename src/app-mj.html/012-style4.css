@@ -438,3 +438,4 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
 #tmin .dm-imp .dm-i{border-style:dashed}#tmin .dm-imp .dm-i svg{width:26px;height:26px}
 #tmin .dm-x{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}#tmin .dm-x svg{width:13px;height:13px}#tmin .dm-t:hover .dm-x{opacity:1}
 .hbsnap.dch{z-index:5;pointer-events:none}.hbsnap.dch>.hb-blk{background:#000!important;opacity:0;visibility:visible!important;-webkit-mask:none!important;mask:none!important;filter:none!important;inset:-2px!important;height:auto!important;z-index:9}
+#rb-table{display:none!important}   /* météo et heure : dans la palette du haut */

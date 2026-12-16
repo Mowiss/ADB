@@ -2,7 +2,7 @@ const HB_DECO=window.HB_DECO=window.HB_DECO||{};
 /* intro : de l'ouverture jusqu'au premier clic, le logo sur un décor tiré au hasard, à l'heure de l'ordinateur */
 const TM_INTRO=window.TM_INTRO=window.TM_INTRO||{on:true,k:null};
 if(!TM_INTRO.k){ const K=Object.keys(TB_DECOR).filter(k=>TB_DECOR[k].deco&&k!=='vide'&&k!=='videch'); TM_INTRO.k=K[Math.random()*K.length|0]; }
-function introEnd(){ if(!TM_INTRO.on) return; TM_INTRO.on=false; document.documentElement.classList.remove('tmintro'); if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} if(typeof tminRender==='function') try{ tminRender(); }catch(e){} }
+function introEnd(){ if(!TM_INTRO.on) return; if(!isPlayer&&S.hour==null){ const d=new Date(); S.hour=d.getHours()+d.getMinutes()/60; } TM_INTRO.on=false;   /* l'horloge du jeu part de l'heure réelle */ document.documentElement.classList.remove('tmintro'); if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} if(typeof tminRender==='function') try{ tminRender(); }catch(e){} }
 document.documentElement.classList.add('tmintro');
 addEventListener('pointerdown',introEnd,{capture:true,once:true}); addEventListener('keydown',introEnd,{capture:true,once:true});
 const hubTbl=()=>{ let t=(S.dg&&S.dg.tbl)||{}; if(!t.k&&!t.deco) t={k:TM_INTRO.k};   /* pas de décor choisi : celui tiré au hasard à l'ouverture */   /* intro : le décor de la scène qui s'ouvre, sinon un décor au hasard */ if(t.k&&TB_DECOR[t.k]) return Object.assign({},t,TB_DECOR[t.k]);

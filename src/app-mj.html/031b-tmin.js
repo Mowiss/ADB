@@ -16,10 +16,11 @@ const TM_I={
   chr:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
+TM_I.wx='<path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/>';
 TM_I.dec='<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="16" cy="9" r="1.8"/><path d="m3 17 5.5-6 4.5 5 2.5-2.5L21 18"/>';
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
-  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors']];
+  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors'],['wx','Météo et heure']];
 
 const TM_FORCE=true;   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
@@ -146,7 +147,7 @@ const tmNoEmo=s=>String(s||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').
 function tmChr(){ const L=(S.chrono||[]).slice(-150); if(!L.length) return ['','<p class="tm-e">Rien pour l\'instant.</p>'];
   return [String((S.chrono||[]).length),`<div class="tm-chr">${L.map(c=>{ const d=new Date(c.t); return c.sep?`<div class="tm-cs">${esc(tmNoEmo(c.text))}</div>`:`<div class="tm-ce"><time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><b style="color:${chrCol(c.pid)}">${esc(c.who)}</b><span>${esc(tmNoEmo(c.text))}</span></div>`; }).join('')}</div>`]; }
 const TM_WXR={acid:'Pluie radio-acide',demo:'Démorage',comet:'Comète millénaire',align:'Alignement boréal',hot:'Dérèglement climatique',cold:'Dérèglement climatique'};
-function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=S.hour??14, hh=Math.floor(h), mm=Math.round((h-hh)*60);
+function tmWx(){ const w=(typeof WXS!=='undefined'&&WXS.find(x=>x[0]===(S.weather||'')))||['','fine','Beau temps'], h=typeof dgHour==='function'?dgHour():(S.hour??14), hh=Math.floor(h), mm=Math.round((h-hh)*60);
   let rule=''; const nm=TM_WXR[w[0]]; if(nm&&typeof REGLES_BASE!=='undefined'){ const e=REGLES_BASE.find(x=>x.t==='Météorologie'); if(e){ const a=e.h.indexOf(`<h2>${nm}</h2>`); if(a>=0){ const b=e.h.indexOf('<h2>',a+4); rule=e.h.slice(a+nm.length+9,b<0?undefined:b).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[ \u00a0]{2,}/g,' ').replace(/\s+([.,])/g,'$1'); } } }   /* l'effet de jeu, tiré des règles */
   const hd=`${esc(w[2])} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
   if(!isPlayer) return [hd,`<div class="wxrow wxgrid tm-wxg">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div><div class="tm-clk"></div>${rule?`<div class="tm-wxr">${rule}</div>`:''}`];   /* MJ : choisir la météo et l'heure ici */
