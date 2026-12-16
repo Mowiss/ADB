@@ -509,3 +509,6 @@ html.tmin:not(.player) .pbubs{bottom:calc(var(--tim,30px) - 1px);left:calc(var(-
 html.tmin #zoomfl{display:none!important}
 #tmin .tp-f.dead .tp-gw{width:150%!important}
 @media (max-width:640px){#tmin .tm-bar{left:8px!important;right:8px!important;transform:none!important;max-width:none!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:6px;padding-bottom:2px}#tmin .tm-bar::-webkit-scrollbar{display:none}#tmin .tm-bb{flex:none!important;width:42px!important;height:42px!important}#tmin .tm-hr{top:62px!important;right:8px!important}#tmin .tm-col{top:108px!important}}
+/* ouverture : l'écran de jeu reste noir tant que la table n'est pas prête (ni grille, ni premier décor) */
+html:not(.player) .stage::after,html.netview .stage::after{content:'';position:absolute;inset:0;background:#000;pointer-events:none;z-index:9999;opacity:0;transition:opacity .8s ease}
+html.tmboot .stage::after{opacity:1;transition:none}

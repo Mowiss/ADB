@@ -42,7 +42,7 @@ const Logo={play:()=>Promise.resolve()}; /* logo joué par l'accueil */
 
 async function runOpening(){
   const sp=$('splash');
-  if(isPlayer||matchMedia('(prefers-reduced-motion: reduce)').matches){ sp.hidden=true; document.documentElement.classList.remove('booting'); return; }
+  if(true||isPlayer||matchMedia('(prefers-reduced-motion: reduce)').matches){ sp.hidden=true;   /* l'ancien écran d'accueil animé n'est plus joué : le logo de la table le remplace */ document.documentElement.classList.remove('booting'); return; }
   await Logo.play(); sp.classList.add('out'); setTimeout(()=>{ sp.hidden=true; },650);
   await playTrace();
 }

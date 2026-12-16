@@ -157,7 +157,8 @@ function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'
 
 function tminPush(m){ TMIN.log.push(m); if(TMIN.log.length>120) TMIN.log.shift(); const i=document.querySelector('#tmin .tm-t'); if(!TMIN.open.msg||document.activeElement!==i) TMIN.unread++; tminRender(); const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) c.scrollTop=c.scrollHeight; }
 
-function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
+function tminRender(){ if(document.documentElement.classList.contains('tmboot')&&TMIN.on&&board.querySelector('.hubt:not(.tm-pw)')&&!tminRender.rv){ tminRender.rv=1; setTimeout(()=>{ const go=()=>{ if(document.documentElement.classList.contains('hbwait')) return setTimeout(go,120); document.documentElement.classList.remove('tmboot'); }; go(); },250); }   /* rien n'apparaît tant que la table n'est pas prête */
+  const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
   const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   tmScene(w); tmHrPaint();
   w.querySelectorAll('[data-bb]').forEach(b=>{ const k=b.dataset.bb, o=!!TMIN.open[k]; b.classList.toggle('on',o); b.setAttribute('aria-pressed',o); b.classList.toggle('alert',k==='msg'&&!!TMIN.unread); });

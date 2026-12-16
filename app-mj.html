@@ -174,7 +174,7 @@ html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;to
 
 .bsearch .lb-new{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--danger,#d23);color:var(--danger,#d23);background:none;display:grid;place-items:center;cursor:pointer}.bsearch .lb-new:hover{background:var(--danger,#d23);color:#fff}.bsearch .lb-new svg{width:18px;height:18px}
 </style>
-<script>document.documentElement.classList.add("booting","nomap");if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
+<script>document.documentElement.classList.add("booting","nomap","tmboot");setTimeout(function(){document.documentElement.classList.remove("tmboot")},7000);if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
 /* ALDEBARAN MJ — table du maître du jeu, habillée comme la fiche joueur :
    papier blanc, encre grise, bandes pastel, titres Josefin tracés, pictos dessinés. */
@@ -1886,6 +1886,9 @@ html.tmin:not(.player) .pbubs{bottom:calc(var(--tim,30px) - 1px);left:calc(var(-
 html.tmin #zoomfl{display:none!important}
 #tmin .tp-f.dead .tp-gw{width:150%!important}
 @media (max-width:640px){#tmin .tm-bar{left:8px!important;right:8px!important;transform:none!important;max-width:none!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:6px;padding-bottom:2px}#tmin .tm-bar::-webkit-scrollbar{display:none}#tmin .tm-bb{flex:none!important;width:42px!important;height:42px!important}#tmin .tm-hr{top:62px!important;right:8px!important}#tmin .tm-col{top:108px!important}}
+/* ouverture : l'écran de jeu reste noir tant que la table n'est pas prête (ni grille, ni premier décor) */
+html:not(.player) .stage::after,html.netview .stage::after{content:'';position:absolute;inset:0;background:#000;pointer-events:none;z-index:9999;opacity:0;transition:opacity .8s ease}
+html.tmboot .stage::after{opacity:1;transition:none}
 @keyframes healUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.2)) scale(1)}35%{transform:translate(calc(-50% - 6px),calc(var(--h)*-.42))}55%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.62))}75%{transform:translate(calc(-50% - 5px),calc(var(--h)*-.82))}100%{opacity:0;transform:translate(-50%,calc(var(--h)*-1)) scale(.8)}}
 .tk.hit{animation:tkHit .45s linear}@keyframes tkHit{0%,100%{translate:0}15%{translate:-5px 0}30%{translate:5px 0}45%{translate:-4px 0}60%{translate:4px 0}75%{translate:-2px 0}}
 .splat{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
@@ -5932,7 +5935,8 @@ function tmMsg(){ if(!TMIN.log.length) return [TMIN.unread?String(TMIN.unread):'
 
 function tminPush(m){ TMIN.log.push(m); if(TMIN.log.length>120) TMIN.log.shift(); const i=document.querySelector('#tmin .tm-t'); if(!TMIN.open.msg||document.activeElement!==i) TMIN.unread++; tminRender(); const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) c.scrollTop=c.scrollHeight; }
 
-function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
+function tminRender(){ if(document.documentElement.classList.contains('tmboot')&&TMIN.on&&board.querySelector('.hubt:not(.tm-pw)')&&!tminRender.rv){ tminRender.rv=1; setTimeout(()=>{ const go=()=>{ if(document.documentElement.classList.contains('hbwait')) return setTimeout(go,120); document.documentElement.classList.remove('tmboot'); }; go(); },250); }   /* rien n'apparaît tant que la table n'est pas prête */
+  const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=TMIN.on&&hub; document.documentElement.classList.toggle('tmin',on);   /* seulement quand la table est affichée (pas sur la carte / le donjon) */
   const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   tmScene(w); tmHrPaint();
   w.querySelectorAll('[data-bb]').forEach(b=>{ const k=b.dataset.bb, o=!!TMIN.open[k]; b.classList.toggle('on',o); b.setAttribute('aria-pressed',o); b.classList.toggle('alert',k==='msg'&&!!TMIN.unread); });
@@ -11766,7 +11770,7 @@ const Logo={play:()=>Promise.resolve()}; /* logo joué par l'accueil */
 
 async function runOpening(){
   const sp=$('splash');
-  if(isPlayer||matchMedia('(prefers-reduced-motion: reduce)').matches){ sp.hidden=true; document.documentElement.classList.remove('booting'); return; }
+  if(true||isPlayer||matchMedia('(prefers-reduced-motion: reduce)').matches){ sp.hidden=true;   /* l'ancien écran d'accueil animé n'est plus joué : le logo de la table le remplace */ document.documentElement.classList.remove('booting'); return; }
   await Logo.play(); sp.classList.add('out'); setTimeout(()=>{ sp.hidden=true; },650);
   await playTrace();
 }
