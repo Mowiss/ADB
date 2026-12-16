@@ -424,3 +424,5 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
 .atl-amb{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}.atl-sx{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 .atl-amb label,.atl-sx label{min-width:0}.atl-amb label span{flex:none}
 #scenario #sc-up,#scenario #sc-down{display:none}
+/* scénario mis de côté pour l'instant : défileur du header et volet masqués */
+.scenenav #sc-prev,.scenenav #sc-next,.scenenav #sc-num,.scenenav #b-scen,.scenenav .nbsep,#scenario,#atl{display:none!important}

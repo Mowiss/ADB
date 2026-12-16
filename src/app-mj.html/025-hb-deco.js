@@ -5,7 +5,7 @@ if(!TM_INTRO.k){ const K=Object.keys(TB_DECOR).filter(k=>TB_DECOR[k].deco&&k!=='
 function introEnd(){ if(!TM_INTRO.on) return; TM_INTRO.on=false; document.documentElement.classList.remove('tmintro'); if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} if(typeof tminRender==='function') try{ tminRender(); }catch(e){} }
 document.documentElement.classList.add('tmintro');
 addEventListener('pointerdown',introEnd,{capture:true,once:true}); addEventListener('keydown',introEnd,{capture:true,once:true});
-const hubTbl=()=>{ let t=(S.dg&&S.dg.tbl)||{}; if(!t.k&&!t.deco) t={k:TM_INTRO.on?TM_INTRO.k:(S.scEdit!=null&&S.scEdit===S.scene?'videch':'vide')};   /* intro : le décor de la scène qui s'ouvre, sinon un décor au hasard */ if(t.k&&TB_DECOR[t.k]) return Object.assign({},t,TB_DECOR[t.k]);
+const hubTbl=()=>{ let t=(S.dg&&S.dg.tbl)||{}; if(!t.k&&!t.deco) t={k:TM_INTRO.k};   /* pas de décor choisi : celui tiré au hasard à l'ouverture */   /* intro : le décor de la scène qui s'ouvre, sinon un décor au hasard */ if(t.k&&TB_DECOR[t.k]) return Object.assign({},t,TB_DECOR[t.k]);
   if(t.k&&/^p_/.test(t.k)&&!t.deco){ const id=t.k.slice(2), d=(S.decos||[]).find(x=>x.id===id); const u=d?d.deco:HB_DECO[id]; if(u) return Object.assign({},t,{deco:u}); } return t; };
 /* table d'accueil (vide) : dés, fiches, bouteilles, verres ; sang, caca et douilles sur la table et au sol ; tirés au hasard une fois par session */
 const DEC_DE=7, DEC_GLS=['verre','verrecyber','chope','calice','gobelet'], DEC_BTL=['bouteille','vin','biere','flasque','canette','cruche'];
