@@ -18,7 +18,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
   if(d.t==='ck'){ const K=c.ck||(c.ck=new Map()); let e=K.get(d.id); if(!e){ e={n:d.n,p:[],got:0}; K.set(d.id,e); } if(e.p[d.i]==null){ e.p[d.i]=d.s; e.got++; } if(e.got>=e.n){ K.delete(d.id); let o=null; try{ o=JSON.parse(e.p.join('')); }catch(x){} if(o) netIn(c,o); } return; }
   if(d.t==='join'||d.t==='sheet'){ if(d.t==='join'){ c.pid=String(d.pid||c.peer); NET.conns.forEach(x=>{ if(x!==c&&x.pid===c.pid){ NET.conns.delete(x); try{ x.close(); }catch(e){} } }); clearTimeout((PL.get(c.pid)||{}).bye); } if(!c.pid) return;
     const sh=d.sheet||{}, first=!PL.has(c.pid)||!PL.get(c.pid).online; if(d.t==='sheet'&&PL.has(c.pid)) sheetAudit(PL.get(c.pid),sh);
-    const P=Object.assign(PL.get(c.pid)||{pid:c.pid},{name:String(sh.name||'Aventurier').slice(0,40),sheet:sh,online:true});
+    const P=Object.assign(PL.get(c.pid)||{pid:c.pid},{name:String(sh.name||'Aventurier').slice(0,40),sheet:sh,online:true,left:0});
     PL.set(c.pid,P); c.name=P.name;
     let t=S.tokens.find(x=>x.owner===c.pid&&x.kind!=='vehicle');
     /* même aventurier revenu sous un autre identifiant (autre appareil, autre adresse) : on lui rend son jeton */
@@ -30,7 +30,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     renderPtabs(); if(sheetPid===c.pid) sheetRefresh(); netStatus(NET.status);
     if(d.t==='join') setTimeout(()=>{ { const P=PL.get(c.pid); netTo(c.pid,{t:'catok',on:!!(P&&P.catOk)}); } mnResend(c.pid); fameResend(c.pid); if(typeof gpsSend==='function') gpsSend(c.pid); },800);
     if(d.t==='join'){ c.bgId=null; const st=publicState(); st.n=Date.now()*100+(seq++%100); st.from='mj'; netSendTo(c,st); } }
-  else if(d.t==='bye'&&c.pid){ const P=PL.get(c.pid); if(P){ P.online=false; P.offAt=0; clearTimeout(P.bye); renderPtabs(); netStatus(NET.status); sync(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); toast(`${P.name} quitte la table`); } }   /* départ volontaire : la place se libère tout de suite */
+  else if(d.t==='bye'&&c.pid){ const P=PL.get(c.pid); if(P){ P.online=false; P.offAt=0; P.left=1; clearTimeout(P.bye); renderPtabs(); netStatus(NET.status); sync(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); toast(`${P.name} quitte la table`); } }   /* départ volontaire : la place se libère tout de suite */
   else if(d.t==='ptr'&&c.pid){ const m={t:'ptr',pid:c.pid,name:c.name,color:pcol(c.pid),x:Math.round(+d.x||0),y:Math.round(+d.y||0),end:d.end?1:0}; showPtr(m); send(m); }
   else if(d.t==='open'&&c.pid){ const t=tok(String(d.id)); if(!t||!t.inbox) return; t.inbox=false; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty();
     const it={name:t.name||'Objet',ico:t.ico,img:t.img||null,type:'prop'}; toast(`${c.name} ouvre le contenant : ${it.name}`); reveal(t.id,it,c.name); send({t:'opened',id:t.id,by:c.name,item:it}); sync(); }
@@ -101,7 +101,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
 }
 const PL_GRACE=20000;   /* un joueur qui décroche garde sa place 20 s (reconnexion d'un téléphone) */
 const plSeated=pid=>{ const P=pid&&PL.get(pid); return !!P&&(P.online||(P.offAt&&Date.now()-P.offAt<PL_GRACE)); };
-function playerGone(c){ if(!c.pid) return; const P=PL.get(c.pid); if(P&&![...NET.conns].some(x=>x!==c&&x.pid===c.pid)){ P.online=false; P.offAt=Date.now(); renderPtabs(); if(typeof hubNow==='function'&&hubNow()){ sync(); hubRender(true); setTimeout(()=>{ if(!P.online){ sync(); hubRender(true); } },PL_GRACE+300); }   /* la table se met à jour : il quitte sa place */
+function playerGone(c){ if(!c.pid) return; const P=PL.get(c.pid); if(P&&![...NET.conns].some(x=>x!==c&&x.pid===c.pid)){ const left=P.left; P.online=false; P.offAt=left?0:Date.now(); renderPtabs(); if(typeof hubNow==='function'&&hubNow()){ sync(); hubRender(true); setTimeout(()=>{ if(!P.online){ sync(); hubRender(true); } },PL_GRACE+300); }   /* la table se met à jour : il quitte sa place */
     clearTimeout(P.bye); P.bye=setTimeout(()=>{ const Q=PL.get(P.pid); if(Q&&!Q.online){ PL.delete(P.pid); if(sheetPid===P.pid) closeSheet(); renderPtabs(); netStatus(NET.status); } },12000); } }
 /* battement de cœur : un joueur muet depuis 15 s est considéré parti (plus de joueurs fantômes) */
 setInterval(()=>{ if(!netUp()) return; const now=Date.now();
