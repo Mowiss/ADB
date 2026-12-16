@@ -230,7 +230,7 @@ html .hubt>.hb-fx,html .hubt>.hb-focus,html.tmin .hubt>.hb-deco.blur,html .hubt>
 html.tmin .hubt>.hb-deco{background-position:var(--pan,50%) center!important}
 #tmin .tp-f.inv>*{opacity:.38}#tmin .tp-f.rvl>*{animation:tpRvl 1.5s ease var(--rd,0ms) both}@keyframes tpRvl{0%{opacity:var(--r0,0);filter:blur(6px)}100%{opacity:1;filter:none}}
 #tmin .tm-hr{position:absolute;top:14px;right:16px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(12,12,18,.55);backdrop-filter:blur(6px);color:#fff;font:700 15px Bastos,Quicksand,sans-serif;letter-spacing:.06em;box-shadow:0 2px 10px rgba(0,0,0,.3)}#tmin .tm-hr svg{width:17px;height:17px}#tmin .tm-hr i{font-style:normal;font-size:11px;color:#e0b545;letter-spacing:.02em}#tmin .tm-hr:empty{display:none}#tmin .tp-f.inv .tp-fa{filter:grayscale(.5)}   /* invisible : seul le MJ le voit, en transparence */
-.hubt>.hb-deco.hb-nuit{transition:opacity 2.5s ease!important;pointer-events:none}
+.hubt>.hb-deco.hb-nuit{transition:opacity .6s linear!important;pointer-events:none}
 #tmin .tp-party{position:absolute;left:0;min-width:100%;width:max-content;box-sizing:border-box;transform:translateX(var(--tpx,0px));bottom:0;height:min(32%,320px);display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,2.5vw,40px);overflow:hidden;padding:0 12px}
 #tmin .tp-p{position:relative;flex:0 0 240px;min-width:0;max-height:100%;aspect-ratio:400/340;overflow:hidden;pointer-events:auto;cursor:default}   /* coupés à la taille */
 html:not(.player) #tmin .tp-p{cursor:pointer}

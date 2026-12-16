@@ -39,7 +39,9 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
     if(nw.length===keepBg.length){ nw.forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(!keepBg.includes(n)) n.remove(); }); el.appendChild(tp.content); hubLegend(el); return; } }   /* sans sortir les calques du DOM : leurs animations continuent */
   el.innerHTML=HTMLB; el.querySelectorAll('.hb-deco.img').forEach(d=>hubBake(d,d.classList.contains('hb-nuit')?tb.night:tb.deco,d.classList.contains('blur'))); hubLegend(el); }
 /* décor jour / nuit : la version nuit se fond par-dessus selon l'heure de la table (pleine nuit 21 h – 5 h, plein jour 8 h – 17 h) */
-function hubNuit(){ const h=typeof dgHour==='function'?dgHour():(S.hour??14); return typeof dgDay==='function'?1-dgDay(h):(h<6||h>20?1:0); }
+function hubNuit(){ const h=((typeof dgHour==='function'?dgHour():(S.hour??14))%24+24)%24;   /* aube 5 h → 8 h, crépuscule 17 h 30 → 21 h, en courbe douce */
+  const ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  return h<12?1-ss(5,8,h):ss(17.5,21,h); }
 setInterval(()=>{ const n=document.querySelector('.hubt>.hb-deco.hb-nuit'); if(n){ const v=hubNuit().toFixed(3); if(n.style.opacity!==v){ n.style.opacity=v; n.style.setProperty('--nuit',v); } } },400);
 /* décor : les filtres (couleurs, flou du tilt-shift) sont cuits une fois dans une image, au lieu d'être recalculés à chaque image d'animation */
 const HB_BAKE=new Map();

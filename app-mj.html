@@ -3685,7 +3685,9 @@ function hubBuild(el,L,I,cur,me){ const C=2*Math.PI*(50-2.5), tb=hubTbl();
     if(nw.length===keepBg.length){ nw.forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(!keepBg.includes(n)) n.remove(); }); el.appendChild(tp.content); hubLegend(el); return; } }   /* sans sortir les calques du DOM : leurs animations continuent */
   el.innerHTML=HTMLB; el.querySelectorAll('.hb-deco.img').forEach(d=>hubBake(d,d.classList.contains('hb-nuit')?tb.night:tb.deco,d.classList.contains('blur'))); hubLegend(el); }
 /* décor jour / nuit : la version nuit se fond par-dessus selon l'heure de la table (pleine nuit 21 h – 5 h, plein jour 8 h – 17 h) */
-function hubNuit(){ const h=typeof dgHour==='function'?dgHour():(S.hour??14); return typeof dgDay==='function'?1-dgDay(h):(h<6||h>20?1:0); }
+function hubNuit(){ const h=((typeof dgHour==='function'?dgHour():(S.hour??14))%24+24)%24;   /* aube 5 h → 8 h, crépuscule 17 h 30 → 21 h, en courbe douce */
+  const ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  return h<12?1-ss(5,8,h):ss(17.5,21,h); }
 setInterval(()=>{ const n=document.querySelector('.hubt>.hb-deco.hb-nuit'); if(n){ const v=hubNuit().toFixed(3); if(n.style.opacity!==v){ n.style.opacity=v; n.style.setProperty('--nuit',v); } } },400);
 /* décor : les filtres (couleurs, flou du tilt-shift) sont cuits une fois dans une image, au lieu d'être recalculés à chaque image d'animation */
 const HB_BAKE=new Map();
@@ -5997,7 +5999,7 @@ html .hubt>.hb-fx,html .hubt>.hb-focus,html.tmin .hubt>.hb-deco.blur,html .hubt>
 html.tmin .hubt>.hb-deco{background-position:var(--pan,50%) center!important}
 #tmin .tp-f.inv>*{opacity:.38}#tmin .tp-f.rvl>*{animation:tpRvl 1.5s ease var(--rd,0ms) both}@keyframes tpRvl{0%{opacity:var(--r0,0);filter:blur(6px)}100%{opacity:1;filter:none}}
 #tmin .tm-hr{position:absolute;top:14px;right:16px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(12,12,18,.55);backdrop-filter:blur(6px);color:#fff;font:700 15px Bastos,Quicksand,sans-serif;letter-spacing:.06em;box-shadow:0 2px 10px rgba(0,0,0,.3)}#tmin .tm-hr svg{width:17px;height:17px}#tmin .tm-hr i{font-style:normal;font-size:11px;color:#e0b545;letter-spacing:.02em}#tmin .tm-hr:empty{display:none}#tmin .tp-f.inv .tp-fa{filter:grayscale(.5)}   /* invisible : seul le MJ le voit, en transparence */
-.hubt>.hb-deco.hb-nuit{transition:opacity 2.5s ease!important;pointer-events:none}
+.hubt>.hb-deco.hb-nuit{transition:opacity .6s linear!important;pointer-events:none}
 #tmin .tp-party{position:absolute;left:0;min-width:100%;width:max-content;box-sizing:border-box;transform:translateX(var(--tpx,0px));bottom:0;height:min(32%,320px);display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,2.5vw,40px);overflow:hidden;padding:0 12px}
 #tmin .tp-p{position:relative;flex:0 0 240px;min-width:0;max-height:100%;aspect-ratio:400/340;overflow:hidden;pointer-events:auto;cursor:default}   /* coupés à la taille */
 html:not(.player) #tmin .tp-p{cursor:pointer}
