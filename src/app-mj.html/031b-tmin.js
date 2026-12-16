@@ -16,9 +16,10 @@ const TM_I={
   chr:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
   msg:'<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
+TM_I.dec='<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="16" cy="9" r="1.8"/><path d="m3 17 5.5-6 4.5 5 2.5-2.5L21 18"/>';
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
-  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie']];
+  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors']];
 
 const TM_FORCE=true;   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
@@ -28,7 +29,7 @@ function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; 
 
 function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   w=document.createElement('div'); w.id='tmin'; w.setAttribute('aria-label','Table');
-  w.innerHTML=`<div class="tm-scene"></div><div class="tm-hr" aria-live="off"></div>${`<div class="tm-bar" role="toolbar" aria-label="Volets">${TM_SEC.map(([k,l])=>`<button type="button" class="tm-bb" data-bb="${k}" title="${l}" aria-label="${l}" aria-pressed="false">${tmIco(k)}</button>`).join('')}${isPlayer?'':`<button type="button" class="tm-bb" data-decmos aria-label="Décors" aria-pressed="false">${IB('image',1.7)}</button>`}</div>`}<div class="tm-col">${TM_SEC.map(([k,l])=>`<section class="tm-s" data-k="${k}"><button type="button" class="tm-h" aria-expanded="false"><span class="tm-ic">${tmIco(k)}</span><b>${l}</b><em class="tm-n"></em><span class="tm-ch">${tmIco('chev')}</span></button><div class="tm-b"><div class="tm-in"><div class="tm-c"></div>${k==='msg'?`<div class="tm-ac" hidden></div><form class="tm-f" autocomplete="off"><input type="text" class="tm-t" maxlength="140" placeholder="Message à tous… ou @nom pour un message privé" aria-label="Message"><button type="submit" class="tm-go" aria-label="Envoyer">${tmIco('send')}</button></form>`:''}</div></div></section>`).join('')}</div>`;
+  w.innerHTML=`<div class="tm-scene"></div><div class="tm-hr" aria-live="off"></div>${`<div class="tm-bar" role="toolbar" aria-label="Volets">${TM_SEC.map(([k,l])=>`<button type="button" class="tm-bb" data-bb="${k}" title="${l}" aria-label="${l}" aria-pressed="false">${tmIco(k)}</button>`).join('')}</div>`}<div class="tm-col">${TM_SEC.map(([k,l])=>`<section class="tm-s" data-k="${k}"><button type="button" class="tm-h" aria-expanded="false"><span class="tm-ic">${tmIco(k)}</span><b>${l}</b><em class="tm-n"></em><span class="tm-ch">${tmIco('chev')}</span></button><div class="tm-b"><div class="tm-in"><div class="tm-c"></div>${k==='msg'?`<div class="tm-ac" hidden></div><form class="tm-f" autocomplete="off"><input type="text" class="tm-t" maxlength="140" placeholder="Message à tous… ou @nom pour un message privé" aria-label="Message"><button type="submit" class="tm-go" aria-label="Envoyer">${tmIco('send')}</button></form>`:''}</div></div></section>`).join('')}</div>`;
   (document.getElementById('stage')||document.body).appendChild(w);
   w.addEventListener('pointerdown',e=>e.stopPropagation());
   if(!isPlayer){ const tr=document.createElement('div'); tr.className='tm-trash hbtrash'; tr.title='Glisser ici pour retirer de la scène'; tr.setAttribute('aria-label','Corbeille : glisser ici pour retirer de la scène'); tr.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path class="tzf" d="M28 200A172 172 0 0 1 200 28V200Z"/><path class="tzl" d="M28 200A172 172 0 0 1 200 28"/><path id="tzp2" fill="none" d="M52 200A148 148 0 0 1 200 52"/><text class="tzt"><textPath href="#tzp2" startOffset="50%" text-anchor="middle">TRASH ZONE</textPath></text><g class="tzb" transform="translate(150 150) scale(1.5)"><path d="M-8-6h16M-5-6v-2.5h10V-6M-6.5-6l1 13h11l1-13M-2-3v7M2-3v7" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;   /* la même TRASH ZONE que sur la table : quart de cercle en pointillé jaune */ w.appendChild(tr);   /* MJ : la corbeille, toujours là */
@@ -42,7 +43,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
         if(to&&to.dataset.pt!==id&&tok(id)){ hubGiveReq(id,to.dataset.pt); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); } };
       addEventListener('pointermove',mv); addEventListener('pointerup',upf); }); } w.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
   w.addEventListener('click',e=>{ e.stopPropagation(); if(TMIN.noClick&&Date.now()-TMIN.noClick<300) return;
-    if(e.target.closest('[data-decmos]')){ decMos(); return; }
+    const dk=e.target.closest('[data-dmk],[data-dmp],[data-dmimp]'); if(dk){ decPick(dk,e); return; }
     const bb=e.target.closest('[data-bb]'); if(bb){ const k=bb.dataset.bb; tminOpen(k,!TMIN.open[k]); return; }
     const pf=e.target.closest('[data-pt]'); if(pf){ if(!isPlayer) toggleCard(pf.dataset.pt); return; }
     const h=e.target.closest('.tm-h'); if(h){ const k=h.closest('.tm-s').dataset.k; tminOpen(k,!TMIN.open[k]); return; }
@@ -159,7 +160,7 @@ function tminRender(){ const hub=!!board.querySelector('.hubt:not(.tm-pw)'), on=
   const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   tmScene(w); tmHrPaint();
   w.querySelectorAll('[data-bb]').forEach(b=>{ const k=b.dataset.bb, o=!!TMIN.open[k]; b.classList.toggle('on',o); b.setAttribute('aria-pressed',o); b.classList.toggle('alert',k==='msg'&&!!TMIN.unread); });
-  const F={sab:tmSab,wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
+  const F={dec:tmDec,sab:tmSab,wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
     const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='msg'&&!!TMIN.unread);
     const c=s.querySelector('.tm-c'); if(k==='sab') setTimeout(tmSabRun,0); if(TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='chr') c.scrollTop=c.scrollHeight; if(k==='wx'&&!isPlayer){ const ck=c.querySelector('.tm-clk'); if(ck&&typeof clockHTML==='function'){ const o=document.getElementById('dg-clk'); if(o&&!ck.contains(o)) o.closest('.dgclock').remove(); ck.innerHTML=clockHTML()+tspdHTML(); clockWire(); tspdWire(); } }  } }); }

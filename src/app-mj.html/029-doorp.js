@@ -250,28 +250,21 @@ function hubBleed(t,n,dead){ if(!hubNow()||(typeof TMIN!=='undefined'&&TMIN.on))
 function hubHit(t){ setTimeout(()=>hubHpFx(t.id,-1,1),80); return; const s=document.querySelector(`.hubt .hs[data-id="${CSS.escape(t.id)}"] .pw`); if(!s) return; s.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380}); }
 /* commerçant : la caisse enregistreuse tombe du ciel, s'écrase sur la table et soulève la poussière */
 
-/* ---------- Décors : la mosaïque, ouverte depuis le bouton en haut de l'écran ---------- */
-function decMos(){ let M=$('decmos'); if(M){ M.remove(); decMosBtn(); return; }
-  M=document.createElement('div'); M.id='decmos'; M.setAttribute('role','dialog'); M.setAttribute('aria-label','Décors'); document.body.appendChild(M);
-  const close=()=>{ M.classList.add('out'); setTimeout(()=>{ M.remove(); decMosBtn(); },220); document.removeEventListener('keydown',esc_); };
-  const esc_=e=>{ if(e.key==='Escape') close(); }; document.addEventListener('keydown',esc_);
-  const pick=tbl=>{ if(!S.dg) S.dg=hubDg(); S.dg.tbl=tbl; markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); close(); };
-  const paint=()=>{ const curD=((S.dg&&S.dg.tbl)||{}).k||(window.TM_INTRO?TM_INTRO.k:'');
-    const tile=(attr,lbl,img,on,del)=>`<button type="button" class="dm-t${on?' on':''}" ${attr} aria-pressed="${on}"><span class="dm-i">${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false">`:''}</span><span class="dm-l">${esc(lbl)}</span>${del?`<i class="dm-x" data-dmdel="${del}" role="button" aria-label="Retirer ce fond">${IB('x',2)}</i>`:''}</button>`;
-    M.innerHTML=`<div class="dm-p"><div class="dm-h"><h3>Décors</h3><button type="button" class="dm-c" aria-label="Fermer">${IB('x',2)}</button></div><div class="dm-g">
-      ${Object.entries(TB_DECOR).filter(([k,d])=>d.deco&&!/^(noir|vide|videch)$/.test(k)).map(([k,d])=>tile(`data-dmk="${k}"`,d.lbl,d.deco,k===curD)).join('')}
-      ${(S.decos||[]).map(d=>tile(`data-dmp="${d.id}"`,d.lbl,d.deco,curD==='p_'+d.id,d.id)).join('')}
-      <button type="button" class="dm-t dm-imp" data-dmimp><span class="dm-i">${IB('plus',1.6)}</span><span class="dm-l">Importer une image</span></button></div></div>`;
-    M.querySelector('.dm-c').onclick=close;
-    M.querySelectorAll('[data-dmk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dmk, d=TB_DECOR[k]; pick({k,deco:d.deco,sol:d.sol||'',ar:d.ar||2}); });
-    M.querySelectorAll('[data-dmp]').forEach(b=>b.onclick=e=>{ const id=b.dataset.dmp, d=(S.decos||[]).find(x=>x.id===id); if(!d) return;
-      if(e.target.closest('[data-dmdel]')){ S.decos=S.decos.filter(x=>x.id!==id); if(S.dg&&S.dg.tbl&&S.dg.tbl.k==='p_'+id) S.dg.tbl=null; markDirty(); sync(); hubRender(true); paint(); return; }
-      pick({k:'p_'+id,sol:'',ar:d.ar}); });
-    M.querySelector('[data-dmimp]').onclick=()=>{ const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.multiple=true; f.onchange=async()=>{ const F=[...f.files]; if(!F.length) return; S.decos=S.decos||[]; let last=null;
-      for(const fl of F){ try{ const u=URL.createObjectURL(fl), im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=u; }); URL.revokeObjectURL(u);
-        const r=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        let d=c.toDataURL('image/webp',.8); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/jpeg',.82);
-        last={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),lbl:(fl.name||'Fond').replace(/\.[a-z0-9]+$/i,'').slice(0,22),deco:d,ar:+(c.width/c.height).toFixed(3)}; S.decos.push(last); }catch(e){ toast('Image illisible : '+fl.name); } }
-      if(last){ toast(F.length>1?`${F.length} fonds importés`:'Fond importé'); pick({k:'p_'+last.id,sol:'',ar:last.ar}); } }; f.click(); }; };
-  paint(); M.onclick=e=>{ if(e.target===M) close(); }; decMosBtn(); }
-function decMosBtn(){ const on=!!$('decmos'); document.querySelectorAll('[data-decmos]').forEach(b=>{ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+/* ---------- Décors : une mosaïque dans la palette du haut, comme les autres volets ---------- */
+function tmDec(){ const curD=((S.dg&&S.dg.tbl)||{}).k||(window.TM_INTRO?TM_INTRO.k:'');
+  const tile=(attr,lbl,img,on,del)=>`<button type="button" class="dm-t${on?' on':''}" ${attr} aria-pressed="${on}"><span class="dm-i">${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false">`:''}${del?`<i class="dm-x" data-dmdel="1" role="button" aria-label="Retirer ce fond">${IB('x',2)}</i>`:''}</span><span class="dm-l">${esc(lbl)}</span></button>`;
+  const L=Object.entries(TB_DECOR).filter(([k,d])=>d.deco&&!/^(noir|vide|videch)$/.test(k));
+  const cur=/^p_/.test(curD)?((S.decos||[]).find(d=>'p_'+d.id===curD)||{lbl:''}).lbl:(TB_DECOR[curD]||{}).lbl||'';
+  return [cur,`<div class="dm-g">${L.map(([k,d])=>tile(`data-dmk="${k}"`,d.lbl,d.deco,k===curD)).join('')}${(S.decos||[]).map(d=>tile(`data-dmp="${d.id}"`,d.lbl,d.deco,curD==='p_'+d.id,1)).join('')}<button type="button" class="dm-t dm-imp" data-dmimp><span class="dm-i">${IB('plus',1.6)}</span><span class="dm-l">Importer</span></button></div>`]; }
+function decSet(tbl){ if(!S.dg) S.dg=hubDg(); S.dg.tbl=tbl; markDirty(); sync(); hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); }
+function decPick(b,e){
+  if(b.dataset.dmk){ const k=b.dataset.dmk, d=TB_DECOR[k]; decSet({k,deco:d.deco,sol:d.sol||'',ar:d.ar||2}); return; }
+  if(b.dataset.dmp){ const id=b.dataset.dmp, d=(S.decos||[]).find(x=>x.id===id); if(!d) return;
+    if(e&&e.target.closest('[data-dmdel]')){ S.decos=S.decos.filter(x=>x.id!==id); if(S.dg&&S.dg.tbl&&S.dg.tbl.k==='p_'+id) S.dg.tbl=null; markDirty(); sync(); hubRender(true); tminRefresh(); return; }
+    decSet({k:'p_'+id,sol:'',ar:d.ar}); return; }
+  const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.multiple=true; f.onchange=async()=>{ const F=[...f.files]; if(!F.length) return; S.decos=S.decos||[]; let last=null;
+    for(const fl of F){ try{ const u=URL.createObjectURL(fl), im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=u; }); URL.revokeObjectURL(u);
+      const r=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      let d=c.toDataURL('image/webp',.8); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/jpeg',.82);
+      last={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),lbl:(fl.name||'Fond').replace(/\.[a-z0-9]+$/i,'').slice(0,22),deco:d,ar:+(c.width/c.height).toFixed(3)}; S.decos.push(last); }catch(err){ toast('Image illisible : '+fl.name); } }
+    if(last){ toast(F.length>1?`${F.length} fonds importés`:'Fond importé'); decSet({k:'p_'+last.id,sol:'',ar:last.ar}); } }; f.click(); }
