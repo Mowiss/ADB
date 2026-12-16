@@ -32,7 +32,7 @@ function fxHTML(t){ const L=typeof effSt==='function'?effSt(t):[]; if(!L.length)
   /* piteux : dégradé violet sur la pastille / la silhouette (classe fxf-pit) */
   if(on('encombre')) s+='<g class="fxd-crate"><g transform="translate(0 -48)"><rect x="-14" y="-10" width="28" height="20" rx="2" fill="#a77a43"/><path d="M-14-10l28 20M14-10l-28 20" stroke="#7a5428" stroke-width="2"/><rect x="-14" y="-10" width="28" height="20" rx="2" fill="none" stroke="#5e3e1a" stroke-width="2"/></g></g>';
   if(on('trempe')){ [[-18,1.2,0],[-4,1.1,.5],[10,1.3,.2],[22,1.15,.8]].forEach(([x,du,dl])=>{ s+=`<g transform="translate(${x} -44)"><g class="fxd-rainf" style="--d:${du}s;animation-delay:-${dl}s">${fxdDrop('#3f9be0')}</g></g>`; }); [[-8,1.7,.3],[10,1.9,1]].forEach(([x,du,dl])=>{ s+=`<g transform="translate(${x} 36)"><g class="fxd-fall" style="--d:${du}s;animation-delay:-${dl}s">${fxdDrop('#3f9be0')}</g></g>`; }); }
-  if(on('fracture')) s+=fxdFrac(typeof fracOf==='function'?fracOf(t).length:1);
+  /* fracture : plus de fissures dessinées par-dessus, la pastille elle-même est brisée (voir fxf-frac) */
   return (s?fxdSvg(s):'')+d; }
 /* ce que l'effet fait à la pastille elle-même (teinte, tremblement, roulis, écrasement) */
 /* ===== silhouettes des aventuriers : calque à leur échelle (repère 400 × 340 : tête en haut au centre, épaules vers 200, bas de l'écran à 340) ===== */
@@ -57,10 +57,9 @@ function fxHTMLP(t){ const L=typeof effSt==='function'?effSt(t):[]; if(!L.length
   if(on('encombre')) s+=fxpG(200,182,3.4,'<g class="fxd-crate"><rect x="-14" y="-10" width="28" height="20" rx="2" fill="#a77a43"/><path d="M-14-10l28 20M14-10l-28 20" stroke="#7a5428" stroke-width="2"/><rect x="-14" y="-10" width="28" height="20" rx="2" fill="none" stroke="#5e3e1a" stroke-width="2"/></g>');   /* la caisse pèse sur les épaules */
   if(on('trempe')){ tint+='<i class="fxp-t fxp-wet"></i>'; [[166,86],[236,92],[150,150],[250,150],[108,214],[292,214],[86,262],[316,262],[200,240],[130,300],[272,300]].forEach(([x,y],i)=>{ const du=1.3+((i*37)%9)/10, dl=((i*53)%17)/10; s+=fxpG(x,y,2.2,`<g class="fxp-wet" style="--y:${(340-y)/2.2}px;--d:${du}s;animation-delay:-${dl}s">${fxdDrop('#3f9be0')}</g>`); });
     sb+='<ellipse class="fxp-pud" cx="200" cy="336" rx="150" ry="10" fill="#3f9be0" opacity=".55"/>'; }   /* ça ruisselle de partout et remplit une flaque à ses pieds */
-  if(on('fracture')) s+=fxpG(200,250,3,fxdFrac(typeof fracOf==='function'?fracOf(t).length:1));
   return (s||sb||tint)?`<div class="tp-fxp" aria-hidden="true">${tint}${s?`<svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMin slice">${s}</svg>`:''}${sb?`<svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice">${sb}</svg>`:''}</div>`:''; }
 function fxFaceCls(t){ const L=typeof effSt==='function'?effSt(t):[], on=k=>L.includes(k); let c='';
-  if(on('hypostasie')) c+=' fxf-hypo'; if(on('maladie')) c+=' fxf-sick'; if(on('frenesie')) c+=' fxf-frz'; if(on('terrifie')) c+=' fxf-scared'; if(on('encombre')) c+=' fxf-heavy'; if(on('trempe')) c+=' fxf-wet'; if(on('piteux')) c+=' fxf-pit';
+  if(on('hypostasie')) c+=' fxf-hypo'; if(on('maladie')) c+=' fxf-sick'; if(on('frenesie')) c+=' fxf-frz'; if(on('terrifie')) c+=' fxf-scared'; if(on('encombre')) c+=' fxf-heavy'; if(on('trempe')) c+=' fxf-wet'; if(on('piteux')) c+=' fxf-pit'; if(on('fracture')) c+=' fxf-frac';
   c+=on('eclate')?' fxf-sw3':on('pinte')?' fxf-sw2':on('pompette')?' fxf-sw1':''; return c; }
 
 (()=>{ const st=document.createElement('style'); st.textContent=`

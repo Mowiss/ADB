@@ -515,3 +515,5 @@ html.tmboot .stage::after{opacity:1;transition:none}
 /* sortie de l'intro : le voile sombre se lève en fondu, sans à-coup */
 html.tmin .hubt>.hb-deco:not(.hb-nuit):not(.blur){transition:filter 1.2s ease!important}
 html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!important}
+/* fracture : la silhouette (ou la pastille) est brisée — les fissures sont découpées dans l'image, pas posées dessus */
+.fxf-frac>img,.fxf-frac .tp-fa,.fxf-frac.tp-fa{-webkit-mask-image:url(res/fx/fracture-mask.png);mask-image:url(res/fx/fracture-mask.png);-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:50% 38%;mask-position:50% 38%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
