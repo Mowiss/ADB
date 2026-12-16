@@ -486,3 +486,10 @@ details.fg-cal>summary{cursor:pointer;list-style:none}details.fg-cal>summary::-w
 .fgc .fg-pic{width:84px}.fgc .fg-pic small{font-size:8.5px;line-height:1.2;text-align:center;padding:0 4px}
 .fgc-l .fgc-sel{max-width:none}
 .fg .fg-act{display:grid;grid-template-columns:1fr 1.6fr 1.3fr;gap:6px}.fg .fg-act .btn{min-width:0;padding-left:6px;padding-right:6px;font-size:11px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* forge : volet élargi, fiche sur deux colonnes */
+#forge.ldrawer{width:min(560px,calc(100vw - var(--rail) - 8px))}
+#forge .fgc-g{grid-template-columns:1fr 1fr;gap:1px 14px}
+#forge .fgc .fg-vig{display:flex;flex-direction:column;align-items:center;gap:6px}
+#forge .fgc .fg-pic{width:110px;height:110px;min-height:0;flex:none}
+#forge .fgc-hands{flex-direction:row;align-items:center;gap:0}#forge .fgc-hands small{font:700 10.5px Arial,Helvetica,sans-serif;color:var(--rc);margin-left:4px;text-transform:uppercase;letter-spacing:.04em}
+#forge .fgc-px{margin-left:120px}
