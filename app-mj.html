@@ -1803,6 +1803,23 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
 #scenario #sc-up,#scenario #sc-down{display:none}
 /* scénario mis de côté pour l'instant : défileur du header et volet masqués */
 .scenenav #sc-prev,.scenenav #sc-next,.scenenav #sc-num,.scenenav #b-scen,.scenenav .nbsep,#scenario,#atl{display:none!important}
+/* mosaïque des décors */
+#decmos{position:fixed;inset:56px 0 0 0;z-index:70;background:rgba(10,9,14,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:24px;animation:dmIn .22s ease-out}
+#decmos.out{animation:dmOut .22s ease-in forwards}
+@keyframes dmIn{from{opacity:0}to{opacity:1}}@keyframes dmOut{to{opacity:0}}
+.dm-p{width:min(1180px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--paper);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.4);overflow:hidden;animation:dmUp .26s ease-out}
+@keyframes dmUp{from{transform:translateY(14px) scale(.985)}to{transform:none}}
+.dm-h{display:flex;align-items:center;padding:14px 18px 10px}.dm-h h3{flex:1;margin:0;font-family:var(--f-title);font-weight:400;font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--c-per)}
+.dm-c{width:36px;height:36px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--ink-soft);cursor:pointer}.dm-c:hover{background:var(--wash)}.dm-c svg{width:20px;height:20px}
+.dm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:4px 18px 20px;overflow:auto}
+.dm-t{position:relative;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--ink)}
+.dm-i{display:grid;place-items:center;aspect-ratio:2576/1104;border-radius:10px;overflow:hidden;background:#0d0d10;outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s,transform .15s}
+.dm-i img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-t:hover .dm-i{transform:translateY(-2px)}.dm-t.on .dm-i{outline-color:var(--c-per)}
+.dm-l{font-size:12.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm-t.on .dm-l{color:var(--c-per)}
+.dm-imp .dm-i{background:repeating-linear-gradient(45deg,var(--wash) 0 8px,transparent 8px 16px);outline:1.5px dashed var(--rule);outline-offset:-1.5px;color:var(--c-per)}.dm-imp .dm-i svg{width:30px;height:30px}
+.dm-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}.dm-x svg{width:14px;height:14px}.dm-t:hover .dm-x{opacity:1}
+#tmin .tm-bb[data-decmos]{margin-left:6px}
 @keyframes healUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.2)) scale(1)}35%{transform:translate(calc(-50% - 6px),calc(var(--h)*-.42))}55%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.62))}75%{transform:translate(calc(-50% - 5px),calc(var(--h)*-.82))}100%{opacity:0;transform:translate(-50%,calc(var(--h)*-1)) scale(.8)}}
 .tk.hit{animation:tkHit .45s linear}@keyframes tkHit{0%,100%{translate:0}15%{translate:-5px 0}30%{translate:5px 0}45%{translate:-4px 0}60%{translate:4px 0}75%{translate:-2px 0}}
 .splat{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
@@ -1874,7 +1891,7 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
     <span class="cap">Créa</span>
     <button class="rb" type="button" data-left="fond" id="rb-fond" title="Environnement (F)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="dgdrw" id="rb-dgn" title="Donjon 3D" aria-pressed="false"></button>
-    <button class="rb" type="button" data-left="ltable" id="rb-table" title="Décors : fond, météo et heure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="16" cy="9" r="1.8"/><path d="m3 17 5.5-6 4.5 5 2.5-2.5L21 18"/></svg></button>
+    <button class="rb" type="button" data-left="ltable" id="rb-table" title="Météo et heure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/></svg></button>
     <button class="rb" type="button" data-left="ldraw" id="rb-draw" title="Dessin (D)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="ljet" id="rb-jet" title="MOBs (J)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="lpnj" id="rb-pnj" title="PNJ" aria-pressed="false"></button>
@@ -1945,7 +1962,7 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
 </nav>
 
 <aside class="drawer ldrawer" id="ljet" style="--tc:var(--danger)" aria-label="MOBs"><header><h3>MOBs</h3></header><div class="dscroll" id="ljet-body"></div></aside>
-<aside class="drawer ldrawer" id="ltable" style="--tc:var(--brown)" aria-label="Décors"><header><h3>Décors</h3></header><div class="dscroll" id="ltable-body"></div></aside>
+<aside class="drawer ldrawer" id="ltable" style="--tc:var(--brown)" aria-label="Météo et heure"><header><h3>Météo et heure</h3></header><div class="dscroll" id="ltable-body"></div></aside>
 <aside class="drawer ldrawer" id="lpnj" style="--tc:var(--c-cha)" aria-label="PNJ"><header><h3>PNJ</h3></header><div class="dscroll" id="lpnj-body"></div></aside>
 <aside class="drawer ldrawer" id="litem" style="--tc:var(--brown)" aria-label="Items"><header><h3>Items</h3></header><div class="dscroll" id="litem-body"></div></aside>
 <aside class="drawer ldrawer" id="ldraw" style="--tc:var(--c-sav)" aria-label="Dessin"><header><h3>Dessin</h3></header><div class="dscroll" id="ldraw-body"></div></aside>
@@ -5118,7 +5135,6 @@ function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const 
     return `<div class="row${cls}" data-id="${t.id}"><span class="f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(it?'Objet':''))}</b>${!it&&t.hpMax?`<small>${t.hp??t.hpMax} / ${t.hpMax} PV</small>`:''}${it||t.type!=='player'?`<button class="ib" type="button" data-rm title="${it?'Retirer de la table':'Faire quitter la table'}">${IB('bin',1.8)}</button>`:''}</div>`; };
   const curD=((S.dg&&S.dg.tbl)||{}).k||'vide';
   box.innerHTML=`<div class="tbp">
-    <details class="tbsec" data-k="dec" ${TBOPEN.has('dec')?'open':''}><summary class="cap2">Décor<i></i>${esc(/^p_/.test(curD)?((S.decos||[]).find(d=>'p_'+d.id===curD)||{lbl:'Fond importé'}).lbl:(TB_DECOR[curD]||{}).lbl||'')}</summary><div class="tbdec"><button type="button" class="tbimp" title="Importer une image de fond"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Importer</span></button>${(S.decos||[]).map(d=>`<button type="button" data-pdec="${d.id}" class="${curD==='p_'+d.id?'on':''}" style="background-image:url('${d.deco}')"><span>${esc(d.lbl)}</span><i class="tbdel" data-del="${d.id}" title="Retirer ce fond">×</i></button>`).join('')}${Object.entries(TB_DECOR).filter(([k])=>k!=='noir'&&k!=='vide'&&k!=='videch').map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></details>
     <details class="tbsec" data-k="wx" ${TBOPEN.has('wx')?'open':''}><summary class="cap2">Météo<i></i>${esc((WXS.find(w=>w[0]===(S.weather||''))||[,,''])[2])}</summary><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div></details>
     <details class="tbsec" data-k="hr" ${TBOPEN.has('hr')?'open':''}><summary class="cap2">Heure<i></i><span id="tb-hr">${typeof hhmm==='function'?hhmm(typeof dgHour==='function'?dgHour():(S.hour??14)):''}</span></summary><div class="tbclk">${typeof clockHTML==='function'?clockHTML()+tspdHTML():''}</div></details>
     <div>
@@ -5155,6 +5171,32 @@ function hubBleed(t,n,dead){ if(!hubNow()||(typeof TMIN!=='undefined'&&TMIN.on))
   if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); }
 function hubHit(t){ setTimeout(()=>hubHpFx(t.id,-1,1),80); return; const s=document.querySelector(`.hubt .hs[data-id="${CSS.escape(t.id)}"] .pw`); if(!s) return; s.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380}); }
 /* commerçant : la caisse enregistreuse tombe du ciel, s'écrase sur la table et soulève la poussière */
+
+/* ---------- Décors : la mosaïque, ouverte depuis le bouton en haut de l'écran ---------- */
+function decMos(){ let M=$('decmos'); if(M){ M.remove(); decMosBtn(); return; }
+  M=document.createElement('div'); M.id='decmos'; M.setAttribute('role','dialog'); M.setAttribute('aria-label','Décors'); document.body.appendChild(M);
+  const close=()=>{ M.classList.add('out'); setTimeout(()=>{ M.remove(); decMosBtn(); },220); document.removeEventListener('keydown',esc_); };
+  const esc_=e=>{ if(e.key==='Escape') close(); }; document.addEventListener('keydown',esc_);
+  const pick=tbl=>{ if(!S.dg) S.dg=hubDg(); S.dg.tbl=tbl; markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); close(); };
+  const paint=()=>{ const curD=((S.dg&&S.dg.tbl)||{}).k||(window.TM_INTRO?TM_INTRO.k:'');
+    const tile=(attr,lbl,img,on,del)=>`<button type="button" class="dm-t${on?' on':''}" ${attr} aria-pressed="${on}"><span class="dm-i">${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false">`:''}</span><span class="dm-l">${esc(lbl)}</span>${del?`<i class="dm-x" data-dmdel="${del}" role="button" aria-label="Retirer ce fond">${IB('x',2)}</i>`:''}</button>`;
+    M.innerHTML=`<div class="dm-p"><div class="dm-h"><h3>Décors</h3><button type="button" class="dm-c" aria-label="Fermer">${IB('x',2)}</button></div><div class="dm-g">
+      ${Object.entries(TB_DECOR).filter(([k,d])=>d.deco&&!/^(noir|vide|videch)$/.test(k)).map(([k,d])=>tile(`data-dmk="${k}"`,d.lbl,d.deco,k===curD)).join('')}
+      ${(S.decos||[]).map(d=>tile(`data-dmp="${d.id}"`,d.lbl,d.deco,curD==='p_'+d.id,d.id)).join('')}
+      <button type="button" class="dm-t dm-imp" data-dmimp><span class="dm-i">${IB('plus',1.6)}</span><span class="dm-l">Importer une image</span></button></div></div>`;
+    M.querySelector('.dm-c').onclick=close;
+    M.querySelectorAll('[data-dmk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dmk, d=TB_DECOR[k]; pick({k,deco:d.deco,sol:d.sol||'',ar:d.ar||2}); });
+    M.querySelectorAll('[data-dmp]').forEach(b=>b.onclick=e=>{ const id=b.dataset.dmp, d=(S.decos||[]).find(x=>x.id===id); if(!d) return;
+      if(e.target.closest('[data-dmdel]')){ S.decos=S.decos.filter(x=>x.id!==id); if(S.dg&&S.dg.tbl&&S.dg.tbl.k==='p_'+id) S.dg.tbl=null; markDirty(); sync(); hubRender(true); paint(); return; }
+      pick({k:'p_'+id,sol:'',ar:d.ar}); });
+    M.querySelector('[data-dmimp]').onclick=()=>{ const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.multiple=true; f.onchange=async()=>{ const F=[...f.files]; if(!F.length) return; S.decos=S.decos||[]; let last=null;
+      for(const fl of F){ try{ const u=URL.createObjectURL(fl), im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=u; }); URL.revokeObjectURL(u);
+        const r=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        let d=c.toDataURL('image/webp',.8); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/jpeg',.82);
+        last={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),lbl:(fl.name||'Fond').replace(/\.[a-z0-9]+$/i,'').slice(0,22),deco:d,ar:+(c.width/c.height).toFixed(3)}; S.decos.push(last); }catch(e){ toast('Image illisible : '+fl.name); } }
+      if(last){ toast(F.length>1?`${F.length} fonds importés`:'Fond importé'); pick({k:'p_'+last.id,sol:'',ar:last.ar}); } }; f.click(); }; };
+  paint(); M.onclick=e=>{ if(e.target===M) close(); }; decMosBtn(); }
+function decMosBtn(){ const on=!!$('decmos'); document.querySelectorAll('[data-decmos]').forEach(b=>{ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
 function hubFall(el,id){ const e=el.querySelector(`.hi[data-id="${CSS.escape(id)}"]`); if(!e) return; const H=el.clientHeight;
   e.animate([{transform:`translate(-50%,-100%) translateY(${-H}px) scale(var(--sc,1)) rotate(-8deg)`,offset:0},{transform:'translate(-50%,-100%) translateY(0) scale(var(--sc,1)) rotate(3deg)',offset:.62,easing:'ease-out'},
     {transform:'translate(-50%,-100%) scaleX(1.18) scaleY(.78)',offset:.7},{transform:'translate(-50%,-100%) translateY(-14px) scale(var(--sc,1))',offset:.84},{transform:'translate(-50%,-100%) translateY(0) scale(var(--sc,1))',offset:1}],{duration:900,easing:'cubic-bezier(.55,0,1,.45)'});
@@ -5689,7 +5731,7 @@ function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; 
 
 function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   w=document.createElement('div'); w.id='tmin'; w.setAttribute('aria-label','Table');
-  w.innerHTML=`<div class="tm-scene"></div><div class="tm-hr" aria-live="off"></div>${`<div class="tm-bar" role="toolbar" aria-label="Volets">${TM_SEC.map(([k,l])=>`<button type="button" class="tm-bb" data-bb="${k}" title="${l}" aria-label="${l}" aria-pressed="false">${tmIco(k)}</button>`).join('')}</div>`}<div class="tm-col">${TM_SEC.map(([k,l])=>`<section class="tm-s" data-k="${k}"><button type="button" class="tm-h" aria-expanded="false"><span class="tm-ic">${tmIco(k)}</span><b>${l}</b><em class="tm-n"></em><span class="tm-ch">${tmIco('chev')}</span></button><div class="tm-b"><div class="tm-in"><div class="tm-c"></div>${k==='msg'?`<div class="tm-ac" hidden></div><form class="tm-f" autocomplete="off"><input type="text" class="tm-t" maxlength="140" placeholder="Message à tous… ou @nom pour un message privé" aria-label="Message"><button type="submit" class="tm-go" aria-label="Envoyer">${tmIco('send')}</button></form>`:''}</div></div></section>`).join('')}</div>`;
+  w.innerHTML=`<div class="tm-scene"></div><div class="tm-hr" aria-live="off"></div>${`<div class="tm-bar" role="toolbar" aria-label="Volets">${TM_SEC.map(([k,l])=>`<button type="button" class="tm-bb" data-bb="${k}" title="${l}" aria-label="${l}" aria-pressed="false">${tmIco(k)}</button>`).join('')}${isPlayer?'':`<button type="button" class="tm-bb" data-decmos aria-label="Décors" aria-pressed="false">${IB('image',1.7)}</button>`}</div>`}<div class="tm-col">${TM_SEC.map(([k,l])=>`<section class="tm-s" data-k="${k}"><button type="button" class="tm-h" aria-expanded="false"><span class="tm-ic">${tmIco(k)}</span><b>${l}</b><em class="tm-n"></em><span class="tm-ch">${tmIco('chev')}</span></button><div class="tm-b"><div class="tm-in"><div class="tm-c"></div>${k==='msg'?`<div class="tm-ac" hidden></div><form class="tm-f" autocomplete="off"><input type="text" class="tm-t" maxlength="140" placeholder="Message à tous… ou @nom pour un message privé" aria-label="Message"><button type="submit" class="tm-go" aria-label="Envoyer">${tmIco('send')}</button></form>`:''}</div></div></section>`).join('')}</div>`;
   (document.getElementById('stage')||document.body).appendChild(w);
   w.addEventListener('pointerdown',e=>e.stopPropagation());
   if(!isPlayer){ const tr=document.createElement('div'); tr.className='tm-trash hbtrash'; tr.title='Glisser ici pour retirer de la scène'; tr.setAttribute('aria-label','Corbeille : glisser ici pour retirer de la scène'); tr.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path class="tzf" d="M28 200A172 172 0 0 1 200 28V200Z"/><path class="tzl" d="M28 200A172 172 0 0 1 200 28"/><path id="tzp2" fill="none" d="M52 200A148 148 0 0 1 200 52"/><text class="tzt"><textPath href="#tzp2" startOffset="50%" text-anchor="middle">TRASH ZONE</textPath></text><g class="tzb" transform="translate(150 150) scale(1.5)"><path d="M-8-6h16M-5-6v-2.5h10V-6M-6.5-6l1 13h11l1-13M-2-3v7M2-3v7" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;   /* la même TRASH ZONE que sur la table : quart de cercle en pointillé jaune */ w.appendChild(tr);   /* MJ : la corbeille, toujours là */
@@ -5703,6 +5745,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
         if(to&&to.dataset.pt!==id&&tok(id)){ hubGiveReq(id,to.dataset.pt); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); } };
       addEventListener('pointermove',mv); addEventListener('pointerup',upf); }); } w.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
   w.addEventListener('click',e=>{ e.stopPropagation(); if(TMIN.noClick&&Date.now()-TMIN.noClick<300) return;
+    if(e.target.closest('[data-decmos]')){ decMos(); return; }
     const bb=e.target.closest('[data-bb]'); if(bb){ const k=bb.dataset.bb; tminOpen(k,!TMIN.open[k]); return; }
     const pf=e.target.closest('[data-pt]'); if(pf){ if(!isPlayer) toggleCard(pf.dataset.pt); return; }
     const h=e.target.closest('.tm-h'); if(h){ const k=h.closest('.tm-s').dataset.k; tminOpen(k,!TMIN.open[k]); return; }

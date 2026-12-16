@@ -213,7 +213,6 @@ function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const 
     return `<div class="row${cls}" data-id="${t.id}"><span class="f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(it?'Objet':''))}</b>${!it&&t.hpMax?`<small>${t.hp??t.hpMax} / ${t.hpMax} PV</small>`:''}${it||t.type!=='player'?`<button class="ib" type="button" data-rm title="${it?'Retirer de la table':'Faire quitter la table'}">${IB('bin',1.8)}</button>`:''}</div>`; };
   const curD=((S.dg&&S.dg.tbl)||{}).k||'vide';
   box.innerHTML=`<div class="tbp">
-    <details class="tbsec" data-k="dec" ${TBOPEN.has('dec')?'open':''}><summary class="cap2">Décor<i></i>${esc(/^p_/.test(curD)?((S.decos||[]).find(d=>'p_'+d.id===curD)||{lbl:'Fond importé'}).lbl:(TB_DECOR[curD]||{}).lbl||'')}</summary><div class="tbdec"><button type="button" class="tbimp" title="Importer une image de fond"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Importer</span></button>${(S.decos||[]).map(d=>`<button type="button" data-pdec="${d.id}" class="${curD==='p_'+d.id?'on':''}" style="background-image:url('${d.deco}')"><span>${esc(d.lbl)}</span><i class="tbdel" data-del="${d.id}" title="Retirer ce fond">×</i></button>`).join('')}${Object.entries(TB_DECOR).filter(([k])=>k!=='noir'&&k!=='vide'&&k!=='videch').map(([k,d])=>`<button type="button" data-dec="${k}" class="${k===curD?'on':''}" style="${d.deco?`background-image:url('${d.deco}')`:'background:#0b0b10'}"><span>${esc(d.lbl)}</span></button>`).join('')}</div></details>
     <details class="tbsec" data-k="wx" ${TBOPEN.has('wx')?'open':''}><summary class="cap2">Météo<i></i>${esc((WXS.find(w=>w[0]===(S.weather||''))||[,,''])[2])}</summary><div class="wxrow wxgrid">${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${(S.weather||'')===k?' on':''}" data-twx="${k}" title="${l}" aria-pressed="${(S.weather||'')===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div></details>
     <details class="tbsec" data-k="hr" ${TBOPEN.has('hr')?'open':''}><summary class="cap2">Heure<i></i><span id="tb-hr">${typeof hhmm==='function'?hhmm(typeof dgHour==='function'?dgHour():(S.hour??14)):''}</span></summary><div class="tbclk">${typeof clockHTML==='function'?clockHTML()+tspdHTML():''}</div></details>
     <div>
@@ -250,3 +249,29 @@ function hubBleed(t,n,dead){ if(!hubNow()||(typeof TMIN!=='undefined'&&TMIN.on))
   if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); }
 function hubHit(t){ setTimeout(()=>hubHpFx(t.id,-1,1),80); return; const s=document.querySelector(`.hubt .hs[data-id="${CSS.escape(t.id)}"] .pw`); if(!s) return; s.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380}); }
 /* commerçant : la caisse enregistreuse tombe du ciel, s'écrase sur la table et soulève la poussière */
+
+/* ---------- Décors : la mosaïque, ouverte depuis le bouton en haut de l'écran ---------- */
+function decMos(){ let M=$('decmos'); if(M){ M.remove(); decMosBtn(); return; }
+  M=document.createElement('div'); M.id='decmos'; M.setAttribute('role','dialog'); M.setAttribute('aria-label','Décors'); document.body.appendChild(M);
+  const close=()=>{ M.classList.add('out'); setTimeout(()=>{ M.remove(); decMosBtn(); },220); document.removeEventListener('keydown',esc_); };
+  const esc_=e=>{ if(e.key==='Escape') close(); }; document.addEventListener('keydown',esc_);
+  const pick=tbl=>{ if(!S.dg) S.dg=hubDg(); S.dg.tbl=tbl; markDirty(); sync(); hubRender(true); if($('ltable')&&$('ltable').classList.contains('open')) renderTablePanel(); close(); };
+  const paint=()=>{ const curD=((S.dg&&S.dg.tbl)||{}).k||(window.TM_INTRO?TM_INTRO.k:'');
+    const tile=(attr,lbl,img,on,del)=>`<button type="button" class="dm-t${on?' on':''}" ${attr} aria-pressed="${on}"><span class="dm-i">${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false">`:''}</span><span class="dm-l">${esc(lbl)}</span>${del?`<i class="dm-x" data-dmdel="${del}" role="button" aria-label="Retirer ce fond">${IB('x',2)}</i>`:''}</button>`;
+    M.innerHTML=`<div class="dm-p"><div class="dm-h"><h3>Décors</h3><button type="button" class="dm-c" aria-label="Fermer">${IB('x',2)}</button></div><div class="dm-g">
+      ${Object.entries(TB_DECOR).filter(([k,d])=>d.deco&&!/^(noir|vide|videch)$/.test(k)).map(([k,d])=>tile(`data-dmk="${k}"`,d.lbl,d.deco,k===curD)).join('')}
+      ${(S.decos||[]).map(d=>tile(`data-dmp="${d.id}"`,d.lbl,d.deco,curD==='p_'+d.id,d.id)).join('')}
+      <button type="button" class="dm-t dm-imp" data-dmimp><span class="dm-i">${IB('plus',1.6)}</span><span class="dm-l">Importer une image</span></button></div></div>`;
+    M.querySelector('.dm-c').onclick=close;
+    M.querySelectorAll('[data-dmk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dmk, d=TB_DECOR[k]; pick({k,deco:d.deco,sol:d.sol||'',ar:d.ar||2}); });
+    M.querySelectorAll('[data-dmp]').forEach(b=>b.onclick=e=>{ const id=b.dataset.dmp, d=(S.decos||[]).find(x=>x.id===id); if(!d) return;
+      if(e.target.closest('[data-dmdel]')){ S.decos=S.decos.filter(x=>x.id!==id); if(S.dg&&S.dg.tbl&&S.dg.tbl.k==='p_'+id) S.dg.tbl=null; markDirty(); sync(); hubRender(true); paint(); return; }
+      pick({k:'p_'+id,sol:'',ar:d.ar}); });
+    M.querySelector('[data-dmimp]').onclick=()=>{ const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.multiple=true; f.onchange=async()=>{ const F=[...f.files]; if(!F.length) return; S.decos=S.decos||[]; let last=null;
+      for(const fl of F){ try{ const u=URL.createObjectURL(fl), im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=u; }); URL.revokeObjectURL(u);
+        const r=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        let d=c.toDataURL('image/webp',.8); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/jpeg',.82);
+        last={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),lbl:(fl.name||'Fond').replace(/\.[a-z0-9]+$/i,'').slice(0,22),deco:d,ar:+(c.width/c.height).toFixed(3)}; S.decos.push(last); }catch(e){ toast('Image illisible : '+fl.name); } }
+      if(last){ toast(F.length>1?`${F.length} fonds importés`:'Fond importé'); pick({k:'p_'+last.id,sol:'',ar:last.ar}); } }; f.click(); }; };
+  paint(); M.onclick=e=>{ if(e.target===M) close(); }; decMosBtn(); }
+function decMosBtn(){ const on=!!$('decmos'); document.querySelectorAll('[data-decmos]').forEach(b=>{ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
