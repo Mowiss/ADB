@@ -1,4 +1,4 @@
-const pmix=(f,c)=>{ const a=(c>>>24)/255, b=1-a; return (0xff000000|((((f>>16)&255)*b+((c>>16)&255)*a)<<16)|((((f>>8)&255)*b+((c>>8)&255)*a)<<8)|(((f&255)*b+(c&255)*a)|0))>>>0; };
+
 function pathCanvas(pm){ if(pm.cv) return pm.cv; const c=document.createElement('canvas'); c.width=pm.W; c.height=pm.H; const x=c.getContext('2d'), id=x.createImageData(pm.W,pm.H); new Uint32Array(id.data.buffer).set(pm.C); x.putImageData(id,0,0); return pm.cv=c; }
 function drawDgLater(){ if(!DG.raf) DG.raf=requestAnimationFrame(()=>{ DG.raf=0; drawDg(); }); }
 function drawDg(){ const cv=$('dgn'); if(!cv) return; const r=board.getBoundingClientRect();
@@ -80,7 +80,7 @@ function drawDg(){ const cv=$('dgn'); if(!cv) return; const r=board.getBoundingC
   /* passages */
   const MM=S.dg.m||{}; for(const k in MM){ const m=MM[k], p=k.indexOf(','), i=+k.slice(0,p), j=+k.slice(p+1); if(i<i0||i>i1||j<j0||j>j1) continue; const X=i*CELL, Y=j*CELL, c=m.k==='tp'?'#18b8d8':'#7a5a2c';
     x.save(); x.translate(X,Y);
-    if(m.k==='sign'){ x.fillStyle='rgba(150,100,50,.22)'; x.fillRect(2,2,CELL-4,CELL-4); x.drawImage(mkSprite('sign'),CELL*.2,CELL*.05,CELL*.6,CELL*.9); }
+    if(m.k==='sign'){ x.fillStyle='rgba(150,100,50,.22)'; x.fillRect(2,2,CELL-4,CELL-4); }
     else if(m.k==='tp'){ x.fillStyle='rgba(71,228,255,.25)'; x.fillRect(2,2,CELL-4,CELL-4); x.strokeStyle=c; x.lineWidth=3; x.beginPath(); x.ellipse(CELL/2,CELL/2,CELL*.32,CELL*.32,0,0,7); x.stroke(); x.beginPath(); x.ellipse(CELL/2,CELL/2,CELL*.18,CELL*.18,0,0,7); x.stroke(); }
     else { x.fillStyle='rgba(240,217,168,.55)'; x.fillRect(2,2,CELL-4,CELL-4); x.strokeStyle=c; x.lineWidth=3; x.beginPath(); for(let s2=0;s2<4;s2++){ const yy=m.k==='up'?CELL-12-s2*14:12+s2*14; x.moveTo(10+s2*6,yy); x.lineTo(CELL-10-s2*6,yy); } x.stroke();
       x.fillStyle=c; x.beginPath(); if(m.k==='up'){ x.moveTo(CELL/2,6); x.lineTo(CELL/2-7,16); x.lineTo(CELL/2+7,16); } else { x.moveTo(CELL/2,CELL-6); x.lineTo(CELL/2-7,CELL-16); x.lineTo(CELL/2+7,CELL-16); } x.fill(); }
@@ -146,7 +146,7 @@ function dgStamp(ci,cj,carve){ if(DG.tool==='up'||DG.tool==='down') return dgRel
       else if(T==='unwall'){ if(W[k]&&!W[k].no) delete W[k]; else if(!C[k]) W[k]={no:1}; }
       else if(T==='ceil') CL[k]={t:dgBrushTh(),h:DG.ch||2};
       else CL[k]={no:1}; n++; }
-    FPS.sprites.clear(); fpsLater(); return n; }
+    FPS.sprites.clear();  return n; }
   for(let i=a;i<a+DG.n;i++) for(let j=b;j<b+DG.n;j++){ const k=dgK(i,j); if(DG.tool==='paint'){ if(C[k]&&C[k]!==st){ C[k]=st; n++; } } else if(carve){ if(C[k]!==st){ C[k]=st; n++; } } else if(C[k]){ delete C[k]; n++; if(S.dg.d) [dgEK(i,j,i,j-1),dgEK(i,j,i,j+1),dgEK(i,j,i-1,j),dgEK(i,j,i+1,j)].forEach(e=>delete S.dg.d[e]); if(S.dg.m) delete S.dg.m[k]; if(S.dg.veg) delete S.dg.veg[k]; if(S.dg.ob) delete S.dg.ob[k]; if(S.dg.lum) delete S.dg.lum[k]; } } return n; }
 /* peindre les faces de mur vues depuis une case */
 function dgPaintFaces(i,j,t){ const E=S.dg&&S.dg.ew; if(!E) return 0; let n=0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{ const ni=i+u, nj=j+v, k=dgEK(i,j,ni,nj), w=E[k]; if(!w||w.inv) return; const a=(i<ni||j<nj);
@@ -199,7 +199,7 @@ function dgRoomSub(Q,noClose){ const D=dgEnsure(), E=D.ew=D.ew||{}; let built=fa
     if(D.d) delete D.d[ek];   /* une porte qui donnait sur le vide */
     const bt=noClose?null:(built?(dgNearWall(ni,nj)||bAt(ni,nj)):bAt(ni,nj));
     if(bt){ const w=E[ek]; if(!w||w.inv) E[ek]={t:bt.t||dgPM()||'blanc',h:bt.h||DG.wh||2}; else delete w.win; } else if(E[ek]&&!E[ek].inv) delete E[ek]; }); }); }
-function dgChanged(){ FPS.sprites.clear(); FPS.capK=null; drawDgLater(); fpsLater(); markDirty(); sync(); }
+function dgChanged(){ FPS.sprites.clear(); FPS.capK=null; drawDgLater();  markDirty(); sync(); }
 /* ---------- zones : extraire, vider, poser, tourner ---------- */
 const dgZN=z=>({a0:Math.min(z.a[0],z.b[0]),a1:Math.max(z.a[0],z.b[0]),b0:Math.min(z.a[1],z.b[1]),b1:Math.max(z.a[1],z.b[1])});
 const dgEdgeIn=(k,z)=>{ const [x,y,o]=k.split(','), i=+x, j=+y; return o==='h'?(i>=z.a0&&i<=z.a1&&j>=z.b0&&j<=z.b1+1):(i>=z.a0&&i<=z.a1+1&&j>=z.b0&&j<=z.b1); };

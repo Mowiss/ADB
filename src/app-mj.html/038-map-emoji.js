@@ -1,4 +1,4 @@
-const MAP_EMOJI={"Mobilier": ["🗿", "⚰️", "🎁", "🪤", "🚪", "🕯️", "🛏️", "📺", "🛢️", "🪜", "🌳", "🏺"], "Items": ["🗡️", "🔫", "🛡️", "📚", "🗺️", "🔑", "🪖", "💽", "🏹", "🪙", "📜", "🔨"], "Nourriture": ["🍽️", "🍕", "🍎", "🥩", "🥦", "🥑", "🌸", "🧀", "🍷", "💊", "🍄", "💩"], "PNJ": ["👨‍💼", "👨‍🍳", "🦹🏼", "🧙‍♂️", "🧝‍♂️", "🕵️‍♂️", "🧞", "🧑🏼‍🎨", "🤹🏽", "👸", "👩🏻‍🔬", "👩🏽‍⚖️"], "Pin's": ["💥", "🔥", "📍", "⚠️", "☢️", "⚓", "💀", "🚨", "🔎", "❓", "⛔", "⚡"], "Animaux": ["🐀", "🦂", "🐍", "🐊", "🐎", "🦤", "🦍", "🐕", "🐆", "🦅", "🪳", "🕷️"], "Monstres": ["👻", "🦇", "🐉", "🧌", "🧟‍♀️", "🐦‍🔥", "🧚", "🦖", "🧜", "🦑", "👽", "🦄"]};
+
 
 /* =========================================================
    Volet DESSIN (à gauche) : les outils de l'Éditeur de Donjon sur le plateau
@@ -173,14 +173,13 @@ function bindBestList(list,onPick,drag){ { const bh=list.querySelector('.bhead')
    Volet JETONS : trois onglets fixes (MOB · Mobilier · Lumière).
    Le jeton configuré agit comme un TAMPON : chaque clic sur le plateau en pose un.
    ========================================================= */
-const JET_NEW=[['mob','MOB'],['prop','Mobilier'],['light','Lumière']];
+
 const JP={view:'home',edit:null,cfg:null,secBoard:true,secCreate:false,secBest:false,secProp:false,secLight:false,newMob:null,prop:null,light:null};
 let jetRead=null, jetStampOn=false;
 function openJet(o){ Object.assign(JP,{view:'home',edit:null},o||{}); const P=$('ljet');
   if(!P.classList.contains('open')){ closeLeft(); P.classList.add('open'); document.querySelector('.rb[data-left="ljet"]').setAttribute('aria-pressed','true'); }
   renderJetPanel(); $('ljet-body').scrollTop=0; }
-function newTokenAt(k,x,y){ const pos=x!=null?{x:Math.round(x),y:Math.round(y)}:{};
-  if(k==='light') addToken(Object.assign({type:'light',name:'',ico:'bulb',r:200},pos)); else if(k==='prop') addToken(Object.assign({type:'prop',name:'',ico:'box',note:''},pos)); else addToken(Object.assign(mobBase(),pos)); }
+
 function dragOut(btn,face,onDrop,onClick){ btn.querySelectorAll('img').forEach(i=>i.draggable=false); btn.onpointerdown=e=>{ if(e.button!==0) return; if(e.pointerType==='mouse') e.preventDefault(); const sx=e.clientX, sy=e.clientY; let gh=null;
   const mv=ev=>{ if(!gh){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; gh=document.createElement('div'); gh.className='bghost'; gh.innerHTML=face(); document.body.appendChild(gh); }
     ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY); gh.classList.toggle('ok',!!(ob&&ob.closest('#board,#tmin'))); };
@@ -199,7 +198,7 @@ function jetStampAt(wx,wy){ const r=jetRead&&jetRead(); if(!r) return; const t=c
   if(t.type==='mob'||t.type==='npc') t.hp=t.hpMax;
   if(t.name){ const same=S.tokens.filter(x=>x.name===t.name||(x.name||'').startsWith(t.name+' ')).length; if(same) t.name=t.name+' '+(same+1); }
   addToken(t); }
-function jetSection(key,title,inner){ return `<details class="jsec" data-sec="${key}" ${JP[key]?'open':''}><summary>${title}</summary><div class="jsec-in">${inner}</div></details>`; }
+
 function propForm(box,t,o){ const T=TYPES[t.type], light=t.type==='light', P=o.pid||'p', $p=id=>$(P+'-'+id), item=t.kind==='item', ICS=item?OBJ_G.map(g=>'o_'+g[0]):T.icons;
   box.innerHTML=`<div class="mform">${o.top||''}
     <div class="who"><button class="portrait ${light?'':'sq'}" type="button" id="${P}-face" title="${light?'':'Image depuis l\'ordinateur'}"></button>

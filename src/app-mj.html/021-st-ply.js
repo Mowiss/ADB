@@ -15,11 +15,11 @@ function addBlood(b){ (S.blood=S.blood||[]).push(b); if(S.blood.length>1500) S.b
 function isRobot(t){ return !!t&&(t.robot||t.race==='droide'||/dro[iï]d|robot|\bbot\b|bots?$|^[a-zé]*bot|m[ée]ca|automate|cyborg|androïde|android|t[ée]l[ée]bot/i.test(t.name||'')); }
 /* PV qui changent : croix vertes qui montent (soin) ; tremblement + éclaboussures (blessure) */
 function hpFx(t,d){ if(!d) return; if(typeof hubNow==='function'&&hubNow()){ if(d<0&&!isPlayer&&t.hp>0) hubBleed(t,-d); if(d<0&&typeof goreHit==='function') goreHit(t,-d,false); setTimeout(()=>hubHpFx(t.id,d),80); return; }   /* table : soin / blessure sur la pastille */
-  const spots=()=>{ const L=[]; if(t.x!=null){ L.push({w:true,x:t.x,y:t.y}); } const f=typeof fpsScreenOf==='function'&&fpsScreenOf(t.id); if(f) L.push({w:false,x:f[0],y:f[1]}); return L; };
+  const spots=()=>{ const L=[]; if(t.x!=null){ L.push({w:true,x:t.x,y:t.y}); } return L; };
   if(d>0){ spots().forEach(p=>{ const w=document.createElement('div'); w.className='healfx'+(p.w?'':' fix'); w.style.left=p.x+'px'; w.style.top=(p.w?p.y-20*(t.s||1):p.y+30)+'px';
       let h=''; for(let i=0;i<7;i++) h+=`<i style="--x:${((Math.random()-.5)*(p.w?56:70)*(t.s||1)).toFixed(0)}px;--d:${(Math.random()*.5).toFixed(2)}s;--h:${(55+Math.random()*45).toFixed(0)}px">✚</i>`;
       w.innerHTML=h; (p.w?$('world'):document.body).appendChild(w); setTimeout(()=>w.remove(),2300); }); return; }
-  const rob=isRobot(t); if(typeof FPS!=='undefined'){ FPS.shk=FPS.shk||new Map(); FPS.shk.set(t.id,performance.now()); if(FPS.el&&typeof fpsLater==='function') fpsLater(); }
+  const rob=isRobot(t); if(typeof FPS!=='undefined'){ FPS.shk=FPS.shk||new Map(); FPS.shk.set(t.id,performance.now());  }
   const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(()=>el.classList.remove('hit'),500); }
   if(typeof hubNow==='function'&&hubNow()){ if(!isPlayer&&t.hp>0) hubBleed(t,-d); hubHit(t); return; }   /* table de jeu : ça saigne sur la table */
   splatBurst(t,rob?'#9aa3ad':'#a10f12',10);
@@ -93,7 +93,7 @@ function renderTokens(){
   [...SEL].forEach(id=>{ if(!keep.has(id)) SEL.delete(id); });
   S.tokens.forEach(tokenEl); markTurn(); if(isPlayer){ vehBtnPaint(); const w=$('shopdlg'); if(w&&w.dataset.id) shopDlg(w.dataset.id); }
 }
-function moveTokenEl(t){ bleedTrail(t); if(CASTON()) fowLater(); if(typeof FPS!=='undefined'&&FPS.el&&typeof fpsLater==='function') fpsLater(); if(t.kind==='vehicle') S.tokens.forEach(p=>{ if(p.inveh===t.id){ p.x=t.x; p.y=t.y; } }); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.style.left=t.x+'px'; el.style.top=t.y+'px'; el.style.setProperty('--s',t.s||1); if(t.stamp&&el.dataset.ss!==String(t.s||1)){ el.dataset.ss=String(t.s||1); const f=el.querySelector('.face'); if(f) f.innerHTML=faceHTML(t); const g=el.querySelector('.glow,.beam'); if(g){ const d=lightHTML(t); if(d) g.outerHTML=d; } } } }
+function moveTokenEl(t){ bleedTrail(t); if(CASTON()) fowLater();  if(t.kind==='vehicle') S.tokens.forEach(p=>{ if(p.inveh===t.id){ p.x=t.x; p.y=t.y; } }); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.style.left=t.x+'px'; el.style.top=t.y+'px'; el.style.setProperty('--s',t.s||1); if(t.stamp&&el.dataset.ss!==String(t.s||1)){ el.dataset.ss=String(t.s||1); const f=el.querySelector('.face'); if(f) f.innerHTML=faceHTML(t); const g=el.querySelector('.glow,.beam'); if(g){ const d=lightHTML(t); if(d) g.outerHTML=d; } } } }
 function renderBoard(){
   if(S.bg&&!S.bgW){ S.bgW=S.bgH=4000; }   // ancienne table : fond sur 4000 × 4000
   const bg=$('bg'), gr=$('grid');
@@ -112,7 +112,7 @@ function renderBoard(){
   $('fow').hidden=true; renderFoW(); mapWxPaint();
 }
 /* Brouillard : les joueurs et les lumières découpent l'obscurité */
-let fowBeam=0;
+
 
 /* ===== Brouillard : zones découvertes (grisées) ===== */
 const FOG_C=72, FOG={mode:'rev',r:3,ver:0,list:null,obj:null,sig:''};
@@ -122,12 +122,9 @@ function seenEdit(wx,wy,R,add){ const o=seenObj(); let n=0; const a=Math.floor((
     if(all){ if(add){ if(o[k]===0){ delete o[k]; n++; } } else if(o[k]!==0){ o[k]=0; n++; } }
     else if(add){ if(!o[k]){ o[k]=1; n++; } } else if(o[k]){ delete o[k]; n++; } }
   if(n) FOG.ver++; return n; }
-function seenList(){ if(FOG.obj!==S.seen||FOG.lv!==FOG.ver){ FOG.obj=S.seen; FOG.lv=FOG.ver; FOG.list=Object.entries(S.seen||{}).filter(([k,v])=>k!=='*'&&(S.seen['*']?v===0:v)).map(([k])=>k.split(',').map(Number)); } return FOG.list||[]; }
+
 /* les joueurs découvrent en avançant : leur vue et les lumières marquent le terrain */
-function fogDiscover(){ if(isPlayer||S.light||S.fogAuto===false) return; const src=S.tokens.filter(t=>!t.hidden&&(t.type==='player'||t.type==='light'||(lightOf(t)&&lightOf(t).fx!=='beam'&&lightState(t)!=='off')));
-  const sig=src.map(t=>t.id+':'+Math.round(t.x/24)+','+Math.round(t.y/24)+','+(t.r||0)+(t.lr||0)+(t.s||1)).join('|'); if(sig===FOG.sig) return; FOG.sig=sig;
-  let n=0; src.forEach(t=>{ const R=t.type==='player'?(t.r??250):t.type==='light'?(t.r||150):lightR(t)*.8; n+=seenEdit(t.x,t.y,R*.92,true); });
-  if(n){ markDirty(); syncLater(); } }
+
 function fogPaint(wx,wy){ const n=seenEdit(wx,wy,FOG.r*PX_M,FOG.mode==='rev'); if(n){ renderFoW(); } }
 function fogAll(rev){ S.seen=rev?{'*':1}:{}; FOG.ver++; FOG.sig=''; renderFoW(); markDirty(); sync(); }
 /* 2e écran (vue joueur castée par le MJ, ou 🗺️ sur l'écran de table d'un joueur) : jetons des personnages et leur perception ; MOB, PNJ et butin seulement s'ils sont perçus */
@@ -153,34 +150,7 @@ function renderFoW(){ board.classList.remove('night'); mapWxPaint(); const cv=$(
   x.globalCompositeOperation='source-over'; }
 function castFit(){ const me=NETVIEW&&ME?S.tokens.find(t=>t.owner===ME&&t.type==='player'&&t.kind!=='vehicle'):null, P=me?[me]:S.tokens.filter(t=>t.type==='player'&&!t.hidden&&t.kind!=='vehicle'&&!t.inveh); if(!P.length) return;   /* chez un joueur : centré sur son personnage */ let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity; P.forEach(t=>{ const R=perR(t); a=Math.min(a,t.x-R); b=Math.min(b,t.y-R); c=Math.max(c,t.x+R); d=Math.max(d,t.y+R); });
   const r=board.getBoundingClientRect(); V.z=clamp(Math.min(r.width/(c-a),r.height/(d-b))*(me?.8:.92),.1,4); V.x=r.width/2-(a+c)/2*V.z; V.y=r.height/2-(b+d)/2*V.z; applyView(); }
-function renderFoWNuit(){
-  board.classList.toggle('night',!S.light); const cv=$('fow');
-  if(isPlayer) document.querySelectorAll('#tokens .tk').forEach(el=>{ const t=tok(el.dataset.id), hid=!S.light&&t&&(t.type==='mob'||t.type==='npc'||(t.type==='prop'&&t.kind!=='deco'))&&!inLight(t); el.classList.toggle('unseen',!!hid); });
-  if(S.light) return; fogDiscover(); const r=board.getBoundingClientRect(), k=.5, W=Math.max(2,Math.round(r.width*k)), H=Math.max(2,Math.round(r.height*k));
-  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; } const x=cv.getContext('2d');
-  x.globalCompositeOperation='source-over'; x.fillStyle=S.ground&&S.ground.k==='color'?'#0b0d12':'#262a35'; x.fillRect(0,0,W,H);
-  x.globalCompositeOperation='destination-out';
-  { const all=!!(S.seen&&S.seen['*']), L=seenList(); if(all){ x.save(); x.globalAlpha=.5; x.fillRect(0,0,W,H); x.restore(); }
-    if(L.length){ const m=FOG.mc||(FOG.mc=document.createElement('canvas')); if(m.width!==W||m.height!==H){ m.width=W; m.height=H; } const mx=m.getContext('2d'); mx.clearRect(0,0,W,H); mx.fillStyle='#000';
-      const c=FOG_C*V.z*k, rr=c*.82; mx.beginPath(); L.forEach(([a,b])=>{ const cx=(V.x+(a+.5)*FOG_C*V.z)*k, cy=(V.y+(b+.5)*FOG_C*V.z)*k; if(cx-rr>W||cy-rr>H||cx+rr<0||cy+rr<0) return; mx.moveTo(cx+rr,cy); mx.arc(cx,cy,rr,0,Math.PI*2); }); mx.fill();
-      x.save(); try{ x.filter=`blur(${Math.max(2,c*.55).toFixed(1)}px)`; }catch(e){}
-      if(all){ x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.fillStyle=S.ground&&S.ground.k==='color'?'#0b0d12':'#262a35'; const m2=FOG.mc2||(FOG.mc2=document.createElement('canvas')); if(m2.width!==W||m2.height!==H){ m2.width=W; m2.height=H; } const m2x=m2.getContext('2d'); m2x.clearRect(0,0,W,H); m2x.drawImage(m,0,0); m2x.globalCompositeOperation='source-in'; m2x.fillStyle=x.fillStyle; m2x.fillRect(0,0,W,H); m2x.globalCompositeOperation='source-over'; x.drawImage(m2,0,0); x.globalCompositeOperation='destination-out'; }
-      else { x.globalAlpha=.5; x.drawImage(m,0,0); }
-      x.restore(); } }
-  let beams=false;
-  S.tokens.forEach(t=>{ const L=lightOf(t); if(!L||L.fx!=='beam'||(isPlayer&&t.hidden)) return; beams=true; const z=V.z*k, R=lightR(t)*z, cx=(V.x+t.x*V.z)*k, cy=(V.y+t.y*V.z)*k;
-    const rot=(performance.now()%BEAM_MS)/BEAM_MS*Math.PI*2, w=12*Math.PI/180;
-    [0,Math.PI].forEach(o=>{ const a=-Math.PI/2+w-rot+o, g=x.createRadialGradient(cx,cy,0,cx,cy,R); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(.55,'rgba(0,0,0,.8)'); g.addColorStop(1,'rgba(0,0,0,0)');
-      x.fillStyle=g; x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a-w,a+w); x.closePath(); x.fill(); });
-    const g2=x.createRadialGradient(cx,cy,0,cx,cy,50*z); g2.addColorStop(0,'rgba(0,0,0,.9)'); g2.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g2; x.beginPath(); x.arc(cx,cy,50*z,0,Math.PI*2); x.fill(); });
-  if(beams&&!fowBeam){ fowBeam=setInterval(()=>{ if(S.light||!S.tokens.some(t=>{ const L=lightOf(t); return L&&L.fx==='beam'; })){ clearInterval(fowBeam); fowBeam=0; return; } renderFoW(); },66); }
-  S.tokens.forEach(t=>{ let R=0, r0=0; if(t.type==='player'){ R=t.r??250; r0=40; } else if(t.type==='light'){ R=t.r||150; r0=20; } else if(lightOf(t)&&lightOf(t).fx!=='beam'){ R=lightR(t); r0=20; } else return;
-    if(isPlayer&&t.hidden||!R) return; const z=V.z*k;
-    const cx=(V.x+t.x*V.z)*k, cy=(V.y+t.y*V.z)*k, g=x.createRadialGradient(cx,cy,Math.min(r0,R*.9)*z,cx,cy,R*z);
-    g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(.3,'rgba(0,0,0,.85)'); g.addColorStop(1,'rgba(0,0,0,0)');
-    x.fillStyle=g; x.beginPath(); x.arc(cx,cy,R*z,0,Math.PI*2); x.fill(); });
-  x.globalCompositeOperation='source-over';
-}
+
 let fowRaf=0; const fowLater=()=>{ if((S.light&&!CASTON())||fowRaf) return; fowRaf=requestAnimationFrame(()=>{ fowRaf=0; renderFoW(); renderTracker(); }); };
 function inLight(t){ if(S.light) return true; return S.tokens.some(l=>((l.type==='player'||l.type==='light')&&!(isPlayer&&l.hidden)&&Math.hypot(l.x-t.x,l.y-t.y)<=(l.r||(l.type==='player'?250:150)))||(lightOf(l)&&lightOf(l).fx!=='beam'&&!(isPlayer&&l.hidden)&&Math.hypot(l.x-t.x,l.y-t.y)<=lightR(l))); }
 

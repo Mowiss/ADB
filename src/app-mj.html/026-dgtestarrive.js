@@ -1,9 +1,4 @@
-function dgTestArrive(){ if(!DGT.sc) return; const me=S.tokens.find(t=>t.id==='me'); if(!me) return; const i=Math.floor(me.x/CELL), j=Math.floor(me.y/CELL), k=i+','+j; if(k===DGT.cell) return; const pc=String(DGT.cell||'').split(',').map(Number); DGT.cell=k;
-  const m=dgPassAt(pc.length===2?pc[0]:null,pc[1],i,j); if(!m||!m.to) return; let dest=null; DGT.sc.forEach((sc,si)=>{ for(const kk in ((sc.dg&&sc.dg.m)||{})) if(sc.dg.m[kk].code===m.to&&!dest) dest={si,c:kk.split(',').map(Number)}; for(const kk in ((sc.dg&&sc.dg.d)||{})) if(sc.dg.d[kk]&&sc.dg.d[kk].code===m.to&&!dest){ const r=dgDoorArr(sc.dg,kk); dest={si,c:r.k.split(',').map(Number),a:r.a}; } });
-  if(!dest){ toast(`Destination ${m.to} introuvable`,true); return; }
-  const dmk=(DGT.sc[dest.si].dg.m||{})[dest.c.join(',')], da=dest.a!=null?dest.a*Math.PI/4:dmk&&dmk.a!=null?dmk.a*Math.PI/4:null;
-  fpsFade(m.k); setTimeout(()=>{ FPS.mv=0; const keep=FPS.cam?FPS.cam.a:0; if(dest.si!==DGT.si) dgTestScene(dest.si,dest.c); else { me.x=(dest.c[0]+.5)*CELL; me.y=(dest.c[1]+.5)*CELL; DGT.cell=dest.c.join(','); FPS.cam=null; followMe(); }
-    const a=da!=null?da:keep; if(FPS.cam) FPS.cam.a=a; const me2=S.tokens.find(t=>t.id==='me'); if(me2) me2.ang=a; fpsLater(); fpsUnfade(); },340); }
+
 function dgTestLoadOld(){ window.DGTEST=true; DGT.sc=null; if(!ME) ME='test'; const c={}, d={}, m={}, box=(x0,y0,w,h,st)=>{ for(let i=x0;i<x0+w;i++) for(let j=y0;j<y0+h;j++) c[i+','+j]=st; };
   /* une boucle qui traverse tous les styles : pierre → crypte → prairie → ruelle → ruines → désert → jungle → station → pierre */
   box(0,0,5,5,'pierre'); box(5,2,5,1,'pierre'); box(-3,1,3,3,'crypte');
@@ -33,8 +28,7 @@ function dgTestLoadOld(){ window.DGTEST=true; DGT.sc=null; if(!ME) ME='test'; co
     {id:'ti4',type:'prop',kind:'item',inbox:true,ct:'tech',name:'Caisse tech',x:22.5*CELL,y:20.5*CELL,s:1,ico:'chest',data:{name:'Batterie'}},
     {id:'ti5',type:'prop',kind:'item',inbox:true,ct:'viande',name:'Restes',x:9.5*CELL,y:25.5*CELL,s:1,ico:'chest',data:{name:'Os'}}];
   S.order=[]; S.turn=-1; FPS.cam=null; FPS.dp=null; FPS.sprites&&FPS.sprites.clear(); renderTokens(); followMe(); toast('🔷 Mode test : complexe chargé (tous les styles)'); }
-function dgTestMove(x,y,dir){ const me=S.tokens.find(t=>t.owner===ME&&t.type==='player'); if(!me) return; me.x=x; me.y=y; me.dir=dir;
-  const [i,j]=dgCell(x,y), mk=dgMk(i,j); if(mk&&mk.to){ const k=Object.keys(S.dg.m).find(k=>S.dg.m[k].code===mk.to); if(k){ const [a,b]=k.split(',').map(Number); setTimeout(()=>{ me.x=(a+.5)*CELL; me.y=(b+.5)*CELL; fpsSync(); },260); } } }
+
 
 /* ---------- volet du MJ ---------- */
 /* ---------- sélection dans le volet : ce qui a des réglages s'y configure (porte, fenêtre, mur, décor, lumière, jeton) ---------- */
@@ -111,7 +105,7 @@ function renderDgPanel(){ const box=$('dg-body'); if(!box) return;
   const pick=m=>{ DG.rect=null; DG.poly=null; if(m!=='sel') clearSel(); if(!dgOn()){ dgEnsure().on=true; } DG.tool=(DG.tool===m&&m!=='sel'&&tool==='dgn')?'sel':m; if(tool!=='dgn') setTool('dgn'); drawDgLater(); renderDgPanel(); };
   const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
   on('dg-back',()=>{ DG.cfgFn=null; DG.edgeSel=null; DG.sel=null; DG.glow=null; DG.glowE=null; DG.swSel=null; if(typeof closeCard==='function') closeCard(); renderDgPanel(); drawDgLater(); });
-  const fx=()=>{ FPS.sprites.clear(); FPS.capK=null; drawDgLater(); fpsLater(); markDirty(); sync(); };
+  const fx=()=>{ FPS.sprites.clear(); FPS.capK=null; drawDgLater();  markDirty(); sync(); };
   box.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>{ DG.ok=b.dataset.ob; DG.tool='ob'; renderDgPanel(); });
   box.querySelectorAll('[data-lum]').forEach(b=>b.onclick=()=>{ DG.lk=b.dataset.lum; DG.tool='lum'; renderDgPanel(); });
   box.querySelectorAll('[data-veg]').forEach(b=>b.onclick=()=>{ DG.vk=b.dataset.veg; DG.tool='veg'; renderDgPanel(); });
@@ -199,15 +193,11 @@ function fightBanner(){ const o=document.createElement('div'); o.className='figh
 
 function dexLock(on){ S.dexLock=!!on; S.tokens.forEach(t=>{ if(t.type==='player') dexAnchor(t); }); dexPaint(); toast(on?'DEX lock : DEX × 2 cases par tour':'Déplacement libre'); markDirty(); sync(); }
 function dexPaint(){ const b=$('b-dex'); if(!b) return; b.setAttribute('aria-pressed',S.dexLock?'true':'false'); b.innerHTML=S.dexLock?'<i>🔒</i>DEX':'<i>👟</i>DEX'; b.title=S.dexLock?'Déplacement limité : DEX × 2 cases par tour (cliquer pour libérer)':'Déplacement libre (cliquer pour limiter à DEX × 2 cases)'; }
-function setScene3D(on){ dgEnsure().on=!!on; if(on) S.tokens.forEach(t=>{ if(dgSnap(t)) moveTokenEl(t); });
-  if(!on&&tool==='dgn') setTool('dgn'); if(on&&(tool==='map'||tool==='fog')) setTool(tool);
-  const crOpen=$('ldraw').classList.contains('open')||$('dgdrw').classList.contains('open'); sceneMode();
-  if(crOpen) openLeft(on?'dgdrw':'ldraw',true);
-  drawDgLater(); renderAllBoard(); markDirty(); sync(); }
+
 function sceneMode(){ if(!isPlayer&&S.scene>=0&&!dgOn()&&!S.combat) dgEnsure().on=true; hubPaint(); document.documentElement.classList.toggle('sc3d',sceneIs3D()); if(sceneIs3D()&&$('ldraw').classList.contains('open')){ $('ldraw').classList.remove('open'); if(tool==='map') setTool('map'); } if(!sceneIs3D()&&$('dgdrw').classList.contains('open')){ $('dgdrw').classList.remove('open'); if(tool==='dgn') setTool('dgn'); } }
 /* heure du jour : pilote le ciel 3D, la lumière et le brouillard de la carte 2D (remplace Jour / Nuit) */
 const hhmm=h=>{ let m=Math.round(((h%24)+24)%24*60)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
-function setHour(h,fine){ S.hour=fine?((Math.round(h*60)/60)%24+24)%24:((Math.round(h*4)/4)%24+24)%24; { const e=document.getElementById('tb-hr'); if(e) e.textContent=hhmm(S.hour); } const was=S.light; S.light=dgDay(S.hour)>=.35; dgClockPaint(); fpsLater(); if(was!==S.light){ fondHold=true; try{ renderBoard(); renderTracker(); } finally{ fondHold=false; } } markDirty(); syncLater(); }
+function setHour(h,fine){ S.hour=fine?((Math.round(h*60)/60)%24+24)%24:((Math.round(h*4)/4)%24+24)%24; { const e=document.getElementById('tb-hr'); if(e) e.textContent=hhmm(S.hour); } const was=S.light; S.light=dgDay(S.hour)>=.35; dgClockPaint();  if(was!==S.light){ fondHold=true; try{ renderBoard(); renderTracker(); } finally{ fondHold=false; } } markDirty(); syncLater(); }
 function clockHTML(){ return `<div class="dgclock"><svg id="dg-clk" viewBox="0 0 120 120" aria-label="Heure du jour (glisser ou molette)"><defs><linearGradient id="dgclkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f5"/><stop offset=".5" stop-color="#f6c58c"/><stop offset="1" stop-color="#1a2244"/></linearGradient></defs>
       <circle cx="60" cy="60" r="54" fill="url(#dgclkg)" stroke="var(--rule)"/>${Array.from({length:24},(_,i)=>{ const a=i/24*2*Math.PI, r1=i%6?49:45; return `<line x1="${60-Math.sin(a)*r1}" y1="${60+Math.cos(a)*r1}" x2="${60-Math.sin(a)*53}" y2="${60+Math.cos(a)*53}" stroke="rgba(0,0,0,.35)" stroke-width="${i%6?1:2}"/>`; }).join('')}
       <circle cx="60" cy="60" r="30" fill="var(--paper)"/><g id="dg-clkh"></g><text id="dg-clkt" x="60" y="66" text-anchor="middle"></text></svg></div>`; }
@@ -225,24 +215,24 @@ const HANDS={"humain": "res/mains/humain.webp", "troll": "res/mains/troll.webp",
 /* contenants (choisis par le MJ) et dépouille : images vues en 3D */
 const DGSPR={"coffre": "res/sprites/coffre.png", "caisse": "res/sprites/caisse.png", "tech": "res/sprites/tech.png", "jarre": "res/sprites/jarre.png", "viande": "res/sprites/viande.png", "epave": "res/sprites/epave.png", "commerce": "res/sprites/commerce.png", "baril": "res/sprites/baril.png"};
 const CONT={coffre:'Coffre',caisse:'Caisse',tech:'Caisse tech',jarre:'Jarre',viande:'Tas de chair',epave:'Épave'};
-const SPR_H={commerce:.5,baril:.8,mklamp:1.45,mkup:1,mktp:.95,coffre:.48,caisse:.55,tech:.55,jarre:.55,viande:.4,epave:.48};
-const DGIM={};
+
+
 /* aventuriers vus par les autres : sprite en pied selon la race et le sexe (res/persos/<race>-<h|f>.png) */
 /* véhicules vus en 3D : sprite par facteur (res/vehicules/facteur<n>.png) + pastille du nombre de passagers */
-const VEHSPR=[1];
-function vehKey(t){ const f=t.kind==='vehicle'&&t.veh&&+t.veh.factor; return f&&VEHSPR.includes(f)?'facteur'+f:null; }
+
+
 const PERSOS=['humain-h','humain-f','troll-h','troll-f','droide-h','droide-f','demon-h','demon-f','trifide-h','trifide-f','elfe-h','elfe-f'], PERSO_ALIAS={};
 function persoKey(t){ if(t.type!=='player') return null; const r=PERSO_ALIAS[t.race]||t.race||'humain', k=r+'-'+(t.sexe==='f'?'f':'h'); return PERSOS.includes(k)?k:null; }
-function persoImg(k){ const id='p:'+k; let im=DGIM[id]; if(!im){ im=DGIM[id]=new Image(); im.onload=()=>{ FPS.sprites.clear(); fpsLater(); }; im.src='res/persos/'+k+'.png'; } return im.complete&&im.naturalWidth?im:null; }
-function dgImg(k){ if(!DGSPR[k]) return null; let im=DGIM[k]; if(!im){ im=DGIM[k]=new Image(); im.onload=()=>{ FPS.sprites.clear(); fpsLater(); }; im.src=DGSPR[k]; } return im.complete&&im.naturalWidth?im:null; }
+
+
 /* aventurier : à 0 PV il est à terre (couché), à −1 PV il devient un tas de chair ; MOB et PNJ meurent à 0 PV */
 const dgDead=t=>ALIVE(t)&&t.hp!=null&&(t.type==='player'?t.hp<0:t.hp<=0);
-const dgDown=t=>t&&t.type==='player'&&t.hp!=null&&+t.hp===0;
-const dgSprK=t=>dgDead(t)?(isRobot(t)?'epave':'viande'):(t.box||t.inbox)?(CONT[t.ct]?t.ct:'coffre'):null;
+
+
 const FPS={tex:null,texK:'',el:null,cam:null,anim:null,queue:null,sprites:new Map(),raf:0,mode:null};
 /* textures dessinées par le MJ : res/themes/<thème>/mur.png, sol.png, plafond.png, porte.png (sinon texture générée) */
 const THF={wall:'mur',floor:'sol',ceil:'plafond',door:'porte'}, THIM={};
-function thImg(k,f){ const key=k+'/'+f; if(!(key in THIM)){ const im=new Image(); THIM[key]=im; im.onload=()=>{ FPS.tex=null; FPS.skys=null; fpsLater(); }; im.onerror=()=>{ THIM[key]=null; }; im.src='res/themes/'+key+'.png'; }
+function thImg(k,f){ const key=k+'/'+f; if(!(key in THIM)){ const im=new Image(); THIM[key]=im; im.onload=()=>{ FPS.tex=null; FPS.skys=null;  }; im.onerror=()=>{ THIM[key]=null; }; im.src='res/themes/'+key+'.png'; }
   const im=THIM[key]; return im&&im.complete&&im.naturalWidth?im:null; }
 /* vignette d'une texture (sol, mur ou plafond) pour la palette */
 const DGTHUMB={};

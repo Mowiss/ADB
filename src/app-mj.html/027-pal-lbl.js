@@ -31,20 +31,18 @@ const FLIMG={herbe:{src:'res/themes/herbe/herbe.webp',cw:2.5,ch:2.8},herbnoc:{sr
 const WINIMG={simple:{src:'res/themes/simple/fenetre.png'},tartaros:{src:'res/themes/ferraille/fenetre.png'},cyber:{src:'res/themes/ruelle/fenetre.png'},crypte:{src:'res/themes/crypte/fenetre.png'}}, WIN_OF={ferraille:'tartaros',tartint:'tartaros',flamingo:'simple',crypte:'crypte',trottoir:'cyber',bitume:'cyber',ruelle:'cyber',interieur:'cyber'};
 /* fenêtres « en relief » : image + carte de hauteur (fronton, pilastres, jardinière, touffes très en avant), vitres transparentes (alpha 60-200) */
 const WINPOM={};
-function winPomLoad(k){ const o=WINPOM[k]; if(o.im) return o.px&&o.rl?o:null; const ld=(src,f)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); f(x.getImageData(0,0,c.width,c.height).data,c.width,c.height); fpsLater(); }; im.src=src; return im; };
-  o.im=ld(o.src,(d,w,h)=>{ o.px=new Uint32Array(d.buffer.slice(0)); o.w=w; o.h=h; }); ld(o.rel,d=>{ const r=new Float32Array(d.length/4); for(let i=0;i<r.length;i++) r[i]=d[i*4]/255*o.hm; o.rl=r; }); return null; }
-function winImgLoad(k){ const o=WINIMG[k]; if(o.im) return o.px?o:null; o.im=new Image(); o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; c.getContext('2d').drawImage(o.im,0,0);
-  o.px=new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer.slice(0)); o.w=c.width; o.h=c.height; fpsLater(); }; o.im.src=o.src; return null; }
+
+
 /* portes en image : remplacent la texture de porte du set (le battant coulisse comme les autres) */
 const DOORIMG={flamingo:'res/themes/simple/porte.png',ferraille:'res/themes/ferraille/porte.png',tartint:'res/themes/ferraille/porte.png',crypte:'res/themes/crypte/porte.png',trottoir:'res/themes/ruelle/porte.webp',bitume:'res/themes/ruelle/porte.webp',interieur:'res/themes/ruelle/porte.webp',ruelle:'res/themes/ruelle/porte.webp'};
 const DOORREL={trottoir:'res/themes/ruelle/porte-relief.png'}; DOORREL.bitume=DOORREL.ruelle=DOORREL.interieur=DOORREL.trottoir; DOORREL.crypte='res/themes/crypte/porte-relief.png'; DOORREL.ferraille=DOORREL.tartint='res/themes/ferraille/porte-relief.png'; DOORREL.flamingo='res/themes/simple/porte-relief.png';   /* style « flamingo » = porte Simple */
 /* portes « en relief » : carte de hauteur jusqu'à 25 cm (fronton, chambranle, imposte en retrait, végétation très en avant) — rendu en parallaxe, le fond prend la texture du mur */
 const DOORPOM={};
 const DOORG={crypte:{src:'res/themes/crypte/grille.png',rel:'res/themes/crypte/grille-relief.png'}};   /* porte à grille (évidée) */
-const wlX=(WI,u)=>((((u/WI.cw)%1)+1)%1*WI.w)|0, wlY=(WI,z)=>{ const TP=WI.top; if(TP&&z>=WI.ch) z=TP[0]+((z-WI.ch)%(TP[1]-TP[0])); return ((1-(((z/WI.ch)%1)+1)%1)*WI.h|0)%WI.h; };
-function doorImg(k,T){ const P=DOORPOM[k]; if(P){ const pd=T.pd={N:P.N,hm:P.hm,wk:k}, ldP=(src,f)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=P.N; const x=c.getContext('2d'); x.drawImage(im,0,0,P.N,P.N); f(x.getImageData(0,0,P.N,P.N).data); fpsLater(); }; im.src=src; };
+
+function doorImg(k,T){ const P=DOORPOM[k]; if(P){ const pd=T.pd={N:P.N,hm:P.hm,wk:k}, ldP=(src,f)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=P.N; const x=c.getContext('2d'); x.drawImage(im,0,0,P.N,P.N); f(x.getImageData(0,0,P.N,P.N).data);  }; im.src=src; };
     ldP(P.src,d=>{ pd.door=new Uint32Array(d.buffer.slice(0)); }); ldP(P.rel,d=>{ const r=new Float32Array(P.N*P.N); for(let i=0;i<r.length;i++) r[i]=d[i*4]/255*P.hm; pd.drel=r; }); if(WLIMG[k]) flLoad(k,WLIMG); }
-  const N=T.N, ld=(src,f)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.drawImage(im,0,0,N,N); f(x.getImageData(0,0,N,N).data); fpsLater(); }; im.src=src; };
+  const N=T.N, ld=(src,f)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.drawImage(im,0,0,N,N); f(x.getImageData(0,0,N,N).data);  }; im.src=src; };
   const rl=d=>{ const r=new Float32Array(N*N); for(let i=0;i<r.length;i++) r[i]=d[i*4]/255*.07; return r; };
   ld(DOORIMG[k],d=>{ T.door=new Uint32Array(d.buffer.slice(0)); }); if(DOORREL[k]) ld(DOORREL[k],d=>{ T.drel=rl(d); });
   if(DOORG[k]){ T.grille={N}; ld(DOORG[k].src,d=>{ T.grille.door=new Uint32Array(d.buffer.slice(0)); }); ld(DOORG[k].rel,d=>{ T.grille.drel=rl(d); }); } }
@@ -55,30 +53,30 @@ const CLIMG={trottoir:{src:'res/themes/ruelle/plafond.webp',cw:4,ch:2.23},crypte
 const WLIMG={flamingo:{src:'res/themes/flamingo/mur.webp',mask:'res/themes/flamingo/mur-masque.png',cw:8,ch:6.4,dep:0,top:[3.83,6.4]},crypte:{src:'res/themes/crypte/mur.webp',rel:'res/themes/crypte/mur-relief.png',cw:3.6,ch:1.96,dep:.07,fit:1},interieur:{src:'res/themes/ruelle/mur-interieur.webp',rel:'res/themes/ruelle/mur-interieur-relief.png',cw:2.67,ch:2,dep:.035,fit:1},pise:{src:'res/themes/pise/mur.webp',cw:30.705,ch:2,fit:1},ferraille:{src:'res/themes/ferraille/mur.webp',cw:3.582,ch:2,fit:1},tartint:{src:'res/themes/tartint/mur.webp',cw:3.582,ch:2,fit:1},naraka:{src:'res/themes/naraka/mur.webp',cw:3.582,ch:2,fit:1},   /* pisé : uni, avec un fossile de temps en temps */
   solarint:{src:'res/themes/solarint/mur.webp',cw:32.243,ch:2,fit:1}   /* jardinières et fresques en alternance irrégulière */};
 /* fit : l'image prend toute la hauteur du mur (sa largeur suit, proportions gardées) */
-function wlFit(WI,H){ if(!WI.fit||!(H>0)||Math.abs(H-WI.ch)<.01) return WI; const c=WI._f||(WI._f={}), k=Math.round(H*100); let o=c[k]; if(!o){ o=c[k]=Object.create(WI); o.ch=H; o.cw=WI.cw*H/WI.ch; } else if(o.px!==WI.px){ o.px=WI.px; o.rl=WI.rl; o.w=WI.w; o.h=WI.h; } return o; }
+
 function flLoad(k,T){ const o=(T||FLIMG)[k]; if(o.im) return; o.im=new Image(); o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; c.getContext('2d').drawImage(o.im,0,0);
-  o.px=new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer.slice(0)); o.w=c.width; o.h=c.height; fpsLater(); drawDgLater(); }; o.im.src=o.src;
-  if(o.mask){ const r=new Image(); r.onload=()=>{ const c=document.createElement('canvas'); c.width=r.naturalWidth; c.height=r.naturalHeight; const x=c.getContext('2d'); x.drawImage(r,0,0); const d=x.getImageData(0,0,c.width,c.height).data, M=new Uint8Array(c.width*c.height); for(let i=0;i<M.length;i++){ const v=d[i*4]; M[i]=v>190?2:v>60?1:0; } o.mk=M; fpsLater(); }; r.src=o.mask; }
-  if(o.rel){ const r=new Image(); r.onload=()=>{ const c=document.createElement('canvas'); c.width=r.naturalWidth; c.height=r.naturalHeight; const x=c.getContext('2d'); x.drawImage(r,0,0); const d=x.getImageData(0,0,c.width,c.height).data, R=new Float32Array(c.width*c.height); for(let i=0;i<R.length;i++) R[i]=d[i*4]/255; o.rl=R; o.rw=c.width; o.rh=c.height; if(o.layers){ o.lm=o.layers; const st=new Set(); for(let i=0;i<R.length;i++) if(R[i]>0) st.add(Math.round(R[i]*o.layers*1000)/1000); o.lay=[...st].sort((a,b)=>b-a); } fpsLater(); }; r.src=o.rel; } }
+  o.px=new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer.slice(0)); o.w=c.width; o.h=c.height;  drawDgLater(); }; o.im.src=o.src;
+  if(o.mask){ const r=new Image(); r.onload=()=>{ const c=document.createElement('canvas'); c.width=r.naturalWidth; c.height=r.naturalHeight; const x=c.getContext('2d'); x.drawImage(r,0,0); const d=x.getImageData(0,0,c.width,c.height).data, M=new Uint8Array(c.width*c.height); for(let i=0;i<M.length;i++){ const v=d[i*4]; M[i]=v>190?2:v>60?1:0; } o.mk=M;  }; r.src=o.mask; }
+  if(o.rel){ const r=new Image(); r.onload=()=>{ const c=document.createElement('canvas'); c.width=r.naturalWidth; c.height=r.naturalHeight; const x=c.getContext('2d'); x.drawImage(r,0,0); const d=x.getImageData(0,0,c.width,c.height).data, R=new Float32Array(c.width*c.height); for(let i=0;i<R.length;i++) R[i]=d[i*4]/255; o.rl=R; o.rw=c.width; o.rh=c.height; if(o.layers){ o.lm=o.layers; const st=new Set(); for(let i=0;i<R.length;i++) if(R[i]>0) st.add(Math.round(R[i]*o.layers*1000)/1000); o.lay=[...st].sort((a,b)=>b-a); }  }; r.src=o.rel; } }
 const SUPI={};
 /* vues derrière les fenêtres : un décor lointain, en parallaxe, qui éclaire la pièce */
 /* l'image suit la scène : jour, nuit, ou temps gris (pluie, orage…) avec un filtre de pluie */
 const WVT={cyber:{l:'Cité 17',v:{jour:'cyber-jour',nuit:'cyber-nuit',gris:'cyber-smog'}},solar:{l:'Flamingo',v:{jour:'solar-jour',nuit:'solar-nuit',gris:'solar-gris'}}};
-const WVL={jour:{c:[.85,.93,1],I:.85},gris:{c:[.8,.85,.92],I:.5},nuit:{c:[.7,.6,1],I:.35}};
+
 const WVRAIN={rain:1,storm:1,acid:1,demo:1};
 const wvTheme=v=>v&&(WVT[v]?v:/^c/.test(v)?'cyber':null);   /* anciennes valeurs (cjour, cnuit…) : cyberpunk */
 function wvState(){ const day=typeof dgDay==='function'?dgDay(dgHour())>=.35:S.light!==false, rain=!!WVRAIN[S.weather||'']; return {v:!day?'nuit':rain?'gris':'jour',rain}; }
 const WVIEW={}; Object.entries(WVT).forEach(([t,T])=>Object.entries(T.v).forEach(([v,f])=>WVIEW[f]={src:'res/vues/'+f+'.webp'}));
-const WVI={};
-function wvImg(k){ const V=WVIEW[k]; if(!V) return null; let o=WVI[k]; if(!o){ o=WVI[k]={}; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); o.px=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer); o.w=c.width; o.h=c.height; fpsLater(); }; im.src=V.src; } return o.px?o:null; }
-const wvZ=EW=>{ const T=WVT[wvTheme(EW.view)]; if(!T) return null; const st=wvState(), I=wvImg(T.v[st.v]); return I?Object.assign(Object.create(I),{vz:+EW.vz||0,rain:false}):null; };
+
+
+
 /* interrupteurs : fixés sur un mur, côté d'une case ; reliés par câble à des lumières, portes, barils… */
 const SWS=[['cyber1','Cyber'],['cyber2','Cyber (boîtier)'],['jungle1','Jungle'],['jungle2','Jungle (globe)'],['gothique1','Gothique (levier)'],['gothique2','Gothique (serrure)'],['moderne1','Moderne'],['moderne2','Moderne (molette)'],['ancien1','Ancien'],['ancien2','Ancien (cadre)']];
 const SWL={lum:'Lumière',door:'Porte',bomb:'Baril',scr:'Écran'};
 /* cadres dorés (ceux des succès) : accrochés au mur, côté d'une case ; ils montrent une image compressée */
 const PICF={c:{n:'cadre',l:'Carré',ins:[.159,.142,.16,.149],cl:'rect'},r:{n:'rond',l:'Rond',ins:[.158,.168,.159,.169],cl:'ell'},t:{n:'tri',l:'Triangle',ins:[.174,.167,.199,.168],cl:'tri'},h:{n:'hexa',l:'Hexagone',ins:[.162,.148,.157,.149],cl:'hex'}};
 const PICB={}, PICI={}, PICC={};
-const ldImg=(cache,src)=>{ let o=cache[src]; if(!o){ o=cache[src]={im:new Image()}; o.im.onload=()=>{ for(const k in PICC) delete PICC[k]; drawDgLater(); fpsLater(); }; o.im.src=src; } return o.im.complete&&o.im.naturalWidth?o.im:null; };
+const ldImg=(cache,src)=>{ let o=cache[src]; if(!o){ o=cache[src]={im:new Image()}; o.im.onload=()=>{ for(const k in PICC) delete PICC[k]; drawDgLater();  }; o.im.src=src; } return o.im.complete&&o.im.naturalWidth?o.im:null; };
 function picCanvas(o){ const F=PICF[o.f]||PICF.c, B=ldImg(PICB,'res/fame/'+F.n+'.png'); if(!B) return null; const IM=o.img?ldImg(PICI,o.img):null, key=o.f+'|'+(o.img?o.img.length+o.img.slice(-24):'');
   if(PICC[key]) return PICC[key]; const H=170, W=Math.round(H*B.naturalWidth/B.naturalHeight), c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   const L=F.ins[0]*W, R=W-F.ins[1]*W, T=F.ins[2]*H, Bo=H-F.ins[3]*H, w=R-L, h=Bo-T; x.save(); x.beginPath();
@@ -93,7 +91,7 @@ function wallSlot(wx,wy){ const [i,j]=dgCell(wx,wy), fx=wx/CELL-i, fy=wy/CELL-j,
 function picAt(wx,wy){ const P=S.dg&&S.dg.pic; if(!P) return null; const [i,j]=dgCell(wx,wy), fx=wx/CELL-i, fy=wy/CELL-j;
   for(const [ek,d] of [[dgEK(i,j,i,j-1),fy],[dgEK(i,j,i,j+1),1-fy],[dgEK(i,j,i-1,j),fx],[dgEK(i,j,i+1,j),1-fx]]){ const k=ek+'|'+swSide(ek,i,j); if(P[k]&&d<.42) return k; } return null; }
 async function picCompress(file){ const u=URL.createObjectURL(file), im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=u; }); const M=200, r=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*r)); c.height=Math.max(1,Math.round(im.naturalHeight*r)); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); let d=c.toDataURL('image/webp',.6); if(!d.startsWith('data:image/webp')) d=c.toDataURL('image/jpeg',.65); return d; }
-function picEdit(key){ const D=S.dg||{}, o=D.pic&&D.pic[key]; if(!o) return; DG.glowE=key.split('|')[0]; DG.glow=null; DG.picSel=key; drawDgLater(); const done=()=>{ drawDgLater(); fpsLater(); markDirty(); sync(); };
+function picEdit(key){ const D=S.dg||{}, o=D.pic&&D.pic[key]; if(!o) return; DG.glowE=key.split('|')[0]; DG.glow=null; DG.picSel=key; drawDgLater(); const done=()=>{ drawDgLater();  markDirty(); sync(); };
   openDialog(`<div class="dphead"><h3>Cadre</h3><button class="ib" type="button" id="pic-del" title="Décrocher le cadre">${IB('bin')}</button></div>
     <span class="cap" style="display:block">Forme</span><div class="vegpick">${Object.entries(PICF).map(([k,F])=>`<button type="button" class="vegb${o.f===k?' on':''}" data-picf="${k}" title="${F.l}"><img src="res/fame/${F.n}.png" alt=""><small>${F.l}</small></button>`).join('')}</div>
     <span class="cap" style="display:block;margin-top:10px">Image</span><div class="wxrow"><button class="btn ghost" type="button" id="pic-img">${IB('plus')}${o.img?'Remplacer l\'image':'Importer une image'}</button>${o.img?`<button class="btn ghost" type="button" id="pic-noimg">Retirer</button>`:''}</div>`);
@@ -104,8 +102,8 @@ function picEdit(key){ const D=S.dg||{}, o=D.pic&&D.pic[key]; if(!o) return; DG.
 /* écrans : petits objets ; éteint = noir, allumé = neige, ou un GIF importé (compressé en planche d'images) */
 const SCR={tv:{l:'Télé',r:[.28,.33,.76,.83]},plat:{l:'Écran plat',r:[.05,.06,.95,.8]},cyber:{l:'Écran cyber',r:[.15,.17,.93,.78]},jungle:{l:'Écran jungle',r:[.24,.27,.87,.77]},gothique:{l:'Écran gothique',r:[.21,.24,.83,.85]}};
 const SCRB={}, SCRG={}, SCRC={};
-function scrBase(s2){ let o=SCRB[s2]; if(!o){ o=SCRB[s2]={im:new Image()}; o.im.onload=()=>{ drawDgLater(); fpsLater(); }; o.im.src='res/inter/scr-'+s2+'.png'; } return o.im.complete&&o.im.naturalWidth?o.im:null; }
-function scrGif(g){ if(!g||!g.src) return null; let o=SCRG[g.src.length+':'+g.src.slice(-40)]; if(!o){ o=SCRG[g.src.length+':'+g.src.slice(-40)]={im:new Image()}; o.im.onload=()=>{ drawDgLater(); fpsLater(); }; o.im.src=g.src; } return o.im.complete&&o.im.naturalWidth?o.im:null; }
+function scrBase(s2){ let o=SCRB[s2]; if(!o){ o=SCRB[s2]={im:new Image()}; o.im.onload=()=>{ drawDgLater();  }; o.im.src='res/inter/scr-'+s2+'.png'; } return o.im.complete&&o.im.naturalWidth?o.im:null; }
+function scrGif(g){ if(!g||!g.src) return null; let o=SCRG[g.src.length+':'+g.src.slice(-40)]; if(!o){ o=SCRG[g.src.length+':'+g.src.slice(-40)]={im:new Image()}; o.im.onload=()=>{ drawDgLater();  }; o.im.src=g.src; } return o.im.complete&&o.im.naturalWidth?o.im:null; }
 /* le sprite de l'écran, avec ce qu'il affiche à cet instant */
 function scrCanvas(k,o,now){ const B=scrBase(o.s); if(!B) return null; const R=(SCR[o.s]||SCR.plat).r, W=B.naturalWidth, H=B.naturalHeight;
   let c=SCRC[k]; if(!c){ c=SCRC[k]=document.createElement('canvas'); c.width=W; c.height=H; }
@@ -118,7 +116,7 @@ function scrCanvas(k,o,now){ const B=scrBase(o.s); if(!B) return null; const R=(
   else { const n=x.createImageData(w,h), d=n.data; for(let i=0;i<d.length;i+=4){ const v=Math.random()*235|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; } x.putImageData(n,X,Y); }   /* neige */
   c._k='scr_'+o.s; c._hf=.45; return c; }
 function scrEdit(k){ const D=S.dg||{}, o=D.scr&&D.scr[k]; if(!o) return; DG.glow=k.split(',').map(Number); DG.glowE=null; drawDgLater();
-  const done=()=>{ FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); };
+  const done=()=>{ FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); };
   openDialog(`<div class="dphead"><h3>${(SCR[o.s]||{}).l||'Écran'}</h3><button class="ib" type="button" id="scr-del" title="Retirer l'écran">${IB('bin')}</button></div>
     <div class="wxrow dpseg"><button type="button" class="wxb${o.on?' on':''}" data-scon="1"><span>Allumé</span></button><button type="button" class="wxb${!o.on?' on':''}" data-scon="0"><span>Éteint</span></button></div>
     <span class="cap" style="display:block;margin-top:10px">Image affichée</span><div class="wxrow"><button class="btn ghost" type="button" id="scr-gif">${IB('plus')}${o.gif?'Remplacer le GIF':'Importer un GIF'}</button>${o.gif?`<button class="btn ghost" type="button" id="scr-nogif">Neige</button>`:''}</div>
@@ -153,7 +151,7 @@ function swToggle(key){ const D=S.dg||{}, o=D.sw&&D.sw[key]; if(!o) return; o.on
     else if(L.t==='scr'&&D.scr&&D.scr[L.k]) D.scr[L.k].on=!D.scr[L.k].on;
     else if(L.t==='door'&&D.d&&D.d[L.k]){ const d=dgNormDoor(D.d[L.k]); d.open=!d.open; if(d.open) delete d.lk; }
     else if(L.t==='bomb'){ const b=typeof tok==='function'&&tok(L.id); if(b&&b.bomb){ if(+b.bomb.sec>0&&!b.bomb.end) b.bomb.end=Date.now()+b.bomb.sec*1000; else if(typeof bombBoom==='function') bombBoom(b.id); } } });
-  FPS.sprites.clear(); drawDgLater(); fpsLater(); if(!isPlayer){ markDirty(); sync(); } }
+  FPS.sprites.clear(); drawDgLater();  if(!isPlayer){ markDirty(); sync(); } }
 function swEdit(key){ const D=S.dg||{}, o=D.sw&&D.sw[key]; if(!o) return; DG.glowE=key.split('|')[0]; DG.glow=null; DG.swSel=key; drawDgLater();
   const lab=L=>L.t==='scr'?`${(SCR[(D.scr&&D.scr[L.k]||{}).s]||{}).l||'Écran'} · ${L.k.replace(',',' · ')}`:L.t==='bomb'?'Baril explosif':L.t==='lum'?((LUM[lumK(D.lum&&D.lum[L.k])]||{}).l||'Lumière')+` · ${L.k.replace(',',' · ')}`:`Porte · ${L.k.split(',').slice(0,2).join(' · ')}`;
   openDialog(`<div class="dphead"><h3>Interrupteur</h3><button class="ib" type="button" id="sw-del" title="Retirer l'interrupteur">${IB('bin')}</button></div>
@@ -161,7 +159,7 @@ function swEdit(key){ const D=S.dg||{}, o=D.sw&&D.sw[key]; if(!o) return; DG.glo
     <span class="cap" style="display:block;margin-top:10px">Câbles</span><div class="selist">${(o.links||[]).length?o.links.map((L,n)=>`<div class="selrow"><i>${IB(L.t==='door'?'door':L.t==='bomb'?'bin':'sun')}</i><span>${esc(lab(L))}</span><button class="ib" type="button" data-swu="${n}" title="Couper le câble">${IB('x')}</button></div>`).join(''):'<div class="meta" style="text-align:left">Aucun élément relié.</div>'}</div>
     <button class="btn ghost wide" type="button" id="sw-link">${IB('plus')}Tirer un câble</button>
     <span class="cap" style="display:block;margin-top:10px">Style</span><div class="vegpick">${SWS.map(([k,l])=>`<button type="button" class="vegb${o.s===k?' on':''}" data-sws="${k}" title="${l}"><img src="res/inter/sw-${k}.png" alt=""></button>`).join('')}</div>`);
-  const done=()=>{ FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); };
+  const done=()=>{ FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); };
   $('sw-act').onclick=()=>{ swToggle(key); if(typeof dlg!=='undefined'&&dlg.open) swEdit(key); };
   $('sw-link').onclick=()=>{ DG.linkSw=key; toast('Cliquez sur une lumière, une porte ou un baril à relier (Échap pour annuler)'); if(typeof dlg!=='undefined'&&dlg.open) dlg.close(); drawDgLater(); };
   $('sw-del').onclick=()=>{ delete D.sw[key]; DG.glowE=null; DG.swSel=null; done(); if(typeof dlg!=='undefined'&&dlg.open) dlg.close(); if(typeof renderDgPanel==='function') renderDgPanel(); };
@@ -172,10 +170,8 @@ function swLinkClick(wx,wy){ const key=DG.linkSw; DG.linkSw=null; const o=S.dg&&
   if(!T){ toast('Rien à relier ici : câble annulé'); drawDgLater(); return; } o.links=o.links||[]; const n=o.links.findIndex(L=>L.t===T.t&&(L.k||L.id)===(T.k||T.id));
   if(n>=0){ o.links.splice(n,1); toast('Câble coupé'); } else { o.links.push(T); toast(`Câble tiré vers : ${SWL[T.t]}`); }
   FPS.sprites.clear(); drawDgLater(); markDirty(); sync(); if(dgDocked()) dgDock(()=>swEdit(key)); else swEdit(key); }
-function supImg(name){ let o=SUPI[name]; if(!o){ o=SUPI[name]={}; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); o.px=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer); o.w=c.width; o.h=c.height; o.im=im; FPS.texs&&Object.keys(FPS.texs).forEach(k=>{ if(k.startsWith('sup:')) delete FPS.texs[k]; }); drawDgLater(); fpsLater(); }; im.src='res/sup/'+name+'.png'; } return o.px?o:null; }
-function supTex(sp,th){ const key='sup:'+sp.s+':'+th; FPS.texs=FPS.texs||{}; if(FPS.texs[key]) return FPS.texs[key]; const B=fpsTextures(th), I=supImg(sp.s+'-top'); if(!I) return B;
-  const N=B.N, fl=new Uint32Array(N*N); for(let y=0;y<N;y++) for(let x=0;x<N;x++) fl[y*N+x]=I.px[((y*I.h/N)|0)*I.w+((x*I.w/N)|0)]|0xff000000;
-  return FPS.texs[key]=Object.assign({},B,{floor:fl,img:null}); }
+function supImg(name){ let o=SUPI[name]; if(!o){ o=SUPI[name]={}; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); o.px=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer); o.w=c.width; o.h=c.height; o.im=im; FPS.texs&&Object.keys(FPS.texs).forEach(k=>{ if(k.startsWith('sup:')) delete FPS.texs[k]; }); drawDgLater();  }; im.src='res/sup/'+name+'.png'; } return o.px?o:null; }
+
 function fpsTextures(k){ k=k||(S.dg&&S.dg.th)||'pierre'; if(WLIMG[k]&&!WLIMG[k].im&&!FLIMG[k]) flLoad(k,WLIMG); FPS.texs=FPS.texs||{}; if(FPS.tex===null) FPS.texs={}; FPS.tex=1; if(FPS.texs[k]) return FPS.texs[k]; if(CLIMG[k]) flLoad(k,CLIMG); if(FLIMG[k]&&!FPS.inTx){ FPS.inTx=1; const b=fpsTextures(k==='crypte'?'crypte~':k==='planches'||k==='solarint'?'planches~':k==='desert'?'desert~':k==='ferraille'?'ferraille~':k==='naraka'?'naraka~':k==='interieur'?'station':DG_TH[k]&&DG_TH[k].water?'mer~':'ruelle'); FPS.inTx=0; flLoad(k); if(WLIMG[k]) flLoad(k,WLIMG); const T2=FPS.texs[k]=Object.assign({},b,{img:k}); if(DOORIMG[k]) doorImg(k,T2); return T2; } const k0=k; if(k==='crypte~') k='crypte'; if(k==='mer~') k='mer'; if(k==='planches~') k='planches'; if(k==='desert~') k='desert'; if(k==='ferraille~') k='ferraille'; if(k==='naraka~') k='naraka';   /* k0 : la version « ~ » garde sa propre place en cache */
   const N=64, NT=128, buf=c=>{ const o=document.createElement('canvas'); o.width=o.height=NT; const x=o.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(c,0,0,NT,NT); return new Uint32Array(x.getImageData(0,0,NT,NT).data.buffer.slice(0)); };
   const mk=draw=>{ const c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); draw(x); return c; };

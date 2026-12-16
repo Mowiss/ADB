@@ -6,12 +6,8 @@ const fxdDrop=c=>`<path d="M0-7C2-3 4-1 4 2A4 4 0 0 1-4 2C-4-1-2-3 0-7Z" fill="$
 const fxdSvg=h=>`<svg class="fxd" viewBox="-67 -67 134 134" aria-hidden="true">${h}</svg>`;
 function fxdChain(rot,dy){ let o=''; for(let i=0;i<11;i++){ const x=i*10-50; o+=i%2===0?`<g transform="rotate(${rot}) translate(${x} ${dy})"><rect x="-7" y="-4" width="14" height="8" rx="4" fill="none" stroke="#5d626c" stroke-width="3.4"/><rect x="-7" y="-4" width="14" height="8" rx="4" fill="none" stroke="#c3c8d1" stroke-width="2"/></g>`:`<g transform="rotate(${rot}) translate(${x} ${dy})"><rect x="-7" y="-1.6" width="14" height="3.2" rx="1.6" fill="#c3c8d1" stroke="#5d626c" stroke-width="1"/></g>`; } return o; }
 /* fractures : une grosse fissure de base, puis une de plus par membre cassé (6 au maximum) ; éclats et morceau manquant à la fin */
-const FXD_CRACKS=['M-24-28l9 13-6 7 11 11-5 10 10 16M-10-8l10-4M1 7l11 2','M33-16l-10 6 3 7-9 5-6-2','M-35 5l11 2 4 8 8 1','M18 28l-4-9 6-6-3-8','M-5-36l3 9-6 6 4 7','M35 12l-9-2-4 7-8-1 -3 6'];
-function fxdFrac(n){ n=Math.max(1,Math.min(6,n)); let h='';
-  for(let i=0;i<n;i++){ const d=FXD_CRACKS[i], w=i?1:1.35; h+=`<g class="fxd-crk${i===n-1?' nw':''}"><path d="${d}" fill="none" stroke="#1b1612" stroke-width="${(3*w).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/><path d="${d}" fill="none" stroke="#f3eadb" stroke-width="${(1.15*w).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/></g>`; }
-  if(n>=4) h+='<path d="M-15-15l5 2-3 4z M4 1l6-1-2 5z M-9 15l4-1 0 5z" fill="#1b1612"/>';
-  if(n>=6) h+='<path d="M8-30l10 4-3 9-9-2z" fill="#120e0b" stroke="#f3eadb" stroke-width="1"/>';
-  return `<g class="fxd-frac f${n}">${h}</g>`; }
+
+
 /* la mouche : trajet irrégulier autour de la pastille (deux boucles de durées différentes, jamais deux fois pareil) */
 const FXD_FLY='<g class="fxd-fly"><g class="fxd-fly2"><g transform="scale(1.9)"><circle r="2.3" fill="#262626"/><ellipse class="fxd-wg" cx="-1.7" cy="-2.4" rx="1.9" ry="1.1" fill="#e4ebf3"/><ellipse class="fxd-wg" cx="1.7" cy="-2.4" rx="1.9" ry="1.1" fill="#e4ebf3"/></g></g></g>';
 function fxHTML(t){ const L=typeof effSt==='function'?effSt(t):[]; if(!L.length) return ''; const on=k=>L.includes(k); let s='', d='';   /* s : dans le SVG, d : en HTML */

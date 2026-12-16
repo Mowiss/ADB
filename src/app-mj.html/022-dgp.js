@@ -11,20 +11,19 @@ const dgK=(i,j)=>i+','+j;
 /* supports (bar, table) : de vrais volumes bas sur lesquels on pose des objets ; ils bloquent le passage comme un bloc */
 const SUP={bois:'Bois',cyber:'Cyber',jungle:'Jungle',gothique:'Gothique',saloon:'Saloon'}, SUPH={bar:.5,table:.42}, SUPB=new WeakMap();
 const dgSup=(i,j)=>S.dg&&S.dg.sup?S.dg.sup[i+','+j]||null:null;
-const dgSupH=(i,j)=>{ const o=dgSup(i,j); return o?SUPH[o.k]||.5:0; };
+
 const dgWB=(i,j)=>{ const w=S.dg&&S.dg.w&&S.dg.w[i+','+j]; if(w&&!w.no) return w; const o=dgSup(i,j); if(!o) return null; let b=SUPB.get(o); if(!b){ const f=dgAt(i,j); b={t:(f&&f.th)||(S.dg&&S.dg.th)||'pierre',h:SUPH[o.k]||.5,sup:o}; SUPB.set(o,b); } return b; };
 /* MUR tracé sur l'arête entre deux cases : {t:texture,h:hauteur} ; sans mur tracé, le bord est invisible (on voit au loin sans pouvoir y aller) */
 const dgEWk=k=>S.dg&&S.dg.ew?S.dg.ew[k]:null;
 const dgEW=(i,j,ni,nj)=>dgEWk(dgEK(i,j,ni,nj));
-const dgWNo=(i,j)=>{ const w=S.dg&&S.dg.w&&S.dg.w[i+','+j]; return !!(w&&w.no); };
+
 const dgOpen=(i,j)=>!!(S.dg&&S.dg.c&&S.dg.c[dgK(i,j)])&&!dgWB(i,j);
 /* CIEL : plafond d'une case (texture + hauteur), {no:1} = ciel ouvert ; sinon le style de la case décide */
 /* dehors : pas de plafond, ou un plafond de feuillage (jungle, prairie) */
-function dgOpenSky(i,j){ const c=dgCeil(i,j); return !c||c.t==='jungle'||c.t==='prairie'; }
-function dgCeil(i,j){ if(FRC){ const k=(i+4096)*8192+j+4096; let v=FRC.cl.get(k); if(v===undefined){ const o=S.dg&&S.dg.cl&&S.dg.cl[i+','+j]; v=o&&!o.no?o:null; FRC.cl.set(k,v); } return v; } const o=S.dg&&S.dg.cl&&S.dg.cl[i+','+j]; return o&&!o.no?o:null; }   /* pas de plafond sans plafond posé */
+
+   /* pas de plafond sans plafond posé */
 /* hauteur des murs de part et d'autre d'une porte (le linteau monte jusque-là ; la porte reste 1 × 1) */
-function dgFlank(i,j,ni,nj){ const k=dgEK(i,j,ni,nj).split(','), a=+k[0], b=+k[1], L=k[2]==='v'?[k.join(','),`${a},${b-1},v`,`${a},${b+1},v`]:[k.join(','),`${a-1},${b},h`,`${a+1},${b},h`]; let h=0, t=null;
-  const sa=i<ni||j<nj; L.forEach(e=>{ const w=dgEWk(e); if(w&&(+w.h||1)>h){ h=+w.h||1; t=(sa?w.ta:w.tb)||w.t; } }); return {h,t}; }   /* la face peinte du côté d'où l'on regarde */
+   /* la face peinte du côté d'où l'on regarde */
 const dgCell=(wx,wy)=>[Math.floor(wx/CELL),Math.floor(wy/CELL)];
 const dgTheme=()=>DG_TH[(S.dg&&S.dg.th)||'pierre']||DG_TH.pierre;
 /* portes : posées sur l'arête entre deux cases ; clé « i,j,h » (bord haut de la case) ou « i,j,v » (bord gauche) */
@@ -38,13 +37,13 @@ const dgShut=o=>!!o&&(o.w||!o.open);
 function dgPassAt(pi,pj,i,j){ if(pi!=null&&Math.abs(pi-i)+Math.abs(pj-j)===1){ const d=dgNormDoor(S.dg&&S.dg.d&&S.dg.d[dgEK(pi,pj,i,j)]); if(d&&d.tpTo) return {k:'tp',to:d.tpTo,code:'',door:1}; }   /* porte réglée en téléportation : la franchir emmène ailleurs */ return dgMk(i,j); }
 /* ---------- végétation : sprites croisés en X (deux plans à 45°, façon N64), un par case ---------- */
 const VEG_BIO={foret:'Forêt',marais:'Marais',alien:'Alien',desert:'Désert',glace:'Glace',plage:'Plage'}, VEG_K={arbre:'Arbre',buisson:'Buisson',herbe:'Herbes'};
-const VEG_H={arbre:2.6,buisson:.95,herbe:.6};
+
 const vegAt=(i,j)=>S.dg&&S.dg.veg?S.dg.veg[i+','+j]:null;
 const vegBlocks=(i,j)=>{ const v=vegAt(i,j); return !!v&&v.endsWith('-arbre'); };
 const VEGIM={};
-function vegImg(k){ let o=VEGIM[k]; if(!o){ o=VEGIM[k]={im:new Image(),px:null}; o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; const x=c.getContext('2d'); x.drawImage(o.im,0,0); o.px=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer.slice(0)); o.w=c.width; o.h=c.height; drawDgLater(); fpsLater(); }; o.im.src='res/vege/'+k+'.png'; } return o; }
+function vegImg(k){ let o=VEGIM[k]; if(!o){ o=VEGIM[k]={im:new Image(),px:null}; o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; const x=c.getContext('2d'); x.drawImage(o.im,0,0); o.px=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer.slice(0)); o.w=c.width; o.h=c.height; drawDgLater();  }; o.im.src='res/vege/'+k+'.png'; } return o; }
 function vegClick(wx,wy){ const [i,j]=dgCell(wx,wy); if(!dgOpen(i,j)){ toast('La végétation se pose sur une case creusée',true); return; } const D=dgEnsure(); D.veg=D.veg||{}; const k=dgK(i,j);
-  if(D.veg[k]===DG.vk) delete D.veg[k]; else D.veg[k]=DG.vk; drawDgLater(); fpsLater(); markDirty(); sync(); }
+  if(D.veg[k]===DG.vk) delete D.veg[k]; else D.veg[k]=DG.vk; drawDgLater();  markDirty(); sync(); }
 /* ---------- sources de lumière : candélabres posés par case ; ils éclairent le décor autour d'eux (couleur, portée) ---------- */
 const LUM={cyber:{l:'Borne néon',h:3.41,R:4.5,c:[.55,.65,1],I:.95},lanterne:{l:'Réverbère',h:3.11,R:4,c:[1,.78,.45],I:.9},candelabre:{l:'Candélabre',h:3.14,R:4,c:[1,.72,.38],I:.9,fl:1},
   bricole:{l:'Lampe bricolée',h:3.15,R:3.5,c:[1,.92,.65],I:.8},brasero:{l:'Brasero',h:2.83,R:5,c:[1,.55,.2],I:1.1,fl:1},moderne:{l:'Lampadaire',h:2.95,R:6,c:[.92,.96,1],I:.85},
@@ -60,9 +59,9 @@ const OBJ={poubelle:{l:'Poubelle',h:.62},benne:{l:'Benne',h:.78},conteneur:{l:'C
 const OBJ_SZ={commerce:'p',baril:'g',biere:'p',chope:'p',bouteille:'p',verre:'p',flasque:'p',verrecyber:'p',cruche:'p',gobelet:'p',vin:'p',calice:'p',gourde:'p',canette:'p',vase_pastel:'p',vase_tulipe:'p',vase_cyber:'p',vase_tournesol:'p',vase_rose:'p',vase_fane:'p'}, objSz=k=>OBJ_SZ[k]||'g', SZ_L={p:'Petit objet',g:'Gros objet'};
 const obAt=(i,j)=>S.dg&&S.dg.ob?S.dg.ob[i+','+j]:null;
 const OBIM={};
-function obImg(k){ let o=OBIM[k]; if(!o){ o=OBIM[k]={im:new Image(),cv:null}; o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; c.getContext('2d').drawImage(o.im,0,0); c._k='ob_'+k; c._hf=(OBJ[k]||{h:.6}).h; o.cv=c; drawDgLater(); fpsLater(); }; o.im.src='res/sprites/'+k+'.png'; } return o; }
+function obImg(k){ let o=OBIM[k]; if(!o){ o=OBIM[k]={im:new Image(),cv:null}; o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; c.getContext('2d').drawImage(o.im,0,0); c._k='ob_'+k; c._hf=(OBJ[k]||{h:.6}).h; o.cv=c; drawDgLater();  }; o.im.src='res/sprites/'+k+'.png'; } return o; }
 function obClick(wx,wy){ const [i,j]=dgCell(wx,wy); if(dgSup(i,j)&&objSz(DG.ok)!=='p'){ toast('Seuls les petits objets se posent sur un bar ou une table',true); return; } if(!dgOpen(i,j)&&!dgSup(i,j)){ toast('Un objet se pose sur une case de sol',true); return; } const D=dgEnsure(); D.ob=D.ob||{}; const k=dgK(i,j);
-  if(D.ob[k]===DG.ok) delete D.ob[k]; else D.ob[k]=DG.ok; drawDgLater(); fpsLater(); markDirty(); sync(); }
+  if(D.ob[k]===DG.ok) delete D.ob[k]; else D.ob[k]=DG.ok; drawDgLater();  markDirty(); sync(); }
 /* luminaire posé : type seul (texte) ou réglé {k, c (couleur #rrggbb), p (puissance), st : on / off / broken} */
 const lumK=v=>typeof v==='string'?v:v&&v.k;
 function lumProps(v,now){ const k=lumK(v), d=LUM[k]; if(!d) return null; const o=typeof v==='object'&&v?v:{}, st=o.st||'on', p=o.p!=null?Math.max(.1,+o.p):1;
@@ -70,7 +69,7 @@ function lumProps(v,now){ const k=lumK(v), d=LUM[k]; if(!d) return null; const o
   let I=st==='off'?0:d.I*Math.min(2,p);
   if(st==='broken'&&now!=null){ const t=now*1.7+k.length, b=Math.sin(t*9.1)*Math.sin(t*3.7+1.3)+Math.sin(t*23)*.4; I*=b>.55?0:b>.2?.35:1; }   /* cassé : grésille et s'éteint par à-coups */
   return {k,d,c,p,st,I,R:d.R*Math.sqrt(Math.min(2.5,p))}; }
-const lumAt=(i,j)=>S.dg&&S.dg.lum?S.dg.lum[i+','+j]:null;
+
 const LUMIM={};
 /* lumières à flamme : la flamme du dessin est retirée, puis rejouée en effet animé quand la lumière est allumée (elle naît et s'éteint en douceur) */
 const LUMF={}, LUMT={}, LUMC={};
@@ -106,10 +105,10 @@ function lumFrame(id,k,st,now,still){ const o=lumImg(k), F=lumFire(k); if(!F) re
   if(g>.5) for(let s2=0;s2<5;s2++){ const ph=((t*.9+s2/5+sd/100)%1), tp=F.tips[(s2*37+Math.floor(t*.9+s2/5+sd/100)*11)%F.tips.length], sx=Math.round(tp[0]+Math.sin(t*5+s2)*2), sy=Math.round(tp[1]-2-ph*22);   /* étincelles */
     if(sy<0) continue; x.fillStyle=`rgba(255,${170+Math.round(60*(1-ph))},70,${(1-ph)*g})`; x.fillRect(sx,sy,1+(s2&1),1+(s2&1)); }
   return c; }
-function lumImg(k){ let o=LUMIM[k]; if(!o){ o=LUMIM[k]={im:new Image(),cv:null}; o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; c.getContext('2d').drawImage(o.im,0,0); c._k='lum_'+k; c._hf=LUM[k].h; o.cv=c; drawDgLater(); fpsLater(); }; o.im.src='res/lum/'+k+'.png'; } return o; }
+function lumImg(k){ let o=LUMIM[k]; if(!o){ o=LUMIM[k]={im:new Image(),cv:null}; o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; c.getContext('2d').drawImage(o.im,0,0); c._k='lum_'+k; c._hf=LUM[k].h; o.cv=c; drawDgLater();  }; o.im.src='res/lum/'+k+'.png'; } return o; }
 function lumEdit(k){ const D=S.dg; if(!D||!D.lum||!D.lum[k]) return; let v=D.lum[k]; if(typeof v==='string') v=D.lum[k]={k:v}; const P=lumProps(v), hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
   const SW=[['Chaude','#ffb860'],['Bougie','#ff8a3a'],['Blanche','#fff4e0'],['Froide','#a8c8ff'],['Néon bleu','#4aa8ff'],['Vert','#5dff8a'],['Rouge','#ff4040'],['Violet','#b46bff']];
-  const done=()=>{ FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); syncLater(); };
+  const done=()=>{ FPS.sprites.clear(); drawDgLater();  markDirty(); syncLater(); };
   openDialog(`<h3>${esc(P.d.l)}</h3>
     <span class="cap">État</span><div class="wxrow dpseg">${[['on','Allumée'],['off','Éteinte'],['broken','Cassée']].map(([s2,l])=>`<button type="button" class="wxb${P.st===s2?' on':''}" data-lst="${s2}"><span>${l}</span></button>`).join('')}</div>
     <span class="cap" style="margin-top:10px;display:block">Spectre</span><div class="lumsw">${SW.map(([l,c])=>`<button type="button" title="${l}" data-lc="${c}" style="background:${c}"${hex(P.c)===c?' class="on"':''}></button>`).join('')}<input type="color" id="lum-c" value="${hex(P.c)}" title="Couleur libre"></div>
@@ -122,7 +121,7 @@ function lumEdit(k){ const D=S.dg; if(!D||!D.lum||!D.lum[k]) return; let v=D.lum
   $('lum-p').oninput=e=>{ v.p=+e.target.value; $('lum-pv').textContent=Math.round(v.p*100)+' %'; done(); };
   $('lum-del').onclick=()=>{ delete D.lum[k]; dlg.close(); done(); }; }
 function lumClick(wx,wy){ const [i,j]=dgCell(wx,wy); if(dgSup(i,j)&&!(LUM[DG.lk]||{}).p){ toast('Seuls les petits objets se posent sur un bar ou une table',true); return; } if(!dgOpen(i,j)&&!dgSup(i,j)){ toast('Une lumière se pose sur une case creusée',true); return; } const D=dgEnsure(); D.lum=D.lum||{}; const k=dgK(i,j);
-  if(lumK(D.lum[k])===DG.lk) delete D.lum[k]; else D.lum[k]=DG.lk; drawDgLater(); fpsLater(); markDirty(); sync(); }
+  if(lumK(D.lum[k])===DG.lk) delete D.lum[k]; else D.lum[k]=DG.lk; drawDgLater();  markDirty(); sync(); }
 const dgPass=(i,j,ni,nj)=>dgOpen(ni,nj)&&!(dgEW(i,j,ni,nj)&&!dgDoor(i,j,ni,nj))&&!dgShut(dgDoor(i,j,ni,nj))&&!vegBlocks(ni,nj)&&!obAt(ni,nj)&&!(dgAt(ni,nj)||{}).wat;
 function dgEdgeAt(wx,wy){ const fx=wx/CELL, fy=wy/CELL, dh=Math.abs(fy-Math.round(fy)), dv=Math.abs(fx-Math.round(fx));
   if(dh<dv){ const i=Math.floor(fx), j=Math.round(fy); return {k:`${i},${j},h`,a:[i,j-1],b:[i,j]}; }
@@ -133,7 +132,7 @@ function dgDoorClick(wx,wy){ const e=dgEdgeAt(wx,wy); if(!dgOpen(...e.a)&&!dgOpe
   const D=dgEnsure(); D.d=D.d||{}; const o=D.d[e.k];
   if(DG.tool==='door'){ if(!o){ D.d[e.k]={open:false}; dgDoorSet(D.d[e.k],DG.ds||dgDefDoor()); } else { dgDoorEdit(e.k); return; } }
   else { if(!o) D.d[e.k]={s:1,open:false}; else if(!o.s){ o.s=1; o.f=0; o.open=false; } else if(!o.f){ o.f=1; toast('Porte cachée découverte'); } else delete D.d[e.k]; }
-  drawDgLater(); fpsLater(); markDirty(); sync(); }
+  drawDgLater();  markDirty(); sync(); }
 function dgHover(wx,wy){ DG.hw=[wx,wy]; if(DG.poly) drawDgLater(); if(['door','secret','tpdoor','wall','unwall','win','iwall'].includes(DG.tool)){ const e=dgEdgeAt(wx,wy); if(DG.hover!==e.k){ DG.hover=e.k; drawDgLater(); } return; }
   const c=dgCell(wx,wy); if(!Array.isArray(DG.hover)||DG.hover[0]!==c[0]||DG.hover[1]!==c[1]){ DG.hover=c; drawDgLater(); } }
 /* réglages d'une porte : ouverte / fermée, verrouillée ou non */
@@ -148,23 +147,23 @@ function dgDoorEdit(k){ const o=S.dg&&S.dg.d&&S.dg.d[k]; if(!o) return; DG.glowE
     <span class="cap" style="display:block;margin-top:12px">En la franchissant</span>
     <div class="wxrow dpseg"><button type="button" class="wxb${o.tpTo==null?' on':''}" data-dtp="0"><span>On passe</span></button><button type="button" class="wxb${o.tpTo!=null?' on':''}" data-dtp="1"><span>Téléportation</span></button></div>
     ${o.tpTo!=null?`<div class="field" style="margin-top:8px"><label class="cap" for="dp-to">Mène à</label><select class="line-in" id="dp-to"><option value="">— nulle part —</option>${dgCodes().filter(c=>!(c.dk===k&&c.si===S.scene)).map(c=>`<option value="${esc(c.code)}" ${c.code===o.tpTo?'selected':''}>${esc(c.code)} · ${esc(MK_LBL[c.kind]||'')} · ${esc(c.title)}</option>`).join('')}</select></div>`:''}`);
-  document.querySelectorAll('[data-dtp]').forEach(b=>b.onclick=()=>{ if(b.dataset.dtp==='1'){ if(o.tpTo==null) o.tpTo=''; } else delete o.tpTo; drawDgLater(); fpsLater(); markDirty(); sync(); dgDoorEdit(k); });
-  document.querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{ const was=!!o.s; dgDoorSet(o,b.dataset.dst); FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); if(was!==!!o.s) dgDoorEdit(k); else document.querySelectorAll('[data-dst]').forEach(x=>x.classList.toggle('on',x===b)); });
-  document.querySelectorAll('[data-dsf]').forEach(b=>b.onclick=()=>{ o.f=+b.dataset.dsf; drawDgLater(); fpsLater(); markDirty(); sync(); dgDoorEdit(k); });
+  document.querySelectorAll('[data-dtp]').forEach(b=>b.onclick=()=>{ if(b.dataset.dtp==='1'){ if(o.tpTo==null) o.tpTo=''; } else delete o.tpTo; drawDgLater();  markDirty(); sync(); dgDoorEdit(k); });
+  document.querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{ const was=!!o.s; dgDoorSet(o,b.dataset.dst); FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); if(was!==!!o.s) dgDoorEdit(k); else document.querySelectorAll('[data-dst]').forEach(x=>x.classList.toggle('on',x===b)); });
+  document.querySelectorAll('[data-dsf]').forEach(b=>b.onclick=()=>{ o.f=+b.dataset.dsf; drawDgLater();  markDirty(); sync(); dgDoorEdit(k); });
   if($('dp-to')) $('dp-to').onchange=e=>{ o.tpTo=e.target.value; drawDgLater(); markDirty(); sync(); };
   $('dp-code').onchange=e=>{ const v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,''); if(!v||v===o.code){ e.target.value=o.code; return; } if(dgCodes().some(c=>c.code===v)){ toast('Ce nom existe déjà',true); e.target.value=o.code; return; }
     const old=o.code; o.code=v; const fix=dg=>{ if(!dg) return; for(const kk in (dg.d||{})) if(dg.d[kk]&&dg.d[kk].tpTo===old) dg.d[kk].tpTo=v; for(const kk in (dg.m||{})) if(dg.m[kk].to===old) dg.m[kk].to=v; }; fix(S.dg); (S.scenes||[]).forEach(sc=>fix(sc.dg));   /* les passages qui y mènent suivent le nouveau nom */
     e.target.value=v; drawDgLater(); markDirty(); sync(); };
-  document.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{ const v=b.dataset.dp; o.open=v==='open'; o.lk=v==='lk'; if(!o.lk) delete o.lk; dlg.close(); drawDgLater(); fpsLater(); markDirty(); sync(); });
-  $('dp-del').onclick=()=>{ delete S.dg.d[k]; dlg.close(); drawDgLater(); fpsLater(); markDirty(); sync(); }; }
+  document.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{ const v=b.dataset.dp; o.open=v==='open'; o.lk=v==='lk'; if(!o.lk) delete o.lk; dlg.close(); drawDgLater();  markDirty(); sync(); });
+  $('dp-del').onclick=()=>{ delete S.dg.d[k]; dlg.close(); drawDgLater();  markDirty(); sync(); }; }
 /* une porte ouverte au clic se referme seule au bout de 3 s (pas si quelqu'un est dans l'encadrement) */
 function dgAutoClose(k){ clearTimeout((FPS.dct=FPS.dct||{})[k]); FPS.dct[k]=setTimeout(function tick(){ const o=S.dg&&S.dg.d&&S.dg.d[k]; if(!o||!o.open) return;
     const [a,b,ori]=k.split(','), i=+a, j=+b, near=(x,y)=>ori==='h'?Math.abs(y-j)<.45&&x>i-.1&&x<i+1.1:Math.abs(x-i)<.45&&y>j-.1&&y<j+1.1;
     const busy=S.tokens.some(t=>['player','mob','npc'].includes(t.type)&&!t.inveh&&near(t.x/CELL,t.y/CELL))||(FPS.cam&&FPS.mode==='play'&&near(FPS.cam.x,FPS.cam.y));
     if(busy){ FPS.dct[k]=setTimeout(tick,800); return; }
-    o.open=false; drawDgLater(); fpsLater(); if(!isPlayer){ markDirty(); sync(); } },3000); }
+    o.open=false; drawDgLater();  if(!isPlayer){ markDirty(); sync(); } },3000); }
 const dgDoorBlind=k=>{ const [i,j,o]=k.split(','), a=+i, b=+j; return o==='h'?!(dgOpen(a,b-1)&&dgOpen(a,b)):!(dgOpen(a-1,b)&&dgOpen(a,b)); };   /* porte plaquée contre un mur : rien derrière */
-function dgToggleDoor(k){ const o=dgNormDoor(S.dg&&S.dg.d&&S.dg.d[k]); if(!o||dgHid(o)||o.lk) return false; if(dgDoorBlind(k)){ if(!o.open){ toast('La porte ne s\'ouvre pas'); return false; } } o.open=!o.open; if(o.open) dgAutoClose(k); drawDgLater(); fpsLater(); markDirty(); sync(); return true; }
+function dgToggleDoor(k){ const o=dgNormDoor(S.dg&&S.dg.d&&S.dg.d[k]); if(!o||dgHid(o)||o.lk) return false; if(dgDoorBlind(k)){ if(!o.open){ toast('La porte ne s\'ouvre pas'); return false; } } o.open=!o.open; if(o.open) dgAutoClose(k); drawDgLater();  markDirty(); sync(); return true; }
 /* murs tracés tout autour d'une zone (carte de test) : texture et hauteur du style de chaque case */
 function dgAutoWalls(D){ const E=D.ew=D.ew||{}; for(const k in D.c){ const f=dgInfo(D.c[k]); if(f.iw) continue; const [i,j]=k.split(',').map(Number);
   [[0,-1],[1,0],[0,1],[-1,0]].forEach(([u,v])=>{ if(D.c[(i+u)+','+(j+v)]) return; const e=dgEK(i,j,i+u,j+v); if(!E[e]) E[e]={t:f.th,h:f.sky?(DG_TH[f.th].wh||1):1}; }); }
@@ -220,7 +219,7 @@ const DGED=()=>!isPlayer&&!!$('dgdrw')&&$('dgdrw').classList.contains('open');
 /* sentiers : tracés à main levée, peints sur le sol avec une texture de terre fixe (calée sur la grille, pas sur le tracé) et des bords en fondu */
 const PATHIMG={src:'res/themes/sentier/terre.png'}, PATH_R=16, PATH_K=.8;
 function pathImg(){ const o=PATHIMG; if(!o.im){ o.im=new Image(); o.im.onload=()=>{ const c=document.createElement('canvas'); c.width=o.im.naturalWidth; c.height=o.im.naturalHeight; const x=c.getContext('2d'); x.drawImage(o.im,0,0); o.px=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer); o.w=c.width; o.h=c.height;
-    /* variantes : terre noire (humus) et terre claire (sable) tirées de la même texture */ const tf=f=>o.px.map(v=>{ const r=v&255, g=(v>>8)&255, b=(v>>16)&255, q=f(r,g,b); return ((v>>>24)<<24|q[2]<<16|q[1]<<8|q[0])>>>0; }); o.noire=tf((r,g,b)=>{ const l=(r+g+b)/3; return [r*.32+l*.08,g*.3+l*.08,b*.3+l*.07].map(z=>Math.min(255,z|0)); }); o.claire=tf((r,g,b)=>[r*.45+130,g*.45+112,b*.45+84].map(z=>Math.min(255,z|0))); FPS.pm=null; drawDgLater(); fpsLater(); }; o.im.src=o.src; } return o.px?o:null; }
+    /* variantes : terre noire (humus) et terre claire (sable) tirées de la même texture */ const tf=f=>o.px.map(v=>{ const r=v&255, g=(v>>8)&255, b=(v>>16)&255, q=f(r,g,b); return ((v>>>24)<<24|q[2]<<16|q[1]<<8|q[0])>>>0; }); o.noire=tf((r,g,b)=>{ const l=(r+g+b)/3; return [r*.32+l*.08,g*.3+l*.08,b*.3+l*.07].map(z=>Math.min(255,z|0)); }); o.claire=tf((r,g,b)=>[r*.45+130,g*.45+112,b*.45+84].map(z=>Math.min(255,z|0))); FPS.pm=null; drawDgLater();  }; o.im.src=o.src; } return o.px?o:null; }
 const pathSmooth=P=>{ let p=P; for(let k=0;k<2;k++){ if(p.length<3) break; const q=[p[0]]; for(let i=0;i<p.length-1;i++){ const a=p[i], b=p[i+1]; q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]); } q.push(p[p.length-1]); p=q; } return p; };
 const pathHash=(x,y)=>{ let h=(x*374761393+y*668265263)|0; h=(h^(h>>>13))*1274126177|0; return ((h^(h>>>16))>>>0)/4294967296; };
 function pathMask(){ const L=(S.dg&&S.dg.paths)||[], key=JSON.stringify(L).length+':'+L.length+':'+(L[L.length-1]?L[L.length-1].p.length:0)+':'+(S.dg&&S.dg.pv||0)+':'+Object.keys(S.dg&&S.dg.ew||{}).length+':'+Object.keys(S.dg&&S.dg.d||{}).length; if(FPS.pm&&FPS.pm.key===key) return FPS.pm.has?FPS.pm:null;

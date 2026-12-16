@@ -157,7 +157,7 @@ const tok=id=>S.tokens.find(t=>t.id===id);
 let dirty=false, lastSaved=null, fileName=null;
 let V={x:0,y:0,z:1};          // vue : écran = monde*z + (x,y)
 
-function markDirty(){ dirty=true; updateSaveState(); histLater(); if(typeof FPS!=='undefined'&&FPS.el&&typeof fpsLater==='function') fpsLater(); }
+function markDirty(){ dirty=true; updateSaveState(); histLater();  }
 /* annuler / rétablir : instantanés du plateau (jetons, dessins, fond, ordre) */
 const HIST={u:[],r:[],cur:null,busy:false,t:0};
 const histSnap=()=>JSON.stringify({seen:S.seen,blood:S.blood,tokens:S.tokens,drawings:S.drawings,ground:S.ground,bg:S.bg,bgScale:S.bgScale,geo:S.geo,weather:S.weather,light:S.light,order:S.order,turn:S.turn,grid:S.grid,dg:S.dg||null,hour:S.hour});
@@ -165,7 +165,7 @@ function histInit(){ HIST.u=[]; HIST.r=[]; HIST.cur=histSnap(); histBtns(); }
 function histLater(){ if(isPlayer||HIST.busy) return; clearTimeout(HIST.t); HIST.t=setTimeout(histPush,350); }
 function histPush(){ if(HIST.busy) return; const s=histSnap(); if(HIST.cur===null){ HIST.cur=s; return; } if(s===HIST.cur) return;
   HIST.u.push(HIST.cur); if(HIST.u.length>50) HIST.u.shift(); HIST.cur=s; HIST.r=[]; histBtns(); }
-function histApply(js){ HIST.busy=true; Object.assign(S,JSON.parse(js)); HIST.cur=js; if(typeof mapVer!=='undefined') mapVer++; closeCard&&closeCard(); renderAll(); if(typeof drawDgLater==='function'){ drawDgLater(); if(typeof FPS!=='undefined'&&FPS.sprites) FPS.sprites.clear(); fpsLater(); } sync(); dirty=true; updateSaveState(); setTimeout(()=>{ HIST.busy=false; },0); histBtns(); }
+function histApply(js){ HIST.busy=true; Object.assign(S,JSON.parse(js)); HIST.cur=js; if(typeof mapVer!=='undefined') mapVer++; closeCard&&closeCard(); renderAll(); if(typeof drawDgLater==='function'){ drawDgLater(); if(typeof FPS!=='undefined'&&FPS.sprites) FPS.sprites.clear();  } sync(); dirty=true; updateSaveState(); setTimeout(()=>{ HIST.busy=false; },0); histBtns(); }
 function undo(){ clearTimeout(HIST.t); histPush(); if(!HIST.u.length) return; HIST.r.push(HIST.cur); histApply(HIST.u.pop()); }
 function redo(){ clearTimeout(HIST.t); if(!HIST.r.length) return; HIST.u.push(HIST.cur); histApply(HIST.r.pop()); }
 function histBtns(){ const u=$('b-undo'), r=$('b-redo'); if(u) u.disabled=!HIST.u.length&&!(HIST.cur&&HIST.cur!==histSnap()); if(r) r.disabled=!HIST.r.length; }
@@ -179,7 +179,7 @@ function confirmDialog(title,text,okLbl,fn){ openDialog(`<h3>${title}</h3><p>${t
    Vue : déplacement et zoom
    ========================================================= */
 const board=$('board'), world=$('world');
-function applyView(){ if(NETVIEW&&document.documentElement.classList.contains('fps2d')&&typeof FPS!=='undefined'&&FPS.cam){ const r=board.getBoundingClientRect(); V.x=r.width/2-FPS.cam.x*CELL*V.z; V.y=r.height/2-FPS.cam.y*CELL*V.z; }   /* vue 2D du joueur : toujours centrée sur lui (zoom possible, pas de déplacement) */
+function applyView(){
   world.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`; world.style.setProperty('--iz',(1/V.z).toFixed(4)); mapViewT=performance.now(); drawMapLater(); world.style.setProperty('--gl',Math.max(1,1/V.z).toFixed(2)+'px'); geoLater();
   board.style.backgroundSize=`${CELL*V.z}px ${CELL*V.z}px`; board.style.backgroundPosition=`${V.x}px ${V.y}px`; groundView();
   placeCard(); placeMeasureLabel(); placePtrs(); if(!S.light||CASTON()) fowLater(); if(!isPlayer){ S.view={...V}; sendView(); } }

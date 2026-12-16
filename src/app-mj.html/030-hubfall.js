@@ -114,11 +114,7 @@ function hubDemo(){ if(typeof introEnd==='function') introEnd(); window.DGTEST=t
   S.dg.tbb=[{k:'d',x:-20,y:95,r:4,n:12},{k:'s',x:70,y:-60,r:10,n:7},{k:'c',x:30,y:80,r:3.4,n:3},{k:'c',x:36,y:84,r:3.4,n:9}];
   HB.yaw=null; HB.meId=null; HB.sig=''; renderAllBoard(); followMe(); hubRender(true); toast(`🔷 Démo : table ${TB_DECOR[k].lbl} — tournez autour, touchez la boutique, les objets, et les joueurs pour tester les effets`); }
 /* démo : volet des effets d'une place (on les essaie sans MJ) */
-function demoFx(id){ const t=tok(id); if(!t) return; let w=document.getElementById('dfxv'); const box=document.querySelector('.hubt')||document.body;
-  if(!w){ w=document.createElement('div'); w.id='dfxv'; w.className='dfxv'; box.appendChild(w); w.addEventListener('pointerdown',e=>e.stopPropagation());
-    w.addEventListener('click',e=>{ const x=e.target.closest('[data-x]'); if(x){ w.remove(); return; } const b=e.target.closest('[data-st]'); if(!b) return; const T=tok(w.dataset.id); if(!T) return; const L=new Set(T.st||[]); L.has(b.dataset.st)?L.delete(b.dataset.st):L.add(b.dataset.st); T.st=[...L]; HB.sig=''; hubRender(true); demoFx(T.id); }); }
-  w.dataset.id=id; const on=new Set(t.st||[]);
-  w.innerHTML=`<header><b>Effets · ${esc(t.name||'')}</b><button type="button" data-x aria-label="Fermer">${IB('x')}</button></header><div class="dfxl">${STATUS.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([k,n,c,ic])=>`<button type="button" data-st="${k}" class="${on.has(k)?'on':''}" style="--sc2:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${esc(n)}</button>`).join('')}</div>`; }
+
 /* note d'un MOB : en lecture seule, entière ; MOB du bestiaire = sa description du livre ; Léviathan = attaque tirée au D10 */
 function mobNoteHTML(t){ const base=String(t.name||'').replace(/\s+\d+$/,'').trim(), D=typeof MOB_DESC!=='undefined'?MOB_DESC[base]:null, lev=mobRank(t)>=5, txt=D||String(t.note||'').replace(/Puissance\s*\S+\s*/,'').trim(); if(!txt) return '';
   const L=String(txt).split('↳').map(x=>x.trim()).filter(Boolean), roll=t.lv||0, AT=typeof MOB_ATK!=='undefined'?MOB_ATK[base]:null;   /* passives d'un côté ; schéma comportemental (D10) de l'autre */

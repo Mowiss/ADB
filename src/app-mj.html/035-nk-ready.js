@@ -161,14 +161,14 @@ function boardDown(e){
   if(tool==='fzone'&&e.button===0){ gesture={k:'fzone'}; DG.lasso=[[wx,wy]]; board.setPointerCapture(e.pointerId); return; }
   if(tool==='dgn'&&e.button===0){ gesture={k:'dgn',last:null}; board.setPointerCapture(e.pointerId); dgPaint(wx,wy,gesture); }
 }
-const pathD=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+
 function boardMove(e){
   if(jetStampOn&&!gesture){ const ob=e.target; if(ob&&ob.closest&&ob.closest('#board,#tmin')) stampGhost(e); else stampGhost(null); }
   if(tool==='map'&&(!gesture||gesture.k==='map')){ mapMove(e); return; }
   if(tool==='dgn'&&!gesture){ const [wx,wy]=toWorld(e.clientX,e.clientY); dgHover(wx,wy); return; }
   if(!gesture) return;
   if(gesture.k==='dgn'){ const [wx,wy]=toWorld(e.clientX,e.clientY); dgPaint(wx,wy,gesture); return; }
-  if(gesture.k==='cam'){ const [wx,wy]=toWorld(e.clientX,e.clientY); FPS.cam.x=wx/CELL; FPS.cam.y=wy/CELL; FPS.cam.z=dgH(Math.floor(FPS.cam.x),Math.floor(FPS.cam.y)); fpsLater(); drawDgLater(); return; }
+  if(gesture.k==='cam'){ const [wx,wy]=toWorld(e.clientX,e.clientY); FPS.cam.x=wx/CELL; FPS.cam.y=wy/CELL; FPS.cam.z=dgH(Math.floor(FPS.cam.x),Math.floor(FPS.cam.y));  drawDgLater(); return; }
   if(gesture.k==='fzone'){ const [wx,wy]=toWorld(e.clientX,e.clientY); DG.lasso.push([wx,wy]); drawDgLater(); return; }
   if(gesture.k==='rsel'){ const g=gesture; if(!g.moved&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<6) return; g.moved=true; g.ex=e.clientX; g.ey=e.clientY;
     const b=$('selbox'); b.hidden=false; b.style.left=Math.min(g.sx,g.ex)+'px'; b.style.top=Math.min(g.sy,g.ey)+'px'; b.style.width=Math.abs(g.ex-g.sx)+'px'; b.style.height=Math.abs(g.ey-g.sy)+'px'; return; }
@@ -203,18 +203,8 @@ function ping(wx,wy){ ['','b'].forEach(c=>{ const p=document.createElement('div'
 
 /* Pinceau : couleur et épaisseur */
 function closePop(){ document.querySelectorAll('.pop').forEach(p=>p.remove()); }
-function inkPop(btn){
-  closePop(); const r=btn.getBoundingClientRect(), p=document.createElement('div'); p.className='pop';
-  p.innerHTML=`<span class="cap">Couleur du tracé</span><div class="swatches">${INKS.map(([c,n])=>`<button type="button" style="--c:${c}" data-ink="${c}" title="${n}" class="${prefs.ink===c?'on':''}"></button>`).join('')}</div>
-    <span class="cap">Épaisseur</span><div class="widths">${[2,4,8,14].map(w=>`<button type="button" data-w="${w}" class="${prefs.width===w?'on':''}" title="${w} px"><i style="height:${Math.min(w,10)}px"></i></button>`).join('')}</div>
-    <div class="actions" style="justify-content:space-between"><button class="mini" type="button" id="ink-clear">${IB('bin')}Tout effacer</button><button class="mini solid" type="button" id="ink-go">${IB('pen')}Dessiner</button></div>`;
-  document.body.appendChild(p); p.style.left=(r.right+10)+'px'; p.style.top=Math.min(r.top,innerHeight-p.offsetHeight-10)+'px';
-  p.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>{ prefs.ink=b.dataset.ink; savePrefs(); p.querySelectorAll('[data-ink]').forEach(x=>x.classList.toggle('on',x===b)); paintInkSwatch(); });
-  p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ prefs.width=+b.dataset.w; savePrefs(); p.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b)); });
-  $('ink-clear').onclick=()=>{ closePop(); clearDrawings(); };
-  $('ink-go').onclick=()=>{ closePop(); if(tool!=='draw') setTool('draw'); };
-}
-function paintInkSwatch(){ $('draw-sw').style.background=prefs.ink; }
+
+
 
 /* =========================================================
    Jetons : glisser, ouvrir la fiche, redimensionner, jeter

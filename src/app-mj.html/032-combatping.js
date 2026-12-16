@@ -183,7 +183,7 @@ function renderTaro(){ const box=$('taro-body'); if(!box) return; const T=taroSt
     el.ondrop=e=>{ e.preventDefault(); el.classList.remove('over'); const to=+el.dataset.ti; if(TARO_DRAG==null||TARO_DRAG===to) return; const it=T.tirage.splice(TARO_DRAG,1)[0]; T.tirage.splice(to,0,it); markDirty(); renderTaro(); }; }); }
 
 /* Nahrrap's : le traducteur de Narakéen, intégré tel quel dans un cadre (chargé à la première ouverture) */
-const NARA_B64='';
+
 /* écriture narakéenne dans les textes : [nk]…[/nk] s'affiche en signes (même moteur que Nahrrap's) */
 const Duploye = (() => {
   // t: l=ligne (a=angle, l=longueur) · a=arc (a=tangente de départ, s=balayage, r=rayon) · o=cercle (r)

@@ -59,26 +59,7 @@ function mobForm(box,t,o){
 }
 function mobDialog(edit,preset){ openJet(edit?{view:'config',edit}:preset?{secBoard:false,secBest:true,secCreate:false,secProp:false,cfg:Object.assign(mobBase(),clone(preset),{type:'mob'},preset.hpMax!=null?{hp:preset.hpMax}:{})}:{secBoard:false,secCreate:true,secBest:false,secProp:false}); }
 const bookTodo=()=>BOOK_BEST.filter(b=>{ const m=S.bestiary.find(x=>x.name.toLowerCase()===b.name.toLowerCase()); return !m||(m.cat&&m.pp==null); }).length;
-function bestiaryDialog(edit){
-  importBook(); const todo=bookTodo();
-  openDialog(`<div class="mobhead"><h3>Bestiaire</h3><button class="btn ghost" type="button" id="b-back">${IB('left')}Retour</button></div>
-    <div class="bsearch"><input class="line-in" id="b-q" placeholder="Rechercher un MOB…" autocomplete="off">${todo?`<button class="mini" type="button" id="b-imp" title="Ajouter les créatures du livre Aldebaran">${IB('book')}Importer le livre (${todo})</button>`:''}</div>
-    <div class="blist" id="b-list"></div>`,TYPES.mob.col);
-  const row=x=>{ const m=x.m; return `<div class="brow" data-i="${x.i}" title="Invoquer ${esc(m.name)}"><span class="bface">${faceHTML({...m,type:'mob'},'sm')}</span><b>${esc(m.name)}</b><span class="bv">${m.hpMax}</span><span class="bv">${m.pp||0}</span><span class="bss">${STATS.map(s=>`<i style="--sc:${STAT_INFO[s].col}" title="${s}">${m.stats&&m.stats[s]!=null?m.stats[s]:0}</i>`).join('')}</span>${m.cat?'<span class="nodel"></span>':`<button class="ib del" type="button" data-del="${x.i}" title="Retirer du bestiaire">${IB('bin')}</button>`}</div>`; };
-  const draw=()=>{ const q=normTxt($('b-q').value), L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
-    const cats=[...BEST_CATS,...new Set(L.map(x=>x.m.cat).filter(c=>c&&!BEST_CATS.includes(c)))], mine=L.filter(x=>!x.m.cat);
-    let h=mine.length?bgrp('best','perso','MOBs perso',mine.length,mine.map(row).join(''),q):'';
-    cats.forEach(c=>{ const g=L.filter(x=>x.m.cat===c); if(g.length) h+=bgrp('best',c,c,g.length,g.map(row).join(''),q); });
-    const head=`<div class="bhead"><span></span><span></span><span class="bv" title="Points de vie">❤️</span><span class="bv" title="Points de protection (armure)">💙</span><span class="bss">${STATS.map(s=>`<i style="--sc:${STAT_INFO[s].col}" title="${STAT_INFO[s].name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${STAT_INFO[s].ico}</svg></i>`).join('')}</span><span></span></div>`;
-    $('b-list').innerHTML=h?head+h:`<p class="meta" style="text-align:left;padding:10px 4px">${S.bestiary.length?'Aucun MOB ne correspond.':'Le bestiaire est vide : importez les créatures du livre, ou enregistrez vos propres MOBs depuis « Nouveau MOB ».'}</p>`;
-    { const bh=$('b-list').querySelector('.bhead'); if(bh) $('b-list').style.setProperty('--bh',bh.offsetHeight+'px'); }
-    $('b-list').querySelectorAll('.brow').forEach(r=>r.onclick=e=>{ const d=e.target.closest('[data-del]');
-      if(d){ e.stopPropagation(); const m=S.bestiary[+d.dataset.del]; S.bestiary.splice(+d.dataset.del,1); markDirty(); toast(`« ${m.name} » retiré du bestiaire`); draw(); return; }
-      mobDialog(edit,S.bestiary[+r.dataset.i]); }); };
-  $('b-q').oninput=draw; $('b-back').onclick=()=>mobDialog(edit);
-  if($('b-imp')) $('b-imp').onclick=()=>{ const n=importBook(); toast(n?`Bestiaire du livre : ${n} créature${n>1?'s':''} ajoutée${n>1?'s':''} ou mise${n>1?'s':''} à jour`:'Le bestiaire du livre est déjà complet'); bestiaryDialog(edit); };
-  draw(); setTimeout(()=>{ const q=$('b-q'); if(q&&matchMedia('(pointer:fine)').matches) q.focus(); },50);
-}
+
 
 /* =========================================================
    DESSIN DE CARTE — moteur repris de l'Éditeur de Donjon (DongeonMapper)

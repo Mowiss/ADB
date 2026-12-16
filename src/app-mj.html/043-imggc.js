@@ -165,7 +165,7 @@ async function doInstall(){ const ev=installEvt||window.__adbInstall;
 /* =========================================================
    Branchements
    ========================================================= */
-function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true); drawDg(); if(FPS.el&&FPS.mode==='prev') fpsLater(); renderBoard(); renderDrawings(); renderBlood(); renderTokens(); renderTracker(); renderFoW(); if(cardId) renderCard(); }
+function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true); drawDg();  renderBoard(); renderDrawings(); renderBlood(); renderTokens(); renderTracker(); renderFoW(); if(cardId) renderCard(); }
 /* bandes pastel : peintes dans le fond des cadres (en-tête, barre d'outils, bandeaux du bas), sous leurs éléments, jamais sur la zone de travail */
 let bandsKey='';
 function edgeBands(){ if(isPlayer) return; const W=innerWidth, H=innerHeight, key=W+'x'+H; if(key===bandsKey) return; bandsKey=key;
@@ -184,13 +184,13 @@ function attRead(f){ return new Promise((ok,ko)=>{ if(!f) return ko(); const rd=
   if(/^image\//.test(f.type)&&!/svg|gif/.test(f.type)){ rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); ok({name:f.name,type:'image/webp',data:c.toDataURL('image/webp',.85)}); }; im.onerror=ko; im.src=rd.result; }; rd.readAsDataURL(f); return; }
   if(f.size>3e6){ toast('Pièce jointe trop lourde (3 Mo max)',true); return ko(); } rd.onload=()=>ok({name:f.name,type:f.type||'application/octet-stream',data:rd.result}); rd.readAsDataURL(f); }); }
 const attHTML=a=>!a?'':`<div class="att">${/^image\//.test(a.type)?`<a href="${a.data}" target="_blank" class="att-img" data-a="attview"><img src="${a.data}" alt=""></a>`:''}<a class="att-f" href="${a.data}" download="${esc(a.name||'piece-jointe')}">${MN_CLIP}<span>${esc(a.name||'Pièce jointe')}</span></a><button class="ib" type="button" data-a="attdel" title="Retirer la pièce jointe">${IB('x')}</button></div>`;
-const MN_ENV='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.2L20.5 7"/></svg>';
+
 function attView(a){ if(!a) return; openDialog(`<h3>${esc(a.name||'Pièce jointe')}</h3><img src="${a.data}" alt="" style="display:block;max-width:100%;max-height:70vh;margin:0 auto;border-radius:8px"><div class="actions"><a class="btn ghost" href="${a.data}" download="${esc(a.name||'image')}">Télécharger</a><span style="flex:1"></span><button class="btn" type="button" data-close>OK</button></div>`); }
 function renderMjNotes(){ const L=$('mn-list'); if(!L) return; const N=mjNotes();
   L.innerHTML=N.length?N.map(n=>`<div class="mnote" data-id="${n.id}"><div class="top"><input class="line-in" data-mf="title" value="${esc(n.title||'')}" aria-label="Titre"><button class="ib" type="button" data-a="mndel" title="Supprimer l'entrée">${IB('x')}</button><div class="mn-bub" hidden></div></div><textarea data-mf="content" aria-label="Contenu">${esc(n.content||'')}</textarea>${attHTML(n.att)}</div>`).join('')
     :`<p class="mn-empty">Aucune note. Ajoutez une entrée pour noter un secret, un nom ou un indice. Pour donner un écrit aux joueurs : Items › Document.</p>`; mnWireDocs(); }
 /* une note est soit partagée (enveloppe), soit un document à ramasser — pas les deux */
-const mnIsDoc=n=>S.tokens.some(t=>t.noteId===n.id)||(!!n.doc&&(n.to||[]).length>0);
+
 function mnDocTok(n){ return {type:'prop',kind:'item',name:n.title||'Document',g:'misc',ico:'scroll',img:null,s:1,note:'Document : le joueur qui le prend reçoit la note « '+(n.title||'')+' ».',noteId:n.id,data:{name:n.title||'Document'}}; }
 function mnWireDocs(){ $('mn-list').querySelectorAll('[data-a="mndoc"]').forEach(b=>{ const n=mjNotes().find(x=>x.id===+b.closest('.mnote').dataset.id); if(!n) return;
   dragOut(b,()=>faceHTML({type:'prop',ico:'scroll'}),(px,py)=>{ const t=mnDocTok(n); t.x=Math.round(px); t.y=Math.round(py); n.doc=1; addToken(t); renderMjNotes(); markDirty(); toast('Document posé : le joueur qui le prend recevra la note'); },()=>{ n.doc=1; addToken(mnDocTok(n)); renderMjNotes(); markDirty(); toast('Document posé au centre du plateau'); }); }); }

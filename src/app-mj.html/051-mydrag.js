@@ -65,7 +65,7 @@ wire();
 if(isPlayer){
   document.title='Aldebaran — Vue joueur';
   renderAllBoard(); fitBoard();
-  window.addEventListener('resize',()=>{ if(NETVIEW) followMe(); else if(lastView) setPlayerView(lastView); });
+  window.addEventListener('resize',()=>{ if(NETVIEW) followMe(); });
   if(NETVIEW){ $('pwait').classList.add('gone'); V.z=.32; followMe(); window.addEventListener('message',e=>{ if(e.data&&e.data.__adb) receive(e.data.m); }); up({t:'ready'});
     /* petit message : bouton rond en bas à droite */
     const cb=$('chatbtn'), cp=$('chatpop'), ci=$('chat-in'); cb.hidden=false; cb.innerHTML=IB('chat',1.7); $('chat-go').innerHTML=IB('send',1.9);
@@ -87,36 +87,28 @@ if(isPlayer){
     cb.onclick=()=>{ cp.hidden=!cp.hidden; if(cp.hidden){ acHide(); ci.blur(); } else setTimeout(()=>ci.focus(),30); };
     ci.addEventListener('blur',()=>setTimeout(()=>{ if(document.activeElement!==ci&&!cp.contains(document.activeElement)){ cp.hidden=true; acHide(); } },180));   /* clavier refermé : le champ disparaît */
     $('chat-go').addEventListener('pointerdown',e=>e.preventDefault());
-    if(NETVIEW){ const PT=new Map(); let d0=0, z0=1; const is2d=()=>document.documentElement.classList.contains('fps2d');   /* joueur en 2D : pincer ou molette pour zoomer, toujours autour de lui */
-    document.addEventListener('touchstart',e=>{ if(!is2d()) return; for(const t of e.changedTouches) PT.set(t.identifier,t); if(PT.size===2){ const [a,b]=[...PT.values()]; d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY); z0=V.z; } },{passive:true,capture:true});
-    document.addEventListener('touchmove',e=>{ if(!is2d()) return; for(const t of e.changedTouches) if(PT.has(t.identifier)) PT.set(t.identifier,t); if(PT.size===2&&d0){ e.preventDefault(); const [a,b]=[...PT.values()], d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY); V.z=clamp(z0*d/d0,.25,3); applyView(); drawDgLater(); } },{passive:false,capture:true});
-    const tend=e=>{ for(const t of e.changedTouches) PT.delete(t.identifier); if(PT.size<2) d0=0; }; document.addEventListener('touchend',tend,true); document.addEventListener('touchcancel',tend,true);
-    board.addEventListener('wheel',e=>{ if(!is2d()) return; e.preventDefault(); V.z=clamp(V.z*Math.exp(-e.deltaY*.0015),.25,3); applyView(); drawDgLater(); },{passive:false}); }
     new MutationObserver(()=>document.documentElement.classList.toggle('chatopen',!cp.hidden)).observe(cp,{attributes:true,attributeFilter:['hidden']});
     window.chatKbClosed=()=>{ if(!cp.hidden){ cp.hidden=true; acHide(); ci.blur(); } };   /* appelé par la fiche quand le clavier se referme */
-    { const vb=$('viewbtn'); const paint=()=>{ const d2=typeof fpsV2d==='function'&&fpsV2d(); vb.textContent=d2?'3D':'2D'; vb.title=d2?'Passer en vue 3D':'Passer en vue 2D (plan)'; }; vb.hidden=false; paint();
-      vb.onclick=()=>{ const d2=!fpsV2d(); try{ localStorage.setItem('adb-v2d',d2?'1':'0'); }catch(e){} paint(); if(typeof fpsSync==='function') fpsSync(); if(!d2&&typeof fpsLater==='function') fpsLater(); }; }
     $('chat-go').onclick=say; ci.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); say(); } else if(e.key==='Escape') cp.hidden=true; });
     /* le joueur ne déplace pas son jeton : il montre avec son pointeur */
     let pd=false, raf=0, last=null, pdAt=null;
-    const ptr=(e,end)=>{ let w; if(document.documentElement.classList.contains('fpsmode')){ w=fpsWorldAt(e.clientX,e.clientY); if(!w){ if(end&&last) up({t:'ptr',x:last.x,y:last.y,end:1}); return; } } else w=toWorld(e.clientX,e.clientY); const [x,y]=w; last={x:Math.round(x),y:Math.round(y)};
+    const ptr=(e,end)=>{ const w=toWorld(e.clientX,e.clientY); const [x,y]=w; last={x:Math.round(x),y:Math.round(y)};
       showPtr({pid:ME||'moi',name:'Vous',color:pcol(ME||'moi'),x:last.x,y:last.y,end});
       if(end){ up({t:'ptr',x:last.x,y:last.y,end:1}); return; } if(!raf) raf=requestAnimationFrame(()=>{ raf=0; up({t:'ptr',x:last.x,y:last.y}); }); };
     /* zoom : molette, ou pincer à deux doigts — la vue reste centrée sur son jeton */
     const PZ=[.06,2.5], touches=new Map(); let pinch=null;
     const pdist=()=>{ const a=[...touches.values()]; return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1; };
-    board.addEventListener('pointerdown',e=>{ const fm=document.documentElement.classList.contains('fpsmode'); if(fm&&(e.target.closest('.fps-joy')||(pd&&FPS.dragPid!=null&&e.pointerId!==FPS.dragPid))) return;   /* vue 3D : un doigt tourne, l'autre est sur le joystick */
+    board.addEventListener('pointerdown',e=>{
       touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(touches.size===2&&!fm){ if(pd){ pd=false; ptr(e,true); } pinch={d:pdist(),z:V.z}; return; }
+      if(touches.size===2){ if(pd){ pd=false; ptr(e,true); } pinch={d:pdist(),z:V.z}; return; }
       const oa=$('openask'); if(oa&&!oa.hidden&&!e.target.closest('#openask')) oa.hidden=true;
       if(e.target.closest('#openask')) return;
       /* un appui sur un bouton (croix de déplacement, véhicule, parler…) n'est jamais un pointage */
-      if(e.target.closest('button,input,textarea,select,.fps-pad,.fps-joy,.fps-x,.chatpop')) return;
-      pd=true; pdAt={x:e.clientX,y:e.clientY}; try{ board.setPointerCapture(e.pointerId); }catch(err){} if(document.documentElement.classList.contains('fpsmode')){ FPS.dragX=e.clientX; FPS.dragPid=e.pointerId; return; } ptr(e); });
+      if(e.target.closest('button,input,textarea,select,.chatpop')) return;
+      pd=true; pdAt={x:e.clientX,y:e.clientY}; try{ board.setPointerCapture(e.pointerId); }catch(err){} ptr(e); });
     board.addEventListener('pointermove',e=>{ if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(pinch&&touches.size>=2){ V.z=clamp(pinch.z*pdist()/pinch.d,PZ[0],PZ[1]); followMe(); return; } if(pd){ if(document.documentElement.classList.contains('fpsmode')){ if(e.pointerId===FPS.dragPid) fpsDragTurn(e.clientX); return; } ptr(e); } });
-    const endp=e=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=null; if(!pd) return; if(document.documentElement.classList.contains('fpsmode')&&FPS.dragPid!=null&&e.pointerId!==FPS.dragPid) return; pd=false; FPS.dragPid=null;
-      if(document.documentElement.classList.contains('fpsmode')){ FPS.dragX=null; if(e.type==='pointerup'&&pdAt){ if(Math.hypot(e.clientX-pdAt.x,e.clientY-pdAt.y)<8){ ptr(e); ptr(e,true); } fpsRelease(e,pdAt); } pdAt=null; return; }
+      if(pinch&&touches.size>=2){ V.z=clamp(pinch.z*pdist()/pinch.d,PZ[0],PZ[1]); followMe(); return; } if(pd) ptr(e); });
+    const endp=e=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=null; if(!pd) return; pd=false;
       ptr(e,true);
       if(e.type==='pointerup'&&pdAt&&Math.hypot(e.clientX-pdAt.x,e.clientY-pdAt.y)<8){ const [wx,wy]=toWorld(e.clientX,e.clientY), h=S.tokens.filter(t=>(t.box||t.item||t.shop)&&Math.hypot(t.x-wx,t.y-wy)<36*(t.s||1)+6).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0]; if(!atkTapWorld(wx,wy)&&h) openAsk(h.id); } pdAt=null; }; board.addEventListener('pointerup',endp); board.addEventListener('pointercancel',endp);
     board.addEventListener('wheel',e=>{ e.preventDefault(); V.z=clamp(V.z*(e.deltaY>0?1/1.12:1.12),PZ[0],PZ[1]); followMe(); },{passive:false}); }

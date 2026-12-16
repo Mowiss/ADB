@@ -180,9 +180,9 @@ function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ scNew(); r
 
   $('ns-dg').onclick=()=>{ dlg.close(); snapshot(); S.scenes.push({id:nid(),title:`Scène ${S.scenes.length+1}`,content:'',bg:'',bgW:0,bgH:0,geo:null,light:true,ground:GROUND0(),drawings:[],tokens:[],order:[],dg:{on:true,v2:true,th:'pierre',c:{},d:{},ew:{}}}); loadScene(S.scenes.length-1); startCreation(); };
 }
-function focusScene(){ setTimeout(()=>{ const i=document.querySelector('.scn.on .stt'); if(i){ i.focus({preventScroll:true}); i.select(); i.scrollLeft=0; $('scenes').scrollLeft=0; i.scrollIntoView({block:'nearest',inline:'nearest'}); $('scenes').scrollLeft=0; } },340); }
+
 function sceneCounts(sc,live){ const L=live?S.tokens:(sc.tokens||[]); return {m:L.filter(t=>t.type==='mob'&&t.scene).length,p:L.filter(t=>(t.type==='prop'||t.type==='light')&&t.scene).length}; }
-const lockBtn=sc=>`<button type="button" class="slock${sc.locked?' on':''}" data-lock title="${sc.locked?'Scène terminée (verrouillée) — cliquer pour déverrouiller':'Verrouiller : la scène est terminée, le plateau ne la modifiera plus'}">${IB(sc.locked?'lock':'unlock',1.8)}</button>`;
+
 /* première ouverture : couverture animée, rien n'est dessinable tant qu'aucune scène n'existe */
 function coverPaint(){ if(isPlayer) return; const none=S.scene<0||!S.scenes.length, c=$('cover'), tip=$('covertip'); if(none&&!S.scenes.length&&typeof hubScene==='function'&&!coverPaint.busy){ coverPaint.busy=1; setTimeout(()=>{ coverPaint.busy=0; if(!S.scenes.length) hubScene(); },0); }   /* mode classique : sans scène, on ouvre une table de jeu */ document.documentElement.classList.toggle('noscene',none); c.hidden=!none; tip.hidden=!none;
   if(!none) return; if(!c.dataset.on){ c.dataset.on=1; const ci=c.querySelector('.ci'); let h='';
@@ -318,7 +318,7 @@ function scDelete(i){ const sc=S.scenes[i]; if(!sc) return; const wasCur=i===S.s
   const fix=v=>v==null?v:v>i?v-1:v===i?null:v; S.scPlay=fix(S.scPlay); S.scEdit=null;
   if(!wasCur){ if(i<S.scene) S.scene--; renderScenes(); markDirty(); return; }
   S.scPlay=null; if(S.scenes.length) loadScene(Math.max(0,i-1)); else { S.tokens=S.tokens.filter(t=>!t.scene||t.type==='player'); S.order=S.order.filter(id=>tok(id)); S.scene=-1; renderAllBoard(); renderScenes(); markDirty(); sync(); } }
-function deleteScene(i){ if(i==null) i=S.scene; const sc=S.scenes[i]; if(!sc) return; confirmDialog('Supprimer la scène',`« ${esc(sc.title||'Scène')} » et tout ce qu'elle contient seront effacés. C'est définitif.`,'Supprimer',()=>scDelete(i)); }
+
 function scPlay(i,quiet){ const go=()=>{ if(ATL.on) atlClose(true); S.scEdit=null; if(S.hub) hubOff(); loadScene(i); S.scPlay=i; S.scStep=0; renderScenes(); scRefresh(); if(!quiet) toast(`Scène ${i+1} lancée`); };
   if(S.scPlay===i&&S.scene===i&&!quiet){ confirmDialog('Relancer la scène',`« ${esc(S.scenes[i].title||'Scène')} » repart de sa préparation : les MOBs, objets et documents reviennent comme au départ.`,'Relancer',go); return; } go(); }
 /* passer d'une étape à l'autre : ce qui appartient aux étapes atteintes apparaît, l'heure et la météo suivent */

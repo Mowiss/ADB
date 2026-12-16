@@ -2,7 +2,7 @@ const WX={raf:0,drops:[],kind:'',w:0,h:0,next:0};
 /* vue en plan : ni pluie ni nuit dessinées, juste des pictos en haut à gauche */
 function mapWxPaint(){ const b=$('mapwx'); if(!b) return; const k=S.weather||'', w=WXS.find(x=>x[0]===k), night=S.light===false;
   b.innerHTML=(night?`<span class="wnight" title="Nuit">${IB('moon')}</span>`:'')+(k&&w?`<span class="w${k}" title="${w[2]}">${IB(w[1])}</span>`:''); }
-function renderWeather(){ const cv=$('wx'); if(!cv) return; const k=S.weather||''; if(typeof fpsLater==='function') fpsLater(); mapWxPaint();
+function renderWeather(){ const cv=$('wx'); if(!cv) return; const k=S.weather||'';  mapWxPaint();
   const vis=typeof hubNow==='function'&&hubNow()&&['rain','storm','acid','demo','cold'].includes(k); cv.hidden=!vis; const ht=board.querySelector('.hubt'); if(ht) ht.dataset.wx=k; cv.className=k; if(!vis){ cancelAnimationFrame(WX.raf); WX.raf=0; WX.kind=''; return; }
   if(WX.kind!==k){ WX.kind=k; WX.drops=[]; WX.next=performance.now()+2500+Math.random()*4000; }
   if(!WX.raf) WX.raf=requestAnimationFrame(wxTick); }

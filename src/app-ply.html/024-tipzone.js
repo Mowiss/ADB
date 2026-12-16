@@ -161,7 +161,7 @@ function showRoll(label,rolls,th,detail,_re,_note){
     <p class="meta">${detail?esc(detail)+' · ':''}seuil ${th}+${hasFx(C,'pasTop')?' (Pas top top)':''}</p>
     <div class="dice">${rolls.map((r,i)=>dieHTML(r,r===10?'crit':r>=th?'ok':(r===1||(crit2&&r===2))?'fail':'',i*60)).join('')}</div>
     ${verdictHTML(RR)}${note?`<p class="meta drunkn">${note}</p>`:''}
-    <p class="meta">${tens?`${tens} × 10 (critique) · `:''}${fails?`${fails} échec${fails>1?'s':''} critique${fails>1?'s':''} · `:''}${rolls.length} dé${rolls.length>1?'s':''}</p>
+    <p class="meta">${tens?`${tens} × 10 (critique) · `:''}${fails?(succ?`${fails} × ${crit2?'1 ou 2':'1'} · `:`${fails} échec${fails>1?'s':''} critique${fails>1?'s':''} · `):''}${rolls.length} dé${rolls.length>1?'s':''}</p>
     <div class="actions"><button class="btn ghost" type="button" data-close>Fermer</button>${hasFx(C,'pompette1')&&_re!=='p1'&&rolls.some(r=>r<th)?`<button class="btn ghost" type="button" id="re-p1">🍷 Relancer un échec</button>`:''}<button class="btn" type="button" id="reroll">Relancer</button></div>`);
   $('reroll').onclick=()=>showRoll(label,rolls.map(()=>1+Math.floor(Math.random()*10)),th,detail);
   /* Pompette I : on peut relancer un dé en échec (le plus bas), une fois */

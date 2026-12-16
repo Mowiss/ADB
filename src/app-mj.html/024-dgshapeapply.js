@@ -1,6 +1,6 @@
 function dgShapeApply(Q,sub){ if(!Q.size) return; if(sub) dgRoomSub(Q); else dgRoomAdd(Q,dgPP()); dgChanged(); }
 function dgPolyEnd(){ const P=DG.poly; DG.poly=null; if(P&&P.length>=3) dgShapeApply(dgShapeCells('poly',0,0,P),dgSubMode()); else drawDgLater(); }
-function dgPaintEnd(g){ if(g&&g.supd){ markDirty(); sync(); } if(g&&g.path){ if(g.path.p.length<2){ const D=dgEnsure(); D.paths=D.paths.filter(x=>x!==g.path); } FPS.pm=null; drawDgLater(); fpsLater(); markDirty(); sync(); } if(g&&DG.tool==='sel'&&!g.fs&&(g.zm||g.zs)){ const [a,b]=g.from, [c,d]=g.to||g.from;
+function dgPaintEnd(g){ if(g&&g.supd){ markDirty(); sync(); } if(g&&g.path){ if(g.path.p.length<2){ const D=dgEnsure(); D.paths=D.paths.filter(x=>x!==g.path); } FPS.pm=null; drawDgLater();  markDirty(); sync(); } if(g&&DG.tool==='sel'&&!g.fs&&(g.zm||g.zs)){ const [a,b]=g.from, [c,d]=g.to||g.from;
     if(g.zm){ const off=DG.zoff; DG.zoff=null; if(off&&(off[0]||off[1])) dgZoneMove(off[0],off[1]); else drawDgLater(); return; }
     DG.zdrag=0; if(a===c&&b===d){ DG.zone=null; const e=dgEdgeAt(g.wx,g.wy), fx=g.wx/CELL, fy=g.wy/CELL, near=Math.min(Math.abs(fy-Math.round(fy)),Math.abs(fx-Math.round(fx)))<.2, D=S.dg||{};
       { const sk=swAt(g.wx,g.wy); if(sk){ DG.edgeSel=null; dgDock(()=>swEdit(sk)); drawDgLater(); return; } const pk=picAt(g.wx,g.wy); if(pk){ DG.edgeSel=null; dgDock(()=>picEdit(pk)); drawDgLater(); return; } }
@@ -11,7 +11,7 @@ function dgPaintEnd(g){ if(g&&g.supd){ markDirty(); sync(); } if(g&&g.path){ if(
   if(g&&g.from&&(DG.tool==='sel'||g.fs)){ const [a,b]=g.from, [c,d]=g.to||g.from; DG.hover=null;
     if(a===c&&b===d){ dgDock(()=>dgSelClick((a+.5)*CELL,(b+.5)*CELL)); return; }
     const D=dgEnsure(), f=dgK(a,b), t=dgK(c,d); let n=0; ['veg','ob','lum'].forEach(z=>{ if(D[z]&&D[z][f]&&!D[z][t]){ D[z][t]=D[z][f]; delete D[z][f]; n++; } });
-    if(n){ DG.sel=[c,d]; FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); } else drawDgLater(); return; } if(g&&g.rc){ const r=g.rc; DG.rect=null; DG.prev=null; dgShapeApply(dgShapeCells(r.all?'rect':(r.sh||'rect'),r.a,r.b),!!(r.all||r.sub)); return; } const L=g&&g.wl; if(!L) return; DG.wline=null; const D=dgEnsure(), E=D.ew=D.ew||{}, add=DG.tool==='wall', ks=[];
+    if(n){ DG.sel=[c,d]; FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); } else drawDgLater(); return; } if(g&&g.rc){ const r=g.rc; DG.rect=null; DG.prev=null; dgShapeApply(dgShapeCells(r.all?'rect':(r.sh||'rect'),r.a,r.b),!!(r.all||r.sub)); return; } const L=g&&g.wl; if(!L) return; DG.wline=null; const D=dgEnsure(), E=D.ew=D.ew||{}, add=DG.tool==='wall', ks=[];
   if(L.a[0]===L.b[0]&&L.a[1]===L.b[1]) ks.push(dgEdgeAt(L.x,L.y).k);
   else if(L.a[1]===L.b[1]){ for(let i=Math.min(L.a[0],L.b[0]);i<Math.max(L.a[0],L.b[0]);i++) ks.push(`${i},${L.a[1]},h`); }
   else for(let j=Math.min(L.a[1],L.b[1]);j<Math.max(L.a[1],L.b[1]);j++) ks.push(`${L.a[0]},${j},v`);
@@ -19,23 +19,23 @@ function dgPaintEnd(g){ if(g&&g.supd){ markDirty(); sync(); } if(g&&g.path){ if(
   const rem=!add||DG.shiftDown, eCells=k=>{ const [x,y,o]=k.split(','), i=+x, j=+y; return o==='h'?[dgK(i,j-1),dgK(i,j)]:[dgK(i-1,j),dgK(i,j)]; };   /* Mur : un clic sur un mur l'enlève ; Maj (ou « Retirer ») enlève tout le tronçon */
   ks.forEach(k=>{ if(DG.tool==='iwall'){ E[k]={inv:1}; return; } if(win){ if(one&&E[k]&&E[k].win) delete E[k].win; else E[k]=Object.assign(E[k]&&!E[k].inv?E[k]:{t:DG.wt||dgPM()||'blanc',h:DG.wh||2},{win:1},{ws:DG.ws||'crypte'}); return; }
     if(rem){ delete E[k]; return; } if(one&&E[k]&&!E[k].inv&&!E[k].win){ delete E[k]; return; } const [ca,cb]=eCells(k); if(!dgHasC(ca)&&!dgHasC(cb)) return; E[k]={t:DG.wt||dgPM()||'blanc',h:DG.wh||2}; });
-  FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); }
+  FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); }
 function dgPaint(wx,wy,g){ DG._g=g; if(DG.tool==='deco'||DG.tool==='x') return;
   if(DG.tool==='sup'){ const [i,j]=dgCell(wx,wy), k=dgK(i,j); if(!dgAt(i,j)||dgWB(i,j)&&!dgSup(i,j)) return; const [kd,st]=(DG.supk||'bar:bois').split(':'), D=dgEnsure(); D.sup=D.sup||{};   /* support : on le peint case par case ; les cases voisines du même style forment un seul comptoir */
-    const o=D.sup[k]; if(!o||o.k!==kd||o.s!==st){ D.sup[k]={k:kd,s:st}; g.supd=1; drawDgLater(); fpsLater(); } return; }
+    const o=D.sup[k]; if(!o||o.k!==kd||o.s!==st){ D.sup[k]={k:kd,s:st}; g.supd=1; drawDgLater();  } return; }
   if(DG.tool==='picd'){ if(g.last) return; g.last=1; const key=wallSlot(wx,wy); if(!key){ toast('Un cadre s\'accroche sur un mur, depuis une case voisine',true); return; } const D=dgEnsure(); D.pic=D.pic||{};
-    if(D.pic[key]) D.pic[key].f=DG.pick||D.pic[key].f; else D.pic[key]={f:DG.pick||'c'}; drawDgLater(); fpsLater(); markDirty(); sync(); return; }
+    if(D.pic[key]) D.pic[key].f=DG.pick||D.pic[key].f; else D.pic[key]={f:DG.pick||'c'}; drawDgLater();  markDirty(); sync(); return; }
   if(DG.tool==='scrd'){ if(g.last) return; g.last=1; const [i,j]=dgCell(wx,wy), k=dgK(i,j); if(!dgOpen(i,j)&&!dgSup(i,j)){ toast('Un écran se pose sur le sol, un bar ou une table',true); return; }
-    const D=dgEnsure(); D.scr=D.scr||{}; if(D.scr[k]) D.scr[k].s=DG.scrk||D.scr[k].s; else D.scr[k]={s:DG.scrk||'plat',on:false}; delete SCRC[k]; FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); return; }
+    const D=dgEnsure(); D.scr=D.scr||{}; if(D.scr[k]) D.scr[k].s=DG.scrk||D.scr[k].s; else D.scr[k]={s:DG.scrk||'plat',on:false}; delete SCRC[k]; FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); return; }
   if(DG.tool==='swd'){ if(g.last) return; g.last=1; const [i,j]=dgCell(wx,wy), fx=wx/CELL-i, fy=wy/CELL-j, C=[[i,j-1,fy],[i,j+1,1-fy],[i-1,j,fx],[i+1,j,1-fx]].sort((a,b)=>a[2]-b[2]);   /* le mur le plus proche du clic, côté de cette case */
     const E=C.map(([a,b])=>dgEK(i,j,a,b)).find(ek=>{ const w=dgEWk(ek); return w&&!w.inv&&!(S.dg.d&&S.dg.d[ek]); });
     if(!dgAt(i,j)||!E){ toast('Un interrupteur se fixe sur un mur, depuis une case voisine',true); return; } const D=dgEnsure(); D.sw=D.sw||{}; const key=E+'|'+swSide(E,i,j);
-    if(!D.sw[key]) D.sw[key]={s:DG.swk||'moderne1',on:false,links:[]}; else D.sw[key].s=DG.swk||D.sw[key].s; FPS.sprites.clear(); drawDgLater(); fpsLater(); markDirty(); sync(); return; }
+    if(!D.sw[key]) D.sw[key]={s:DG.swk||'moderne1',on:false,links:[]}; else D.sw[key].s=DG.swk||D.sw[key].s; FPS.sprites.clear(); drawDgLater();  markDirty(); sync(); return; }
   if(DG.tool==='bombd'){ if(g.last) return; g.last=1; const [i,j]=dgCell(wx,wy); if(!dgOpen(i,j)){ toast(dgSup(i,j)?'Seuls les petits objets se posent sur un bar ou une table':'Un baril se pose sur du sol',true); return; }
-    const t=bombToken(); t.x=Math.round((i+.5)*CELL); t.y=Math.round((j+.5)*CELL); addToken(t); FPS.sprites.clear(); fpsLater(); if(typeof openCard==='function') openCard(t.id); return; }
+    const t=bombToken(); t.x=Math.round((i+.5)*CELL); t.y=Math.round((j+.5)*CELL); addToken(t); FPS.sprites.clear();  if(typeof openCard==='function') openCard(t.id); return; }
   if(DG.tool==='shopd'){ if(g.last) return; g.last=1; const [i,j]=dgCell(wx,wy); if(!dgAt(i,j)){ toast('Un commerce se pose sur du sol',true); return; }   /* déco interactive : commerce = un Commerçant posé au centre de la case */
     const cx=(i+.5)*CELL, cy=(j+.5)*CELL, ex=shopAt(cx,cy); if(ex){ if(typeof openCard==='function') openCard(ex.id); return; }
-    const t=shopToken(); t.x=Math.round(cx); t.y=Math.round(cy); addToken(t); FPS.sprites.clear(); fpsLater(); return; }
+    const t=shopToken(); t.x=Math.round(cx); t.y=Math.round(cy); addToken(t); FPS.sprites.clear();  return; }
   if(g.fs){ const c=dgCell(wx,wy); if(!g.last){ g.last=1; g.from=c; g.to=c; DG.sel=c; drawDgLater(); return; } g.to=c; DG.hover=c; drawDgLater(); return; }
   if(DG.tool==='erase'){ const c=dgCell(wx,wy);
     if(!g.rc) g.rc={a:c,b:c,all:1}; else g.rc.b=c; DG.rect=g.rc; DG.hover=null; drawDgLater(); return; }   /* Effacer : clic, étirer, lâcher → tout ce qui est dans le rectangle disparaît */
@@ -53,7 +53,7 @@ function dgPaint(wx,wy,g){ DG._g=g; if(DG.tool==='deco'||DG.tool==='x') return;
     D.pv=(D.pv||0)+1; drawDgLater(); return; }
   if(DG.tool==='brush'||DG.tool==='carve'||DG.tool==='ceilp'){ const [ci,cj]=dgCell(wx,wy), P=DG.tool==='carve'?{sol:DG.sX||'blanc'}:DG.tool==='ceilp'?{cl:DG.cX||'blanc'}:DG.bT==='mur'?{mur:DG.bX||'blanc'}:DG.bT==='plafond'?{cl:DG.bX||'blanc'}:{sol:DG.bX||'blanc'}, st=(i,j)=>{ const [a,b]=dgBrush(i,j); for(let x=a;x<a+DG.n;x++) for(let y=b;y<b+DG.n;y++) dgPaintCell(x,y,P); };
     if(g.last){ let [x0,y0]=g.last; const dx=Math.abs(ci-x0), dy=Math.abs(cj-y0), sx=x0<ci?1:-1, sy=y0<cj?1:-1; let er=dx-dy; while(x0!==ci||y0!==cj){ const e2=2*er; if(e2>-dy){ er-=dy; x0+=sx; } if(e2<dx){ er+=dx; y0+=sy; } st(x0,y0); } } else st(ci,cj);
-    g.last=[ci,cj]; DG.hover=[ci,cj]; FPS.sprites.clear(); drawDgLater(); fpsLater(); syncLater(); markDirty(); return; } if(DG.tool==='sel'||g.fs){ const c=dgCell(wx,wy); if(!g.last){ g.last=1; g.from=c; g.to=c; DG.sel=c; drawDgLater(); return; } g.to=c; DG.hover=c; drawDgLater(); return; }   /* clic : réglages ; glisser : déplacer le décor */ if(DG.tool==='lum'){ if(!g.last){ g.last=1; lumClick(wx,wy); } return; } if(DG.tool==='ob'){ if(!g.last){ g.last=1; obClick(wx,wy); } return; }
+    g.last=[ci,cj]; DG.hover=[ci,cj]; FPS.sprites.clear(); drawDgLater();  syncLater(); markDirty(); return; } if(DG.tool==='sel'||g.fs){ const c=dgCell(wx,wy); if(!g.last){ g.last=1; g.from=c; g.to=c; DG.sel=c; drawDgLater(); return; } g.to=c; DG.hover=c; drawDgLater(); return; }   /* clic : réglages ; glisser : déplacer le décor */ if(DG.tool==='lum'){ if(!g.last){ g.last=1; lumClick(wx,wy); } return; } if(DG.tool==='ob'){ if(!g.last){ g.last=1; obClick(wx,wy); } return; }
   if(DG.tool==='veg'){ if(!g.last){ g.last=1; vegClick(wx,wy); } return; }
   if(['sup','sdown','tp','sign'].includes(DG.tool)){ if(!g.last){ g.last=1; dgMarkClick(wx,wy); } return; }
   if(DG.tool==='door'||DG.tool==='secret'||DG.tool==='tpdoor'){ if(!g.last){ g.last=1; dgDoorClick(wx,wy); } return; }
@@ -69,7 +69,7 @@ function dgPaint(wx,wy,g){ DG._g=g; if(DG.tool==='deco'||DG.tool==='x') return;
 function dgSnap(t){ if(!dgOn()||!['player','mob','npc'].includes(t.type)) return false; const [i,j]=dgCell(t.x,t.y), x=(i+.5)*CELL, y=(j+.5)*CELL; if(t.x===x&&t.y===y) return false; t.x=x; t.y=y; return true; }
 function dgDirEl(t){ if(!dgOn()||t.type!=='player'||t.dir==null) return ''; const mine=typeof FPS!=='undefined'&&FPS.self===t.id&&FPS.vang!=null, a=mine?FPS.vang*180/Math.PI:(t.ang!=null?t.ang*180/Math.PI:(t.dir||0)*90); return `<i class="dgdir" style="--r:${a.toFixed(1)}deg"></i>`; }
 /* mon jeton : l'écho de la table (en retard) n'écrase pas ma position locale pendant que je bouge */
-function fpsKeepMine(t){ if(typeof FPS==='undefined'||!FPS.cam||FPS.mode!=='play'||!t||t.id!==FPS.self) return false; if(!FPS.mvT||performance.now()-FPS.mvT>1200) return false; const x=FPS.cam.x*CELL, y=FPS.cam.y*CELL; if(Math.hypot(t.x-x,t.y-y)>CELL*1.6) return false; t.x=x; t.y=y; if(FPS.vang!=null) t.ang=FPS.vang; return true; }
+
 
 /* ---------- passages : escaliers et zones TP, reliés par code (destination possible sur une autre scène) ---------- */
 const MK_LBL={up:'Escalier qui monte',down:'Escalier qui descend',tp:'Zone TP',sign:'Panneau',door:'Porte'};
@@ -80,7 +80,7 @@ const dgDecoAt=(wx,wy)=>{ const D=S.dg||{}, k=dgK(...dgCell(wx,wy)); return !!((
 function supGroup(k){ const D=S.dg||{}, SP=D.sup||{}, o=SP[k]; if(!o) return []; const G=new Set([k]), st=[k];
   while(st.length){ const [i,j]=st.pop().split(',').map(Number); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{ const n=(i+u)+','+(j+v), q=SP[n]; if(q&&!G.has(n)&&q.k===o.k&&q.s===o.s){ G.add(n); st.push(n); } }); }
   return [...G]; }
-function supEdit(k){ const D=S.dg||{}, o=D.sup&&D.sup[k]; if(!o) return; const G=supGroup(k), done=()=>{ SUPB.delete(o); drawDgLater(); FPS.sprites.clear(); fpsLater(); markDirty(); sync(); };
+function supEdit(k){ const D=S.dg||{}, o=D.sup&&D.sup[k]; if(!o) return; const G=supGroup(k), done=()=>{ SUPB.delete(o); drawDgLater(); FPS.sprites.clear();  markDirty(); sync(); };
   openDialog(`<div class="dphead"><h3>${o.k==='table'?'Table':'Bar'} · ${SUP[o.s]||o.s}</h3></div>${G.length>1?`<p class="meta" style="text-align:left;margin:0 0 8px">${G.length} cases : les réglages s'appliquent à tout ${o.k==='table'?'l\'ensemble':'le comptoir'}.</p>`:''}
     <div class="wxrow dpseg"><button type="button" class="wxb${o.k==='bar'?' on':''}" data-spk="bar"><span>Bar</span></button><button type="button" class="wxb${o.k==='table'?' on':''}" data-spk="table"><span>Table</span></button></div>
     <span class="cap" style="display:block;margin-top:10px">Style</span><div class="vegpick">${Object.entries(SUP).map(([s2,l])=>`<button type="button" class="vegb${o.s===s2?' on':''}" data-sps="${s2}" title="${l}"><img src="res/sup/${o.k==='table'?s2+'-table':s2}.png" alt=""><small>${l}</small></button>`).join('')}</div>
@@ -102,7 +102,7 @@ function dgSelClick(wx,wy){
   const [i,j]=dgCell(wx,wy), L=dgSelItems(i,j); DG.sel=[i,j]; DG.glow=L.length?[i,j]:null; DG.glowE=null; drawDgLater();
   if(!L.length){ if(!DG.cfgRe) toast('Aucun décor sur cette case'); return; }
   if(L.length===1&&L[0].edit){ L[0].edit(); return; }   /* un luminaire seul : ses réglages directement */
-  const done=()=>{ drawDgLater(); FPS.sprites.clear(); fpsLater(); markDirty(); sync(); };
+  const done=()=>{ drawDgLater(); FPS.sprites.clear();  markDirty(); sync(); };
   const draw=()=>{ const L=dgSelItems(i,j); if(!L.length){ dlg.close(); return; }
     openDialog(`<h3>Case ${i} · ${j}</h3><div class="selist">${L.map(x=>`<div class="selrow">${x.img?`<img src="${x.img}" alt="">`:`<i>${x.ico}</i>`}<span>${esc(x.l)}</span>${x.edit?`<button class="ib" type="button" data-sed="${x.id}" title="Modifier">${IB('pen')}</button>`:''}<button class="ib" type="button" data-sdel="${x.id}" title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>
       <div class="actions">${L.length>1?`<button class="btn danger" type="button" id="sel-all">${IB('bin')}Tout supprimer</button>`:''}<span style="flex:1"></span><button class="btn" type="button" data-close>OK</button></div>`);
@@ -128,10 +128,10 @@ function dgMarkEdit(k){ const m=S.dg&&S.dg.m&&S.dg.m[k]; if(!m) return; const co
     <div class="field"><label class="cap">Regard à l'arrivée</label><div class="mkdir">${[7,0,1,6,-1,2,5,4,3].map(v=>v<0?`<button type="button" class="mkd0${m.a==null?' on':''}" data-md="" title="Garder l'orientation">·</button>`:`<button type="button" class="${m.a===v?'on':''}" data-md="${v}" title="Regarder dans cette direction"><i style="transform:rotate(${v*45}deg)">↑</i></button>`).join('')}</div></div>
     <div class="actions"><button class="btn danger" type="button" id="mk-del">${IB('bin')}Supprimer</button><span style="flex:1"></span><button class="btn" type="button" id="mk-ok">OK</button></div>`);
   let kind=m.k, md=m.a; document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ md=b.dataset.md===''?null:+b.dataset.md; document.querySelectorAll('[data-md]').forEach(x=>x.classList.toggle('on',x===b)); }); document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.mk; document.querySelectorAll('[data-mk]').forEach(x=>x.classList.toggle('on',x===b)); });
-  $('mk-del').onclick=()=>{ dlg.close(); delete S.dg.m[k]; drawDgLater(); fpsLater(); markDirty(); sync(); };
+  $('mk-del').onclick=()=>{ dlg.close(); delete S.dg.m[k]; drawDgLater();  markDirty(); sync(); };
   $('mk-ok').onclick=()=>{ const code=String($('mk-code').value||'').trim().toUpperCase().replace(/\s+/g,'');
     if(code&&code!==m.code&&dgCodes().some(c=>c.code===code)){ toast('Ce code existe déjà',true); return; }
-    m.k=kind; m.code=code||m.code; m.to=$('mk-to').value; if(md==null) delete m.a; else m.a=md; dlg.close(); drawDgLater(); FPS.sprites.clear(); fpsLater(); markDirty(); sync(); }; }
+    m.k=kind; m.code=code||m.code; m.to=$('mk-to').value; if(md==null) delete m.a; else m.a=md; dlg.close(); drawDgLater(); FPS.sprites.clear();  markDirty(); sync(); }; }
 /* case libre la plus proche de l'arrivée (personne n'arrive sur la tête d'un autre) */
 function dgFree(di,dj,toks,self){ const busy=(i,j)=>toks.some(o=>o!==self&&o.id!==(self&&self.id)&&!o.inveh&&['player','mob','npc'].includes(o.type)&&!(o.hp!=null&&o.hp<=0&&ALIVE(o))&&Math.floor(o.x/CELL)===i&&Math.floor(o.y/CELL)===j);
   const seen=new Set([di+','+dj]), Q=[[di,dj]]; while(Q.length){ const [i,j]=Q.shift(); if(!busy(i,j)) return [i,j]; if(seen.size>200) break;
@@ -158,12 +158,8 @@ function hubScene(){ snapshot(); const pl=S.tokens.filter(t=>t.type==='player'&&
   pl.forEach((t,k)=>{ if(tok(t.id)) return; const [i,j]=spots[k%spots.length]; t.x=(i+.5)*CELL; t.y=(j+.5)*CELL; const dx=2-i, dy=2-j; t.dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:3):(dy>0?2:0); t.scene=true; delete t.inveh; S.tokens.push(t); if(!S.order.includes(t.id)) S.order.push(t.id); });
   if(typeof PL!=='undefined') PL.forEach(P=>{ if(P.online&&!S.tokens.some(x=>x.owner===P.pid&&x.type==='player')) placePlayer(P.pid,2.5*CELL,2.5*CELL); });   /* les aventuriers connectés s'assoient */
   closeLeft(); renderAllBoard(); renderTracker(); renderScenes(); centerOn(2.5*CELL,2.5*CELL,1.2); markDirty(); sync(); }
-function hubToggle(){ if(S.hub) hubOff(); else hubOn(); }
-function hubOn(){ if(S.hub) return; closeCard(); closeLeft(); if(tool) setTool(tool);
-  S.hub={dg:S.dg?clone(S.dg):null,tokens:clone(S.tokens),order:S.order.slice(),hour:S.hour,weather:S.weather,turn:S.turn};
-  const spots=[[1,1],[3,1],[1,3],[3,3],[2,1],[1,2],[3,2],[2,3],[0,0],[4,0],[0,4],[4,4],[2,0],[0,2],[4,2],[2,4]];
-  const P=S.tokens.filter(t=>t.type==='player'&&!t.inveh).map(t=>clone(t)); P.forEach((t,k)=>{ const [i,j]=spots[k%spots.length]; t.x=(i+.5)*CELL; t.y=(j+.5)*CELL; const dx=2-i, dy=2-j; t.dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:3):(dy>0?2:0); delete t.inveh; });
-  S.tokens=P; S.order=P.map(t=>t.id); S.turn=-1; S.dg=hubDg(); S.weather=''; hubPaint(); renderAllBoard(); renderTracker(); centerOn(2.5*CELL,2.5*CELL,1.2); toast('Table de jeu'); markDirty(); sync(); }
+
+
 function hubOff(){ const H=S.hub; if(!H) return; S.hub=null; S.dg=H.dg; S.tokens=H.tokens; S.order=H.order; S.hour=H.hour; S.weather=H.weather; S.turn=H.turn??-1;
   hubPaint(); renderAllBoard(); renderTracker(); fitBoard(); toast('Retour à la scène'); markDirty(); sync(); }
 function hubPaint(){ document.documentElement.classList.toggle('inhub',!!(MAP_OFF||S.hub||(S.dg&&S.dg.hub))); }

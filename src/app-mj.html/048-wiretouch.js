@@ -10,7 +10,7 @@ function wireTouch(){ if(isPlayer) return;
   touchLayout(); let t=0; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(touchLayout,120); }); }
 function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if($('chr-tab')) $('chr-tab').onclick=()=>chronoToggle(); if($('clk-tab')) $('clk-tab').onclick=()=>clkToggle(); if($('chr-pdf')) $('chr-pdf').onclick=chronoPdf; document.querySelectorAll('#chrono [data-ctab]').forEach(b=>b.onclick=()=>{ CHR_TAB=b.dataset.ctab; if(CHR_TAB==='ctl') CHR_NEW=0; chronoPaint(); }); if($('chr-purge')) $('chr-purge').onclick=()=>{ const ctl=CHR_TAB==='ctl', n=(S.chrono||[]).filter(e=>ctl?e.ctl:!e.ctl).length, nm=ctl?'le contrôle':'la chronologie'; if(!n){ toast(ctl?'Le contrôle est déjà vide':'La chronologie est déjà vide'); return; }
   openDialog(`<h3>Purger ${nm} ?</h3><p>Les <b>${n}</b> entrées ${ctl?'du contrôle':'de la chronologie'} seront effacées définitivement. Pensez à exporter le PDF avant si vous voulez les garder.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="purge-ok">Purger</button></div>`);
-  $('purge-ok').onclick=()=>{ S.chrono=(S.chrono||[]).filter(e=>ctl?!e.ctl:(e.ctl)); if(ctl) CHR_NEW=0; markDirty(); chronoPaint(); dlg.close(); toast(ctl?'Contrôle purgé':'Chronologie purgée'); }; }; if($('chr-x')) $('chr-x').onclick=()=>chronoToggle(false); $('b-undo').innerHTML=IB('undo'); $('b-redo').innerHTML=IB('redo'); $('b-undo').onclick=undo; $('b-redo').onclick=redo; $('b-fit').innerHTML=dgI('fit',1.8); $('b-fit').onclick=()=>dgOn()?dgFit():fitBoard(); $('b-prev').innerHTML=IB('eye'); $('b-prev').onclick=()=>{ const el=$('fpsprev'); if(el&&el.querySelector('.fps')){ el.querySelector('.fps-x').click(); return; } fpsPreview(); };
+  $('purge-ok').onclick=()=>{ S.chrono=(S.chrono||[]).filter(e=>ctl?!e.ctl:(e.ctl)); if(ctl) CHR_NEW=0; markDirty(); chronoPaint(); dlg.close(); toast(ctl?'Contrôle purgé':'Chronologie purgée'); }; }; if($('chr-x')) $('chr-x').onclick=()=>chronoToggle(false); $('b-undo').innerHTML=IB('undo'); $('b-redo').innerHTML=IB('redo'); $('b-undo').onclick=undo; $('b-redo').onclick=redo; $('b-fit').innerHTML=dgI('fit',1.8); $('b-fit').onclick=()=>dgOn()?dgFit():fitBoard(); $('b-prev').innerHTML=IB('eye'); $('b-prev').onclick=()=>{ const el=$('fpsprev'); if(el&&el.querySelector('.fps')){ el.querySelector('.fps-x').click(); return; }  };
   if($('mb-ico')){ $('mb-ico').innerHTML=IB('mega',1.7); $('mb-go').innerHTML=IB('send',1.8); $('mb-go').onclick=sysSend;
     const ac=$('mb-ac'); let acL=[], acI=0;
     const acHide=()=>{ ac.hidden=true; acL=[]; };
@@ -129,20 +129,9 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.pop')&&!e.target.closest('[data-tool="draw"]')) closePop(); });
 }
 /* un joueur attaque : la première attaque lance le combat ; chaque attaque coûte 1 PA */
-function atkRecv(c,d){ return;   /* plus d'attaque des joueurs : le combat se joue autour de la table, le MJ retire les PV sur les jetons */ const a=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'&&!x.inveh), tg=tok(String(d.tid)); if(!a||!atkTarget(tg)) return;
-  if(S.fight){ const cu=fightCur(); if(!cu||cu.id!==a.id){ netTo(c.pid,{t:'sys',text:'Ce n\'est pas votre tour',priv:1}); return; } if(paLeft(a)<1){ netTo(c.pid,{t:'sys',text:'Plus de PA',priv:1}); return; } }
-  else atkStart(a,tg);
-  a.paU=(a.paU||0)+1; const R=d.R||{}, txt=`${a.name||c.name} attaque ${tg.name||'la cible'} · ${String(d.w||'jet libre').slice(0,60)} · ${String(R.e||'')} ${String(R.t||'').slice(0,40)}`;
-  toast(txt); netSend({t:'sys',text:txt});
-  if(tg.kind==='bomb'&&R.win){ setTimeout(()=>bombBoom(tg.id),700); }   /* baril touché : il explose */
-  renderTracker(); drawDgLater(); markDirty(); sync(); }
+
 /* le combat : l'attaquant, sa cible, tous ceux qui voient la scène (Perception) ; le MJ pourra en exclure */
-function atkStart(a,tg){ const seesAny=p=>p===a||p===tg||sees(p,a)||sees(p,tg)||sees(a,p);
-  const ins=S.tokens.filter(t=>['player','mob','npc'].includes(t.type)&&!t.hidden&&!t.inveh&&ALIVE(t)&&seesAny(t));
-  const pts=ins.map(t=>[t.x/CELL,t.y/CELL]); if(tg.kind==='bomb') pts.push([tg.x/CELL,tg.y/CELL]); const C=encCircle(pts); C.r=Math.max(2.5,C.r+1.5);
-  const rest=ins.filter(t=>t!==a).sort((x,y)=>dexOf(y)-dexOf(x)||Math.random()-.5), L=[a,...rest];
-  S.fight={c:C,ids:L.map(t=>t.id),dx:!S.dexLock}; S.order=L.map(t=>t.id).concat(S.order.filter(id=>!L.some(t=>t.id===id))); S.turn=0; S.dexLock=true; dexPaint();
-  L.forEach(t=>{ delete t.paU; if(t.type==='player') dexAnchor(t); }); fightBtnPaint(); markTurn(); toast(`FIGHT ! ${L.length} combattant${L.length>1?'s':''}`); }
+
 /* fin de tour : rappel du test de [RES] pour chaque effet actif (sauf Fracture, Trempé, Encombré et l'ivresse) */
 const ST_NORES=['fracture','trempe','encombre','pompette','pinte','eclate','terrifie','piteux','crado'];   /* l'ivresse passe avec le temps (conseil : un sablier) */
 function endTurnRes(t){ if(!t||!ALIVE(t)) return; const K=effSt(t).filter(k=>!ST_NORES.includes(k)); if(!K.length) return; const N=K.map(k=>(STATUS.find(x=>x[0]===k)||[0,k])[1]);

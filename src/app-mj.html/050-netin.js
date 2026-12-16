@@ -85,7 +85,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
       const di=i-i0, dj=j-j0, okStep=Math.abs(di)<=1&&Math.abs(dj)<=1&&(Math.abs(di)+Math.abs(dj)===1?dgPass(i0,j0,i,j):(dgPass(i0,j0,i,j0)&&dgPass(i,j0,i,j))||(dgPass(i0,j0,i0,j)&&dgPass(i0,j,i,j)));
       if(!okStep||!dgOpen(i,j)||busy){ back(); return; }
       if(S.dexLock){ if(!t.dxa) t.dxa=[i0,j0]; if(!dexReach(t.dxa,Math.max(0,dexMax(t)-(t.paU||0))).has(i+','+j)){ back(); return; } } }
-    t.x=Math.round(+d.x); t.y=Math.round(+d.y); t.dir=dir; if(d.ang!=null&&isFinite(+d.ang)) t.ang=+(+d.ang).toFixed(3); moveTokenEl(t); tokenEl(t); send({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s,dir,ang:t.ang}); fowLater(); if(FPS.el&&FPS.mode==='prev') fpsLater(); markDirty();
+    t.x=Math.round(+d.x); t.y=Math.round(+d.y); t.dir=dir; if(d.ang!=null&&isFinite(+d.ang)) t.ang=+(+d.ang).toFixed(3); moveTokenEl(t); tokenEl(t); send({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s,dir,ang:t.ang}); fowLater();  markDirty();
     if(moved&&dgPassAt(i0,j0,i,j)) setTimeout(()=>{ if(tok(t.id)) dgArrive(t,i,j,i0,j0); },120); }   /* passage : il suffit d'y entrer, même en le traversant */
   else if(d.t==='veh'&&c.pid){ const P=PL.get(c.pid), v=P&&P.sheet&&P.sheet.full&&P.sheet.full.vehicle, cur=S.tokens.find(x=>x.kind==='vehicle'&&x.owner===c.pid);
     if(cur){ removeToken(cur.id); toast(`${c.name} renvoie son véhicule`); return; }

@@ -203,38 +203,12 @@ function mqWire(v){ const PT=new Map(); let pin=null;
    ========================================================= */
 const powerOf=o=>Object.values((o&&o.stats)||{}).reduce((a,v)=>a+(+v||0),0);
 function mobFromBest(b){ const t=clone(b); delete t.id; delete t.cat; delete t.scene; t.type=t.type==='npc'?'npc':'mob'; t.hp=t.hpMax; return t; }
-const DECOS={noir:'Scène nue'};
+
 
 /* ---------- création (MJ) ---------- */
-function combatDialog(){ const B=S.bestiary||[], pick={}, pool=new Set(); let mode='pick', deco='noir';
-  const row=(b,i)=>`<div class="cbr" data-i="${i}">${b.img?`<img src="${esc(b.img)}" alt="" loading="lazy">`:`<i class="cbi">${IB(b.ico&&IC[b.ico]?b.ico:'skull')}</i>`}<b>${esc(b.name)}</b><small>POWER ${powerOf(b)}</small>
-      <span class="cbq"><button type="button" data-d="-1" aria-label="Moins">−</button><output>0</output><button type="button" data-d="1" aria-label="Plus">+</button></span><input type="checkbox" class="cbp" aria-label="Dans le pool"></div>`;
-  openDialog(`<h3>Combat</h3>
-    <div class="cbmode wxrow" style="--tc:var(--danger)"><button type="button" class="wxb on" data-m="pick"><span>Ennemis choisis</span></button><button type="button" class="wxb" data-m="match"><span>Matchmaking POWER</span></button></div>
-    <div class="field" style="margin:6px 0 10px"><label class="cap" for="cb-deco">Décor</label><select id="cb-deco" class="line-in">${Object.entries(DECOS).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
-    <input class="line-in" id="cb-q" placeholder="Chercher dans le bestiaire" autocomplete="off">
-    <div class="cblist" id="cb-list">${B.map(row).join('')||'<p class="muted">Le bestiaire est vide.</p>'}</div>
-    <p class="cbsum" id="cb-sum"></p>
-    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="cb-go">Entrer en scène</button></div>`,'var(--danger)');
-  const box=$('cb-list'), sum=()=>{ const pw=S.tokens.filter(t=>t.type==='player').reduce((a,t)=>a+powerOf(t),0);
-    if(mode==='pick'){ let n=0,p=0; for(const i in pick){ n+=pick[i]; p+=pick[i]*powerOf(B[i]); } $('cb-sum').textContent=`${n} ennemi${n>1?'s':''} · POWER ${p}${pw?` (aventuriers : ${pw})`:''}`; }
-    else $('cb-sum').textContent=`${pool.size} profil${pool.size>1?'s':''} dans le pool · les ennemis seront tirés pour égaler le POWER des aventuriers au lever de rideau`; };
-  const setMode=m=>{ mode=m; document.querySelectorAll('.cbmode [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); box.classList.toggle('pool',m==='match'); sum(); };
-  document.querySelectorAll('.cbmode [data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-  box.addEventListener('click',e=>{ const r=e.target.closest('.cbr'); if(!r) return; const i=+r.dataset.i, d=e.target.closest('[data-d]');
-    if(mode==='pick'){ if(e.target.closest('.cbp')) return; pick[i]=Math.max(0,(pick[i]||0)+(d?+d.dataset.d:1)); if(!pick[i]) delete pick[i]; r.querySelector('output').textContent=pick[i]||0; r.classList.toggle('on',!!pick[i]); }
-    else { if(pool.has(i)) pool.delete(i); else pool.add(i); r.classList.toggle('on',pool.has(i)); r.querySelector('.cbp').checked=pool.has(i); }
-    sum(); });
-  $('cb-q').oninput=e=>{ const q=normTxt(e.target.value); box.querySelectorAll('.cbr').forEach(r=>{ r.hidden=!!q&&!normTxt(B[+r.dataset.i].name).includes(q); }); };
-  $('cb-deco').onchange=e=>deco=e.target.value;
-  $('cb-go').onclick=()=>{ if(mode==='pick'&&!Object.keys(pick).length){ toast('Choisissez au moins un ennemi',true); return; } if(mode==='match'&&!pool.size){ toast('Mettez au moins un profil dans le pool',true); return; }
-    dlg.close(); combatScene({mode,deco,pick:Object.entries(pick).map(([i,n])=>({b:clone(B[+i]),n})),pool:[...pool].map(i=>clone(B[i]))}); };
-  sum(); }
 
-function combatScene(cfg){ snapshot(); const pl=S.tokens.filter(t=>t.type==='player'&&!t.inveh).map(t=>clone(t)); const n=S.scenes.filter(x=>x.combat).length;
-  S.scenes.push({id:nid(),title:n?`Combat ${n+1}`:'Combat',content:'',bg:'',bgW:0,bgH:0,geo:null,light:true,ground:GROUND0(),drawings:[],tokens:[],order:[],dg:null,combat:{phase:'intro',...cfg}}); loadScene(S.scenes.length-1);
-  pl.forEach(t=>{ if(tok(t.id)) return; t.scene=true; delete t.inveh; S.tokens.push(t); if(!S.order.includes(t.id)) S.order.push(t.id); });
-  S.turn=-1; closeLeft(); renderAllBoard(); renderTracker(); renderScenes(); markDirty(); sync(); }
+
+
 
 /* lever de rideau : les ennemis entrent, la scène s'allume, l'initiative démarre */
 function combatLight(){ const C=S.combat; if(!C||C.phase!=='intro') return; const add=b=>{ const t=mobFromBest(b); const same=S.tokens.filter(x=>x.name===t.name||(x.name||'').startsWith(t.name+' ')).length; if(same) t.name=t.name+' '+(same+1); t.x=0; t.y=0; addToken(t); };
