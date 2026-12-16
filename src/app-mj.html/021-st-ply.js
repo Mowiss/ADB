@@ -45,7 +45,6 @@ function bloodShape(b){ if(b.k==='c'){ const r=rnd(b.n||1), a=(r()*180).toFixed(
     if(r()<.45) h+=`<path d="M${(b.x+Math.cos(a)*R*.7).toFixed(1)} ${(b.y+Math.sin(a)*R*.7).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${col}" stroke-width="${(rr*1.1).toFixed(1)}" stroke-linecap="round" opacity=".8"/>`; }
   return h; }
 function renderBlood(){ const g=$('blood'); if(!g) return; g.innerHTML=(S.blood||[]).map(bloodShape).join(''); }
-function eraseBlood(p){ const L=S.blood||[]; const k=L.findIndex(b=>Math.hypot(b.x-p.x,b.y-p.y)<=(b.k==='s'?b.r*1.6:b.r*2.5)+10); if(k<0) return false; L.splice(k,1); renderBlood(); markDirty(); syncLater(); return true; }
 
 /* ===== Lucioles : une nuée de points lumineux ===== */
 function swarmHTML(t){ if(t.stamp!=='lucioles'||lightState(t)==='off') return ''; const r=rnd(hashStr(t.id)); let h='<div class="swarm">';
@@ -94,47 +93,8 @@ function renderTokens(){
   S.tokens.forEach(tokenEl); markTurn(); if(isPlayer){ vehBtnPaint(); const w=$('shopdlg'); if(w&&w.dataset.id) shopDlg(w.dataset.id); }
 }
 function moveTokenEl(t){ bleedTrail(t);   if(t.kind==='vehicle') S.tokens.forEach(p=>{ if(p.inveh===t.id){ p.x=t.x; p.y=t.y; } }); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.style.left=t.x+'px'; el.style.top=t.y+'px'; el.style.setProperty('--s',t.s||1); if(t.stamp&&el.dataset.ss!==String(t.s||1)){ el.dataset.ss=String(t.s||1); const f=el.querySelector('.face'); if(f) f.innerHTML=faceHTML(t); const g=el.querySelector('.glow,.beam'); if(g){ const d=lightHTML(t); if(d) g.outerHTML=d; } } } }
-function renderBoard(){
-  if(S.bg&&!S.bgW){ S.bgW=S.bgH=4000; }   // ancienne table : fond sur 4000 × 4000
-  const bg=$('bg'), gr=$('grid');
-  if(S.bg&&S.bgKind==='video'){ bg.style.backgroundImage=''; let v=bg.querySelector('video');
-    if(!v||v.getAttribute('src')!==S.bg){ bg.innerHTML=`<video src="${esc(S.bg)}" muted loop autoplay playsinline disablepictureinpicture></video>`; v=bg.querySelector('video'); v.muted=true; const pl=v.play(); if(pl) pl.catch(()=>{}); } }
-  else { bg.style.backgroundImage=''; let im=bg.querySelector('img.bgi');
-    if(!S.bg){ if(bg.firstChild) bg.innerHTML=''; }
-    else if(!im||im.getAttribute('src')!==S.bg){ bg.innerHTML=''; im=document.createElement('img'); im.className='bgi'; im.alt=''; im.draggable=false; im.decoding='async'; im.src=S.bg; bg.appendChild(im); } }
-  /* fondu des bords : une marge proportionnelle à la carte */
-  if(S.bg&&S.bgW){ const e=Math.round(Math.min(S.bgW,S.bgH)*.07);
-    [bg,gr].forEach(el=>{ el.classList.add('fade'); el.style.setProperty('--mx',`linear-gradient(to right,transparent,#000 ${e}px,#000 calc(100% - ${e}px),transparent)`); el.style.setProperty('--my',`linear-gradient(to bottom,transparent,#000 ${e}px,#000 calc(100% - ${e}px),transparent)`); }); }
-  else [bg,gr].forEach(el=>el.classList.remove('fade'));
-  renderGeo(); renderGround(); renderWeather(); 
-  bg.style.width=gr.style.width=(S.bg?S.bgW:0)+'px'; bg.style.height=gr.style.height=(S.bg?S.bgH:0)+'px'; gr.hidden=!S.bg; board.classList.toggle('inf',!S.bg&&!S.geo); board.classList.toggle('geo',!!S.geo); board.classList.toggle('img',!!S.bg);
-  document.body.classList.toggle('nogrid',S.grid===false);
-  $('fow').hidden=true;  mapWxPaint();
-}
-/* Brouillard : les joueurs et les lumières découpent l'obscurité */
+function renderBoard(){ renderWeather(); }
 
-
-/* ===== Brouillard : zones découvertes (grisées) ===== */
-
-
-
-
-/* les joueurs découvrent en avançant : leur vue et les lumières marquent le terrain */
-
-
-
-/* 2e écran (vue joueur castée par le MJ, ou 🗺️ sur l'écran de table d'un joueur) : jetons des personnages et leur perception ; MOB, PNJ et butin seulement s'ils sont perçus */
- 
-   /* même portée que la vue 3D (2 m par point de Perception) */
-/* ligne de vue sur le plan : murs tracés (sauf invisibles et fenêtres), blocs de mur et portes fermées arrêtent le regard */
-
-
-
-
-
-
-
- 
 function inLight(t){ if(S.light) return true; return S.tokens.some(l=>((l.type==='player'||l.type==='light')&&!(isPlayer&&l.hidden)&&Math.hypot(l.x-t.x,l.y-t.y)<=(l.r||(l.type==='player'?250:150)))||(lightOf(l)&&lightOf(l).fx!=='beam'&&!(isPlayer&&l.hidden)&&Math.hypot(l.x-t.x,l.y-t.y)<=lightR(l))); }
 
 /* Initiative */
@@ -154,24 +114,12 @@ function markTurn(){ const L=orderToks(), cur=L[S.turn]; document.querySelectorA
    ========================================================= */
 let tool=null;     // 'measure' | 'draw' | 'erase'
 function setTool(t){
-  if(tool==='map'&&t!=='map') mapReset();
-  tool=(tool===t)?null:t; closePop(); if(tool!=='map') mapReset();
-  document.querySelectorAll('.rb[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool?'true':'false'));
-  board.classList.toggle('cross',tool==='measure'||tool==='scale'||tool==='fog'||(tool==='map'&&MT.tool!=='eraser'));
   
-  board.classList.toggle('fzone',tool==='fzone'); if(typeof fightBtnPaint==='function') fightBtnPaint();  
-  board.classList.toggle('erasing',tool==='map'&&MT.tool==='eraser');
-  if($('rb-draw')) $('rb-draw').classList.toggle('on-tool',tool==='map'); if($('ldraw')&&$('ldraw').classList.contains('open')) renderDrawPanel();
+  tool=(tool===t)?null:t; closePop(); 
+  document.querySelectorAll('.rb[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool?'true':'false'));
+  board.classList.toggle('fzone',tool==='fzone'); if(typeof fightBtnPaint==='function') fightBtnPaint();
+
 }
 
-const VEH_OFF=true;   // véhicules désactivés : reviendront avec le module course-poursuite   // Fond de carte et Dessin masqués pour le moment
-/* Carte / 3D en veille : toute scène est une table de joueurs (le décor change, pas le plateau) */
+const VEH_OFF=true;   // véhicules désactivés : reviendront avec le module course-poursuite
 
-/* =========================================================
-   Donjon 3D : le MJ creuse des zones jouables dans un bloc plein,
-   chaque joueur s'y déplace case par case, en vue à la première personne
-   (rendu par lancer de rayons, façon Wizardry / Wolfenstein)
-   ========================================================= */
-
-
-/* style d'une case : « thème » + « |s » (ciel au lieu du plafond) + « |i » (murs invisibles) ; 1 = ancien format */

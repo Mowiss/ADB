@@ -141,62 +141,44 @@ function boardDown(e){
   if(isPlayer) return;
   if(e.target.closest('.tk')||e.target.closest('#card')) return;
   const [wx,wy]=toWorld(e.clientX,e.clientY);
-  if(e.button===2){ if(tool==='map'&&wallDraft){ e.preventDefault(); finishWall(); return; }
+  if(e.button===2){ 
     if(e.pointerType==='mouse'){ gesture={k:'rsel',sx:e.clientX,sy:e.clientY,x1:wx,y1:wy,moved:false,add:e.shiftKey||e.ctrlKey||e.metaKey}; board.setPointerCapture(e.pointerId); } return; }
   closeCard(); if(e.button===0&&!tool) selClear();
   /* vue : clic molette (ou Alt + clic) à la souris ; au doigt, glisser dans le vide */
   if(e.button===1||(e.button===0&&e.altKey)||(e.button===0&&!tool&&e.pointerType!=='mouse')){ e.preventDefault(); gesture={k:'pan',sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y}; board.classList.add('panning'); board.setPointerCapture(e.pointerId); return; }
   if(jetStampOn&&!tool&&e.button===0&&!e.target.closest('.tk')){ e.preventDefault(); jetStampAt(wx,wy); return; }
-  if(tool==='map'){ mapDown(e,wx,wy); if(gesture) board.setPointerCapture(e.pointerId); return; }
-  if(tool==='measure'||tool==='scale'){ gesture={k:'measure',scale:tool==='scale',x1:wx,y1:wy,x2:wx,y2:wy}; board.setPointerCapture(e.pointerId); drawMeasure(gesture); }
   if(tool==='fzone'&&e.button===0){ gesture={k:'fzone'}; LASSO=[[wx,wy]]; board.setPointerCapture(e.pointerId); return; }
 }
 
 function boardMove(e){
   if(jetStampOn&&!gesture){ const ob=e.target; if(ob&&ob.closest&&ob.closest('#board,#tmin')) stampGhost(e); else stampGhost(null); }
-  if(tool==='map'&&(!gesture||gesture.k==='map')){ mapMove(e); return; }
   if(!gesture) return;
   if(gesture.k==='fzone'){ const [wx,wy]=toWorld(e.clientX,e.clientY); LASSO.push([wx,wy]);  return; }
   if(gesture.k==='rsel'){ const g=gesture; if(!g.moved&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<6) return; g.moved=true; g.ex=e.clientX; g.ey=e.clientY;
     const b=$('selbox'); b.hidden=false; b.style.left=Math.min(g.sx,g.ex)+'px'; b.style.top=Math.min(g.sy,g.ey)+'px'; b.style.width=Math.abs(g.ex-g.sx)+'px'; b.style.height=Math.abs(g.ey-g.sy)+'px'; return; }
   if(gesture.k==='pan'){ V.x=gesture.vx+e.clientX-gesture.sx; V.y=gesture.vy+e.clientY-gesture.sy; applyView(); }
-  else if(gesture.k==='measure'){ const [wx,wy]=toWorld(e.clientX,e.clientY); gesture.x2=wx; gesture.y2=wy; drawMeasure(gesture); }
 }
 function boardUp(e){
   if(!gesture) return; const g=gesture; gesture=null; board.classList.remove('panning');
-  
-  if(g.k==='map'){ mapUp(e,g); return; }
   if(g.k==='rsel'){ rselAt=Date.now(); $('selbox').hidden=true;
     if(!g.moved){ ping(g.x1,g.y1); send({t:'ping',x:g.x1,y:g.y1}); return; }
     const [x2,y2]=toWorld(g.ex,g.ey), X0=Math.min(g.x1,x2), X1=Math.max(g.x1,x2), Y0=Math.min(g.y1,y2), Y1=Math.max(g.y1,y2);
     if(!g.add) SEL.clear(); let n=0; S.tokens.forEach(t=>{ if(t.type==='player'&&t.x>=X0&&t.x<=X1&&t.y>=Y0&&t.y<=Y1){ SEL.add(t.id); n++; } });
     selPaint(); if(n) toast(n>1?`${n} aventuriers sélectionnés`:'1 aventurier sélectionné'); return; }
   if(g.k==='fzone'){ const P=LASSO||[]; LASSO=null; fightEnd(P);  return; }
-    if(g.k==='measure'){ measure=null; $('over').innerHTML=''; $('mlabel').hidden=true; send({t:'measure',on:false}); if(g.scale){ setTool('scale'); scaleAsk(g); } }
 }
-function clearDrawings(){ if(!S.drawings.length){ toast('Aucun tracé à effacer'); return; } confirmDialog('Effacer les tracés','Tous les dessins de cette scène seront retirés.','Tout effacer',()=>{ S.drawings=[]; mapReset(); renderDrawings(); markDirty(); sync(); }); }
-/* Mesure : un jeton = 72 px ≈ 1 m */
-let measure=null;
-function measureText(m){ const c=Math.hypot(m.x2-m.x1,m.y2-m.y1)/CELL; return `${(c*CELL_M).toFixed(1).replace('.',',')} m<small>${Math.round(c)} c</small>`; }
-function drawMeasure(m){ measure=m;
-  $('over').innerHTML=`<line class="mline" x1="${m.x1}" y1="${m.y1}" x2="${m.x2}" y2="${m.y2}"/><circle class="mend" cx="${m.x1}" cy="${m.y1}" r="${5/V.z}"/><circle class="mend" cx="${m.x2}" cy="${m.y2}" r="${5/V.z}"/>`;
-  const L=$('mlabel'); L.innerHTML=measureText(m); L.hidden=false; placeMeasureLabel();
-  if(!isPlayer&&!m.scale) send({t:'measure',on:true,x1:m.x1,y1:m.y1,x2:m.x2,y2:m.y2});
-}
-function placeMeasureLabel(){ if(!measure) return; const L=$('mlabel'); L.style.left=(V.x+measure.x2*V.z)+'px'; L.style.top=(V.y+measure.y2*V.z)+'px'; }
+
 function ping(wx,wy){ ['','b'].forEach(c=>{ const p=document.createElement('div'); p.className='ping '+c; p.style.left=wx+'px'; p.style.top=wy+'px'; world.appendChild(p); setTimeout(()=>p.remove(),2000); }); }
 
 /* Pinceau : couleur et épaisseur */
 function closePop(){ document.querySelectorAll('.pop').forEach(p=>p.remove()); }
-
-
 
 /* =========================================================
    Jetons : glisser, ouvrir la fiche, redimensionner, jeter
    ========================================================= */
 function bindToken(el){
   el.addEventListener('pointerdown',e=>{
-    if(e.button!==0||tool==='map') return;
+    if(e.button!==0) return;
     e.preventDefault(); e.stopPropagation();
     const t=tok(el.dataset.id); if(!t) return;
     const ej=e.target.closest('.vring [data-eject]'); if(ej){ const p=tok(ej.dataset.eject); if(p){ ejectVeh(p,t,paxOf(t).length); if(cardId===t.id) renderCard(); markDirty(); sync(); } return; }

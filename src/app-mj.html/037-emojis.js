@@ -60,7 +60,6 @@ function mobForm(box,t,o){
 function mobDialog(edit,preset){ openJet(edit?{view:'config',edit}:preset?{secBoard:false,secBest:true,secCreate:false,secProp:false,cfg:Object.assign(mobBase(),clone(preset),{type:'mob'},preset.hpMax!=null?{hp:preset.hpMax}:{})}:{secBoard:false,secCreate:true,secBest:false,secProp:false}); }
 const bookTodo=()=>BOOK_BEST.filter(b=>{ const m=S.bestiary.find(x=>x.name.toLowerCase()===b.name.toLowerCase()); return !m||(m.cat&&m.pp==null); }).length;
 
-
 /* =========================================================
    DESSIN DE CARTE — moteur repris de l'Éditeur de Donjon (DongeonMapper)
    Les objets sont en coordonnées du plateau ; S.drawings les contient.
@@ -1078,7 +1077,6 @@ const MAP=(function(){
     return h+'</svg>';
   }
 
-  
   var PARCHMENT_COLOR = '#ece0c3';
   var INK_COLOR = '#241a12';
   var STAMP_SHADE = '#e2e4e9', STAMP_FILL = '#ffffff';   /* pictos : fond blanc, faces à l'ombre gris clair */
@@ -1096,15 +1094,6 @@ const MAP=(function(){
   var FOLIAGE_DARK = '#5f7346'; /* touffes/points plus foncés */
   var BRICK_FILL = '#d6c08f';   /* briques : parchemin un ton plus soutenu */
   var HATCH_BAND = 18;     // largeur de la bordure hachurée (unités monde)
-
-  
-  
-  
-  
-
-  
-  
-  
 
   /* ---- motif de hachure uniforme (lignes diagonales régulières) ---- */
   var hatchTile = document.createElement('canvas');

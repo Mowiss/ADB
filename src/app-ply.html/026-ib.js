@@ -18,7 +18,7 @@ $('b-settings').onclick=()=>{
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
     ${A11Y.html()}
     <div class="subttl">Avatar</div>
-    <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt="">`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div>${AV_MODE==='scan'?'<b>Scan 3D</b><span>Tournez lentement la tête devant la caméra : votre visage devient un avatar 3D pixelisé, vu sous le bon angle depuis chaque place de la table. De dos, silhouette noire.</span>':'<b>Cabine photo</b><span>Votre portrait de face, détouré et pixelisé. De dos, on voit votre silhouette noire.</span>'}</div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}${AV_MODE==='scan'?'Lancer le scan':'Ouvrir la cabine'}</button></div>
+    <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt="">`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div><b>Cabine photo</b><span>Votre portrait de face, détouré et pixelisé. De dos, on voit votre silhouette noire.</span></div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}${('Ouvrir la cabine')}</button></div>
     <div class="inst avinst camcard"><span class="avprev camprev">${IB('<path d="M3 7h12v10H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>')}</span><div><b>Webcam à la table</b><span>On vous voit en direct, fond détouré automatiquement. L'image est détourée sur cet appareil et envoyée en petites images au maître du destin, qui la renvoie aux joueurs.</span></div>
       <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Activer la webcam</label></div>
     <div class="subttl">Fiche</div>
@@ -67,15 +67,13 @@ function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMa
   if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
   if((NETP.conn&&NETP.conn.open)){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
   const pv=document.querySelector('.camprev'); if(pv){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
-/* avatar : 'scan' = scan 3D (res/scan/scan3d.html, 8 vues), 'photo' = cabine photo. Test : remettre 'photo' pour revenir en arrière. */
-const AV_MODE='photo';   /* retour à la cabine photo (le scan 3D reste dans res/scan, désactivé) */
+/* avatar : portrait pris dans la cabine photo */
 /* cabine photo (res/photo/cabine.html) : plein écran ; face et dos détourés, pixelisés, gardés dans la fiche */
 function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
-  ov.innerHTML=`<iframe src="${AV_MODE==='scan'?'res/scan/scan3d.html':'res/photo/cabine.html'}" title="${AV_MODE==='scan'?'Scan 3D':'Cabine photo'}" allow="camera"></iframe><button type="button" class="avx" aria-label="Fermer la cabine">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
+  ov.innerHTML=`<iframe src="res/photo/cabine.html" title="Cabine photo" allow="camera"></iframe><button type="button" class="avx" aria-label="Fermer la cabine">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
   document.body.appendChild(ov); const fr=ov.querySelector('iframe');
   const close=()=>{ removeEventListener('message',onMsg); removeEventListener('keydown',esc); ov.classList.add('out'); setTimeout(()=>ov.remove(),220); };
   const onMsg=e=>{ if(e.source!==fr.contentWindow) return; const ok=u=>/^data:image\/png;base64,/.test(u||'')&&u.length<120000;
-    const s=(e.data||{}).__adbScan; if(s){ const v=Array.isArray(s.v)?s.v:[]; if(v.length!==8||!v.every(ok)) return toast('Scan incomplet',true); C.avatar3d={v}; C.avatarImg={f:v[0]}; delete C.avatar; markDirty(); toast('Avatar 3D enregistré dans la fiche'); close(); return; }
     const d=(e.data||{}).__adbPhoto; if(!d) return;
     if(!ok(d.f)) return; C.avatarImg={f:d.f}; delete C.avatar; delete C.avatar3d; markDirty(); toast('Portrait enregistré dans la fiche'); close(); };
   const esc=e=>{ if(e.key==='Escape') close(); }; addEventListener('message',onMsg); addEventListener('keydown',esc); ov.querySelector('.avx').onclick=close; }
@@ -254,4 +252,3 @@ class LocalPeer extends LPEmit{
   connect(to,o){ const cid=this.id+'.'+(++this._n); const k=new LocalConn(this,cid,to,o&&o.metadata); this.conns.set(cid,k); this._tx({type:'connect',cid,to,meta:k.metadata}); return k; }
   destroy(){ if(this._dead) return; this._dead=true; this.destroyed=true; clearTimeout(this._rt); [...this.conns.values()].forEach(c=>{ try{ c.close(); }catch(e){} }); this.conns.clear();
     const ws=this.ws; this.ws=null; this.open=false; setTimeout(()=>{ try{ ws&&ws.close(); }catch(e){} },50); this.emit('close'); } }
-/* le serveur local tourne-t-il sur ce PC ? (renvoie ses infos : adresses, joueurs) */

@@ -88,7 +88,7 @@ function openCard(id){
   const el=document.querySelector(`.tk[data-id="${id}"]`); if(el) el.classList.add('open');
   renderCard(); $('card').hidden=false;  placeCard();
 }
-const boxChk=(t,id)=>'', boxChkOld=(t,id)=>`<label class="boxchk${t.inbox?' on':''}" title="Dans un contenant (caisse, coffre…) : invisible des joueurs"><input type="checkbox" ${id?`id="${id}"`:'data-box'} ${t.inbox?'checked':''}>${IB('chest',1.7)}<span>Dans un contenant</span></label>`;
+const boxChk=(t,id)=>'';
 function setInbox(t,v){ t.inbox=!!v; tokenEl(t); renderTracker();  if(cardId===t.id) renderCard(); jetRefresh(); markDirty(); sync(); }
 /* envoi aux joueurs groupé à la frame : une réglette ne noie pas le réseau */
 let sendQ=null; function sendLater(m){ const first=!sendQ; sendQ=m; if(first) requestAnimationFrame(()=>{ const q=sendQ; sendQ=null; if(q) send(q); }); }
@@ -205,7 +205,7 @@ function placeCard(){
 /* =========================================================
    Créer / modifier un jeton
    ========================================================= */
-let pendingImg=null, imgTarget=null;
+let imgTarget=null;
 function readImage(file,size,cb){ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const s=Math.min(im.width,im.height), c=document.createElement('canvas'); c.width=c.height=size;
   c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,size,size); cb(c.toDataURL('image/webp',.85)); }; im.src=r.result; }; r.readAsDataURL(file); }
 function statsBlock(t){ return `<div class="sgrid">${STATS.map(s=>{const I=STAT_INFO[s];return `<label class="sin" style="--sc:${I.col}" title="${I.name}"><div class="cir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I.ico}</svg><input inputmode="numeric" maxlength="2" data-stat="${s}" value="${t.stats[s]??TYPES[t.type].stat}"></div><span>${s}</span></label>`;}).join('')}</div>`; }
@@ -266,6 +266,3 @@ function entityDialog(type,edit,preset){
 }
 $('file-img').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!imgTarget) return; const cb=imgTarget; readImage(f,imgTarget.size||128,cb); };
 
-/* =========================================================
-   MOB : fenêtre de création / modification, et catalogue du bestiaire
-   ========================================================= */

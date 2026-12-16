@@ -234,8 +234,6 @@ a{text-decoration:none}
 .scn:not(.on):hover{border-color:var(--rule)}
 .scn.on{border-color:var(--c-per);box-shadow:inset 3px 0 0 var(--c-per)}
 .scn .shead{display:flex;align-items:center;justify-content:space-between;gap:8px}.scn .shrow{display:flex;align-items:center;padding-right:6px}
-.slock{flex:none;width:28px;height:28px;border-radius:8px;border:0;background:none;display:grid;place-items:center;color:var(--ink-soft);opacity:.45;cursor:pointer;padding:0}.slock svg{width:17px;height:17px}
-.slock:hover{opacity:1;background:var(--wash)}.slock.on{opacity:1;color:var(--c-per)}
 .scn.on .sh i{color:var(--c-per)}
 .scn .sb{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
 .scn .stt{border:0;border-bottom:1px solid var(--rule);background:transparent;font-family:var(--f-title);font-size:20px;letter-spacing:.06em;color:var(--ink-strong);padding:2px;outline:none}

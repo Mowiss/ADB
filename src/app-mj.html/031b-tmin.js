@@ -106,7 +106,6 @@ const TM_TCTL=()=>`<div class="tm-tc"><button type="button" class="tm-nx fight${
 /* MJ : poser des bastos sur la table */
 const TM_BZF=`<form class="tm-bzf" data-bzf autocomplete="off"><img src="res/objets/bastos.webp" alt=""><div class="tm-stp"><input id="tm-bzn" inputmode="numeric" placeholder="Montant" aria-label="Montant en bastos"><span>₿</span></div><button type="submit" class="tm-nx">Poser sur la table</button></form>`;
 
-
 function tmTable(){ const L=S.tokens.filter(t=>hubIsItem(t)&&!(isPlayer&&t.hidden)), SH=isPlayer?S.tokens.filter(t=>hubIsShop(t)&&!t.hidden):[]; if(!L.length&&!SH.length) return ['',`<p class="tm-e">Rien sur la table.</p>${isPlayer?'':TM_BZF}`];
   return [String(L.length+SH.length),`${SH.length?`<div class="tm-shops tm-shrow">${SH.map(tmShTile).join('')}</div>`:''}<div class="tm-mz">${L.map(t=>{
     const de=document.querySelector(`.hubt .hi[data-id="${CSS.escape(t.id)}"] .dcw img:not(.th)`), ph=t.doc?(de&&de.src||''):(t.img||(t.data&&(t.data.photo||t.data.cover))||objImg(t.name||'')), r=t.doc||!t.data?null:rarOf(t.data,t.g,t.name);

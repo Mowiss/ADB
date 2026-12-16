@@ -87,7 +87,7 @@ function newTable(){ confirmDialog('Effacer la campagne','Êtes-vous sûr ? Tout
 /* nettoyer la table : la scène est vidée, le fond et les joueurs restent */
 function cleanTable(){ confirmDialog('Nettoyer la table','Les tracés, pictos, MOBs, PNJ, objets, taches de sang et zones découvertes de la scène sont retirés. Le fond de carte et les joueurs restent.','Nettoyer',()=>{
   closeCard(); S.drawings=[]; S.blood=[]; S.seen={}; S.tokens=S.tokens.filter(t=>t.type==='player'); S.order=S.order.filter(id=>tok(id)); S.turn=-1;
-  if(typeof mapVer!=='undefined'){ mapVer++; } renderAllBoard(); markDirty(); sync(); toast('Table nettoyée'); }); }
+   renderAllBoard(); markDirty(); sync(); toast('Table nettoyée'); }); }
 let autoTimer=null;
 function setupAutosave(){ clearInterval(autoTimer); if(isPlayer||!+prefs.autosave) return;
   autoTimer=setInterval(async()=>{ if(!dirty) return; if(!saveLocal(true)) return; if(fileName&&dirHandle&&await dirOK(false)){ try{ await writeDir(fileName); }catch(e){} } dirty=false; lastSaved=new Date(); updateSaveState(); },prefs.autosave*1000); }
@@ -165,7 +165,7 @@ async function doInstall(){ const ev=installEvt||window.__adbInstall;
 /* =========================================================
    Branchements
    ========================================================= */
-function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true);   renderBoard(); renderDrawings(); renderBlood(); renderTokens(); renderTracker();  if(cardId) renderCard(); }
+function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true);   renderBoard();  renderBlood(); renderTokens(); renderTracker();  if(cardId) renderCard(); }
 /* bandes pastel : peintes dans le fond des cadres (en-tête, barre d'outils, bandeaux du bas), sous leurs éléments, jamais sur la zone de travail */
 let bandsKey='';
 function edgeBands(){ if(isPlayer) return; const W=innerWidth, H=innerHeight, key=W+'x'+H; if(key===bandsKey) return; bandsKey=key;
@@ -203,4 +203,3 @@ function renderAll(){ edgeBands(); if(!S.ground) S.ground=GROUND0(); decoMigrate
 function fitBoard(){ const r=board.getBoundingClientRect();
   if(bounded()){ centerOn(S.bgW/2,S.bgH/2,clamp(Math.min((r.width-40)/S.bgW,(r.height-40)/S.bgH),.15,1.5)); return; }
   const L=S.tokens; if(L.length){ const cx=L.reduce((a,t)=>a+t.x,0)/L.length, cy=L.reduce((a,t)=>a+t.y,0)/L.length; centerOn(cx,cy,1); } else centerOn(0,0,1); }
-/* Règles d'Aldebaran : chapitres importés (un fichier par chapitre), gardés dans le navigateur */

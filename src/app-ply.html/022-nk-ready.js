@@ -13,7 +13,7 @@ function nkInline(t,U=22){ nkInit(); const sw=1.8, re=/([A-Za-zÀ-ÖØ-öø-ÿŒ
 /* Prononciation narakéenne : chaque son français devient un son narakéen (rotation à l'intérieur de chaque famille de signes).
    Les nombres se lisent d'abord en français, puis passent par la même table. Table modifiable par le MJ (adb-nk-say) */
 const NK_SAY0={P:'k',T:'q',K:'t',B:'g',D:'b',G:'d',F:'th',S:'kh',CH:'s',V:'dh',Z:'v',JH:'z',L:'r',R:'l',M:'n',N:'m',GN:'ng',A:'o',E:'i',I:'é',U:'ou',EU:'aï',O:'a',OU:'u',AN:'ar',ON:'or',IN:'ir',UN:'ur'};
-const NK_FAM=[['Lames','sons durs',['P','T','K','B','D','G']],['Croissants','sons soufflés',['F','S','CH','V','Z','JH']],['Boucles','sons liquides',['L','R','M','N','GN']],['Voyelles','',['A','E','I','U','EU','O','OU']],['Nasales','',['AN','ON','IN','UN']]];
+
 function nkSayTab(){ let u={}; try{ u=JSON.parse(localStorage.getItem('adb-nk-say')||'{}')||{}; }catch(e){} return Object.assign({},NK_SAY0,u); }
 function nkNumFr(n){ n=Math.floor(n); if(!n) return 'zéro';
   const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'], D=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
@@ -29,10 +29,6 @@ function nkSay(t){ if(typeof nkInit==='function') nkInit(); const M=nkSayTab();
 /* écriture phonétique (alphabet phonétique international) de la prononciation narakéenne */
 const NK_IPA=[['rr','r'],['r','ʁ'],['kh','χ'],['th','θ'],['dh','ð'],['ng','ŋ'],['aï','aj'],['ou','u'],['ch','ʃ'],['gn','ɲ'],['é','e'],['è','ɛ'],['u','y'],['e','ə'],['g','ɡ'],['j','ʒ'],['y','j']];
 function nkIPA(s){ s=String(s).toLowerCase(); let o=''; for(let i=0;i<s.length;){ const m=NK_IPA.find(([a])=>s.startsWith(a,i)); if(m){ o+=m[1]; i+=m[0].length; } else { const c=s[i]; o+=c==='-'?'':c; i++; } } return '/'+o.replace(/[.,;:!?…«»"()]/g,' ').trim().replace(/\s+/g,' ')+'/'; }
-/* voix : la synthèse vocale de l'appareil lit la prononciation, réécrite pour une voix française, grave et lente */
-function nkVoice(s){ if(!('speechSynthesis' in window)){ (typeof toast==='function'?toast:alert)('Pas de synthèse vocale sur cet appareil',1); return; }
-  const t=s.toLowerCase().replace(/kh/g,'rr').replace(/dh/g,'z').replace(/th/g,'ss').replace(/q/g,'k').replace(/ng\b/g,'ngue').replace(/aï/g,'aille');
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=.82; u.pitch=.5; const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }
 
 function nkSign1(id){ const g=Duploye.geom([id],28), b=g.box, p=4, w=b.x1-b.x0+p*2, h=b.y1-b.y0+p*2; return `<svg class="nk-sg" viewBox="${(b.x0-p).toFixed(1)} ${(b.y0-p).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}">${Duploye.inner(g,2.2,'currentColor')}</svg>`; }
 let NM_K='';
@@ -122,7 +118,7 @@ function fxBubbles(){
     L.push({k:'fx:'+e.id,ico:FX_ICO[e.key]||FX_ICO[e.kind]||FX_ICO.etat,col:S?S.col:(e.kind==='buff'?'var(--ok)':e.kind==='malus'?'var(--danger)':'var(--ink-soft)'),name:e.name,sub:sub.join(' · '),desc:e.desc,fx:e.id}); });
   return L;
 }
-let orbAng=-Math.PI/2, orbPaused=false, orbLast=null;
+
 function renderFx(){
   const box=$('orbit'), L=fxBubbles();
   box.innerHTML=`<div class="oslot"><button type="button" class="bub add" id="b-addfx" title="Ajouter un effet" aria-label="Ajouter un effet"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button></div>`+L.map((b,i)=>`<div class="oslot"><div class="bub" data-i="${i}" style="--c:${b.col}" tabindex="0" aria-label="${esc(b.name)}">
@@ -183,8 +179,7 @@ const WHY_ICO={
   fr:`<svg viewBox="0 0 24 24" style="--c:var(--danger)"><g transform="rotate(-45 12 12)" style="fill:var(--c,currentColor);stroke:none"><rect x="6" y="10.5" width="12" height="3" rx="1"/><circle cx="5.8" cy="10" r="2.4"/><circle cx="5.8" cy="14" r="2.4"/><circle cx="18.2" cy="10" r="2.4"/><circle cx="18.2" cy="14" r="2.4"/></g></svg>`,
   ar:`<svg viewBox="0 0 24 24" style="stroke:var(--c-res)"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg>`,
   fx:`<svg viewBox="0 0 24 24" style="stroke:var(--gold)"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>`};
-const ANCH={'Tête':[452,205],'Corps':[452,410],'Combi':[452,470],'Bras G':[255,306],'Bras D':[655,306],'Main G':[126,302],'Main D':[784,302],'Jambe G':[420,720],'Jambe D':[484,720],'Haut':[452,330],'Bas':[452,700],'Pied':[452,885]};
-const TAGCOL={weapon:'var(--ink-strong)',armor:'var(--c-res)',cyb:'var(--c-per)',misc:'#a0642b'};
+
 function tagList(){
   const L=[];
   C.inventory.forEach(it=>{ let z=[]; if(isWeapon(it)){ z=handsOf(it); if(z.length===2) z=['Main D']; } else if(it.zone) z=[it.zone];
@@ -194,7 +189,7 @@ function tagList(){
 }
 function diceOf(it){ const D=derive(C); return {stat:it.stat,base:D.r[it.stat]||0,bonus:+it.diceBonus||0,total:(D.r[it.stat]||0)+(+it.diceBonus||0)}; }
 const tagKey=t=>t.col+t.it.id;
-function tagIco(t){ const T=t.col==='cyb'?(CYB_TYPES[t.it.type]||CYB_TYPES.particularity):(ITEM_TYPES[typeKey(t.it)]||ITEM_TYPES.misc); return svgI(T.ico,T.col); }
+
 const IORB={cx:452,cy:463,r:276.3, L:[164,246], R:[376,296]};   // arcs intérieurs (DXF) : gauche = équipement, droite = amélioration (angles en degrés, du haut vers le bas)
 function renderTags(){
   const RANK={weapon:0,armor:1,misc:2,cybernetic:0,mutation:1,particularity:2};

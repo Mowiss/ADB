@@ -41,11 +41,11 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     if(n){ removeToken(t.id); jetRefresh(); if(!(n.to||[]).includes(c.pid)) n.to=[...(n.to||[]),c.pid]; netTo(c.pid,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); toast(`${c.name} prend le document : ${n.title||'note'}`); renderMjNotes(); markDirty(); sync(); return; }   /* document : la note rejoint son bloc-notes */
     const it=itemData(t), g=t.g||'misc'; removeToken(t.id); jetRefresh(); toast(`${c.name} prend : ${it.name}`); netTo(c.pid,{t:'given',g,item:it}); sync(); }
   else if(d.t==='boom'&&c.pid){ hubBoom(); }
-  else if(d.t==='slate'&&c.pid){ slAdd(d.s,c.name,c.pid); }   /* ardoise : un trait de craie d'un joueur */
-  else if(d.t==='slateclr'&&c.pid){ slClear(c.name,c.pid); }
+  else if(d.t==='slate'&&c.pid){  }   /* ardoise : un trait de craie d'un joueur */
+  else if(d.t==='slateclr'&&c.pid){  }
   else if(d.t==='docget'&&c.pid&&tok(String(d.id))&&typeof tok(String(d.id)).doc==='object'){ const t=tok(String(d.id)); netTo(c.pid,{t:'docview',id:t.id,title:t.doc.title||t.name||'',content:t.doc.content||'',att:t.doc.att||null}); }
   else if(d.t==='docget'&&c.pid){ const t=tok(String(d.id)), n=t&&t.noteId&&mjNotes().find(x=>x.id===t.noteId); if(n) netTo(c.pid,{t:'docview',id:t.id,title:n.title||'',content:n.content||'',att:n.att||null}); }   /* lire un document posé sur la table */
-  else if(d.t==='slatehold'&&c.pid){ slHoldSet(c.pid,c.name,!!d.on); }
+  else if(d.t==='slatehold'&&c.pid){  }
   else if(d.t==='cam'&&c.pid){ camRelay(c,d); }   /* webcam d'un joueur : affichée et renvoyée aux autres */
   else if(d.t==='mqmv'&&c.pid){ const t=tok(String(d.id)); if(t&&t.owner===c.pid&&S.dg&&S.dg.maq&&isFinite(+d.x)&&isFinite(+d.y)){ S.dg.maq.p=S.dg.maq.p||{}; S.dg.maq.p[t.id]=[+d.x,+d.y]; markDirty(); sync(); } }
   else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
@@ -121,7 +121,7 @@ function tokenData(sh){ sh=sh||{}; const st={}; STATS.forEach(s=>st[s]=Math.max(
   data.hp=Number.isFinite(+sh.pv)?clamp(+sh.pv,-1,data.hpMax):data.hpMax;
   if(typeof sh.img==='string'&&sh.img.startsWith('data:image/')&&sh.img.length<120000) data.img=sh.img;
   const F=sh.full||{}, ast=[]; data.race=F.race||'humain'; data.sexe=F.sexe==='f'?'f':'h'; data.frac=(F.fractures||[]).slice(); if((F.fractures||[]).length) ast.push('fracture');
-  const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=undefined; { const V=false; data.av3=Array.isArray(V)&&V.length===8&&V.every(avOk)?V.slice():undefined; }   /* scan 3D : 8 vues, tous les 45° */   /* plus de photo de dos : de dos, silhouette noire */   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
+  const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=undefined;    /* scan 3D : 8 vues, tous les 45° */   /* plus de photo de dos : de dos, silhouette noire */   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
   const PK={burn:'brulure',bleed:'saignement',stun:'etourdi',hypoesthesia:'hypostasie',pasTop:'pastop',snare:'entrave',sick:'maladie',frenzy:'frenesie',pompette1:'pompette',pompette2:'pinte',pompette3:'eclate',crado:'crado',terrified:'terrifie',piteux:'piteux',encumbered:'encombre',soaked:'trempe',fracture:'fracture'};
   (F.effects||[]).forEach(e=>{ const k=PK[e&&e.key]; if(k&&!ast.includes(k)) ast.push(k); }); data.ast=ast;
   data.cfx=(F.effects||[]).filter(e=>e&&!PK[e.key]&&e.name).slice(0,8).map(e=>({n:String(e.name).slice(0,24),k:['buff','malus'].includes(e.kind)?e.kind:'etat'}));   /* effets créés à la main : affichés aussi à la table */
@@ -259,4 +259,3 @@ function renderNetBody(){ const b=$('net-body'); if(!b||!dlg.open) return;
   b.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>dlg.close());
 }
 
-/* vue à distance : seul le MJ déplace les jetons */

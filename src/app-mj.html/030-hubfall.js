@@ -107,13 +107,12 @@ function hubDemo(){ if(typeof introEnd==='function') introEnd(); window.DGTEST=t
   const pick=(L,n)=>L.slice().sort(()=>Math.random()-.5).slice(0,n), NP=pick(typeof NPC_BASE!=='undefined'?NPC_BASE.flatMap(g=>g[1]).filter(p=>p.img):[],2), ST=[['saignement'],['pinte'],[]];   /* démo : de vrais PNJ et un vrai MOB de l'appli */
   const npc=(p,i)=>Object.assign(npcTok(p),{id:'d'+(i+1),x:0,y:0,hp:Math.max(1,p.hp-(i?0:2)),st:ST[i]}), MB=pick((typeof BOOK_BEST!=='undefined'?BOOK_BEST:[]).filter(m=>m.img&&+m.hpMax>=4&&+m.hpMax<=20),1)[0];
   const mob=MB?{id:'d3',type:'mob',name:MB.name,img:MB.img,ico:MB.ico||'skull',emo:MB.emo,hpMax:+MB.hpMax,hp:Math.max(1,Math.ceil(+MB.hpMax*.6)),pp:MB.pp||0,stats:Object.assign({},MB.stats),attacks:JSON.parse(JSON.stringify(MB.attacks||[])),note:MB.note||'',x:0,y:0,st:['terrifie']}:{id:'d3',type:'mob',name:'Gobelin',hp:4,hpMax:6,x:0,y:0,ico:'skull',st:['terrifie']};
-  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined,avd:undefined,av3:(undefined)},
+  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined},
     ...pick([['Lena',1],['Morgane',2],['Tom',3],['Jay',4]],2).map(([n,i],j)=>({id:'dp'+i,type:'player',name:n,owner:'demo'+i,race:'humain',sexe:i<3?'f':'h',hp:j?10:7,hpMax:10,x:0,y:0,s:1,avf:'res/hub/demo-av/p'+i+'.png',st:j?[]:['pinte']})),   /* démo : deux autres joueurs, avec leur avatar de cabine photo */
     ...NP.map(npc), mob,
     sh,...OBJ,DOC];
   S.dg.tbb=[{k:'d',x:-20,y:95,r:4,n:12},{k:'s',x:70,y:-60,r:10,n:7},{k:'c',x:30,y:80,r:3.4,n:3},{k:'c',x:36,y:84,r:3.4,n:9}];
   HB.yaw=null; HB.meId=null; HB.sig=''; renderAllBoard(); followMe(); hubRender(true); toast(`🔷 Démo : table ${TB_DECOR[k].lbl} — tournez autour, touchez la boutique, les objets, et les joueurs pour tester les effets`); }
-/* démo : volet des effets d'une place (on les essaie sans MJ) */
 
 /* note d'un MOB : en lecture seule, entière ; MOB du bestiaire = sa description du livre ; Léviathan = attaque tirée au D10 */
 function mobNoteHTML(t){ const base=String(t.name||'').replace(/\s+\d+$/,'').trim(), D=typeof MOB_DESC!=='undefined'?MOB_DESC[base]:null, lev=mobRank(t)>=5, txt=D||String(t.note||'').replace(/Puissance\s*\S+\s*/,'').trim(); if(!txt) return '';
@@ -125,92 +124,6 @@ function mobNoteHTML(t){ const base=String(t.name||'').replace(/\s+\d+$/,'').tri
 /* corbeille de la table (MJ) : glisser un MOB, un objet ou un cadavre dedans le fait disparaître */
 function hubTrash(on,over){ const el=board.querySelector('.hubt'); if(!el) return; let z=el.querySelector('.hbtrash'); if(!z){ z=document.createElement('div'); z.className='hbtrash'; z.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path class="tzf" d="M28 200A172 172 0 0 1 200 28V200Z"/><path class="tzl" d="M28 200A172 172 0 0 1 200 28"/><path id="tzp" fill="none" d="M52 200A148 148 0 0 1 200 52"/><text class="tzt"><textPath href="#tzp" startOffset="50%" text-anchor="middle">TRASH ZONE</textPath></text><g class="tzb" transform="translate(150 150) scale(1.5)"><path d="M-8-6h16M-5-6v-2.5h10V-6M-6.5-6l1 13h11l1-13M-2-3v7M2-3v7" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;   /* quart de cercle en pointillé, le texte suit la courbe */ el.appendChild(z); } z.classList.toggle('on',!!on); z.classList.toggle('over',!!over); }
 function hubOverTrash(x,y){ const z=board.querySelector('.hubt .hbtrash.on'); if(!z) return false; const r=z.getBoundingClientRect(); return Math.hypot(r.right-x,r.bottom-y)<=r.width*.9; }/* ARDOISE : le MJ la fait tomber sur la table ; tout le monde peut la prendre (elle se redresse et vient au premier plan) pour y dessiner à la craie et la regarder */
-const SL_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="21" height="15" rx="1.6" fill="#a8743f" stroke="#4a2e14" stroke-width="1.2"/><path d="M2.6 5.2h18.8" stroke="#d29a5e" stroke-width="1"/><rect x="4" y="6.4" width="16" height="10.2" rx=".6" fill="#2b2d2f"/><path d="M6.2 13.6c1.6-3.2 3-3.4 4.1-1.2s2.6 1.6 3.4-.9 2.3-2.8 4.1-.6" fill="none" stroke="#f1ede4" stroke-width="1.15" stroke-linecap="round"/><rect x="13.6" y="19.3" width="4.6" height="1.5" rx=".6" fill="#f1ede4" stroke="#8a857c" stroke-width=".5"/></svg>';
-const SL_COL=['#f4f1ea','#f6dd6a','#f5a3c3','#8fd2f6'], SL_NM=['Craie blanche','Craie jaune','Craie rose','Craie bleue'], SL_AR=871/581;
-   /* ardoise (tableau à craie) : désactivée complètement */
-const slOf=()=>(null);
-let SLN=null, SLD=null;
-function slNoise(){ if(SLN) return SLN; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), d=g.createImageData(128,128); for(let i=0;i<d.data.length;i+=4) d.data[i+3]=Math.random()<.22?Math.round(70+Math.random()*150):0; g.putImageData(d,0,0); return SLN=c; }
-function slSeg(g,s,W,H,from,mono){ const p=s.p; if(!p||p.length<2) return; g.globalCompositeOperation=s.e?'destination-out':'source-over'; g.strokeStyle=s.e||mono?'#000':(SL_COL[s.c|0]||SL_COL[0]); g.globalAlpha=s.e?1:.93; g.lineWidth=Math.max(1,(s.w||6)/1000*W); g.lineCap='round'; g.lineJoin='round';
-  const i0=Math.max(0,(from||0)-2); g.beginPath(); g.moveTo(p[i0]/1000*W,p[i0+1]/1000*H); if(p.length-i0<=2) g.lineTo(p[i0]/1000*W+.01,p[i0+1]/1000*H); for(let i=i0+2;i<p.length;i+=2) g.lineTo(p[i]/1000*W,p[i+1]/1000*H); g.stroke(); g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
-function slPaint(cv,sl,mono){ const g=cv.getContext('2d'), W=cv.width, H=cv.height; g.clearRect(0,0,W,H); if(!sl) return; (sl.s||[]).forEach(s=>slSeg(g,s,W,H,0,mono));
-  g.globalCompositeOperation='destination-out'; g.fillStyle=g.createPattern(slNoise(),'repeat'); g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; }   /* le grain de la craie */
-/* pour l'impression de la chronologie : le dessin de l'ardoise, en noir sur blanc */
-function slPrint(){ const sl=slOf()||(S.slKeep&&S.slKeep.length?{s:S.slKeep}:null); if(!sl||!sl.s.length) return ''; const c=document.createElement('canvas'); c.width=1400; c.height=Math.round(1400/((871*.896)/(581*.8365))); slPaint(c,sl,1);
-  const o=document.createElement('canvas'); o.width=c.width; o.height=c.height; const g=o.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,o.width,o.height); g.drawImage(c,0,0); return o.toDataURL('image/png'); }
-function slHTML(){ return slOf()?'<div class="hslate" aria-label="Ardoise">'+[4,3,2,1].map(i=>`<img class="th" style="--i:${i}" src="res/hub/ardoise.webp" alt="" draggable="false">`).join('')+'<img class="tp" src="res/hub/ardoise.webp" alt="" draggable="false"><canvas class="slc" width="480" height="307"></canvas></div>':''; }
-function slMini(el){ const c=el&&el.querySelector('.hslate canvas'), sl=slOf(); if(!c) return; const v=String(sl?sl.v||0:0); if(c.dataset.v===v) return; c.dataset.v=v; slPaint(c,sl); }
-function slDust(el,x,y,w){ for(let i=0;i<26;i++){ const p=document.createElement('i'); p.className='hb-dust'; const a=(i/26)*Math.PI*2+Math.random()*.3, r=w*(.5+Math.random()*.9), s=18+Math.random()*36;
-  p.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px`; el.appendChild(p); p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.85},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r*.45-8-Math.random()*20}px)) scale(1.6)`,opacity:0}],{duration:800+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove(); } }
-function slFall(el){ const e=el.querySelector('.hslate'); if(!e) return; const H=el.clientHeight;
-  e.animate([{translate:`0 ${-H}px`,scale:'1.25'},{translate:'0 0',scale:'1',offset:.62,easing:'ease-out'},{translate:'0 0',scale:'1.1 .86',offset:.72},{translate:'0 -10px',scale:'1',offset:.86},{translate:'0 0',scale:'1'}],{duration:850,easing:'cubic-bezier(.55,0,1,.45)'});
-  setTimeout(()=>{ if(!e.isConnected) return; slDust(el,parseFloat(e.style.left),parseFloat(e.style.top),e.offsetWidth*.6); ['.hb-tab','.hb-edge'].forEach(sel=>{ const t=el.querySelector(sel); if(t) t.animate([{translate:'0 0'},{translate:'0 5px'},{translate:'0 -2px'},{translate:'0 0'}],{duration:380,composite:'add'}); }); },530); }
-function slGone(el,old){ if(!old) return; el.appendChild(old); old.animate([{translate:'0 0',scale:'1'},{translate:'0 8px',scale:'1.12 .84',offset:.18},{translate:'0 -30px',scale:'.94 1.1',offset:.4},{translate:'0 -120vh',scale:'.9 1.15'}],{duration:1000,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).onfinish=()=>old.remove(); }
-/* le MJ pose / reprend l'ardoise (bouton du bandeau, entre Combat et Nettoyer) */
-function slToggle(){ if(isPlayer) return; if(typeof hubNow==='function'&&!hubNow()){ toast('L\'ardoise se pose sur la table du hub'); return; } if(!S.dg) S.dg=hubDg();
-  if(S.dg.sl){ S.slKeep=S.dg.sl.s||[]; delete S.dg.sl; chronoAdd('MJ','','🖼️ ardoise rangée'); } else { S.dg.sl={s:(S.slKeep||[]).slice(),v:Date.now()%1e6}; chronoAdd('MJ','','🖼️ ardoise posée sur la table'); }   /* rangée, elle garde ses gribouillis */
-  markDirty(); sync(); hubRender(true); slBtn(); }
-const slMe=()=>isPlayer?String(ME||''):'MJ', slBy=()=>{ const sl=slOf(); return sl&&sl.by&&sl.by.pid!==slMe()?sl.by:null; };   /* qui a l'ardoise en main (un seul à la fois) */
-function slBtn(){ const b=document.getElementById('b-slate'); if(b) b.setAttribute('aria-pressed',slOf()?'true':'false');
-  document.querySelectorAll('.hubt .hslb').forEach(x=>{ const on=!!slOf(), o=slBy(); x.hidden=!on; x.disabled=!!o; const l=o?`Ardoise : ${o.n||'quelqu\'un'} l'a en main`:'Prendre l\'ardoise'; if(x.title!==l){ x.title=l; x.setAttribute('aria-label',l); } }); }
-function slHold(on){ const sl=slOf(); if(!sl) return; if(isPlayer){ if(!window.DGTEST) up({t:'slatehold',on:on?1:0}); sl.by=on?{pid:slMe(),n:'Vous'}:null; return; }
-  slHoldSet('MJ','MJ',on); }
-function slHoldSet(pid,n,on){ const sl=slOf(); if(!sl) return; if(on){ if(sl.by&&sl.by.pid!==pid) return; sl.by={pid,n}; } else if(sl.by&&sl.by.pid===pid) sl.by=null; else return; markDirty(); sync(); }
-setInterval(()=>{ if(isPlayer) return; const sl=slOf(); if(sl&&sl.by&&sl.by.pid!=='MJ'&&typeof PL!=='undefined'){ const P=PL.get(sl.by.pid); if(!P||!P.online){ sl.by=null; sync(); } } },2000);   /* joueur parti : l'ardoise se libère */
-setTimeout(()=>{ const b=document.getElementById('b-slate'); if(b) b.onclick=slToggle; },0);
-const SL_CH=new Map();
-function slOk(s){ if(!s||!Array.isArray(s.p)||s.p.length<2||s.p.length>4000) return null; const p=s.p.slice(0,s.p.length&~1).map(v=>Math.max(0,Math.min(1000,Math.round(+v||0)))); return {c:Math.max(0,Math.min(3,s.c|0)),w:Math.max(2,Math.min(90,+s.w||6)),e:s.e?1:undefined,p}; }
-/* un trait reçu (MJ : d'un joueur ou de lui-même) */
-function slAdd(s,who,pid){ const sl=slOf(), o=slOk(s); if(!sl||!o) return; sl.s.push(o); let n=sl.s.reduce((a,x)=>a+x.p.length,0); while(n>40000&&sl.s.length>1) n-=sl.s.shift().p.length; sl.v=(sl.v||0)+1;
-  const k=pid||'MJ', now=Date.now(); if(!SL_CH.has(k)||now-SL_CH.get(k)>120000){ SL_CH.set(k,now); chronoAdd(who||'MJ',pid||'','✏️ dessine sur l\'ardoise'); }
-  markDirty(); syncLater(); hubRender(); }
-function slClear(who,pid){ const sl=slOf(); if(!sl||!sl.s.length) return; sl.s=[]; S.slKeep=[]; sl.v=(sl.v||0)+1; chronoAdd(who||'MJ',pid||'','🧽 efface l\'ardoise'); markDirty(); sync(); hubRender(); }
-/* icônes dessinées : bâton de craie, brosse à tableau, brosse qui balaie, reposer */
-const SLB='<rect x="3" y="6.5" width="18" height="7" rx="2" fill="#a8743f" stroke="#5a3a1c" stroke-width="1.2"/><path d="M5 9h14" stroke="#c9945c" stroke-width="1"/><rect x="3.6" y="13.5" width="16.8" height="4.2" rx="1" fill="#8d939c" stroke="#4d525a" stroke-width="1.1"/><path d="M6 15.6h12" stroke="#b5bac2" stroke-width="1" stroke-dasharray="1.5 1.5"/>';
-const SLI={c:'<g transform="rotate(-38 12 12)"><rect x="3.5" y="8.6" width="17" height="6.8" rx="1.6" fill="currentColor" stroke="rgba(0,0,0,.45)" stroke-width="1"/><path d="M5.5 10.4h11" stroke="rgba(255,255,255,.55)" stroke-width="1.1" stroke-linecap="round"/><path d="M16.5 8.8v6.4" stroke="rgba(0,0,0,.18)" stroke-width="1"/><ellipse cx="20.3" cy="12" rx="1" ry="3.2" fill="rgba(0,0,0,.18)"/></g>',
-  e:'<g transform="rotate(-12 12 12)">'+SLB+'</g>',
-  x:'<g transform="translate(2.5 -1.5) scale(.8) rotate(-12 12 12)">'+SLB+'</g><path d="M2 15.5q3 1 4.5 4M3.5 12.5q2.5.5 4 2.5M1.5 19.5q2 .3 3 2" fill="none" stroke="#e8e2d6" stroke-width="1.4" stroke-linecap="round"/><path d="M19 17.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#f6dd6a"/>',
-  q:'<path d="M12 3.5v10m-4-4 4 4 4-4" fill="none" stroke="#e8e2d6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="16.5" width="17" height="4" rx="1" fill="#a8743f" stroke="#5a3a1c" stroke-width="1.1"/><rect x="5.5" y="17.6" width="13" height="1.8" rx=".5" fill="#2c2e30"/>'};
-const slIco=k=>`<svg viewBox="0 0 24 24">${SLI[k]}</svg>`;
-/* prendre l'ardoise : elle se redresse depuis la table et grossit jusqu'au premier plan */
-function slOpen(){ if(!slOf()||document.getElementById('slov')) return; const ro=slBy(), src=document.querySelector('.hubt .hslate'), ov=document.createElement('div'); ov.id='slov'; if(ro) ov.classList.add('ro'); else slHold(true);
-  ov.innerHTML=`<div class="slbg"></div><div class="slbd"><img src="res/hub/ardoise.webp" alt="" draggable="false"><canvas class="slc"></canvas></div><div class="sltl" role="toolbar" aria-label="Ardoise"><button type="button" class="slb on" data-c="0" aria-label="Craie" style="color:${SL_COL[0]}">${slIco('c')}</button><button type="button" class="slb" data-e="1" aria-label="Brosse (effacer)">${slIco('e')}</button>${ro?`<span class="slwho">${esc(ro.n||'Quelqu\'un')} a l'ardoise en main</span>`:''}<i class="slsep"></i><button type="button" class="slb" data-q="1" aria-label="Reposer l'ardoise sur la table">${slIco('q')}</button></div>`;
-  document.body.appendChild(ov); const bd=ov.querySelector('.slbd'), cv=ov.querySelector('canvas'), bar=ov.querySelector('.sltl');
-  const fit=()=>{ const W=Math.min(innerWidth*.95,(innerHeight-100)*SL_AR,1500), H=W/SL_AR; Object.assign(bd.style,{width:W+'px',height:H+'px',left:((innerWidth-W)/2)+'px',top:Math.max(8,(innerHeight-82-H)/2)+'px'}); const r=Math.min(2,devicePixelRatio||1); cv.width=Math.round(W*.896*r); cv.height=Math.round(H*.8365*r); slPaint(cv,slOf()); ov.dataset.v=String((slOf()||{}).v||0); };
-  fit(); let tool={c:0,e:0}, cur=null, armX=0;
-  /* l'animation : du plateau (couchée, tournée, petite) au premier plan */
-  const flip=back=>{ const s=src&&src.isConnected?src:document.querySelector('.hubt .hslate'), bg=ov.querySelector('.slbg'); if(!s){ return back?ov.remove():null; }
-    const r=s.getBoundingClientRect(), br=bd.getBoundingClientRect(), w0=parseFloat(s.style.width)||r.width, m=/scaleY\(([\d.]+)\)\s*rotate\((-?[\d.]+)deg\)/.exec(s.style.transform||'')||[0,1,0];
-    let rot=(+m[2])%360; if(rot>180) rot-=360; if(rot<-180) rot+=360; const dx=r.left+r.width/2-(br.left+br.width/2), dy=r.top+r.height/2-(br.top+br.height/2), sc=w0/br.width, k=+m[1]||1;
-    const A=`translate(${dx}px,${dy}px) scale(${sc}) scaleY(${k}) rotate(${rot}deg)`, M=`translate(${dx*.55}px,${dy*.55-40}px) scale(${sc+(1-sc)*.35}) scaleY(${(k+1)/2}) rotate(${rot*.3}deg)`, Z='translate(0px,0px) scale(1) scaleY(1) rotate(0deg)';
-    s.style.visibility='hidden'; const kf=[{transform:A},{transform:M,offset:.42},{transform:Z}];
-    const an=bd.animate(back?kf.reverse():kf,{duration:back?520:700,easing:back?'cubic-bezier(.5,0,.75,0)':'cubic-bezier(.2,.75,.25,1)',fill:'both'}); bg.animate(back?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:back?480:600,fill:'both'}); bar.animate(back?[{opacity:1},{opacity:0}]:[{opacity:0,translate:'0 30px'},{opacity:1,translate:'0 0'}],{duration:back?250:500,delay:back?0:300,fill:'both'});
-    if(back) an.onfinish=()=>{ s.style.visibility=''; ov.remove(); }; };
-  const close=()=>{ if(ov.dataset.closing) return; ov.dataset.closing=1; if(!ro) slHold(false); removeEventListener('resize',fit); removeEventListener('keydown',esc); flip(true); };
-  const esc=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } }; addEventListener('resize',fit); addEventListener('keydown',esc); ov.querySelector('.slbg').onclick=close; flip(false);
-  bar.onclick=e=>{ const b=e.target.closest('.slb'); if(!b) return; if(b.dataset.q){ close(); return; }
-    if(b.dataset.x){ if(!armX){ armX=1; b.classList.add('arm'); b.setAttribute('aria-label','Toucher encore pour tout effacer'); setTimeout(()=>{ armX=0; b.classList.remove('arm'); b.setAttribute('aria-label','Tout effacer'); },2500); return; } armX=0; b.classList.remove('arm');
-      if(isPlayer){ up({t:'slateclr'}); const sl=slOf(); if(sl){ sl.s=[]; sl.v=(sl.v||0)+1; } slPaint(cv,slOf()); } else slClear('MJ',''); return; }
-    bar.querySelectorAll('.slb').forEach(x=>x.classList.toggle('on',x===b)); tool=b.dataset.e?{c:0,e:1}:{c:+b.dataset.c,e:0}; cv.style.cursor=tool.e?'cell':'crosshair'; };
-  const pt=e=>{ const r=cv.getBoundingClientRect(); return [Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*1000)]; };
-  cv.addEventListener('pointerdown',e=>{ if(ro||e.button>0||cur) return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(er){} SLD=cur={c:tool.c,w:tool.e?(e.pointerType==='touch'?70:55):(e.pointerType==='touch'?9:7),e:tool.e?1:undefined,p:pt(e),pid:e.pointerId}; slSeg(cv.getContext('2d'),cur,cv.width,cv.height); });
-  cv.addEventListener('pointermove',e=>{ if(!cur||e.pointerId!==cur.pid) return; const [x,y]=pt(e), p=cur.p; if(Math.hypot(x-p[p.length-2],y-p[p.length-1])<3) return; p.push(x,y); slSeg(cv.getContext('2d'),cur,cv.width,cv.height,p.length-2); });
-  const end=e=>{ if(!cur||e.pointerId!==cur.pid) return; const s={c:cur.c,w:cur.w,e:cur.e,p:cur.p}; cur=SLD=null;
-    if(isPlayer){ up({t:'slate',s}); const sl=slOf(); if(sl){ sl.s.push(s); sl.v=(sl.v||0)+1; } } else slAdd(s,'MJ',''); slPaint(cv,slOf()); };
-  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
-  ov.slFit=fit; ov.slCv=cv; }
-/* mise à jour en direct : un autre dessine, ou le MJ retire l'ardoise */
-function slSyncOv(){ const ov=document.getElementById('slov'); if(!ov||ov.dataset.closing) return; const sl=slOf(); if(!sl){ ov.remove(); return; } if(SLD) return; const v=String(sl.v||0); if(ov.dataset.v!==v){ ov.dataset.v=v; slPaint(ov.slCv,sl); } }
-setInterval(()=>{ slSyncOv(); slBtn(); },300);
-(()=>{ const st=document.createElement('style'); st.textContent=`
-.hubt .hslate{position:absolute;aspect-ratio:${871/581};cursor:pointer;filter:drop-shadow(0 5px 4px rgba(0,0,0,.65));transform-origin:50% 50%}
-.hubt .hslate img{display:block;width:100%;height:100%;pointer-events:none;position:absolute;left:0;top:0}.hubt .hslate img.th{transform:translate(calc(var(--tx,0px)*var(--i)),calc(var(--ty,0px)*var(--i)));filter:brightness(.42) sepia(.4)}.hubt .hslate canvas,#slov .slbd canvas{position:absolute;left:5.2%;top:8.35%;width:89.6%;height:83.65%}.hubt .hslate canvas{pointer-events:none}
-#slov{position:fixed;inset:0;z-index:2147483000}#slov .slbg{position:absolute;inset:0;background:rgba(8,6,12,.72);backdrop-filter:blur(3px)}
-#slov .slbd{position:absolute;transform-origin:50% 50%;filter:drop-shadow(0 24px 30px rgba(0,0,0,.7))}#slov .slbd img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}#slov .slbd canvas{cursor:crosshair;touch-action:none}
-#slov .sltl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(20,17,24,.9);box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#slov .slb{width:42px;height:42px;border-radius:50%;border:2px solid transparent;background:none;color:#e8e2d6;display:grid;place-items:center;cursor:pointer;padding:0}#slov .slb svg{width:26px;height:26px}#slov .slb.on{border-color:#e8e2d6;background:rgba(255,255,255,.08)}
-#slov.ro .slb[data-c],#slov.ro .slb[data-e],#slov.ro .slsep{display:none}#slov.ro canvas{cursor:default!important}#slov .slwho{font:700 13px Bastos,Quicksand,sans-serif;color:#e8e2d6;padding:0 8px;white-space:nowrap}
-.hubt .hslb{position:absolute;left:12px;bottom:12px;z-index:1600;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,12,18,.78);display:grid;place-items:center;cursor:pointer;padding:0}.hubt .hslb[hidden]{display:none}.hubt .hslb svg{width:26px;height:26px}.hubt .hslb:disabled{cursor:not-allowed;opacity:.45;filter:grayscale(1)}#slov .slsep{width:1px;height:26px;background:rgba(255,255,255,.2);margin:0 4px}`; document.head.appendChild(st); })();
 
 /* DOCUMENT posé sur la table (note du MJ) : tout le monde peut le prendre en main pour le lire ; « Garder » le range dans les NOTES de l'aventurier */
 function docOpen(id){ const t=tok(id); if(!t||document.getElementById('dcov')) return; const src=document.querySelector(`.hubt .hi.hdoc[data-id="${CSS.escape(id)}"] .dcw`), ov=document.createElement('div'); ov.id='dcov'; ov.dataset.id=id;
@@ -246,4 +159,3 @@ async function pdfInto(box,dataUrl){ box.innerHTML='<p class="pdfw" style="opaci
 #dcov .dcpp h3{margin:0 0 14px;font:300 22px Bastos,'Josefin Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}#dcov .dcbody p{font:500 15px/1.6 Bastos,Quicksand,sans-serif;margin:0 0 12px}#dcov .dcbody img{display:block;max-width:100%;margin:6px auto 0;border-radius:3px}
 #dcov .dcwait{color:#8a8590}#dcov .dcf{display:inline-flex;align-items:center;gap:8px;font:700 14px Bastos,Quicksand,sans-serif;color:#2a2630}#dcov .dcf svg{width:18px;height:18px}
 #dcov .dctl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center}#dcov .dcb{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:rgba(20,17,24,.92);color:#f1ede4;font:700 14px Bastos,Quicksand,sans-serif;padding:10px 16px;cursor:pointer}#dcov .dcb svg{width:18px;height:18px}#dcov .dcb.x{padding:10px}`; document.head.appendChild(st); })();
-/* CATALOGUE DE PNJ (volet CRÉA) : des PNJ de base, codés en dur, + ceux que le MJ garde (S.npcs) */

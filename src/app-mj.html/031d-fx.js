@@ -5,8 +5,6 @@ const FXD_FLAME='<path d="M0 0C-9-6-10-17-4-27C-3-21 0-19 1-17C1-25 5-31 9-36C9-
 const fxdDrop=c=>`<path d="M0-7C2-3 4-1 4 2A4 4 0 0 1-4 2C-4-1-2-3 0-7Z" fill="${c}"/>`;
 const fxdSvg=h=>`<svg class="fxd" viewBox="-67 -67 134 134" aria-hidden="true">${h}</svg>`;
 function fxdChain(rot,dy){ let o=''; for(let i=0;i<11;i++){ const x=i*10-50; o+=i%2===0?`<g transform="rotate(${rot}) translate(${x} ${dy})"><rect x="-7" y="-4" width="14" height="8" rx="4" fill="none" stroke="#5d626c" stroke-width="3.4"/><rect x="-7" y="-4" width="14" height="8" rx="4" fill="none" stroke="#c3c8d1" stroke-width="2"/></g>`:`<g transform="rotate(${rot}) translate(${x} ${dy})"><rect x="-7" y="-1.6" width="14" height="3.2" rx="1.6" fill="#c3c8d1" stroke="#5d626c" stroke-width="1"/></g>`; } return o; }
-/* fractures : une grosse fissure de base, puis une de plus par membre cassé (6 au maximum) ; éclats et morceau manquant à la fin */
-
 
 /* la mouche : trajet irrégulier autour de la pastille (deux boucles de durées différentes, jamais deux fois pareil) */
 const FXD_FLY='<g class="fxd-fly"><g class="fxd-fly2"><g transform="scale(1.9)"><circle r="2.3" fill="#262626"/><ellipse class="fxd-wg" cx="-1.7" cy="-2.4" rx="1.9" ry="1.1" fill="#e4ebf3"/><ellipse class="fxd-wg" cx="1.7" cy="-2.4" rx="1.9" ry="1.1" fill="#e4ebf3"/></g></g></g>';

@@ -13,9 +13,7 @@
     <span class="sep nbsep" aria-hidden="true"></span>
     <button class="nb" type="button" id="b-ortho" title="Vue de dessus (ortho)" aria-label="Vue de dessus" aria-pressed="false"></button>
     <button class="nb fightb" type="button" id="b-fightx" title="Combat" aria-label="Combat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg></button>
-    <button class="nb slateb" type="button" id="b-slate" title="Ardoise" aria-label="Ardoise" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13.5" rx="1.6"/><rect x="5" y="6.5" width="14" height="8.5" rx=".4"/><path d="M7 12.3c1.2-2.1 2.2-2.1 3 0s1.8 1.7 2.6-.3 1.7-1.9 3-.2"/><path d="M13.5 20.5h4"/></svg></button>
     <button class="nb wash" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11.5" width="13.5" height="8.5" rx="3.4" transform="rotate(-10 9.75 15.75)"/><path d="M6.5 15.2l6.5-1.1"/><circle cx="17.6" cy="6.6" r="2.6"/><circle cx="11.8" cy="4.8" r="1.4"/><circle cx="20.6" cy="11.4" r="1.2"/></svg></button>
-    <button class="nb mapb" type="button" id="b-map" title="Map" aria-label="Map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21h19"/><path d="M4 21v-9l4-2.2V21"/><path d="M8 21V5.5L14 3v18"/><path d="M14 21V9.5l5.5 2.5v9"/><path d="M10.5 7.5h1.2M10.5 10.5h1.2M10.5 13.5h1.2M16.3 14h1.2M16.3 17h1.2"/></svg></button>
     <button class="tool dexh fighth" type="button" id="b-fight" aria-pressed="false"></button>
 
   </div>
@@ -34,7 +32,6 @@
 <nav class="rail" id="rail" aria-label="Outils">
     <span class="cap">Créa</span>
     <button class="rb" type="button" data-left="ltable" id="rb-table" title="Météo et heure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/></svg></button>
-    <button class="rb" type="button" data-left="ldraw" id="rb-draw" title="Dessin (D)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="ljet" id="rb-jet" title="MOBs (J)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="lpnj" id="rb-pnj" title="PNJ" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="litem" id="rb-item" title="Items (I)" aria-pressed="false"></button>
@@ -53,22 +50,13 @@
   <div id="board">
     <div id="cover" hidden><div class="ci"><i class="dot"></i></div></div>
     <div class="bands" aria-hidden="true"><div class="ribbon"><div class="band" style="background:var(--b-yel)"></div><div class="band" style="background:var(--b-blu)"></div><div class="band" style="background:var(--b-gre)"></div><div class="band" style="background:var(--b-red)"></div><div class="band" style="background:var(--b-pin)"></div><div class="band" style="background:var(--b-vio)"></div></div></div>
-    <div id="ground" hidden></div>
     <div id="world">
-      <div id="geo"></div><div id="ggrid" hidden></div>
-      <div id="bg"></div>
-      <div id="grid"></div>
 
-      <canvas id="dmap" hidden></canvas>
       <svg id="blood" aria-hidden="true"></svg>
       <div id="tokens"></div>
-      <svg id="over"></svg>
     </div>
-    <canvas id="fow" hidden></canvas>
-    <canvas id="wx" hidden></canvas><div id="flash"></div><div id="mapwx" aria-hidden="true"></div>
+    <canvas id="wx" hidden></canvas><div id="flash"></div>
     <div id="bin" title="Lâcher ici pour retirer du plateau"></div>
-    <div id="mlabel" class="mlabel" hidden></div>
-    <div id="geo-attr" hidden>Orthophotos © IGN — hors France © Esri, Maxar</div>
   </div>
 </div>
 
@@ -107,7 +95,6 @@
 <aside class="drawer ldrawer" id="ltable" style="--tc:var(--brown)" aria-label="Météo et heure"><header><h3>Météo et heure</h3></header><div class="dscroll" id="ltable-body"></div></aside>
 <aside class="drawer ldrawer" id="lpnj" style="--tc:var(--c-cha)" aria-label="PNJ"><header><h3>PNJ</h3></header><div class="dscroll" id="lpnj-body"></div></aside>
 <aside class="drawer ldrawer" id="litem" style="--tc:var(--brown)" aria-label="Items"><header><h3>Items</h3></header><div class="dscroll" id="litem-body"></div></aside>
-<aside class="drawer ldrawer" id="ldraw" style="--tc:var(--c-sav)" aria-label="Dessin"><header><h3>Dessin</h3></header><div class="dscroll" id="ldraw-body"></div></aside>
 <aside class="drawer ldrawer" id="lbest" style="--tc:var(--danger)" aria-label="Bestiaire"><header><h3>Bestiaire</h3></header><div class="dscroll" id="lbest-body"></div></aside>
 <aside class="drawer ldrawer" id="scenario" style="--tc:var(--c-per)" aria-label="Scénario">
   <header><h3>Scénario</h3><span class="spacer"></span><button class="ib" type="button" id="sc-save" title="Enregistrer le scénario (.adb) — à recharger en glissant le fichier dans la fenêtre"></button><button class="ib" type="button" id="sc-pdf" title="Exporter le scénario (PDF)"></button></header>

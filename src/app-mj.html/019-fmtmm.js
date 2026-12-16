@@ -279,4 +279,3 @@ html.hc .meta,html.hc small,html.hc .cap{color:#222!important}
       <label class="switch"><input type="checkbox" id="a11y-hc"${P.hc?' checked':''}>Contraste renforcé (décor assombri, noms et états plus lisibles)</label>`,
     wire:()=>{ const g=id=>document.getElementById(id); if(!g('a11y-rm')) return; g('a11y-rm').onchange=e=>{ P.rm=e.target.value; save(); }; g('a11y-fs').onchange=e=>{ P.fs=+e.target.value; save(); }; g('a11y-hc').onchange=e=>{ P.hc=e.target.checked; save(); }; } }; })();
 
-/* paramètres en onglets : chaque intertitre (.subttl) devient un onglet ; le pied de fenêtre reste visible */

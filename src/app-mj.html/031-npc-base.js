@@ -83,118 +83,6 @@ function hubLookRun(){ const step=()=>{ const d=(HB.fpT||0)-(HB.fpx||0); if(Math
 setInterval(()=>{ if(!HB.fp||!isPlayer) return; const cur=S.turn>=0&&typeof orderToks==='function'?(orderToks()[S.turn]||{}).id:null; if(cur&&cur!==HB.lookTurn){ HB.lookTurn=cur; hubLookTok(cur); } else if(!cur) HB.lookTurn=null;
   if(HB.look&&performance.now()-HB.look.at>9000){ HB.look=null; hubLayout(); } },600);
 
-/* ---------- MAP : une maquette de ville sur la table ; on y plonge pour voir la carte du dessus (trame).
-   Le MJ y dessine le donjon (sol, gomme) et place les pions ; chaque joueur bouge le sien. ---------- */
-const MQ_CELL=36;
-const MQ={open:false,V:{x:0,y:0,z:1},tool:'pan',drag:null,dirtyT:0};
- document.documentElement.classList.add('mqoff');   /* maquette mise de côté pour l'instant : bouton masqué, rien ne s'affiche */
-function mqOf(){ return (null); }
-
-function mqToggle(){ return; }
-setTimeout(()=>{ const b=document.getElementById('b-map'); if(b) b.onclick=mqToggle; },0);
-function mqDust(el,x,y,w,n){ for(let i=0;i<(n||30);i++){ const p=document.createElement('i'); p.className='hb-dust'; const a=Math.PI+Math.random()*Math.PI, r=w*(.3+Math.random()*.7), sz=20+Math.random()*46;
-    p.style.cssText=`left:${x+(Math.random()-.5)*w*.8}px;top:${y}px;width:${sz}px;height:${sz}px;z-index:900`; el.appendChild(p);
-    p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.9},{transform:`translate(calc(-50% + ${Math.cos(a)*r*.6}px),calc(-50% + ${Math.sin(a)*r*.5-10}px)) scale(1.8)`,opacity:0}],{duration:1100+Math.random()*900,delay:Math.random()*900,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}).onfinish=()=>p.remove(); } }
-function mqSync(el){ const M=mqOf(), cur=el.querySelector('.hmaq:not(.gone)');
-  if(M&&!cur){ const fresh=HB.mqK!==M.k; HB.mqK=M.k; const d=document.createElement('div'); d.className='hmaq'+(fresh?' rise':''); d.title='Entrer dans la carte';
-    const IM='<img class="mq-t" src="res/hub/maq/tour.webp" alt="" draggable="false"><img class="mq-v" src="res/hub/maq/ville.webp" alt="" draggable="false"><img class="mq-p" src="res/hub/maq/pont.webp" alt="" draggable="false">';
-    d.innerHTML=`<div class="hmq-in hmq-sh" aria-hidden="true">${IM}</div><div class="hmq-in hmq-c"><div class="hmq-r">${IM}</div></div>`;   /* son ombre portée sur la table, puis la maquette */ el.appendChild(d); hubLayout(el);
-    if(fresh&&HB.mqXY){ const [x,y,w]=HB.mqXY; mqDust(el,x,y,w,34); } }
-  else if(!M&&cur){ HB.mqK=null; cur.classList.add('gone'); cur.classList.remove('rise'); if(HB.mqXY){ const [x,y,w]=HB.mqXY; mqDust(el,x,y,w,30); } setTimeout(()=>cur.remove(),1900); }
-  if(MQ.open){ if(!M) mqLeave(); else mqDraw(); } }
-/* plonger dans la maquette : la vue fonce dessus, fondu au noir, puis la carte du dessus */
-function mqBlack(on,ms){ let b=document.getElementById('mq-black'); if(!b){ b=document.createElement('div'); b.id='mq-black'; board.appendChild(b); }
-  return b.animate([{opacity:on?0:1},{opacity:on?1:0}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>{ if(!on) b.remove(); }); }
-function mqEnter(el){ if(MQ.open||!mqOf()) return; const m=el.querySelector('.hmaq'); MQ.open=true;
-  const r=m.getBoundingClientRect(), R0=el.getBoundingClientRect(), ox=r.left+r.width/2-R0.left, oy=r.top+r.height*.7-R0.top;
-  el.style.transformOrigin=`${ox}px ${oy}px`; el.animate([{transform:'scale(1)'},{transform:'scale(6)'}],{duration:900,easing:'cubic-bezier(.55,0,.85,.35)'});
-  setTimeout(()=>mqBlack(true,450).then(()=>{ mqOpen(); return mqBlack(false,600); }),380); }
-function mqLeave(){ if(!MQ.open) return; MQ.open=false; mqBlack(true,350).then(()=>{ const v=document.getElementById('mqv'); if(v) v.remove(); const el=board.querySelector('.hubt'); if(el) hubLayout(el); return mqBlack(false,500); }); }
-const MQ_ICO={pan:'<path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7-2.8 0-4.3-1.3-5.8-3.6L3.2 13a1.5 1.5 0 0 1 2.5-1.6L8 14"/>',sol:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/>',gom:'<path d="M15.5 4.5l4 4L10 18H6l-2-2 11.5-11.5z"/><path d="M9 11l4 4M6 18h14"/>',ctr:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'};
-function mqOpen(){ let v=document.getElementById('mqv'); if(v) v.remove(); v=document.createElement('div'); v.id='mqv';
-  const b=(k,t)=>`<button type="button" data-mq="${k}" title="${t}" aria-label="${t}"${MQ.tool===k?' aria-pressed="true"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${MQ_ICO[k]}</svg></button>`;
-  v.innerHTML=`<canvas></canvas><div class="mqps"></div><div class="mqbar">${isPlayer?'':b('pan','Déplacer la vue et les pions')+b('sol','Dessiner le sol')+b('gom','Gomme')+'<i></i>'}${b('ctr','Recentrer')}${b('out','Retour à la table')}</div><div class="mqempty" hidden>Le maître du destin trace la carte…</div>`;
-  board.appendChild(v); if(isPlayer) MQ.tool='pan'; mqCenter(); mqWire(v); mqDraw(); }
-function mqCells(){ const M=mqOf(); return M?(M.g=M.g||{}):{}; }
-function mqCenter(){ const v=document.getElementById('mqv'); if(!v) return; const G=Object.keys(mqCells()).map(k=>k.split(',').map(Number)); let cx=0, cy=0;
-  if(G.length){ let a=1e9,b=-1e9,c=1e9,d=-1e9; G.forEach(([i,j])=>{ a=Math.min(a,i); b=Math.max(b,i); c=Math.min(c,j); d=Math.max(d,j); }); cx=(a+b+1)/2; cy=(c+d+1)/2;
-    MQ.V.z=Math.max(.35,Math.min(2,Math.min(v.clientWidth/((b-a+3)*MQ_CELL),v.clientHeight/((d-c+3)*MQ_CELL)))); } else MQ.V.z=1;
-  MQ.V.x=cx; MQ.V.y=cy; }
-const mqS=(x,y,v)=>[v.clientWidth/2+(x-MQ.V.x)*MQ_CELL*MQ.V.z, v.clientHeight/2+(y-MQ.V.y)*MQ_CELL*MQ.V.z];
-const mqW=(sx,sy,v)=>[(sx-v.clientWidth/2)/(MQ_CELL*MQ.V.z)+MQ.V.x, (sy-v.clientHeight/2)/(MQ_CELL*MQ.V.z)+MQ.V.y];
-function mqPawns(){ const M=mqOf(); if(!M) return []; M.p=M.p||{}; return S.tokens.filter(t=>t.type==='player'&&!(isPlayer&&t.hidden)).map((t,i)=>({t,pos:M.p[t.id]||[.5+i,.5]})); }
-function mqDraw(){ const v=document.getElementById('mqv'); if(!v) return; const cv=v.querySelector('canvas'), W=v.clientWidth, H=v.clientHeight, dpr=Math.min(2,devicePixelRatio||1);
-  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
-  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.fillStyle='#16151b'; x.fillRect(0,0,W,H);
-  const c=MQ_CELL*MQ.V.z, [w0,h0]=mqW(0,0,v), [w1,h1]=mqW(W,H,v);
-  x.strokeStyle='rgba(255,255,255,.06)'; x.lineWidth=1; x.beginPath();
-  for(let i=Math.floor(w0);i<=Math.ceil(w1);i++){ const [sx]=mqS(i,0,v); x.moveTo(Math.round(sx)+.5,0); x.lineTo(Math.round(sx)+.5,H); }
-  for(let j=Math.floor(h0);j<=Math.ceil(h1);j++){ const [,sy]=mqS(0,j,v); x.moveTo(0,Math.round(sy)+.5); x.lineTo(W,Math.round(sy)+.5); } x.stroke();   /* la trame */
-  const G=mqCells(), has=(i,j)=>!!G[i+','+j]; const keys=Object.keys(G);
-  x.fillStyle='#cfc4ad'; keys.forEach(k=>{ const [i,j]=k.split(',').map(Number), [sx,sy]=mqS(i,j,v); x.fillRect(sx,sy,c+.6,c+.6); });
-  x.strokeStyle='rgba(90,75,55,.28)'; x.beginPath(); keys.forEach(k=>{ const [i,j]=k.split(',').map(Number), [sx,sy]=mqS(i,j,v); x.rect(sx+.5,sy+.5,c-1,c-1); }); x.stroke();
-  x.strokeStyle='#2b2620'; x.lineWidth=Math.max(2,c*.12); x.lineCap='square'; x.beginPath();
-  keys.forEach(k=>{ const [i,j]=k.split(',').map(Number), [sx,sy]=mqS(i,j,v);
-    if(!has(i,j-1)){ x.moveTo(sx,sy); x.lineTo(sx+c,sy); } if(!has(i,j+1)){ x.moveTo(sx,sy+c); x.lineTo(sx+c,sy+c); }
-    if(!has(i-1,j)){ x.moveTo(sx,sy); x.lineTo(sx,sy+c); } if(!has(i+1,j)){ x.moveTo(sx+c,sy); x.lineTo(sx+c,sy+c); } }); x.stroke();   /* les murs : là où le sol s'arrête */
-  const em=v.querySelector('.mqempty'); if(em) em.hidden=!isPlayer||keys.length>0;
-  const box=v.querySelector('.mqps'), L=mqPawns(), me=isPlayer&&typeof hubMe==='function'?hubMe():null;
-  L.forEach(({t,pos})=>{ let p=box.querySelector(`[data-id="${CSS.escape(t.id)}"]`); if(!p){ p=document.createElement('div'); p.className='mqp'; p.dataset.id=t.id; p.innerHTML=(typeof faceHTML==='function'?faceHTML(t,'sm'):'')+`<b>${esc(t.name||'')}</b>`; box.appendChild(p); }
-    p.classList.toggle('me',!!(me&&me.id===t.id)); const dp=MQ.drag&&MQ.drag.id===t.id?MQ.drag.pos:pos, [sx,sy]=mqS(dp[0],dp[1],v); p.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`; p.style.setProperty('--ms',Math.max(22,c*.8).toFixed(0)+'px'); });
-  box.querySelectorAll('.mqp').forEach(p=>{ if(!L.some(o=>o.t.id===p.dataset.id)) p.remove(); }); }
-function mqPaint(v,e,on){ const [wx,wy]=mqW(e.clientX-v.getBoundingClientRect().left,e.clientY-v.getBoundingClientRect().top,v), k=Math.floor(wx)+','+Math.floor(wy), G=mqCells();
-  if(on===!!G[k]) return; if(on) G[k]=1; else delete G[k]; mqDraw(); markDirty(); clearTimeout(MQ.dirtyT); MQ.dirtyT=setTimeout(sync,200); }
-function mqWire(v){ const PT=new Map(); let pin=null;
-  v.addEventListener('click',e=>{ const b=e.target.closest('[data-mq]'); if(!b) return; const k=b.dataset.mq;
-    if(k==='out') mqLeave(); else if(k==='ctr'){ mqCenter(); mqDraw(); } else { MQ.tool=k; v.querySelectorAll('[data-mq]').forEach(x=>x.toggleAttribute('aria-pressed',x.dataset.mq===k)); v.querySelectorAll('[data-mq][aria-pressed]').forEach(x=>x.setAttribute('aria-pressed','true')); } });
-  v.addEventListener('wheel',e=>{ e.preventDefault(); e.stopPropagation(); const r=v.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top, [a,b]=mqW(sx,sy,v); MQ.V.z=Math.max(.25,Math.min(4,MQ.V.z*Math.exp(-e.deltaY*.0015))); const [a2,b2]=mqW(sx,sy,v); MQ.V.x+=a-a2; MQ.V.y+=b-b2; mqDraw(); },{passive:false});
-  v.addEventListener('pointerdown',e=>{ if(e.target.closest('.mqbar')) return; e.stopPropagation(); PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{ v.setPointerCapture(e.pointerId); }catch(er){}
-    if(PT.size===2){ const [a,b]=[...PT.values()]; pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:MQ.V.z}; MQ.drag=null; return; }
-    const pw=e.target.closest('.mqp'), me=isPlayer&&typeof hubMe==='function'?hubMe():null;
-    if(pw&&(!isPlayer||(me&&me.id===pw.dataset.id))){ const o=mqPawns().find(o=>o.t.id===pw.dataset.id); MQ.drag={id:pw.dataset.id,pos:o.pos.slice(),sx:e.clientX,sy:e.clientY,p0:o.pos.slice()}; return; }
-    if(!isPlayer&&(MQ.tool==='sol'||MQ.tool==='gom')){ MQ.drag={paint:MQ.tool==='sol'}; mqPaint(v,e,MQ.drag.paint); return; }
-    MQ.drag={pan:true,x:e.clientX,y:e.clientY}; });
-  v.addEventListener('pointermove',e=>{ if(!PT.has(e.pointerId)) return; PT.set(e.pointerId,{x:e.clientX,y:e.clientY}); const D=MQ.drag;
-    if(pin&&PT.size>=2){ const [a,b]=[...PT.values()]; MQ.V.z=Math.max(.25,Math.min(4,pin.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(20,pin.d))); mqDraw(); return; }
-    if(!D) return; if(D.pan){ MQ.V.x-=(e.clientX-D.x)/(MQ_CELL*MQ.V.z); MQ.V.y-=(e.clientY-D.y)/(MQ_CELL*MQ.V.z); D.x=e.clientX; D.y=e.clientY; mqDraw(); }
-    else if(D.paint!=null) mqPaint(v,e,D.paint); else if(D.id){ const z=MQ_CELL*MQ.V.z; D.pos=[D.p0[0]+(e.clientX-D.sx)/z,D.p0[1]+(e.clientY-D.sy)/z]; mqDraw(); } });
-  const end=e=>{ PT.delete(e.pointerId); if(PT.size<2) pin=null; const D=MQ.drag; MQ.drag=null; if(!D||!D.id) return; const pos=[Math.round(D.pos[0]*2)/2,Math.round(D.pos[1]*2)/2], M=mqOf(); if(!M) return; M.p=M.p||{}; M.p[D.id]=pos;
-    if(isPlayer){ if(typeof up==='function') up({t:'mqmv',id:D.id,x:pos[0],y:pos[1]}); } else { markDirty(); sync(); } mqDraw(); };
-  v.addEventListener('pointerup',end); v.addEventListener('pointercancel',end);
-  addEventListener('resize',()=>mqDraw()); }
-(()=>{ const st=document.createElement('style'); st.textContent=`
-.hubt .hmaq{position:absolute;transform:translate(-50%,-92%);cursor:pointer;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
-.hubt .hmq-in{position:relative;transform-origin:50% 100%}
-.hubt .hmq-in img{display:block;height:auto;pointer-events:none;image-rendering:pixelated}
-.hubt .hmq-in .mq-v{position:relative;z-index:1;width:60%;margin:0 auto 11%;transform:translateX(calc(var(--px,0) * 4%))}
-.hubt .hmq-in .mq-t{position:absolute;z-index:0;width:26%;left:-4%;bottom:30%;filter:brightness(.62) saturate(.8);transform:translateX(calc(var(--px,0) * -14%))}
-.hubt .hmq-in .mq-p{position:absolute;z-index:2;width:52%;right:-14%;bottom:0;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5));transform:translateX(calc(var(--px,0) * 18%))}
-.hubt .hmq-c{filter:sepia(.28) saturate(.72) brightness(.88) contrast(1.05) hue-rotate(-8deg)}
-.hubt .hmaq:hover .hmq-c{filter:sepia(.2) saturate(.85) brightness(1.02) contrast(1.05) hue-rotate(-8deg)}
-.hubt .hmq-sh{position:absolute!important;left:0;right:0;bottom:0;transform:translateY(1px) scaleY(-.32) skewX(38deg)!important;transform-origin:50% 100%;filter:brightness(0) blur(1.5px);opacity:.5;pointer-events:none}
-.hubt .hmq-sh .mq-p{filter:none}
-.hubt .hmq-c{clip-path:inset(-200% -60% 0 -60%)}.hubt .hmq-r{position:relative}
-.hubt .hmaq.rise .hmq-r{animation:mqRise 2.8s cubic-bezier(.25,.1,.3,1) both}.hubt .hmaq.rise .hmq-sh{animation:mqShIn 2.6s ease-in both}@keyframes mqShIn{0%{opacity:0}100%{opacity:.5}}
-.hubt .hmaq.gone{pointer-events:none}.hubt .hmaq.gone .hmq-r{animation:mqSink 2s cubic-bezier(.55,0,.75,.4) forwards}.hubt .hmaq.gone .hmq-sh{animation:mqShIn 1.6s ease-in reverse forwards}
-@keyframes mqRise{0%{transform:translateY(102%)}8%{transform:translate(-1.5px,92%)}16%{transform:translate(1.5px,82%)}24%{transform:translate(-1.5px,71%)}32%{transform:translate(1.5px,60%)}40%{transform:translate(-1px,49%)}48%{transform:translate(1.5px,39%)}56%{transform:translate(-1.5px,29%)}64%{transform:translate(1px,20%)}72%{transform:translate(-1px,12%)}80%{transform:translate(1px,6%)}90%{transform:translate(-.5px,2%)}100%{transform:none}}
-@keyframes mqSink{0%{transform:none}10%{transform:translate(1.5px,4%)}25%{transform:translate(-1.5px,14%)}40%{transform:translate(1.5px,30%)}55%{transform:translate(-1.5px,48%)}70%{transform:translate(1px,66%)}85%{transform:translate(-1px,84%)}100%{transform:translateY(102%)}}
-#mq-black{position:absolute;inset:0;z-index:2600;background:#000;pointer-events:none}
-#mqv{position:absolute;inset:0;z-index:2500;overflow:hidden;background:#16151b;touch-action:none;user-select:none}
-#mqv canvas{position:absolute;inset:0;width:100%;height:100%}
-#mqv .mqps{position:absolute;inset:0;pointer-events:none}
-#mqv .mqp{position:absolute;left:0;top:0;width:var(--ms);height:var(--ms);margin:calc(var(--ms)/-2) 0 0 calc(var(--ms)/-2);pointer-events:auto;cursor:grab;display:grid;place-items:center}
-#mqv .mqp>:first-child{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.6);overflow:hidden}
-#mqv .mqp b{position:absolute;top:100%;margin-top:4px;white-space:nowrap;font:700 11px Bastos,Quicksand,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:1px 6px;border-radius:8px}
-#mqv .mqp.me>:first-child{box-shadow:0 0 0 2px #ffd24a,0 3px 8px rgba(0,0,0,.6)}
-#mqv .mqbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.97);border-radius:14px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-#mqv .mqbar i{width:1px;align-self:stretch;background:rgba(0,0,0,.15);margin:4px 3px}
-#mqv .mqbar button{width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#2a2833;display:grid;place-items:center;cursor:pointer;padding:0}
-#mqv .mqbar button svg{width:22px;height:22px}#mqv .mqbar button[aria-pressed=true]{background:#2a2833;color:#fff}
-#mqv .mqempty{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:rgba(255,255,255,.7);font:600 14px Bastos,Quicksand,sans-serif;letter-spacing:.06em}
-#mqv .mqempty[hidden]{display:none}
-#b-map{display:none}html.inhub:not(.mqoff) #b-map{display:grid;place-items:center;margin-left:10px}#b-map[aria-pressed=true]{background:var(--ink-strong,#222);border-color:var(--ink-strong,#222);color:#fff}
-`; document.head.appendChild(st); })();
-
 /* =========================================================
    Scène de combat « théâtre » : les aventuriers entrent sur une scène plongée dans le noir,
    chacun sous sa douche de lumière ; en face, les ennemis (choisis ou équilibrés au POWER)
@@ -202,12 +90,6 @@ function mqWire(v){ const PT=new Map(); let pin=null;
    ========================================================= */
 const powerOf=o=>Object.values((o&&o.stats)||{}).reduce((a,v)=>a+(+v||0),0);
 function mobFromBest(b){ const t=clone(b); delete t.id; delete t.cat; delete t.scene; t.type=t.type==='npc'?'npc':'mob'; t.hp=t.hpMax; return t; }
-
-
-/* ---------- création (MJ) ---------- */
-
-
-
 
 /* lever de rideau : les ennemis entrent, la scène s'allume, l'initiative démarre */
 function combatLight(){ const C=S.combat; if(!C||C.phase!=='intro') return; const add=b=>{ const t=mobFromBest(b); const same=S.tokens.filter(x=>x.name===t.name||(x.name||'').startsWith(t.name+' ')).length; if(same) t.name=t.name+' '+(same+1); t.x=0; t.y=0; addToken(t); };
@@ -221,4 +103,3 @@ function combatLight(){ const C=S.combat; if(!C||C.phase!=='intro') return; cons
   const L=S.tokens.filter(t=>ALIVE(t)); L.sort((a,b)=>((b.stats&&b.stats.DEX)||0)-((a.stats&&a.stats.DEX)||0)||Math.random()-.5);
   S.order=L.map(t=>t.id).concat(S.order.filter(id=>!L.some(t=>t.id===id))); S.turn=0; renderTracker(); markTurn(); combatPing(); renderAllBoard(); markDirty(); sync(); }
 function combatDark(){ const C=S.combat; if(!C) return; C.phase='intro'; markDirty(); sync(); thRender(true); }
-/* à qui le tour : le joueur concerné reçoit un message et son téléphone vibre */

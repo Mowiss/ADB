@@ -182,7 +182,6 @@ function coverPaint(){ if(isPlayer) return; const none=S.scene<0||!S.scenes.leng
   placeTip(); if(tool) setTool(tool); }
 function placeTip(){ const c=$('cover'); if(c&&!c.hidden){ const r=c.getBoundingClientRect(), k=Math.max(r.width/2576,r.height/1093), ox=(r.width-2576*k)*.5, oy=(r.height-1093*k)*.4; c.style.setProperty('--dx',(ox+1262*k)+'px'); c.style.setProperty('--dy',(oy+455*k)+'px'); }
   const t=$('covertip'), b=$('b-scen'); if(!t||t.hidden||!b) return; const r=b.getBoundingClientRect(); t.style.left=Math.max(8,r.left+r.width/2-34)+'px'; t.style.top=(r.bottom+14)+'px'; }
-/* nouvelle scène : on passe directement aux outils de création (dessin en 2D, donjon en 3D) */
 
 /* ---------- SCÉNARIO : on PRÉPARE une scène dans l'atelier (bac à sable, les joueurs ne voient rien), on la JOUE en conduite, étape par étape ---------- */
 const SCJ=window.SCJ=window.SCJ||{sel:null,open:null};
@@ -411,6 +410,3 @@ setInterval(()=>{ let ch=false; timers.forEach(t=>{ if(t.paused||t.rem<=0) retur
 $('timers').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const id=b.closest('.timer').dataset.id, t=timers.find(x=>x.id===id);
   if(b.hasAttribute('data-tx')){ if(t&&t.rem>0) chronoAdd('MJ','',`✖️ sablier « ${t.label} » annulé`); timers=timers.filter(x=>x.id!==id); } else if(t&&t.rem>0){ t.paused=!t.paused; const r=Math.ceil(t.rem/1000), mm=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`; chronoAdd('MJ','',`${t.paused?'⏸️':'▶️'} sablier « ${t.label} » ${t.paused?'en pause':'relancé'} (reste ${mm})`); } renderTimers(); };
 
-/* =========================================================
-   Volets latéraux : un seul ouvert à la fois
-   ========================================================= */

@@ -1,7 +1,5 @@
 
 
-
-
 /* volet TABLE (MJ) : qui est assis, ce qui est posé */
 const TBOPEN=new Set();   /* sections du volet Table : repliées à l'ouverture */
 function renderTablePanel(){ const box=$('ltable-body'); if(!box) return; const L=hubChars(), I=S.tokens.filter(t=>hubIsItem(t)||hubIsShop(t));

@@ -5,7 +5,7 @@ function linkedZones(card,col){ if(col==='inv'){ if(isWeapon(card)) return hands
 function statOpts(v){ return `<option value="">–</option>`+STATS.map(s=>`<option value="${s}" ${v===s?'selected':''}>${s}</option>`).join(''); }
 const GRIP=`<svg viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/></svg>`;
 const cell=(f,v)=>`<input class="c n" data-f="${f}" inputmode="numeric" value="${esc(v)}">`;
-const NA='';
+
 const openDesc=new Set();   // descriptions dépliées (affichage seulement, non sauvegardé)
 const NAF=(lbl,tip)=>`<span class="fl off" title="${tip} : sans objet"><i>${lbl}</i><span class="c na">—</span></span>`;
 const fld=(lbl,tip,inner)=>`<label class="fl" title="${tip}"><i>${lbl}</i>${inner}</label>`;
@@ -72,7 +72,7 @@ function renderSpells(){ const SP=C.spells||[];
   if($('sp-aff')){ $('sp-aff').innerHTML=affOpts(C.affinity||''); $('sp-aff').style.setProperty('--ac',AFF_C[C.affinity]||'#c9cbd3'); }
   if($('spells')) $('spells').innerHTML=SP.length?SP.map(spellHTML).join(''):`<div class="empty-frame">Aucun sortilège. Le « + » invente un sort : son effet est libre, le MJ fixe sa difficulté.</div>`; }
 /* ---------- sortilèges : inventés par le joueur, difficulté fixée par le MJ ; 3 réussites = sort appris ---------- */
-const SPELL_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="m15 9 2-2"/><path d="M18 2v3M21 5h-3M20 9v2M22 10h-2M14 2v2M15 3h-2"/></svg>';
+
 const spellNeed=x=>Math.max(1,(+x.base||1)+(x.learned?0:affMal(x)+(+x.malus||0))-(+x.book||0));   /* un sort demande toujours au moins 1 🏆 */
 function spellHTML(x){ const st=[0,1,2].map(i=>i<(x.stars||0)?'★':'☆').join(''), am=affMal(x), bk=+x.book||0, n=spellNeed(x);
   const mods=[am?`+${am} affinité`:'',+x.malus>0?`+${x.malus} malus`:+x.malus<0?`−${-x.malus} maîtrise`:'',bk?`−${bk} livre`:''].filter(Boolean), det=mods.length?`${+x.base||1} ${mods.join(' ')}`:'';
@@ -141,11 +141,7 @@ async function pdfInto(box,dataUrl){ box.innerHTML='<p class="pdfw" style="opaci
 
 function attView(a){ if(!a) return; if(/pdf/.test(a.type||'')||/^data:application\/pdf/.test(a.data||'')){ openDialog(`<h3>${esc(a.name||'Document')}</h3><div class="pdfv" style="max-height:70vh;overflow:auto"></div><div class="actions"><a class="btn ghost" href="${a.data}" download="${esc(a.name||'document.pdf')}">Télécharger</a><span style="flex:1"></span><button class="btn" type="button" data-close>OK</button></div>`); pdfInto(document.querySelector('#dlg-body .pdfv'),a.data); return; }
   openDialog(`<h3>${esc(a.name||'Pièce jointe')}</h3><img src="${a.data}" alt="" style="display:block;max-width:100%;max-height:70vh;margin:0 auto;border-radius:8px"><div class="actions"><a class="btn ghost" href="${a.data}" download="${esc(a.name||'image')}">Télécharger</a><span style="flex:1"></span><button class="btn" type="button" data-close>OK</button></div>`); }
-/* FAME : un mur (agglo intérieur cyber) qui défile ; chaque succès est un tableau encadré, posé de biais — en haut le plus récent */
-function fameFrame(f){ const k=Math.abs(Math.imul(f.id%2147483647|0,2654435761)>>>7), F=FAME_FR[f.fr]||FAME_FR['crth'[(k>>9)&3]], H=['#2b3a55','#3d2b4f','#1f4a44','#4a2f22','#23324a','#3b4220'];
-  return {k,n:F[0],st:`--ar:${F[1]};--l:${F[2]};--r:${F[3]};--t:${F[4]};--b:${F[5]};--cl:${FAME_CL[F[0]]};--toile:${H[k%H.length]}${F[6]?`;--pt:${F[6]}`:''}`,
-    in:`<div class="fame-toile${f.img?' photo':''}"${f.img?` style="background-image:url('${f.img}')"`:''}>${f.img?'':`<span class="fame-ico">${FAME_CUP_SVG}</span>`}</div>`}; }
-const FAME_CUP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg>';
+
 const FAME_CL={cadre:'inset(0)',rond:'ellipse(50% 50%)',tri:'polygon(50% 0,100% 100%,0 100%)',hexa:'polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)'};
 const FAME_FR={c:['cadre','365/363','15.9%','14.2%','16.0%','14.9%'],r:['rond','411/408','15.8%','16.8%','15.9%','16.9%'],t:['tri','437/387','17.4%','16.7%','19.9%','16.8%','35%'],h:['hexa','365/415','16.2%','14.8%','15.7%','14.9%']};
 function renderFameP(){ const B=$('home-body'); if(!B) return; const L=(C.fame||[]).slice().sort((a,b)=>b.at-a.at), CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg>';
@@ -195,14 +191,7 @@ function changePv(delta){
 }
 function clampPv(){ const D=derive(C); if(C.pv>D.pvMax) C.pv=D.pvMax; }
 function toggleFracture(z){ const i=C.fractures.indexOf(z); if(i>=0){ C.fractures.splice(i,1); toast(`${z} soigné`);} else { C.fractures.push(z); toast(`Fracture : ${z} (${FRACTURE_STAT[z]} / 2)`);} clampPv(); renderDerived(); renderCards(); markDirty(); const tp=$('zone-tip'); if(tp&&tp.classList.contains('show')) tp.textContent=`${z} · ${C.fractures.includes(z)?'clic : soigner':'clic : fracturer'} (${FRACTURE_STAT[z]})`; }
-function takeHand(it,target){
-  const want=target==='Mains'?['Main G','Main D']:[target];
-  const cur=handsOf(it);
-  if(cur.length&&(target==='Mains'||cur.includes(target))){ it.zone=''; it.equipped=false; return; }
-  const busy=C.inventory.filter(o=>o!==it&&handsOf(o).some(h=>want.includes(h)));
-  if(busy.length){ toast(`${want.length>1?'Les mains sont':want[0]+' est'} déjà prise${want.length>1?'s':''} : rangez d'abord ${busy.map(b=>b.name||'l\'arme').join(', ')}.`); return; }
-  it.zone=target; it.equipped=true;
-}
+
 const listOf=col=>col==='inv'?C.inventory:col==='bank'?C.bankInventory:C.cybernetics;
 const findCard=el=>{ const card=el.closest('.row:not(.head)'); if(!card) return {}; const list=listOf(card.dataset.col); return {card,list,it:list.find(x=>x.id===+card.dataset.id)}; };
 

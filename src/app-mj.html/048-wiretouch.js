@@ -31,7 +31,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   // icônes de l'interface
   $('sc-ico').innerHTML=IB('film'); $('sc-prev').innerHTML=IB('left',2); $('sc-next').innerHTML=IB('right',2); $('sc-up').innerHTML=IB('up',2); $('sc-down').innerHTML=IB('down',2);
   if($('b-player')) $('b-player').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="13.5" height="9.5" rx="1.5"/><path d="M7.5 8V5a1.5 1.5 0 0 1 1.5-1.5h10.5A1.5 1.5 0 0 1 21 5v7.5a1.5 1.5 0 0 1-1.5 1.5H16M6.5 21h5.5M9.25 17.5V21"/></svg>'; $('b-player').classList.add('icon'); $('b-net').insertAdjacentHTML('afterbegin','<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.2a14 14 0 0 1 19 0"/><path d="M5.8 12.6a9.3 9.3 0 0 1 12.4 0"/><path d="M9.1 16a4.6 4.6 0 0 1 5.8 0"/><circle cx="12" cy="19.4" r="1.4" fill="currentColor" stroke="none"/></svg>');   /* table en ligne : ondes wifi */ $('b-full').innerHTML=IB('full'); $('b-settings').insertAdjacentHTML('afterbegin',IB('gear'));
-  $('rb-draw').innerHTML=IB('pen'); $('rb-jet').innerHTML=IB('skull'); $('rb-pnj').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M14.5 3.5h6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1h-3.3L15.5 11V9.1h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/></svg>'; $('rb-item').innerHTML=IB('box');
+  $('rb-jet').innerHTML=IB('skull'); $('rb-pnj').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M14.5 3.5h6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1h-3.3L15.5 11V9.1h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/></svg>'; $('rb-item').innerHTML=IB('box');
   $('rb-notes').innerHTML=IB('note'); $('rb-roll').innerHTML=D10ICO; $('rb-loot').innerHTML=IB('coins'); $('rb-taro').innerHTML=TARO_ICO; $('rb-forge').innerHTML=FORGE_ICO; $('rb-nara').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14l3-7 3 7 2.3-4.6q2.2-4.4 4.5 0l1.5 4.6 3-8.4"/><circle cx="19.6" cy="18.6" r="1.7" fill="#e3262b" stroke="none"/></svg>'; $('rb-map').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 13.5 10)"><rect x="3.4" y="8.6" width="6.2" height="2.8"/><rect x="11.2" y="7.7" width="4.6" height="4.6"/><rect x="17.4" y="8.6" width="6.2" height="2.8"/><path d="M9.6 10h1.6M15.8 10h1.6"/></g><path d="M12.7 15.9A6 6 0 0 1 7.6 10.8M12.3 18.7A8.8 8.8 0 0 1 4.8 11.2M11.9 21.5A11.6 11.6 0 0 1 2.0 11.6"/></svg>'; $('rb-regles').innerHTML=IB('book'); $('scn-ico').innerHTML=IB('scroll',1.5);
   document.querySelectorAll('[data-left]').forEach(b=>b.onclick=()=>openLeft(b.dataset.left));
   $('b-shuffle').innerHTML=IB('shuffle'); $('b-next').innerHTML=IB('next'); $('b-timer').innerHTML=IB('hourglass');
@@ -50,8 +50,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   const TP=new Map(); let pinch=null;
   const tpMid=()=>{ const a=[...TP.values()]; return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1}; };
   board.addEventListener('pointerdown',e=>{ if(isPlayer||e.pointerType!=='touch'||e.target.closest('#card')) return; TP.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(TP.size===2){ if(gesture&&gesture.k==='map'){ mapLive=null; drawMapLater(); } if(gesture&&gesture.k==='measure'){ measure=null; $('over').innerHTML=''; $('mlabel').hidden=true; }
-      gesture=null; board.classList.remove('panning'); const m=tpMid(), r=board.getBoundingClientRect(); pinch={m,z:V.z,wx:(m.x-r.left-V.x)/V.z,wy:(m.y-r.top-V.y)/V.z}; e.stopImmediatePropagation(); e.preventDefault(); } },true);
+    if(TP.size===2){ gesture=null; board.classList.remove('panning'); const m=tpMid(), r=board.getBoundingClientRect(); pinch={m,z:V.z,wx:(m.x-r.left-V.x)/V.z,wy:(m.y-r.top-V.y)/V.z}; e.stopImmediatePropagation(); e.preventDefault(); } },true);
   window.addEventListener('pointermove',e=>{ if(!TP.has(e.pointerId)) return; TP.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(!pinch||TP.size<2) return;
     e.stopImmediatePropagation(); const m=tpMid(), r=board.getBoundingClientRect(), z=clamp(pinch.z*m.d/pinch.m.d,S.geo?1e-6:.15,S.geo?8:3.5);
     V.z=z; V.x=m.x-r.left-pinch.wx*z; V.y=m.y-r.top-pinch.wy*z; applyView(); },true);
@@ -68,7 +67,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
     window.addEventListener('drop',async e=>{ const f=e.dataTransfer&&e.dataTransfer.files[0]; if(!f||!/\.adb$/i.test(f.name)||e.defaultPrevented) return; e.preventDefault(); loadText(await f.text(),null,f.name); }); }
   board.addEventListener('drop',async e=>{ e.preventDefault(); const f=e.dataTransfer.files[0]; if(!f) return;
     if(/\.adb$|\.json$/i.test(f.name)){ loadText(await f.text(),null,f.name); return; }
-    if(isImgFile(f)) setBackground(f); });
+     });
   // rail
   document.querySelectorAll('.rb[data-tool]').forEach(b=>{
     b.onclick=()=>setTool(b.dataset.tool); });
@@ -116,20 +115,15 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
     if(e.key==='Escape'&&!dlg.open&&e.target.closest('.ldrawer,#card,.pop')&&e.target.closest('input,textarea,select')) e.target.blur();
     else if(e.target.closest('input,textarea,select')||dlg.open) return;
     const k=e.key.toLowerCase();
-    if((e.ctrlKey||e.metaKey)&&k==='z'&&tool==='map'&&wallDraft){ e.preventDefault(); mapUndo(); return; }
     if((e.ctrlKey||e.metaKey)&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); redo(); return; }
     if((e.ctrlKey||e.metaKey)&&k==='z'){ e.preventDefault(); undo(); return; }
-    if(tool==='map'&&wallDraft&&k==='enter'){ e.preventDefault(); finishWall(); return; }
-    if(k==='delete'&&!(tool==='map')){ const ids=SEL.size?[...SEL]:(cardId?[cardId]:[]); if(ids.length){ e.preventDefault(); removeTokens(ids); } return; }
-    if(k==='escape'){ selClear(); if(wallDraft) finishWall(); arrowTip=null; mapPrev=null; closeLeft(); if(tool) setTool(tool); jetStamp(false); closeCard(); closePop(); if(sheetPid) closeSheet(); drawMapLater(); }
+    if(k==='delete'){ const ids=SEL.size?[...SEL]:(cardId?[cardId]:[]); if(ids.length){ e.preventDefault(); removeTokens(ids); } return; }
+    if(k==='escape'){ selClear(); closeLeft(); if(tool) setTool(tool); jetStamp(false); closeCard(); closePop(); if(sheetPid) closeSheet();  }
     else if(((document.documentElement.classList.contains('noscene')))&&(k==='m'||k==='d'||k==='j'||k==='i'||k==='b'||(k==='f'&&!e.ctrlKey&&!e.metaKey))){ }
     else if(k==='b') openJet({secBest:true,secCreate:false,secProp:false}); else if(k==='j') openLeft('ljet'); else if(k==='i') openLeft('litem'); else if(k==='0') fitBoard();
     else if(e.code==='Space'){ e.preventDefault(); nextTurn(); } });
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.pop')&&!e.target.closest('[data-tool="draw"]')) closePop(); });
 }
-/* un joueur attaque : la première attaque lance le combat ; chaque attaque coûte 1 PA */
-
-/* le combat : l'attaquant, sa cible, tous ceux qui voient la scène (Perception) ; le MJ pourra en exclure */
 
 /* fin de tour : rappel du test de [RES] pour chaque effet actif (sauf Fracture, Trempé, Encombré et l'ivresse) */
 const ST_NORES=['fracture','trempe','encombre','pompette','pinte','eclate','terrifie','piteux','crado'];   /* l'ivresse passe avec le temps (conseil : un sablier) */
@@ -138,93 +132,11 @@ function endTurnRes(t){ if(!t||!ALIVE(t)) return; const K=effSt(t).filter(k=>!ST
   if(t.type==='player'&&t.owner&&typeof netTo==='function') netTo(t.owner,{t:'sys',text:txt,priv:1,vib:1}); }
 function nextTurn(){ const L=orderToks(); if(!L.length) return; if(S.turn>=0) endTurnRes(L[S.turn]); S.turn=(S.turn+1)%L.length; for(let g=0;g<L.length&&L[S.turn]&&L[S.turn].type!=='player'&&L[S.turn].hpMax&&(L[S.turn].hp??1)<=0;g++) S.turn=(S.turn+1)%L.length;   /* un mort ne joue plus (sa dépouille reste) */ if(L[S.turn]) delete L[S.turn].paU; if(L[S.turn]&&L[S.turn].type==='player'){  if(S.dexLock) setTimeout(sync,0); } combatPing(); fightPing(); renderTracker(); markTurn(); const on=$('tracker').querySelector('.tr.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); const t=L[S.turn]; if(t) centerOnIfOut(t); markDirty(); sync(); }
 function centerOnIfOut(t){ const r=board.getBoundingClientRect(), [sx,sy]=toScreen(t.x,t.y); if(sx<r.left+60||sx>r.right-60||sy<r.top+60||sy>r.bottom-60) centerOn(t.x,t.y); }
-/* Fond image : importé de l'ordinateur ou pris dans le catalogue ; sa taille est réglable */
-function useImage(url,nw,nh,msg){ S.geo=null; S.bg=url; S.bgKind='img'; S.bgNW=nw; S.bgNH=nh; S.bgScale=1; S.bgW=nw; S.bgH=nh;
-  S.tokens.forEach(t=>{ t.x=bx(t.x,t); t.y=by(t.y,t); }); renderAllBoard(); fitBoard(); markDirty(); sync(); toast(msg||`Fond appliqué : ${nw} × ${nh} px`); }
-function setBgScale(k){ if(!S.bg) return; if(!S.bgNW){ S.bgNW=S.bgW; S.bgNH=S.bgH; } k=clamp(k,.02,20);
-  const W=Math.max(40,Math.round(S.bgNW*k)), H=Math.max(40,Math.round(S.bgNH*k)), fx=W/S.bgW, fy=H/S.bgH; if(fx===1&&fy===1) return;
-  S.bgScale=k; S.bgW=W; S.bgH=H;
-  /* ce qui est posé sur la carte reste au même endroit de l'image */
-  S.tokens.forEach(t=>{ t.x=bx(Math.round(t.x*fx),t); t.y=by(Math.round(t.y*fy),t); moveTokenEl(t); });
-  S.drawings.forEach(d=>scaleDrawing(d,fx,fy));
-  renderBoard(); renderDrawings();  markDirty(); syncLater(); }
-function setBackground(f){ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const M=4096, k=Math.min(1,M/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height); useImage(c.toDataURL('image/jpeg',.86),c.width,c.height,`Fond de carte appliqué : ${c.width} × ${c.height} px — taille réglable dans « Fond de carte »`); }; im.src=r.result; }; r.readAsDataURL(f); }
-/* Catalogue des fonds de carte : le dossier « fonds/ » à côté de l'appli (photos et images).
-   Un fichier déposé dans le dossier sur GitHub apparaît tout seul ; fonds/catalogue.json peut lui donner un joli nom. */
-
-
-
-
-
 
 /* Orthophoto (IGN, repli Esri ; recherche OpenStreetMap) à l'échelle 1 : un jeton ≈ 1 m, un humain vu de dessus. Le plateau reste infini. */
-const M0=1/PX_M;   // mètres par pixel du plateau
-const GEO_ESRI=(z,y,x)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-/* Orthophotos IGN (Géoplateforme) : la meilleure qualité en France ; ailleurs, repli sur l'imagerie Esri */
-const GEO_IGN=(z,y,x)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;
-const geoTiles=new Map();
-function geoProj(lat,lon,z){ const n=256*Math.pow(2,z), si=Math.sin(lat*Math.PI/180); return [(lon+180)/360*n,(0.5-Math.log((1+si)/(1-si))/(4*Math.PI))*n]; }
-const geoScale=z=>156543.03392*Math.cos(S.geo.lat*Math.PI/180)/Math.pow(2,z)/M0;   // pixels du plateau par pixel de tuile
-let geoRaf=0; function geoLater(){ if(!S.geo||geoRaf) return; geoRaf=requestAnimationFrame(()=>{ geoRaf=0; renderGeo(); }); }
-function renderGeo(){ const L=$('geo'); if(!L) return;
-  const G=$('ggrid');
-  if(!S.geo){ if(geoTiles.size){ L.innerHTML=''; geoTiles.clear(); } $('geo-attr').hidden=true; G.hidden=true; return; }
-  $('geo-attr').hidden=false; const r=board.getBoundingClientRect(); if(!r.width) return;
-  { const gx=Math.floor(-V.x/V.z/CELL)*CELL, gy=Math.floor(-V.y/V.z/CELL)*CELL; G.hidden=V.z*CELL<7; G.style.opacity=clamp((V.z*CELL-7)/24,0,1).toFixed(2); Object.assign(G.style,{left:gx+'px',top:gy+'px',width:(r.width/V.z+2*CELL)+'px',height:(r.height/V.z+2*CELL)+'px'}); }
-  const key=S.geo.lat+','+S.geo.lon; if(L.dataset.k!==key){ L.innerHTML=''; geoTiles.clear(); L.dataset.k=key; }
-  const z=clamp(Math.round(Math.log2(156543.03392*Math.cos(S.geo.lat*Math.PI/180)*V.z/M0)),3,19), sc=geoScale(z), [ox,oy]=geoProj(S.geo.lat,S.geo.lon,z), N=Math.pow(2,z);
-  const wx0=-V.x/V.z, wy0=-V.y/V.z, wx1=(r.width-V.x)/V.z, wy1=(r.height-V.y)/V.z;
-  const tx0=Math.floor(ox/256+wx0/sc/256), tx1=Math.floor(ox/256+wx1/sc/256), ty0=Math.floor(oy/256+wy0/sc/256), ty1=Math.floor(oy/256+wy1/sc/256);
-  if((tx1-tx0+1)*(ty1-ty0+1)>160) return;
-  const want=new Set();
-  for(let ty=Math.max(0,ty0);ty<=Math.min(N-1,ty1);ty++) for(let tx=tx0;tx<=tx1;tx++){ const k=z+'/'+ty+'/'+tx; want.add(k); if(geoTiles.has(k)) continue;
-    const im=document.createElement('img'); im.className='gt'; im.alt=''; im.draggable=false; im.dataset.z=z; im.style.zIndex=z;
-    im.style.left=((tx*256-ox)*sc)+'px'; im.style.top=((ty*256-oy)*sc)+'px'; im.style.width=im.style.height=(256*sc+1)+'px';
-    im.onload=()=>{ im.dataset.ok=1; geoClean(); }; const X=((tx%N)+N)%N; im.onerror=()=>{ if(!im.dataset.alt){ im.dataset.alt=1; im.src=GEO_ESRI(z,ty,X); return; } im.dataset.ok=1; im.style.visibility='hidden'; geoClean(); };
-    im.src=GEO_IGN(z,ty,X); L.appendChild(im); geoTiles.set(k,im); }
-  geoTiles.forEach((im,k)=>{ if(!want.has(k)&&+im.dataset.z===z){ im.remove(); geoTiles.delete(k); } });
-  renderGeo.want=want; geoClean(); }
-/* les tuiles d'un autre niveau de zoom restent en dessous tant que les nouvelles chargent */
-function geoClean(){ const w=renderGeo.want; if(!w) return; for(const k of w){ const im=geoTiles.get(k); if(im&&!im.dataset.ok) return; }
-  geoTiles.forEach((im,k)=>{ if(!w.has(k)){ im.remove(); geoTiles.delete(k); } }); }
-const fmtM=m=>(m>=100?Math.round(m):m.toFixed(1).replace('.',','))+'';
-function scaleAsk(g){ const L=Math.hypot(g.x2-g.x1,g.y2-g.y1); if(L<8/V.z||!S.bg){ toast('Tracez une ligne plus longue sur la carte',true); return; }
-  const cur=L/PX_M;
-  openDialog(`<h3>Mettre à l'échelle</h3><p>La ligne tracée mesure actuellement <b>${fmtM(cur)} m</b> (un jeton ≈ 1 m). Quelle longueur doit-elle faire en vrai ?</p>
-    <div class="georow" style="align-items:center"><input class="line-in" id="ech-m" type="number" min="0.1" step="0.1" value="${cur.toFixed(1)}" style="text-align:right"><span>mètres</span></div>
-    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn" type="button" id="ech-ok">Appliquer</button></div>`);
-  const i=$('ech-m'); setTimeout(()=>{ i.focus(); i.select(); },50);
-  const go=()=>{ const m=parseFloat(String(i.value).replace(',','.')); if(!(m>0)) { i.focus(); return; } dlg.close(); setBgScale((S.bgScale||1)*m/cur); toast(`Carte à l'échelle : ${fmtM(S.bgW/PX_M)} × ${fmtM(S.bgH/PX_M)} m`); };
-  $('ech-ok').onclick=go; i.onkeydown=e=>{ if(e.key==='Enter') go(); }; }
-/* Sol du plateau : couleur unie ou texture (parchemin, herbe, sable, terre), sous la carte, infini */
+   // mètres par pixel du plateau
 
-const GROUND_TS=256, groundTiles={};
-function seedRnd(n){ let x=n>>>0||1; return ()=>((x=Math.imul(x^x>>>15,x|1)^(x+Math.imul(x^x>>>7,x|61)),((x^x>>>14)>>>0)/4294967296)); }
-function groundTile(k){ if(groundTiles[k]) return groundTiles[k]; const T=GROUND_TS, c=document.createElement('canvas'); c.width=c.height=T; const x=c.getContext('2d'), R=seedRnd(k.length*977+13);
-  const wrap=(f)=>{ for(const dx of [-T,0,T]) for(const dy of [-T,0,T]){ x.save(); x.translate(dx,dy); f(); x.restore(); } };
-  const blot=(n,cols,r0,r1,a)=>{ for(let i=0;i<n;i++){ const px=R()*T, py=R()*T, r=r0+R()*(r1-r0), col=cols[Math.floor(R()*cols.length)]; wrap(()=>{ const g=x.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0,col.replace('A',a)); g.addColorStop(1,col.replace('A','0')); x.fillStyle=g; x.fillRect(px-r,py-r,2*r,2*r); }); } };
-  const dots=(n,cols,r0,r1)=>{ for(let i=0;i<n;i++){ const px=R()*T, py=R()*T, r=r0+R()*(r1-r0); x.fillStyle=cols[Math.floor(R()*cols.length)]; wrap(()=>{ x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fill(); }); } };
-  if(k==='parchment'){ x.fillStyle='#ece0c3'; x.fillRect(0,0,T,T); blot(26,['rgba(196,168,118,A)','rgba(214,190,140,A)'],20,70,'.35'); blot(10,['rgba(160,120,70,A)'],6,22,'.18'); dots(140,['rgba(120,90,50,.10)','rgba(255,250,235,.35)'],.4,1.1); }
-  else if(k==='grass'){ x.fillStyle='#7f9a5a'; x.fillRect(0,0,T,T); blot(22,['rgba(98,128,64,A)','rgba(140,166,96,A)'],20,60,'.45');
-    x.lineCap='round'; for(let i=0;i<620;i++){ const px=R()*T, py=R()*T, L=4+R()*7, a=-Math.PI/2+(R()-.5)*.9; x.strokeStyle=R()<.5?'rgba(66,92,40,.55)':'rgba(170,196,120,.5)'; x.lineWidth=.8+R()*.7; wrap(()=>{ x.beginPath(); x.moveTo(px,py); x.lineTo(px+Math.cos(a)*L,py+Math.sin(a)*L); x.stroke(); }); } }
-  else if(k==='sand'){ x.fillStyle='#e3cc94'; x.fillRect(0,0,T,T); blot(20,['rgba(205,176,112,A)','rgba(240,222,170,A)'],24,70,'.45'); dots(900,['rgba(150,118,60,.35)','rgba(255,246,214,.5)'],.3,.9);
-    x.strokeStyle='rgba(170,138,80,.25)'; x.lineWidth=1.2; for(let i=0;i<9;i++){ const py=R()*T, ph=R()*6; wrap(()=>{ x.beginPath(); for(let px=0;px<=T;px+=4){ const yy=py+Math.sin(px/T*Math.PI*4+ph)*5; px?x.lineTo(px,yy):x.moveTo(px,yy); } x.stroke(); }); } }
-  else if(k==='dirt'){ x.fillStyle='#8a6a48'; x.fillRect(0,0,T,T); blot(28,['rgba(110,82,54,A)','rgba(160,128,92,A)'],16,60,'.45'); dots(420,['rgba(60,42,26,.35)','rgba(190,160,120,.35)'],.4,1.3);
-    for(let i=0;i<40;i++){ const px=R()*T, py=R()*T, rx=2+R()*4, ry=1.5+R()*3; const col=R()<.5?'#9c8f80':'#7d7166'; wrap(()=>{ x.fillStyle=col; x.strokeStyle='rgba(40,30,20,.45)'; x.lineWidth=.8; x.beginPath(); x.ellipse(px,py,rx,ry,R()*3,0,Math.PI*2); x.fill(); x.stroke(); }); } }
-  return groundTiles[k]=c.toDataURL('image/jpeg',.9); }
-function renderGround(){ const el=$('ground'); if(!el) return; if(!S.ground) S.ground=GROUND0(); const G=S.ground; board.classList.toggle('grounded',!!G);
-  if(G&&G.k==='color') G.c='#2a2e36';
-  if(!G){ el.hidden=true; if(MAP.setTheme(false)){ mapVer++; drawMapLater(); } board.classList.remove('dkmap'); return; } el.hidden=false;
-  const dark=G.k==='color'?(()=>{ const h=(G.c||'#2a2e36').replace('#',''), n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16); return ((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)<128; })():G.k==='dirt'||G.k==='grass';
-  const dkm=dark&&G.k==='color'; if(MAP.setTheme(dkm)){ mapVer++; drawMapLater(); } board.classList.toggle('dkmap',dkm);
-  const line=dark?'rgba(255,255,255,.14)':'rgba(47,51,64,.12)', grid=S.grid!==false&&!S.bg&&!S.geo;
-  el.dataset.grid=grid?'1':''; el.style.backgroundColor=G.k==='color'?(G.c||'#2a2e36'):'transparent';
-  el.style.backgroundImage=[grid?`linear-gradient(to right,${line} 1px,transparent 1px),linear-gradient(to bottom,${line} 1px,transparent 1px)`:'',G.k!=='color'?`url("${groundTile(G.k)}")`:''].filter(Boolean).join(',')||'none';
-  groundView(); }
-function groundView(){ const el=$('ground'); if(!el||el.hidden||!S.ground) return; const g=CELL*V.z, t=GROUND_TS*V.z, grid=el.dataset.grid==='1', tex=S.ground.k!=='color';
-  el.style.backgroundSize=[grid?`${g}px ${g}px`:'',grid?`${g}px ${g}px`:'',tex?`${t}px ${t}px`:''].filter(Boolean).join(',');
-  el.style.backgroundPosition=[grid?`${V.x}px ${V.y}px`:'',grid?`${V.x}px ${V.y}px`:'',tex?`${V.x}px ${V.y}px`:''].filter(Boolean).join(','); }
+   // pixels du plateau par pixel de tuile
 
 /* Météos spéciales (règles « Simulation ») : effets appliqués d'office aux aventuriers exposés */
 const WXS=[['','fine','Beau temps'],['rain','rain','Pluie'],['storm','storm','Orage'],['acid','acid','Pluie radio-acide'],['demo','demo','Démorage'],['comet','comet','Comète millénaire'],['align','align','Alignement boréal'],['hot','hot','Canicule'],['cold','cold','Grand froid']];
@@ -241,4 +153,3 @@ function wxApply(){ const F=WXFX[S.weather||''], now=Date.now(); let ch=false; S
       if(want){ if(want==='pasTop'&&effSt(t).includes('pastop')) S.wxFx[t.id]='='+want; else { netTo(t.owner,{t:'fx',key:want,on:true}); S.wxFx[t.id]=want; } } else delete S.wxFx[t.id]; ch=true; } });
   if(ch){ S.tokens.forEach(t=>t.type==='player'&&tokenEl(t)); renderTracker(); if(cardId) renderCard(); markDirty(); syncLater(); } }
 setInterval(()=>{ try{ if(S&&S.tokens) wxApply(); }catch(e){} },15000);
-/* Météo : pluie et orage dessinés par-dessus le plateau (aussi chez les joueurs) */

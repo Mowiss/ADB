@@ -2,7 +2,7 @@ let SIL_BASE=null, curSil='humain';
 const ZONES=Object.keys(ZONE_GEO); // Tête, Corps, Bras G, Bras D, Jambe G, Jambe D (la main fait partie du bras)
 const FRACTURE_STAT={'Tête':'PER','Corps':'RES','Bras G':'DEX','Bras D':'DEX','Jambe G':'FOR','Jambe D':'FOR'};
 const HANDS=['Main G','Main D'];
-const HAND_ANCH={'Main G':[108,262],'Main D':[802,262]};
+
 const ARM_Z=['Tête','Haut','Bas','Pied','Combi'];   // zones d'armure
 const ARM_PARTS={'Tête':['Tête'],'Haut':['Corps','Bras G','Bras D'],'Bas':['Jambe G','Jambe D'],'Pied':['Jambe G','Jambe D'],'Combi':ZONES};
 const ANKLE=852;                                     // limite Bas / Pied dans le dessin
@@ -16,7 +16,7 @@ function blankCharacter(){
 }
 const isWeapon=it=>it.itemType==='weapon';
 const hasFx=(c,k)=>(c.effects||[]).some(e=>e.key===k);
-const hasFxD=(c,k)=>hasFx(c,k)||(k==='encumbered'&&derive(c).enc);   /* effets, encombré automatique compris */
+   /* effets, encombré automatique compris */
 const KIND={buff:'Bonus',malus:'Malus',etat:'État'};
 function presetFx(k){ const S=STATUS[k]; return {id:Date.now()+Math.floor(Math.random()*1000),key:k,name:S.name,desc:S.desc,kind:S.kind||'etat',turns:null,stat:'',mod:0}; }
 function addFx(k){ if(!hasFx(C,k)) C.effects.push(presetFx(k)); }
@@ -189,4 +189,3 @@ function newSheet(){ C=blankCharacter(); fileName=null; lastSaved=null; dirty=fa
 
 /* ---------- Catalogue : chaque objet créé y est enregistré ---------- */
 let CAT=[];
-/* Catalogue de base (armes, habits, soins…) : toujours présent ; un objet modifié ou retiré passe par CAT avec le même identifiant */

@@ -549,6 +549,3 @@ const Duploye = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Duploye;
 
-
-/* ---------- chiffres et symboles narakéens (unités de U, ligne de base y = 0, vers le haut = négatif) ----------
-   les chiffres ont tous un socle (trait sous la ligne) pour ne pas les confondre avec les lettres */

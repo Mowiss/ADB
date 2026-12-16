@@ -278,4 +278,3 @@ html.pl-land .drawer:not(#tabledrw){top:0;right:0;z-index:40}`;
   let t=0; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(lay,120); }); lay(); }
 }
 
-/* clavier du téléphone : il passe par-dessus la table ; on donne sa hauteur à la table pour y aligner le champ de message */

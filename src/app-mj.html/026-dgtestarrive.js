@@ -1,28 +1,9 @@
 
 
-
-
-/* ---------- volet du MJ ---------- */
-/* ---------- sélection dans le volet : ce qui a des réglages s'y configure (porte, fenêtre, mur, décor, lumière, jeton) ---------- */
-
-
-
-/* jeton (joueur, PNJ, mob) : sa fiche se range dans le volet tant que la construction est ouverte */
-
-
-
-/* ---------- outils communs : type de scène, heure, taille de pinceau ---------- */
-/* taille unique : pinceau du donjon (n × n cases) et gomme du brouillard (n m) */
-
 /* scène 2D (vue du dessus, outils de dessin) ou 3D (donjon, vue à la première personne) */
    /* la 2D est retirée : toutes les scènes sont des donjons 3D */
 /* ---------- DEX lock : chaque aventurier se déplace de DEX × 2 cases par tour ---------- */
 function dexMax(t){ const P=t.owner&&typeof PL!=='undefined'?PL.get(t.owner):null, d=+((P&&P.sheet&&P.sheet.stats&&P.sheet.stats.DEX)??(t.stats&&t.stats.DEX)??0); return Math.max(1,d*2); }
-/* zone de la phase : toutes les cases à DEX × 2 pas (ou moins) de la case de départ du tour ; on s'y promène librement */
-
-
-
-/* ---------- combats lancés par un joueur : PA, attaque, bandeau FIGHT ---------- */
 
    /* PA du tour (DEX × 2) moins les attaques déjà portées */
 
@@ -40,9 +21,6 @@ function atkHud(){ if(!isPlayer) return; let h=$('atkhud'); const on=!!(S.fight&
 let FB_prev=null;
 function fightWatch(){ const on=!!(S.fight&&S.fight.c); if(FB_prev===null){ FB_prev=on; return; } if(on&&!FB_prev&&!hubNow()) fightBanner(); FB_prev=on; atkHud(); }
 function fightBanner(){ const o=document.createElement('div'); o.className='fightban'; o.innerHTML='<i class="fb-t"></i><i class="fb-b"></i><b>FIGHT !!!</b>'; document.body.appendChild(o); try{ navigator.vibrate&&navigator.vibrate([60,40,120]); }catch(e){} setTimeout(()=>o.remove(),2300); }
-
-
-
 
 function sceneMode(){ if(!isPlayer&&S.scene>=0&&!dgOn()&&!S.combat) dgEnsure().on=true; hubPaint(); }
 /* heure du jour : pilote le ciel 3D, la lumière et le brouillard de la carte 2D (remplace Jour / Nuit) */
@@ -66,25 +44,6 @@ const HANDS={"humain": "res/mains/humain.webp", "troll": "res/mains/troll.webp",
 
 const CONT={coffre:'Coffre',caisse:'Caisse',tech:'Caisse tech',jarre:'Jarre',viande:'Tas de chair',epave:'Épave'};
 
-
-/* aventuriers vus par les autres : sprite en pied selon la race et le sexe (res/persos/<race>-<h|f>.png) */
-/* véhicules vus en 3D : sprite par facteur (res/vehicules/facteur<n>.png) + pastille du nombre de passagers */
-
-
 const PERSOS=['humain-h','humain-f','troll-h','troll-f','droide-h','droide-f','demon-h','demon-f','trifide-h','trifide-f','elfe-h','elfe-f'], PERSO_ALIAS={};
 function persoKey(t){ if(t.type!=='player') return null; const r=PERSO_ALIAS[t.race]||t.race||'humain', k=r+'-'+(t.sexe==='f'?'f':'h'); return PERSOS.includes(k)?k:null; }
 
-
-/* aventurier : à 0 PV il est à terre (couché), à −1 PV il devient un tas de chair ; MOB et PNJ meurent à 0 PV */
-
-
-
-
-/* textures dessinées par le MJ : res/themes/<thème>/mur.png, sol.png, plafond.png, porte.png (sinon texture générée) */
-
-
-/* vignette d'une texture (sol, mur ou plafond) pour la palette */
-
-/* styles de portes et de fenêtres proposés au dessin ('' = selon le décor) */
-/* seules les textures dessinées (images) sont proposées ; « blanc » (le construct) et la mer restent */
-/* nom affiché d'une texture selon l'usage (un même thème peut être un sol et une façade) */

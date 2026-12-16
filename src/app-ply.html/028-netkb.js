@@ -19,7 +19,6 @@ function netKb(){ if(netKb.on) return; netKb.on=1; let last=0, foc=0, raf=0;   /
     d.addEventListener('focusout',()=>{ foc=0; watch(700); setTimeout(()=>{ if(!foc) set(0); },450); }); };
   const t=setInterval(()=>{ if(!netKb.on) return clearInterval(t); hook(); },500); hook(); }
 
-
 /* Écran toujours allumé (Wake Lock) : réglage commun Aventurier / Maître du destin */
 const WAKE={lock:null};
 const wakeOn=()=>{ try{ return localStorage.getItem('aldebaran.veille')==='1'; }catch(e){ return false; } };

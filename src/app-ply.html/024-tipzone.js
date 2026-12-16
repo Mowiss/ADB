@@ -1,4 +1,4 @@
-let tipZone=null;
+
 document.addEventListener('mouseover',e=>{
   if(document.body.classList.contains('dragmode')) return;
   const tp=e.target.closest('.tagp');

@@ -11,12 +11,6 @@ function vehBtnPaint(){ const b=$('vehbtn'); if(!b||!NETVIEW) return; const has=
   const on=S.tokens.some(x=>x.kind==='vehicle'&&x.owner===ME); b.classList.toggle('on',on); b.title=on?`Renvoyer ${VEHME.name}`:`Invoquer ${VEHME.name}`; }
 function bindMine(){}
 
-/* =========================================================
-   OUVERTURE : logo, puis l'interface se trace et les bandes ferment
-   ========================================================= */
-
-
-
 const Logo={play:()=>Promise.resolve()}; /* logo joué par l'accueil */
 
 async function runOpening(){

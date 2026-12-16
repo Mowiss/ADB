@@ -1,8 +1,7 @@
 const WX={raf:0,drops:[],kind:'',w:0,h:0,next:0};
 /* vue en plan : ni pluie ni nuit dessinées, juste des pictos en haut à gauche */
-function mapWxPaint(){ const b=$('mapwx'); if(!b) return; const k=S.weather||'', w=WXS.find(x=>x[0]===k), night=S.light===false;
-  b.innerHTML=(night?`<span class="wnight" title="Nuit">${IB('moon')}</span>`:'')+(k&&w?`<span class="w${k}" title="${w[2]}">${IB(w[1])}</span>`:''); }
-function renderWeather(){ const cv=$('wx'); if(!cv) return; const k=S.weather||'';  mapWxPaint();
+
+function renderWeather(){ const cv=$('wx'); if(!cv) return; const k=S.weather||'';  
   const vis=typeof hubNow==='function'&&hubNow()&&['rain','storm','acid','demo','cold'].includes(k); cv.hidden=!vis; const ht=board.querySelector('.hubt'); if(ht) ht.dataset.wx=k; cv.className=k; if(!vis){ cancelAnimationFrame(WX.raf); WX.raf=0; WX.kind=''; return; }
   if(WX.kind!==k){ WX.kind=k; WX.drops=[]; WX.next=performance.now()+2500+Math.random()*4000; }
   if(!WX.raf) WX.raf=requestAnimationFrame(wxTick); }
@@ -22,17 +21,9 @@ function wxTick(t){ WX.raf=0; const cv=$('wx'); if(!WX.kind||!cv||cv.hidden) ret
   WX.raf=requestAnimationFrame(wxTick); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderWeather(); });
 
-
-
-
-
 /* le panneau se met à jour quand le fond change (sauf pendant qu'on règle le curseur) */
-let fondHold=false, fondCat=false;
+let fondHold=false;
 const isImgFile=f=>f&&(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name||''));
-
-/* tout le volet accepte une image déposée (fichier, ou image glissée depuis une page web) */
-
-
 
 /* =========================================================
    TABLE EN LIGNE — connexion pair-à-pair (PeerJS / WebRTC)
@@ -173,4 +164,3 @@ async function openTable(){
 function closeTable(){ if(typeof hubNow==='function'&&hubNow()&&S.tokens.some(t=>t.type==='player'&&t.owner)){ S.tokens=S.tokens.filter(t=>!(t.type==='player'&&t.owner)); S.order=S.order.filter(id=>tok(id)); renderAllBoard(); renderTracker(); markDirty(); }   /* table fermée : les aventuriers quittent la table */
   const p=NET.peer, lp=NET.lpeer; NET.peer=null; NET.lpeer=null; NET.lon=false; if(lp) setTimeout(()=>{ try{ lp.destroy(); }catch(e){} },100); PL.forEach(P=>clearTimeout(P.bye)); PL.clear(); if(sheetPid) closeSheet(); setTimeout(renderPtabs); NET.conns.forEach(c=>{ try{ c.send({t:'closed'}); setTimeout(()=>{ try{ c.close(); }catch(e){} },300); }catch(e){} }); NET.pending.clear(); NET.conns.clear(); if(p) try{ p.destroy(); }catch(e){} netStatus('off'); }
 
-/* messages reçus des joueurs */

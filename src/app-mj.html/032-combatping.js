@@ -182,8 +182,6 @@ function renderTaro(){ const box=$('taro-body'); if(!box) return; const T=taroSt
     el.ondragover=e=>{ e.preventDefault(); el.classList.add('over'); }; el.ondragleave=()=>el.classList.remove('over');
     el.ondrop=e=>{ e.preventDefault(); el.classList.remove('over'); const to=+el.dataset.ti; if(TARO_DRAG==null||TARO_DRAG===to) return; const it=T.tirage.splice(TARO_DRAG,1)[0]; T.tirage.splice(to,0,it); markDirty(); renderTaro(); }; }); }
 
-/* Nahrrap's : le traducteur de Narakéen, intégré tel quel dans un cadre (chargé à la première ouverture) */
-
 /* écriture narakéenne dans les textes : [nk]…[/nk] s'affiche en signes (même moteur que Nahrrap's) */
 const Duploye = (() => {
   // t: l=ligne (a=angle, l=longueur) · a=arc (a=tangente de départ, s=balayage, r=rayon) · o=cercle (r)
@@ -571,6 +569,3 @@ const Duploye = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Duploye;
 
-
-/* ---------- chiffres et symboles narakéens (unités de U, ligne de base y = 0, vers le haut = négatif) ----------
-   les chiffres ont tous un socle (trait sous la ligne) pour ne pas les confondre avec les lettres */
