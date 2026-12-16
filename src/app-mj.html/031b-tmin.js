@@ -405,3 +405,8 @@ function tmHrPaint(){ const e=document.querySelector('#tmin .tm-hr'); if(!e) ret
   const ic=d>.35?'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#dcdcf0" stroke-width="2" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/></svg>';
   const v=ic+(typeof hhmm==='function'?hhmm(h):'')+(!isPlayer&&S.tspd?`<i>×${S.tspd}</i>`:''); if(e.dataset.v!==v){ e.dataset.v=v; e.innerHTML=v; } }
 setInterval(tmHrPaint,1000);
+
+/* la scène suit les joueurs qui arrivent ou partent (délai de grâce compris), sans attendre un clic ou un redimensionnement */
+setInterval(()=>{ if(typeof TMIN==='undefined'||!TMIN.on) return; const w=document.getElementById('tmin'); if(!w||w.hidden) return;
+  const sig=S.tokens.filter(t=>t.type==='player'&&!t.inveh&&(window.DGTEST||!(typeof hubAway==='function'&&hubAway(t)))).map(t=>t.id+(t.name||'')+(t.race||'')+(t.sexe||'')).join('|');
+  if(sig!==tminRender.psig){ const first=tminRender.psig==null; tminRender.psig=sig; if(!first){ if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} tminRefresh(); } } },700);

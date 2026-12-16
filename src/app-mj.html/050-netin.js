@@ -30,6 +30,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     renderPtabs(); if(sheetPid===c.pid) sheetRefresh(); netStatus(NET.status);
     if(d.t==='join') setTimeout(()=>{ { const P=PL.get(c.pid); netTo(c.pid,{t:'catok',on:!!(P&&P.catOk)}); } mnResend(c.pid); fameResend(c.pid); if(typeof gpsSend==='function') gpsSend(c.pid); },800);
     if(d.t==='join'){ c.bgId=null; const st=publicState(); st.n=Date.now()*100+(seq++%100); st.from='mj'; netSendTo(c,st); } }
+  else if(d.t==='bye'&&c.pid){ const P=PL.get(c.pid); if(P){ P.online=false; P.offAt=0; clearTimeout(P.bye); renderPtabs(); netStatus(NET.status); sync(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); toast(`${P.name} quitte la table`); } }   /* départ volontaire : la place se libère tout de suite */
   else if(d.t==='ptr'&&c.pid){ const m={t:'ptr',pid:c.pid,name:c.name,color:pcol(c.pid),x:Math.round(+d.x||0),y:Math.round(+d.y||0),end:d.end?1:0}; showPtr(m); send(m); }
   else if(d.t==='open'&&c.pid){ const t=tok(String(d.id)); if(!t||!t.inbox) return; t.inbox=false; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty();
     const it={name:t.name||'Objet',ico:t.ico,img:t.img||null,type:'prop'}; toast(`${c.name} ouvre le contenant : ${it.name}`); reveal(t.id,it,c.name); send({t:'opened',id:t.id,by:c.name,item:it}); sync(); }

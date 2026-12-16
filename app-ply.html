@@ -3553,9 +3553,9 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
     else { const e=C.effects.find(x=>x.id===+d.del); C.effects=C.effects.filter(x=>x.id!==+d.del); if(e) toast(`${e.name} : retiré par le maître du destin`); }
     clampPv(); renderAll(); markDirty(); return; }
   if(d.t==='fx'&&typeof STATUS==='object'&&STATUS[d.key]){ if(d.on){ if(/^pompette/.test(d.key)) ['pompette1','pompette2','pompette3'].forEach(delFx); addFx(d.key); } else delFx(d.key);
-    renderAll(); markDirty(); toast(`${STATUS[d.key].name} : ${d.on?'ajouté':'retiré'} par le maître du destin`); return; }
+    renderAll(); markDirty(); clearTimeout(netSheetT); (async()=>{ if(netOpen()) csend(NETP.conn,{t:'sheet',sheet:await sheetData()}); })(); toast(`${STATUS[d.key].name} : ${d.on?'ajouté':'retiré'} par le maître du destin`); return; }
   if(d.t==='gps'){ NETP.gps={on:!!d.on,pos:d.pos&&isFinite(d.pos.x)?{x:+d.pos.x,y:+d.pos.y}:null}; const w=$('mapwrap'); if(w&&w._adm) w._adm.refresh(); if(d.on&&d.ping) toast('📡 GPS activé : ADB MAP est disponible'); return; }
-  if(d.t==='closed'){ NETP.want=false; tbStatus('off','Table fermée'); tbMsg('Le maître du destin a fermé la table.'); }
+  if(d.t==='closed'){ NETP.want=false; tbToFrame(d); setTimeout(()=>{ tbLeave(); tbStatus('off','Table fermée'); tbMsg('Le maître du destin a fermé la table.'); },1200); return; }   /* plus de plateau figé : on revient à l'écran du code */
   if(d.t==='state') NETP.last.state=d; if(d.t==='bg') NETP.last.bg=d;
   tbToFrame(d);
 }
@@ -3602,7 +3602,7 @@ function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.mi
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
 function netDropBastos(n){ n=Math.round(+n)||0; if(n<1||!netOpen()) return false; NETP.conn.send({t:'drop',bastos:n}); return true; }
 function netDropItem(it){ if(!netOpen()) return false; const o=JSON.parse(JSON.stringify(it)); ['id','zone','equipped','cid'].forEach(k=>delete o[k]); NETP.conn.send({t:'drop',item:o}); return true; }
-function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; NETP.conn=null; NETP.peer=null;
+function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; try{ if(c&&c.open) c.send({t:'bye'}); }catch(e){} NETP.conn=null; NETP.peer=null;
   try{ if(c) c.close(); }catch(e){} try{ if(p) p.destroy(); }catch(e){}
   if(NETP.frame){ NETP.frame.remove(); NETP.frame=null; } NETP.ready=false; NETP.last={state:null,bg:null};
   tbStatus('off','Hors ligne'); tbShowJoin(); }

@@ -1,5 +1,6 @@
 const ST_PLY={brulure:'burn',saignement:'bleed',etourdi:'stun',hypostasie:'hypoesthesia',pastop:'pasTop',entrave:'snare',maladie:'sick',frenesie:'frenzy',pompette:'pompette1',pinte:'pompette2',eclate:'pompette3',crado:'crado',terrifie:'terrified',piteux:'piteux',encombre:'encumbered',trempe:'soaked',fracture:'fracture'};
-function toggleSt(t,k){ if(t.type==='player'&&t.owner&&ST_PLY[k]&&typeof netTo==='function'&&PL.get(t.owner)&&PL.get(t.owner).online){ const on=!effSt(t).includes(k); netTo(t.owner,{t:'fx',key:ST_PLY[k],on}); toast(on?'État envoyé sur sa fiche':'État retiré de sa fiche'); return; }
+function toggleSt(t,k){ if(t.type==='player'&&t.owner&&ST_PLY[k]&&typeof netTo==='function'&&PL.get(t.owner)&&PL.get(t.owner).online){ const on=!effSt(t).includes(k); netTo(t.owner,{t:'fx',key:ST_PLY[k],on}); toast(on?'État envoyé sur sa fiche':'État retiré de sa fiche');
+    { const A=new Set(t.ast||[]); if(on){ if(ST_DRUNK.includes(k)) ST_DRUNK.forEach(d=>A.delete(d)); A.add(k); } else A.delete(k); t.ast=[...A]; tokenEl(t); renderCard(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); sync(); }   /* affiché tout de suite, sans attendre le retour de la fiche */ return; }
   const L=new Set(t.st||[]); if(L.has(k)) L.delete(k); else { if(ST_DRUNK.includes(k)) ST_DRUNK.forEach(d=>L.delete(d)); L.add(k); }
   t.st=[...L]; if(!t.st.length) delete t.st; tokenEl(t); renderCard(); markDirty(); sync(); }
 /* frénésie : un 💨 toutes les 2 secondes, dans une direction au hasard */

@@ -517,3 +517,8 @@ html.tmin .hubt>.hb-deco:not(.hb-nuit):not(.blur){transition:filter 1.2s ease!im
 html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!important}
 /* fracture : la silhouette (ou la pastille) est brisée — les fissures sont découpées dans l'image, pas posées dessus */
 .fxf-frac>img,.fxf-frac .tp-fa,.fxf-frac.tp-fa{-webkit-mask-image:url(res/fx/fracture-mask.png);mask-image:url(res/fx/fracture-mask.png);-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:50% 38%;mask-position:50% 38%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+
+/* pinté : les effets dessinés sur la silhouette tanguent avec elle */
+#tmin .fxf-sw1>.tp-fxp{animation:fxfSway 2.4s ease-in-out infinite;--a:3deg;transform-origin:50% 100%}
+#tmin .fxf-sw2>.tp-fxp{animation:fxfSway 1.8s ease-in-out infinite;--a:6deg;transform-origin:50% 100%}
+#tmin .fxf-sw3>.tp-fxp{animation:fxfSway 1.3s ease-in-out infinite;--a:10deg;transform-origin:50% 100%}

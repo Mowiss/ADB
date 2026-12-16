@@ -1894,6 +1894,11 @@ html.tmin .hubt>.hb-deco:not(.hb-nuit):not(.blur){transition:filter 1.2s ease!im
 html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!important}
 /* fracture : la silhouette (ou la pastille) est brisée — les fissures sont découpées dans l'image, pas posées dessus */
 .fxf-frac>img,.fxf-frac .tp-fa,.fxf-frac.tp-fa{-webkit-mask-image:url(res/fx/fracture-mask.png);mask-image:url(res/fx/fracture-mask.png);-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:50% 38%;mask-position:50% 38%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+
+/* pinté : les effets dessinés sur la silhouette tanguent avec elle */
+#tmin .fxf-sw1>.tp-fxp{animation:fxfSway 2.4s ease-in-out infinite;--a:3deg;transform-origin:50% 100%}
+#tmin .fxf-sw2>.tp-fxp{animation:fxfSway 1.8s ease-in-out infinite;--a:6deg;transform-origin:50% 100%}
+#tmin .fxf-sw3>.tp-fxp{animation:fxfSway 1.3s ease-in-out infinite;--a:10deg;transform-origin:50% 100%}
 @keyframes healUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.2)) scale(1)}35%{transform:translate(calc(-50% - 6px),calc(var(--h)*-.42))}55%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.62))}75%{transform:translate(calc(-50% - 5px),calc(var(--h)*-.82))}100%{opacity:0;transform:translate(-50%,calc(var(--h)*-1)) scale(.8)}}
 .tk.hit{animation:tkHit .45s linear}@keyframes tkHit{0%,100%{translate:0}15%{translate:-5px 0}30%{translate:5px 0}45%{translate:-4px 0}60%{translate:4px 0}75%{translate:-2px 0}}
 .splat{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
@@ -2656,7 +2661,8 @@ function toggleFrac(t,z){ const on=!fracOf(t).includes(z);
   t.frac=on?[...(t.frac||[]),z]:(t.frac||[]).filter(x=>x!==z); t.st=(t.st||[]).filter(k=>k!=='fracture'); if(t.frac.length) t.st.push('fracture');
   tokenEl(t); renderCard(); markDirty(); sync(); }
 const ST_PLY={brulure:'burn',saignement:'bleed',etourdi:'stun',hypostasie:'hypoesthesia',pastop:'pasTop',entrave:'snare',maladie:'sick',frenesie:'frenzy',pompette:'pompette1',pinte:'pompette2',eclate:'pompette3',crado:'crado',terrifie:'terrified',piteux:'piteux',encombre:'encumbered',trempe:'soaked',fracture:'fracture'};
-function toggleSt(t,k){ if(t.type==='player'&&t.owner&&ST_PLY[k]&&typeof netTo==='function'&&PL.get(t.owner)&&PL.get(t.owner).online){ const on=!effSt(t).includes(k); netTo(t.owner,{t:'fx',key:ST_PLY[k],on}); toast(on?'État envoyé sur sa fiche':'État retiré de sa fiche'); return; }
+function toggleSt(t,k){ if(t.type==='player'&&t.owner&&ST_PLY[k]&&typeof netTo==='function'&&PL.get(t.owner)&&PL.get(t.owner).online){ const on=!effSt(t).includes(k); netTo(t.owner,{t:'fx',key:ST_PLY[k],on}); toast(on?'État envoyé sur sa fiche':'État retiré de sa fiche');
+    { const A=new Set(t.ast||[]); if(on){ if(ST_DRUNK.includes(k)) ST_DRUNK.forEach(d=>A.delete(d)); A.add(k); } else A.delete(k); t.ast=[...A]; tokenEl(t); renderCard(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); sync(); }   /* affiché tout de suite, sans attendre le retour de la fiche */ return; }
   const L=new Set(t.st||[]); if(L.has(k)) L.delete(k); else { if(ST_DRUNK.includes(k)) ST_DRUNK.forEach(d=>L.delete(d)); L.add(k); }
   t.st=[...L]; if(!t.st.length) delete t.st; tokenEl(t); renderCard(); markDirty(); sync(); }
 /* frénésie : un 💨 toutes les 2 secondes, dans une direction au hasard */
@@ -6188,6 +6194,11 @@ function tmHrPaint(){ const e=document.querySelector('#tmin .tm-hr'); if(!e) ret
   const ic=d>.35?'<svg viewBox="0 0 24 24" fill="none" stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#dcdcf0" stroke-width="2" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/></svg>';
   const v=ic+(typeof hhmm==='function'?hhmm(h):'')+(!isPlayer&&S.tspd?`<i>×${S.tspd}</i>`:''); if(e.dataset.v!==v){ e.dataset.v=v; e.innerHTML=v; } }
 setInterval(tmHrPaint,1000);
+
+/* la scène suit les joueurs qui arrivent ou partent (délai de grâce compris), sans attendre un clic ou un redimensionnement */
+setInterval(()=>{ if(typeof TMIN==='undefined'||!TMIN.on) return; const w=document.getElementById('tmin'); if(!w||w.hidden) return;
+  const sig=S.tokens.filter(t=>t.type==='player'&&!t.inveh&&(window.DGTEST||!(typeof hubAway==='function'&&hubAway(t)))).map(t=>t.id+(t.name||'')+(t.race||'')+(t.sexe||'')).join('|');
+  if(sig!==tminRender.psig){ const first=tminRender.psig==null; tminRender.psig=sig; if(!first){ if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} tminRefresh(); } } },700);
 /* ===== Gore (vue minimale) : dépouilles, sang sur le terrain et sur l'écran (pare-brise), essuie-glace =====
    Tout est local à chaque écran : chacun nettoie le sien. Les dépouilles suivent l'état (PV à 0). */
 const GORE_IMG={red:'res/gore/rouge.webp',vio:'res/gore/violet.webp',met:'res/gore/metal.webp'};
@@ -11488,6 +11499,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     renderPtabs(); if(sheetPid===c.pid) sheetRefresh(); netStatus(NET.status);
     if(d.t==='join') setTimeout(()=>{ { const P=PL.get(c.pid); netTo(c.pid,{t:'catok',on:!!(P&&P.catOk)}); } mnResend(c.pid); fameResend(c.pid); if(typeof gpsSend==='function') gpsSend(c.pid); },800);
     if(d.t==='join'){ c.bgId=null; const st=publicState(); st.n=Date.now()*100+(seq++%100); st.from='mj'; netSendTo(c,st); } }
+  else if(d.t==='bye'&&c.pid){ const P=PL.get(c.pid); if(P){ P.online=false; P.offAt=0; clearTimeout(P.bye); renderPtabs(); netStatus(NET.status); sync(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); toast(`${P.name} quitte la table`); } }   /* départ volontaire : la place se libère tout de suite */
   else if(d.t==='ptr'&&c.pid){ const m={t:'ptr',pid:c.pid,name:c.name,color:pcol(c.pid),x:Math.round(+d.x||0),y:Math.round(+d.y||0),end:d.end?1:0}; showPtr(m); send(m); }
   else if(d.t==='open'&&c.pid){ const t=tok(String(d.id)); if(!t||!t.inbox) return; t.inbox=false; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty();
     const it={name:t.name||'Objet',ico:t.ico,img:t.img||null,type:'prop'}; toast(`${c.name} ouvre le contenant : ${it.name}`); reveal(t.id,it,c.name); send({t:'opened',id:t.id,by:c.name,item:it}); sync(); }
