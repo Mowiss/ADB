@@ -2570,7 +2570,7 @@ function changePv(delta){
   C.pv=nv;
 }
 function clampPv(){ const D=derive(C); if(C.pv>D.pvMax) C.pv=D.pvMax; }
-function toggleFracture(z){ const i=C.fractures.indexOf(z); if(i>=0){ C.fractures.splice(i,1); toast(`${z} soigné`);} else { C.fractures.push(z); toast(`Fracture : ${z} (${FRACTURE_STAT[z]} / 2)`);} clampPv(); renderDerived(); renderCards(); markDirty(); }
+function toggleFracture(z){ const i=C.fractures.indexOf(z); if(i>=0){ C.fractures.splice(i,1); toast(`${z} soigné`);} else { C.fractures.push(z); toast(`Fracture : ${z} (${FRACTURE_STAT[z]} / 2)`);} clampPv(); renderDerived(); renderCards(); markDirty(); const tp=$('zone-tip'); if(tp&&tp.classList.contains('show')) tp.textContent=`${z} · ${C.fractures.includes(z)?'clic : soigner':'clic : fracturer'} (${FRACTURE_STAT[z]})`; }
 function takeHand(it,target){
   const want=target==='Mains'?['Main G','Main D']:[target];
   const cur=handsOf(it);

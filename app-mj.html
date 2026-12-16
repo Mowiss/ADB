@@ -5998,7 +5998,7 @@ function tmBanner(txt){ const w=document.getElementById('tmin'); if(!w||w.hidden
 
 /* messagerie : on garde le fil (public, privé, système) */
 if(isPlayer){ const _rcv=receive; receive=function(m){ const n0=lastSeq, r=_rcv(m);
-    try{ if(m&&(m.t==='say'||m.t==='sys')&&(m.priv||(m.from==='mj'&&m.n>n0))){ if(m.t==='sys') tminPush({sys:1,text:m.text}); else tminPush({who:m.pid===ME?'Vous':m.who,text:m.text,priv:!!m.priv,to:m.to,mine:m.pid===ME}); }
+    try{ if(m&&(m.t==='say'||m.t==='sys')&&(m.priv||(m.from==='mj'&&m.n>n0))){ if(m.t==='sys') tminPush({who:'Maître du destin',text:m.text,priv:!!m.priv}); else tminPush({who:m.pid===ME?'Vous':m.who,text:m.text,priv:!!m.priv,to:m.to,mine:m.pid===ME}); }
       if(m&&m.t==='state'){ tminTurnCheck(); tminRender(); } }catch(e){}
     return r; };
 }
