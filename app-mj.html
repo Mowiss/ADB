@@ -1816,6 +1816,53 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
 #tmin .dm-x{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}#tmin .dm-x svg{width:13px;height:13px}#tmin .dm-t:hover .dm-x{opacity:1}
 .hbsnap.dch{z-index:5;pointer-events:none}.hbsnap.dch>.hb-blk{background:#000!important;opacity:0;visibility:visible!important;-webkit-mask:none!important;mask:none!important;filter:none!important;inset:-2px!important;height:auto!important;z-index:9}
 #rb-table{display:none!important}   /* météo et heure : dans la palette du haut */
+/* ===== forge : la fiche de l'arme ===== */
+.fgc{--rc:#8b5a2b;border:1.5px solid var(--brown);border-radius:12px;background:color-mix(in srgb,var(--brown) 5%,var(--paper));padding:10px;display:flex;flex-direction:column;gap:8px;font-family:Arial,Helvetica,sans-serif;color:#3a3530}
+.fgc-top{display:flex;gap:10px;align-items:stretch}
+.fgc .fg-vig{margin:0;flex:none}.fgc .fg-pic{width:96px;height:100%;min-height:96px;border-radius:10px}.fgc .fg-pic small{font-size:9px}
+.fgc-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.fgc-ban{display:flex;align-items:center;gap:6px;background:var(--rc);border-radius:6px 6px 0 0;padding:2px 8px;color:#fff}
+.fgc-ban input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font:600 14px Arial,Helvetica,sans-serif;outline:none;padding:2px 0}.fgc-ban input::placeholder{color:rgba(255,255,255,.85)}
+.fgc-ban b{font:800 10.5px Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.fgc-g{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+.fgc-l{display:flex;align-items:center;gap:5px;font-size:12px;min-height:22px;color:#5d5650}.fgc-l>span{white-space:nowrap}.fgc-l em{font-style:normal;color:#3a3530}
+.fgc-l>b{margin-left:auto;font-weight:700;color:#3a3530;white-space:nowrap}
+.fgc-w{border-top:1px solid color-mix(in srgb,var(--brown) 22%,transparent);padding-top:1px}
+.fgc-sp{margin-left:auto;display:inline-flex;align-items:center;gap:1px}.fgc-sp b{min-width:22px;text-align:center;font-weight:700;color:#3a3530}
+.fgc-sp button{width:18px;height:18px;border:0;border-radius:5px;background:transparent;color:var(--brown);display:grid;place-items:center;padding:0;cursor:pointer;opacity:.55}.fgc-sp button:hover{opacity:1;background:color-mix(in srgb,var(--brown) 12%,transparent)}.fgc-sp svg{width:11px;height:11px}
+.fgc-sel{margin-left:auto;border:0;border-bottom:1px dotted var(--brown);background:transparent;font:inherit;font-size:11.5px;color:#3a3530;padding:0 2px;cursor:pointer;outline:none;max-width:110px}
+.fgc-l .fgc-sel+b{margin-left:6px}
+.fgc-in{margin-left:auto;width:64px;border:0;border-bottom:1px dotted var(--brown);background:transparent;font:700 12px Arial,Helvetica,sans-serif;text-align:right;color:#3a3530;outline:none}
+.fgc-cap{display:flex;align-items:flex-start;gap:8px;border-top:1.5px solid var(--brown);padding-top:7px}
+.fgc-h{font:500 15px Arial,Helvetica,sans-serif;color:var(--brown);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.fgc-hands{flex:none;display:flex;gap:0;border:0;background:none;padding:0;cursor:pointer}.fgc-hd{width:26px;height:26px;fill:color-mix(in srgb,#e8a33a 30%,transparent);stroke:#d48a1c;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.fgc-hd.on{fill:#f0a92e}
+.fgc-chips{flex:1;display:flex;flex-wrap:wrap;gap:5px}.fgc-chips i{font-size:12px;color:#9a928a;align-self:center}
+.fgc-chip{border:1px solid #cfc6bc;background:var(--paper);border-radius:999px;padding:3px 11px;font:13px Arial,Helvetica,sans-serif;color:#5d5650;cursor:pointer}.fgc-chip:hover{border-color:var(--danger);color:var(--danger)}.fgc-chip.bad{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+.fgc-d{border-top:1.5px solid var(--brown);padding-top:6px;font-size:12px;line-height:1.35;color:#5d5650;max-height:7.5em;overflow:auto}.fgc-d i{color:#9a928a}
+.fgc-px{display:flex;align-items:baseline;border-top:1.5px solid var(--brown);border-bottom:1.5px dotted var(--brown);padding:4px 2px 3px;margin:0 0 2px 100px}.fgc-px span{flex:1;font:500 15px Arial,Helvetica,sans-serif;color:var(--brown)}.fgc-px b{font:700 15px Arial,Helvetica,sans-serif;color:#3a3530}
+.fg .fg-fam{grid-template-columns:repeat(3,1fr);gap:8px}
+.fg-ft{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;border:1.5px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;transition:border-color .15s}
+.fg-ft svg{width:24px;height:24px}.fg-ft:hover{border-color:var(--brown)}.fg-ft.on{border:2px solid var(--brown);color:var(--brown);background:color-mix(in srgb,var(--brown) 6%,var(--paper))}
+details.fg-cal>summary{cursor:pointer;list-style:none}details.fg-cal>summary::-webkit-details-marker{display:none}
+.fg .fg-act{position:sticky;bottom:-1px;background:var(--paper);padding:10px 0 4px;margin-top:4px;border-top:1px solid var(--rule);z-index:2}
+.fg .fg-act .btn{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+/* la fiche prend la couleur de la rareté de l'arme */
+.fgc{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 6%,var(--paper));transition:border-color .3s,background .3s}
+.fgc .fg-pic{border-color:var(--rc);color:var(--rc)}
+.fgc-cap,.fgc-d,.fgc-px{border-top-color:var(--rc)}.fgc-px{border-bottom-color:var(--rc)}
+.fgc-h,.fgc-px span{color:var(--rc)}.fgc-w{border-top-color:color-mix(in srgb,var(--rc) 25%,transparent)}
+.fgc-sp button{color:var(--rc)}.fgc-sel,.fgc-in{border-bottom-color:var(--rc)}
+.fgc-ban{transition:background .3s}
+/* trois actions, trois couleurs */
+.fg .fg-act .btn{border:0!important;color:#fff!important}
+.fg .fg-act #fg-new{background:var(--danger)!important}
+.fg .fg-act #fg-put{background:#2f6fdb!important}
+.fg .fg-act #fg-save{background:var(--ok)!important}
+.fg .fg-act .btn:hover{filter:brightness(1.08)}
+.fgc-g{grid-template-columns:1fr}
+.fgc .fg-pic{width:84px}.fgc .fg-pic small{font-size:8.5px;line-height:1.2;text-align:center;padding:0 4px}
+.fgc-l .fgc-sel{max-width:none}
+.fg .fg-act{display:grid;grid-template-columns:1fr 1.6fr 1.3fr;gap:6px}.fg .fg-act .btn{min-width:0;padding-left:6px;padding-right:6px;font-size:11px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes healUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.2)) scale(1)}35%{transform:translate(calc(-50% - 6px),calc(var(--h)*-.42))}55%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.62))}75%{transform:translate(calc(-50% - 5px),calc(var(--h)*-.82))}100%{opacity:0;transform:translate(-50%,calc(var(--h)*-1)) scale(.8)}}
 .tk.hit{animation:tkHit .45s linear}@keyframes tkHit{0%,100%{translate:0}15%{translate:-5px 0}30%{translate:5px 0}45%{translate:-4px 0}60%{translate:4px 0}75%{translate:-2px 0}}
 .splat{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
@@ -9989,21 +10036,34 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   const capGrp=k=>{ const C=FG_CAP[k]; return `<details class="fg-cg" data-cg="${k}"${FG.open.has(k)||Object.values(f.caps).some(x=>x.k===k)?' open':''}><summary>${C.l}${C.p?` <em>${C.p>0?'+':''}${C.p} ₿</em>`:''}</summary><div class="fg-chips">${C.L.map(([n,e])=>{ const on=f.caps[n]&&f.caps[n].k===k; return `<button type="button" class="fg-chip${on?' on':''}${k==='def'||k==='adf'?' bad':''}" data-cap="${esc(n)}" data-ck="${k}" title="${esc(e)}">${esc(n)}${on&&C.lv&&!FG_NOLV.includes(n)?` <i data-lv="${esc(n)}">${f.caps[n].lv||1}</i>`:''}</button>`; }).join('')}</div></details>`; };
   const mine=(S.items||[]).filter(x=>x.kind==='item'&&x.data&&x.data.forge);
   box.innerHTML=`<div class="fg">
-    <div class="fg-vig"><button type="button" class="fg-pic${f.img?' has':''}" id="fg-pic" aria-label="${f.img?'Changer la photo':'Importer une photo'}">${f.img?`<img src="${f.img}" alt="">`:`<span class="fg-pe">${IB('o_'+f.fam,1.3)}</span><small>Importer une photo</small>`}</button>${f.img?`<button type="button" class="fg-picx" id="fg-picx" aria-label="Retirer la photo">${IB('x',2)}</button>`:''}<input type="file" id="fg-file" accept="image/*" hidden></div>
-    <div class="fg-fam">${FG_FAM.map(([k,e,l])=>`<button type="button" class="wxb${f.fam===k?' on':''}" data-fam="${k}" style="--tc:var(--brown)"><span class="fg-e">${IB('o_'+k,1.7)}</span><span>${l}</span></button>`).join('')}</div>
+    ${(()=>{ const r=W?rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam):null, rc=r==null?'#8b5a2b':RARS[r][1], rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0];
+      const sp=(id,v)=>`<span class="fgc-sp"><button type="button" data-st="${id}" data-d="-1" aria-label="Moins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button><b>${v}</b><button type="button" data-st="${id}" data-d="1" aria-label="Plus">${IB('plus',2.2)}</button></span>`;
+      const hand=on=>`<svg viewBox="0 0 24 24" class="fgc-hd${on?' on':''}" aria-hidden="true"><path d="M8 13V6.4a1.3 1.3 0 0 1 2.6 0V11.5M10.6 11V4.8a1.3 1.3 0 0 1 2.6 0V11M13.2 11V5.6a1.3 1.3 0 0 1 2.6 0V12M15.8 12V8.4a1.3 1.3 0 0 1 2.6 0v5.2c0 3.8-2.6 6.8-6 6.8-2.3 0-3.8-1.1-5-3L4.8 13.6a1.3 1.3 0 0 1 2.1-1.5L8 13.4"/></svg>`;
+      const caps=Object.entries(f.caps);
+      return `<div class="fgc" style="--rc:${rc}">
+      <div class="fgc-top"><div class="fg-vig"><button type="button" class="fg-pic${f.img?' has':''}" id="fg-pic" aria-label="${f.img?'Changer la photo':'Importer une photo'}">${f.img?`<img src="${f.img}" alt="">`:`<span class="fg-pe">${IB('o_'+f.fam,1.3)}</span><small>Importer une photo</small>`}</button>${f.img?`<button type="button" class="fg-picx" id="fg-picx" aria-label="Retirer la photo">${IB('x',2)}</button>`:''}<input type="file" id="fg-file" accept="image/*" hidden></div>
+        <div class="fgc-m"><div class="fgc-ban"><input id="fg-n" placeholder="${W?'Nom de l\'arme':'Nom de l\'objet'}" value="${esc(f.name)}" autocomplete="off"><b>${r==null?esc(fam[2]):RARS[r][0]}</b></div>
+          <div class="fgc-g">
+            ${f.fam==='weapon'?`<div class="fgc-l"><span>Dégâts fixes</span>${sp('dice',f.dice)}</div>`:f.fam==='armor'?`<div class="fgc-l"><span>Protection</span>${sp('pp',f.pp)}</div>`:`<div class="fgc-l"><span>${W?'Puissance de feu':'Bonus de dés'}</span>${sp('dice',(f.dice>0?'+':'')+f.dice)}</div>`}
+            <div class="fgc-l"><span>Type${W?' d\'arme':''} :</span><em>${esc(fam[2])}</em><select id="fg-stat" class="fgc-sel" aria-label="Statistique">${['FOR','DEX','PER','CHA','SAV','RES'].map(x=>`<option${f.stat===x?' selected':''}>${x}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select></div>
+            ${W||f.fam==='armor'?`<div class="fgc-l"><span>${f.fam==='armor'?'Bonus de dés':'Précision : seuil'}</span>${f.fam==='armor'?sp('dice',(f.dice>0?'+':'')+f.dice):sp('thr',f.thr+'+')}</div>`:'<div></div>'}
+            <div class="fgc-l"><span>Encombrement :</span>${sp('pc',f.pc)}</div>
+          </div>
+          ${f.fam==='fire'?`<div class="fgc-l fgc-w"><span>Coût en Bastos par tir</span><input id="fg-shot" class="fgc-in" inputmode="numeric" value="${esc(fgShot(f))}"> ₿</div>`:''}
+          ${f.fam==='weapon'?`<div class="fgc-l fgc-w"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:''}
+          ${W?`<div class="fgc-l fgc-w"><span>Valeur brute</span><b>${(c.raw||0).toLocaleString('fr-FR')} ₿</b></div>
+          <div class="fgc-l fgc-w"><span>Disponibilité</span><select id="fg-rar" class="fgc-sel">${FG_RAR.map(([x])=>`<option${f.rar===x?' selected':''}>${x}</option>`).join('')}</select><b>${rr[1].toLocaleString('fr-FR')} ₿</b></div>`
+          :`<div class="fgc-l fgc-w"><span>Prix</span><input id="fg-p" class="fgc-in" inputmode="numeric" value="${f.price||0}"> ₿</div>`}
+        </div></div>
+      <div class="fgc-cap"><span class="fgc-h">Capacités :</span>${W?`<button type="button" class="fgc-hands" data-hands="${f.hands===2?1:2}" aria-label="${f.hands===2?'Deux mains':'Une main'}">${hand(true)}${hand(f.hands===2)}</button>`:''}<div class="fgc-chips">${caps.length?caps.map(([n,x])=>`<button type="button" class="fgc-chip${x.k==='def'||x.k==='adf'?' bad':''}" data-cap="${esc(n)}" data-ck="${x.k}" aria-label="Retirer ${esc(n)}">${esc(n)}${FG_CAP[x.k].lv&&!FG_NOLV.includes(n)?' '+(x.lv||1):''}</button>`).join(''):'<i>Aucune</i>'}</div></div>
+      <div class="fgc-d"><span class="fgc-h">Descriptif :</span> ${f.desc.trim()?esc(f.desc):'<i>—</i>'}</div>
+      <div class="fgc-px"><span>Prix de vente</span><b>${(c.final+fgOptSum(f)).toLocaleString('fr-FR')} ₿</b></div></div>`; })()}
+    <div class="fg-fam">${FG_FAM.map(([k,e,l])=>`<button type="button" class="fg-ft${f.fam===k?' on':''}" data-fam="${k}" aria-pressed="${f.fam===k}">${IB('o_'+k,1.6)}<span>${l}</span></button>`).join('')}</div>
     <p class="meta fg-hint">${esc(fam[5])}</p>
-    <input class="line-in fg-name" id="fg-n" placeholder="Nom de l'objet" value="${esc(f.name)}"${W?(()=>{ const r=rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam); return r==null?'':` style="color:${RARS[r][1]}"`; })():''}>
-    <div class="fg-row"><label class="cap" for="fg-stat">Statistique</label><select class="line-in" id="fg-stat">${['FOR','DEX','PER','CHA','SAV','RES'].map(s=>`<option${f.stat===s?' selected':''}>${s}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select>
-      ${W?`<span class="fg-hands"><button type="button" class="pmb${f.hands===1?' on':''}" data-hands="1">1 main</button><button type="button" class="pmb${f.hands===2?' on':''}" data-hands="2">2 mains</button></span>`:''}</div>
-    ${f.fam==='weapon'?step('dice',f.dice+' ❌','Dégâts fixes','50 ₿ l\'un · rayon 2 m par dégât'):step('dice',(f.dice>0?'+':'')+f.dice+' 🎲',W?'Puissance':'Bonus de dés',W?'100 ₿ par 🎲':'')}
-    ${step('thr',f.thr+'+ 🏆','Seuil',W?'150 ₿ par cran':'')}
-    ${step('pc',f.pc+' 📦','Encombrement',W&&f.fam!=='weapon'?'−50 ₿ par PC au-delà de 1':'')}
-    ${f.fam==='armor'?step('pp',f.pp+' 💙','Protection',''):''}
-    ${W?`<div class="fg-row"><label class="cap" for="fg-rar">Disponibilité</label><select class="line-in" id="fg-rar">${FG_RAR.map(([r,p])=>`<option value="${r}"${f.rar===r?' selected':''}>${r}${p?` (+${p} ₿)`:''}</option>`).join('')}</select></div>`:''}
     <div class="subttl">Capacités</div>
     ${(f.fam==='weapon'?['eff']:W?['leg','atout','alt','def']:f.fam==='armor'?['aat','adf']:[]).map(capGrp).join('')||'<p class="meta" style="text-align:left">Pas de capacités de table pour ce type : décrivez-les ci-dessous.</p>'}
     <textarea class="line-in" id="fg-d" rows="3" placeholder="Description, effets particuliers…">${esc(f.desc)}</textarea>
-    <div class="fg-cal"><div class="subttl">Étalonnage</div>
+    <details class="fg-cal"><summary class="subttl">Détail du calcul</summary>
       ${W?`${c.R.map(([l,v])=>`<div class="fg-l"><span>${esc(l)}</span><b class="${v<0?'neg':v>0?'pos':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR')} ₿</b></div>`).join('')}
         <div class="fg-l tot"><span>Valeur brute</span><b>${c.raw.toLocaleString('fr-FR')} ₿</b></div>
         ${f.fam==='weapon'?`<div class="fg-l"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:`<div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>`}
@@ -10013,13 +10073,14 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
         ${c.neg?'<p class="meta" style="text-align:left;color:var(--danger)">Valeur négative : le prix est ramené à 0 ₿.</p>':''}
         ${f.fam==='fire'?`<div class="fg-row"><label class="cap" for="fg-shot">Coût par tir</label><input class="line-in" id="fg-shot" inputmode="numeric" value="${esc(fgShot(f))}" style="width:80px"><small>5 ₿ par 🎲</small></div>`:''}`
       :`<div class="fg-row"><label class="cap" for="fg-p">Prix</label><input class="line-in" id="fg-p" inputmode="numeric" value="${f.price||0}" style="width:100px"> ₿</div>`}
-      <div class="fg-opt"><div class="subttl">Options (potions)</div>${FG_OPT.map(([k,l,p])=>`<label class="switch"><input type="checkbox" data-opt="${k}"${f.opt&&f.opt[k]?' checked':''}>${l} <em>+${p.toLocaleString('fr-FR')} ₿</em></label>`).join('')}
+
+      ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
+    </details>
+    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
+<div class="fg-opt"><div class="subttl">Options (potions)</div>${FG_OPT.map(([k,l,p])=>`<label class="switch"><input type="checkbox" data-opt="${k}"${f.opt&&f.opt[k]?' checked':''}>${l} <em>+${p.toLocaleString('fr-FR')} ₿</em></label>`).join('')}
         <p class="meta" style="text-align:left;margin:2px 0 0">Elles s'ajoutent au prix de vente sans changer la valeur de l'objet.</p>
         <div class="fg-l fin"><span>Prix de vente</span><b>${(c.final+fgOptSum(f)).toLocaleString('fr-FR')} ₿</b></div></div>
-      ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
-    </div>
-    <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">${IB('plus')}Nouveau</button><button class="btn ghost" type="button" id="fg-put">${IB('target')}Poser sur la table</button><button class="btn" type="button" id="fg-save">${IB('save')}Enregistrer</button></div>
-    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
+    <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">Effacer</button><button class="btn ghost" type="button" id="fg-put">Poser sur la table</button><button class="btn" type="button" id="fg-save">Enregistrer</button></div>
   </div>`;
   const re=()=>renderForge(), keep=(id,fn)=>{ const e=$(id); if(e) e.oninput=ev=>{ fn(ev.target.value); const p=ev.target.selectionStart; re(); const n=$(id); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } }; };
   keep('fg-n',v=>f.name=v); keep('fg-d',v=>f.desc=v); keep('fg-p',v=>f.price=Math.max(0,parseInt(v.replace(/\D/g,''))||0)); keep('fg-shot',v=>f.shot=v.replace(/\D/g,''));

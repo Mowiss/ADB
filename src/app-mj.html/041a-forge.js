@@ -59,21 +59,34 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
   const capGrp=k=>{ const C=FG_CAP[k]; return `<details class="fg-cg" data-cg="${k}"${FG.open.has(k)||Object.values(f.caps).some(x=>x.k===k)?' open':''}><summary>${C.l}${C.p?` <em>${C.p>0?'+':''}${C.p} ₿</em>`:''}</summary><div class="fg-chips">${C.L.map(([n,e])=>{ const on=f.caps[n]&&f.caps[n].k===k; return `<button type="button" class="fg-chip${on?' on':''}${k==='def'||k==='adf'?' bad':''}" data-cap="${esc(n)}" data-ck="${k}" title="${esc(e)}">${esc(n)}${on&&C.lv&&!FG_NOLV.includes(n)?` <i data-lv="${esc(n)}">${f.caps[n].lv||1}</i>`:''}</button>`; }).join('')}</div></details>`; };
   const mine=(S.items||[]).filter(x=>x.kind==='item'&&x.data&&x.data.forge);
   box.innerHTML=`<div class="fg">
-    <div class="fg-vig"><button type="button" class="fg-pic${f.img?' has':''}" id="fg-pic" aria-label="${f.img?'Changer la photo':'Importer une photo'}">${f.img?`<img src="${f.img}" alt="">`:`<span class="fg-pe">${IB('o_'+f.fam,1.3)}</span><small>Importer une photo</small>`}</button>${f.img?`<button type="button" class="fg-picx" id="fg-picx" aria-label="Retirer la photo">${IB('x',2)}</button>`:''}<input type="file" id="fg-file" accept="image/*" hidden></div>
-    <div class="fg-fam">${FG_FAM.map(([k,e,l])=>`<button type="button" class="wxb${f.fam===k?' on':''}" data-fam="${k}" style="--tc:var(--brown)"><span class="fg-e">${IB('o_'+k,1.7)}</span><span>${l}</span></button>`).join('')}</div>
+    ${(()=>{ const r=W?rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam):null, rc=r==null?'#8b5a2b':RARS[r][1], rr=FG_RAR.find(x=>x[0]===f.rar)||FG_RAR[0];
+      const sp=(id,v)=>`<span class="fgc-sp"><button type="button" data-st="${id}" data-d="-1" aria-label="Moins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button><b>${v}</b><button type="button" data-st="${id}" data-d="1" aria-label="Plus">${IB('plus',2.2)}</button></span>`;
+      const hand=on=>`<svg viewBox="0 0 24 24" class="fgc-hd${on?' on':''}" aria-hidden="true"><path d="M8 13V6.4a1.3 1.3 0 0 1 2.6 0V11.5M10.6 11V4.8a1.3 1.3 0 0 1 2.6 0V11M13.2 11V5.6a1.3 1.3 0 0 1 2.6 0V12M15.8 12V8.4a1.3 1.3 0 0 1 2.6 0v5.2c0 3.8-2.6 6.8-6 6.8-2.3 0-3.8-1.1-5-3L4.8 13.6a1.3 1.3 0 0 1 2.1-1.5L8 13.4"/></svg>`;
+      const caps=Object.entries(f.caps);
+      return `<div class="fgc" style="--rc:${rc}">
+      <div class="fgc-top"><div class="fg-vig"><button type="button" class="fg-pic${f.img?' has':''}" id="fg-pic" aria-label="${f.img?'Changer la photo':'Importer une photo'}">${f.img?`<img src="${f.img}" alt="">`:`<span class="fg-pe">${IB('o_'+f.fam,1.3)}</span><small>Importer une photo</small>`}</button>${f.img?`<button type="button" class="fg-picx" id="fg-picx" aria-label="Retirer la photo">${IB('x',2)}</button>`:''}<input type="file" id="fg-file" accept="image/*" hidden></div>
+        <div class="fgc-m"><div class="fgc-ban"><input id="fg-n" placeholder="${W?'Nom de l\'arme':'Nom de l\'objet'}" value="${esc(f.name)}" autocomplete="off"><b>${r==null?esc(fam[2]):RARS[r][0]}</b></div>
+          <div class="fgc-g">
+            ${f.fam==='weapon'?`<div class="fgc-l"><span>Dégâts fixes</span>${sp('dice',f.dice)}</div>`:f.fam==='armor'?`<div class="fgc-l"><span>Protection</span>${sp('pp',f.pp)}</div>`:`<div class="fgc-l"><span>${W?'Puissance de feu':'Bonus de dés'}</span>${sp('dice',(f.dice>0?'+':'')+f.dice)}</div>`}
+            <div class="fgc-l"><span>Type${W?' d\'arme':''} :</span><em>${esc(fam[2])}</em><select id="fg-stat" class="fgc-sel" aria-label="Statistique">${['FOR','DEX','PER','CHA','SAV','RES'].map(x=>`<option${f.stat===x?' selected':''}>${x}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select></div>
+            ${W||f.fam==='armor'?`<div class="fgc-l"><span>${f.fam==='armor'?'Bonus de dés':'Précision : seuil'}</span>${f.fam==='armor'?sp('dice',(f.dice>0?'+':'')+f.dice):sp('thr',f.thr+'+')}</div>`:'<div></div>'}
+            <div class="fgc-l"><span>Encombrement :</span>${sp('pc',f.pc)}</div>
+          </div>
+          ${f.fam==='fire'?`<div class="fgc-l fgc-w"><span>Coût en Bastos par tir</span><input id="fg-shot" class="fgc-in" inputmode="numeric" value="${esc(fgShot(f))}"> ₿</div>`:''}
+          ${f.fam==='weapon'?`<div class="fgc-l fgc-w"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:''}
+          ${W?`<div class="fgc-l fgc-w"><span>Valeur brute</span><b>${(c.raw||0).toLocaleString('fr-FR')} ₿</b></div>
+          <div class="fgc-l fgc-w"><span>Disponibilité</span><select id="fg-rar" class="fgc-sel">${FG_RAR.map(([x])=>`<option${f.rar===x?' selected':''}>${x}</option>`).join('')}</select><b>${rr[1].toLocaleString('fr-FR')} ₿</b></div>`
+          :`<div class="fgc-l fgc-w"><span>Prix</span><input id="fg-p" class="fgc-in" inputmode="numeric" value="${f.price||0}"> ₿</div>`}
+        </div></div>
+      <div class="fgc-cap"><span class="fgc-h">Capacités :</span>${W?`<button type="button" class="fgc-hands" data-hands="${f.hands===2?1:2}" aria-label="${f.hands===2?'Deux mains':'Une main'}">${hand(true)}${hand(f.hands===2)}</button>`:''}<div class="fgc-chips">${caps.length?caps.map(([n,x])=>`<button type="button" class="fgc-chip${x.k==='def'||x.k==='adf'?' bad':''}" data-cap="${esc(n)}" data-ck="${x.k}" aria-label="Retirer ${esc(n)}">${esc(n)}${FG_CAP[x.k].lv&&!FG_NOLV.includes(n)?' '+(x.lv||1):''}</button>`).join(''):'<i>Aucune</i>'}</div></div>
+      <div class="fgc-d"><span class="fgc-h">Descriptif :</span> ${f.desc.trim()?esc(f.desc):'<i>—</i>'}</div>
+      <div class="fgc-px"><span>Prix de vente</span><b>${(c.final+fgOptSum(f)).toLocaleString('fr-FR')} ₿</b></div></div>`; })()}
+    <div class="fg-fam">${FG_FAM.map(([k,e,l])=>`<button type="button" class="fg-ft${f.fam===k?' on':''}" data-fam="${k}" aria-pressed="${f.fam===k}">${IB('o_'+k,1.6)}<span>${l}</span></button>`).join('')}</div>
     <p class="meta fg-hint">${esc(fam[5])}</p>
-    <input class="line-in fg-name" id="fg-n" placeholder="Nom de l'objet" value="${esc(f.name)}"${W?(()=>{ const r=rarOf({value:c.final,cat:f.fam==='weapon'?'explo':f.fam},f.fam); return r==null?'':` style="color:${RARS[r][1]}"`; })():''}>
-    <div class="fg-row"><label class="cap" for="fg-stat">Statistique</label><select class="line-in" id="fg-stat">${['FOR','DEX','PER','CHA','SAV','RES'].map(s=>`<option${f.stat===s?' selected':''}>${s}</option>`).join('')}<option value=""${!f.stat?' selected':''}>—</option></select>
-      ${W?`<span class="fg-hands"><button type="button" class="pmb${f.hands===1?' on':''}" data-hands="1">1 main</button><button type="button" class="pmb${f.hands===2?' on':''}" data-hands="2">2 mains</button></span>`:''}</div>
-    ${f.fam==='weapon'?step('dice',f.dice+' ❌','Dégâts fixes','50 ₿ l\'un · rayon 2 m par dégât'):step('dice',(f.dice>0?'+':'')+f.dice+' 🎲',W?'Puissance':'Bonus de dés',W?'100 ₿ par 🎲':'')}
-    ${step('thr',f.thr+'+ 🏆','Seuil',W?'150 ₿ par cran':'')}
-    ${step('pc',f.pc+' 📦','Encombrement',W&&f.fam!=='weapon'?'−50 ₿ par PC au-delà de 1':'')}
-    ${f.fam==='armor'?step('pp',f.pp+' 💙','Protection',''):''}
-    ${W?`<div class="fg-row"><label class="cap" for="fg-rar">Disponibilité</label><select class="line-in" id="fg-rar">${FG_RAR.map(([r,p])=>`<option value="${r}"${f.rar===r?' selected':''}>${r}${p?` (+${p} ₿)`:''}</option>`).join('')}</select></div>`:''}
     <div class="subttl">Capacités</div>
     ${(f.fam==='weapon'?['eff']:W?['leg','atout','alt','def']:f.fam==='armor'?['aat','adf']:[]).map(capGrp).join('')||'<p class="meta" style="text-align:left">Pas de capacités de table pour ce type : décrivez-les ci-dessous.</p>'}
     <textarea class="line-in" id="fg-d" rows="3" placeholder="Description, effets particuliers…">${esc(f.desc)}</textarea>
-    <div class="fg-cal"><div class="subttl">Étalonnage</div>
+    <details class="fg-cal"><summary class="subttl">Détail du calcul</summary>
       ${W?`${c.R.map(([l,v])=>`<div class="fg-l"><span>${esc(l)}</span><b class="${v<0?'neg':v>0?'pos':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toLocaleString('fr-FR')} ₿</b></div>`).join('')}
         <div class="fg-l tot"><span>Valeur brute</span><b>${c.raw.toLocaleString('fr-FR')} ₿</b></div>
         ${f.fam==='weapon'?`<div class="fg-l"><span>Rayon d'explosion</span><b>${c.radius} m</b></div>`:`<div class="fg-l"><span>${fam[2]}</span><b>${f.fam==='melee'?'× 0,75 (arrondi sup.)':'× '+String(c.mult).replace('.',',')}</b></div>`}
@@ -83,13 +96,14 @@ function renderForge(){ const box=$('forge-body'); if(!box) return; if(!FG.f) FG
         ${c.neg?'<p class="meta" style="text-align:left;color:var(--danger)">Valeur négative : le prix est ramené à 0 ₿.</p>':''}
         ${f.fam==='fire'?`<div class="fg-row"><label class="cap" for="fg-shot">Coût par tir</label><input class="line-in" id="fg-shot" inputmode="numeric" value="${esc(fgShot(f))}" style="width:80px"><small>5 ₿ par 🎲</small></div>`:''}`
       :`<div class="fg-row"><label class="cap" for="fg-p">Prix</label><input class="line-in" id="fg-p" inputmode="numeric" value="${f.price||0}" style="width:100px"> ₿</div>`}
-      <div class="fg-opt"><div class="subttl">Options (potions)</div>${FG_OPT.map(([k,l,p])=>`<label class="switch"><input type="checkbox" data-opt="${k}"${f.opt&&f.opt[k]?' checked':''}>${l} <em>+${p.toLocaleString('fr-FR')} ₿</em></label>`).join('')}
+
+      ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
+    </details>
+    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
+<div class="fg-opt"><div class="subttl">Options (potions)</div>${FG_OPT.map(([k,l,p])=>`<label class="switch"><input type="checkbox" data-opt="${k}"${f.opt&&f.opt[k]?' checked':''}>${l} <em>+${p.toLocaleString('fr-FR')} ₿</em></label>`).join('')}
         <p class="meta" style="text-align:left;margin:2px 0 0">Elles s'ajoutent au prix de vente sans changer la valeur de l'objet.</p>
         <div class="fg-l fin"><span>Prix de vente</span><b>${(c.final+fgOptSum(f)).toLocaleString('fr-FR')} ₿</b></div></div>
-      ${f.cur!=null&&f.cur!==c.final&&W?`<p class="meta fg-cur">Prix actuel de l'objet : ${(+f.cur).toLocaleString('fr-FR')} ₿ · écart ${c.final-f.cur>0?'+':''}${(c.final-f.cur).toLocaleString('fr-FR')} ₿</p>`:''}
-    </div>
-    <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">${IB('plus')}Nouveau</button><button class="btn ghost" type="button" id="fg-put">${IB('target')}Poser sur la table</button><button class="btn" type="button" id="fg-save">${IB('save')}Enregistrer</button></div>
-    ${mine.length?`<div class="subttl">Mes créations</div><div class="jlist">${mine.map(x=>`<div class="jrow brow" data-mine="${esc(x.name)}" style="--c:var(--brown)"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp px">${priceOf(x.data,x.name).toLocaleString('fr-FR')} ₿</span><span></span><button class="ib del" type="button" data-del title="Supprimer">${IB('bin')}</button></div>`).join('')}</div>`:''}
+    <div class="fg-act"><button class="btn ghost" type="button" id="fg-new">Effacer</button><button class="btn ghost" type="button" id="fg-put">Poser sur la table</button><button class="btn" type="button" id="fg-save">Enregistrer</button></div>
   </div>`;
   const re=()=>renderForge(), keep=(id,fn)=>{ const e=$(id); if(e) e.oninput=ev=>{ fn(ev.target.value); const p=ev.target.selectionStart; re(); const n=$(id); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } }; };
   keep('fg-n',v=>f.name=v); keep('fg-d',v=>f.desc=v); keep('fg-p',v=>f.price=Math.max(0,parseInt(v.replace(/\D/g,''))||0)); keep('fg-shot',v=>f.shot=v.replace(/\D/g,''));
