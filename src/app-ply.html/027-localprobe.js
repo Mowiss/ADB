@@ -172,8 +172,8 @@ function netShot(n){ if(netOpen()) NETP.conn.send({t:'shot',n:Math.max(1,Math.mi
 /* lâcher un objet au sol : il apparaît près du jeton, les autres peuvent le ramasser */
 function netDropBastos(n){ n=Math.round(+n)||0; if(n<1||!netOpen()) return false; NETP.conn.send({t:'drop',bastos:n}); return true; }
 function netDropItem(it){ if(!netOpen()) return false; const o=JSON.parse(JSON.stringify(it)); ['id','zone','equipped','cid'].forEach(k=>delete o[k]); NETP.conn.send({t:'drop',item:o}); return true; }
-function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; try{ if(c&&c.open) c.send({t:'bye'}); }catch(e){} NETP.conn=null; NETP.peer=null;
-  try{ if(c) c.close(); }catch(e){} try{ if(p) p.destroy(); }catch(e){}
+function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; let bye=false; try{ if(c&&c.open){ c.send({t:'bye'}); bye=true; } }catch(e){} NETP.conn=null; NETP.peer=null;
+  setTimeout(()=>{ try{ if(c) c.close(); }catch(e){} try{ if(p) p.destroy(); }catch(e){} },bye?400:0);   /* le « au revoir » part avant de raccrocher */
   if(NETP.frame){ NETP.frame.remove(); NETP.frame=null; } NETP.ready=false; NETP.last={state:null,bg:null};
   tbStatus('off','Hors ligne'); tbShowJoin(); }
 
