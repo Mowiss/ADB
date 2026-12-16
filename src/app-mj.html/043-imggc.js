@@ -58,16 +58,12 @@ async function openPicker(){
 }
 $('file-open').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadText(await f.text(),null,f.name); };
 /* scénario seul (.adb) : enregistré depuis le volet Scénario, rechargé en glissant le fichier dans la fenêtre */
-function saveScenario(){ if(!S.scenes.length){ toast('Aucune scène à enregistrer'); return; } snapshot();
-  const t=(S.scenes[0].title||'scenario').trim(), name='scenario-'+t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)+'.adb';
-  const data=JSON.stringify({app:'aldebaran',kind:'scenario',v:1,saved:new Date().toISOString(),title:t,scenes:S.scenes});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast(`Scénario enregistré : ${name}`); }
+
 function importScenario(o){ const L=(o.scenes||[]).filter(x=>x&&typeof x==='object'); if(!L.length){ toast('Ce scénario ne contient aucune scène',true); return; }
   const n=L.length, done=rep=>{ snapshot(); const fresh=clone(L); fresh.forEach(sc=>{ sc.locked=false; });
     if(rep){ S.tokens=S.tokens.filter(t=>!t.scene); S.order=S.order.filter(id=>tok(id)); S.scenes=fresh; S.scene=-1; loadScene(0); }
     else { const at=S.scenes.length; S.scenes.push(...fresh); loadScene(at); }
-    renderScenes(); markDirty(); toast(`${n} scène${n>1?'s':''} chargée${n>1?'s':''}`); };
+     markDirty(); toast(`${n} scène${n>1?'s':''} chargée${n>1?'s':''}`); };
   if(!S.scenes.length){ done(true); return; }
   openDialog(`<h3>Charger un scénario</h3><p>« ${esc(o.title||'Scénario')} » contient ${n} scène${n>1?'s':''}.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn ghost" type="button" id="sci-add">Ajouter à la suite</button><button class="btn" type="button" id="sci-rep">Remplacer les scènes</button></div>`);
   $('sci-add').onclick=()=>{ dlg.close(); done(false); }; $('sci-rep').onclick=()=>{ dlg.close(); done(true); }; }
@@ -80,14 +76,9 @@ function loadText(txt,handle,name){
   S=Object.assign(blankTable(),o.table); setFile(name||null); deDupDecos(); setTimeout(histInit,0);
   dirty=false; lastSaved=new Date(); closeCard(); renderAll(); if(S.view){ V={...S.view}; applyView(); } else fitBoard(); saveLocal(true); updateSaveState(); sync(); toast('Table chargée');
 }
-function newTable(){ confirmDialog('Effacer la campagne','Êtes-vous sûr ? Toute la table est remise à zéro : scènes, fonds de carte, tracés, jetons, initiative et notes. Le fichier déjà enregistré dans le dossier n\'est pas touché ; le bestiaire et le code de la table en ligne sont conservés.','Oui, effacer',()=>setTimeout(()=>confirmDialog('Effacer la campagne','Êtes-vous vraiment sûr ? Il n\'y aura pas de retour en arrière.','Effacer définitivement',()=>{
-    const best=S.bestiary, inv=S.items, code=S.netCode, open=S.netOpen; S=blankTable(); S.bestiary=best; S.items=inv||[]; S.netCode=code; S.netOpen=open;
-    setFile(null); dirty=false; lastSaved=null; closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid) closeSheet(); timers=[]; renderTimers();
-    renderAll(); fitBoard(); saveLocal(true); updateSaveState(); sync(); if(typeof renderPtabs==='function') renderPtabs(); toast('Campagne effacée : la table repart de zéro'); }),60)); }
+
 /* nettoyer la table : la scène est vidée, le fond et les joueurs restent */
-function cleanTable(){ confirmDialog('Nettoyer la table','Les tracés, pictos, MOBs, PNJ, objets, taches de sang et zones découvertes de la scène sont retirés. Le fond de carte et les joueurs restent.','Nettoyer',()=>{
-  closeCard(); S.drawings=[]; S.blood=[]; S.seen={}; S.tokens=S.tokens.filter(t=>t.type==='player'); S.order=S.order.filter(id=>tok(id)); S.turn=-1;
-   renderAllBoard(); markDirty(); sync(); toast('Table nettoyée'); }); }
+
 let autoTimer=null;
 function setupAutosave(){ clearInterval(autoTimer); if(isPlayer||!+prefs.autosave) return;
   autoTimer=setInterval(async()=>{ if(!dirty) return; if(!saveLocal(true)) return; if(fileName&&dirHandle&&await dirOK(false)){ try{ await writeDir(fileName); }catch(e){} } dirty=false; lastSaved=new Date(); updateSaveState(); },prefs.autosave*1000); }
@@ -165,7 +156,7 @@ async function doInstall(){ const ev=installEvt||window.__adbInstall;
 /* =========================================================
    Branchements
    ========================================================= */
-function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true);   renderBoard();  renderBlood(); renderTokens(); renderTracker();  if(cardId) renderCard(); }
+function renderAllBoard(){ sceneMode();    renderBoard();  renderBlood(); renderTokens(); renderTracker();  if(cardId) renderCard(); }
 /* bandes pastel : peintes dans le fond des cadres (en-tête, barre d'outils, bandeaux du bas), sous leurs éléments, jamais sur la zone de travail */
 let bandsKey='';
 function edgeBands(){ if(isPlayer) return; const W=innerWidth, H=innerHeight, key=W+'x'+H; if(key===bandsKey) return; bandsKey=key;
@@ -199,7 +190,7 @@ function mnBubble(n,b){ const ps=mnPlayers(), to=n.to||[];
 const MNT={}; function mnShareLater(n){ clearTimeout(MNT[n.id]); MNT[n.id]=setTimeout(()=>(n.to||[]).forEach(pid=>netTo(pid,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null})),600); }
 document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.mn-bub,[data-a="mnshare"]')) document.querySelectorAll('.mn-bub').forEach(b=>b.hidden=true); });
 function mnResend(pid){ mjNotes().forEach(n=>{ if((n.to||[]).includes(pid)) netTo(pid,{t:'note',id:n.id,title:n.title,content:n.content,att:n.att||null}); }); }
-function renderAll(){ edgeBands(); if(!S.ground) S.ground=GROUND0(); decoMigrate(); renderAllBoard(); renderScenes(); renderProf(); renderMjNotes(); }
+function renderAll(){ edgeBands(); if(!S.ground) S.ground=GROUND0(); decoMigrate(); renderAllBoard(); coverPaint(); renderProf(); renderMjNotes(); }
 function fitBoard(){ const r=board.getBoundingClientRect();
   if(bounded()){ centerOn(S.bgW/2,S.bgH/2,clamp(Math.min((r.width-40)/S.bgW,(r.height-40)/S.bgH),.15,1.5)); return; }
   const L=S.tokens; if(L.length){ const cx=L.reduce((a,t)=>a+t.x,0)/L.length, cy=L.reduce((a,t)=>a+t.y,0)/L.length; centerOn(cx,cy,1); } else centerOn(0,0,1); }

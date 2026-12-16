@@ -136,7 +136,7 @@ function naraSkin(D,W){ if(!D||D.getElementById('mjskin')) return; const st=D.cr
   t.onclick=()=>{ D.getElementById('bKb').click(); setTimeout(sync,30); }; const shrink=()=>D.querySelectorAll('#keys .kg>div[style]').forEach(g=>{ const v=g.getAttribute('style'); if(/54px/.test(v)) g.setAttribute('style',v.replace(/54px/g,'42px')); }); new W.MutationObserver(shrink).observe(D.getElementById('keys'),{childList:true}); shrink(); new W.MutationObserver(sync).observe(kb,{attributes:true,attributeFilter:['class']}); sync(); }
 function naraOpen(){ if($('nara-send')) $('nara-send').onclick=naraSend; const b=$('nara-body'); if(!b||b.firstChild) return; const f=document.createElement('iframe'); f.title="Nahrrap's"; f.src='res/nahrraps.html'; f.onload=()=>{ try{ naraSkin(f.contentDocument,f.contentWindow); }catch(e){} }; b.appendChild(f); }
 let gesture=null;
-let LASSO=null;   /* zone de combat tracée au lasso */
+   /* zone de combat tracée au lasso */
 function boardDown(e){
   if(isPlayer) return;
   if(e.target.closest('.tk')||e.target.closest('#card')) return;
@@ -147,13 +147,11 @@ function boardDown(e){
   /* vue : clic molette (ou Alt + clic) à la souris ; au doigt, glisser dans le vide */
   if(e.button===1||(e.button===0&&e.altKey)||(e.button===0&&!tool&&e.pointerType!=='mouse')){ e.preventDefault(); gesture={k:'pan',sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y}; board.classList.add('panning'); board.setPointerCapture(e.pointerId); return; }
   if(jetStampOn&&!tool&&e.button===0&&!e.target.closest('.tk')){ e.preventDefault(); jetStampAt(wx,wy); return; }
-  if(tool==='fzone'&&e.button===0){ gesture={k:'fzone'}; LASSO=[[wx,wy]]; board.setPointerCapture(e.pointerId); return; }
 }
 
 function boardMove(e){
   if(jetStampOn&&!gesture){ const ob=e.target; if(ob&&ob.closest&&ob.closest('#board,#tmin')) stampGhost(e); else stampGhost(null); }
   if(!gesture) return;
-  if(gesture.k==='fzone'){ const [wx,wy]=toWorld(e.clientX,e.clientY); LASSO.push([wx,wy]);  return; }
   if(gesture.k==='rsel'){ const g=gesture; if(!g.moved&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<6) return; g.moved=true; g.ex=e.clientX; g.ey=e.clientY;
     const b=$('selbox'); b.hidden=false; b.style.left=Math.min(g.sx,g.ex)+'px'; b.style.top=Math.min(g.sy,g.ey)+'px'; b.style.width=Math.abs(g.ex-g.sx)+'px'; b.style.height=Math.abs(g.ey-g.sy)+'px'; return; }
   if(gesture.k==='pan'){ V.x=gesture.vx+e.clientX-gesture.sx; V.y=gesture.vy+e.clientY-gesture.sy; applyView(); }
@@ -165,7 +163,6 @@ function boardUp(e){
     const [x2,y2]=toWorld(g.ex,g.ey), X0=Math.min(g.x1,x2), X1=Math.max(g.x1,x2), Y0=Math.min(g.y1,y2), Y1=Math.max(g.y1,y2);
     if(!g.add) SEL.clear(); let n=0; S.tokens.forEach(t=>{ if(t.type==='player'&&t.x>=X0&&t.x<=X1&&t.y>=Y0&&t.y<=Y1){ SEL.add(t.id); n++; } });
     selPaint(); if(n) toast(n>1?`${n} aventuriers sélectionnés`:'1 aventurier sélectionné'); return; }
-  if(g.k==='fzone'){ const P=LASSO||[]; LASSO=null; fightEnd(P);  return; }
 }
 
 function ping(wx,wy){ ['','b'].forEach(c=>{ const p=document.createElement('div'); p.className='ping '+c; p.style.left=wx+'px'; p.style.top=wy+'px'; world.appendChild(p); setTimeout(()=>p.remove(),2000); }); }

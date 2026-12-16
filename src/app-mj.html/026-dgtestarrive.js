@@ -3,24 +3,22 @@
 /* scène 2D (vue du dessus, outils de dessin) ou 3D (donjon, vue à la première personne) */
    /* la 2D est retirée : toutes les scènes sont des donjons 3D */
 /* ---------- DEX lock : chaque aventurier se déplace de DEX × 2 cases par tour ---------- */
-function dexMax(t){ const P=t.owner&&typeof PL!=='undefined'?PL.get(t.owner):null, d=+((P&&P.sheet&&P.sheet.stats&&P.sheet.stats.DEX)??(t.stats&&t.stats.DEX)??0); return Math.max(1,d*2); }
+
 
    /* PA du tour (DEX × 2) moins les attaques déjà portées */
 
-const atkTarget=t=>!!t&&!t.hidden&&!t.inveh&&(((t.type==='mob'||t.type==='npc')&&ALIVE(t))||t.kind==='bomb');
-const myTok=()=>S.tokens.find(t=>t.type==='player'&&!t.inveh&&((typeof ME!=='undefined'&&ME&&t.owner===ME)))||null;
-const myTurn=()=>{ const me=myTok(), c=S.fight&&fightCur(); return !!(me&&c&&c.id===me.id); };
-function atkAsk(id){ return false; }
+
+
+
+
 /* tap en vue 2D (joueur) : la cible la plus proche du doigt */
-function atkTapWorld(wx,wy){ if(!isPlayer||!S.atkOn) return false; const h=S.tokens.filter(t=>atkTarget(t)&&Math.hypot(t.x-wx,t.y-wy)<38*(t.s||1)+8).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0]; return h?atkAsk(h.id):false; }
+
 /* PA restants et bouton Fini, pendant mon tour */
-function atkHud(){ if(!isPlayer) return; let h=$('atkhud'); const on=!!(S.fight&&myTurn());
-  if(!on){ if(h) h.hidden=true; return; } if(!h){ h=document.createElement('div'); h.id='atkhud'; document.body.appendChild(h); h.addEventListener('click',e=>{ if(e.target.closest('.ah-end')){ up({t:'endturn'}); h.hidden=true; toast('Tour terminé'); } }); }
-  if(!h.dataset.k){ h.dataset.k='1'; h.innerHTML=`<button type="button" class="ah-end">Fini</button>`; } h.hidden=false; }   /* plus de décompte de PA : juste « Fini » */
+   /* plus de décompte de PA : juste « Fini » */
 /* bandeau : deux bandes noires se referment, FIGHT !!! en impact */
-let FB_prev=null;
-function fightWatch(){ const on=!!(S.fight&&S.fight.c); if(FB_prev===null){ FB_prev=on; return; } if(on&&!FB_prev&&!hubNow()) fightBanner(); FB_prev=on; atkHud(); }
-function fightBanner(){ const o=document.createElement('div'); o.className='fightban'; o.innerHTML='<i class="fb-t"></i><i class="fb-b"></i><b>FIGHT !!!</b>'; document.body.appendChild(o); try{ navigator.vibrate&&navigator.vibrate([60,40,120]); }catch(e){} setTimeout(()=>o.remove(),2300); }
+
+
+
 
 function sceneMode(){ if(!isPlayer&&S.scene>=0&&!dgOn()&&!S.combat) dgEnsure().on=true; hubPaint(); }
 /* heure du jour : pilote le ciel 3D, la lumière et le brouillard de la carte 2D (remplace Jour / Nuit) */
@@ -44,6 +42,6 @@ const HANDS={"humain": "res/mains/humain.webp", "troll": "res/mains/troll.webp",
 
 const CONT={coffre:'Coffre',caisse:'Caisse',tech:'Caisse tech',jarre:'Jarre',viande:'Tas de chair',epave:'Épave'};
 
-const PERSOS=['humain-h','humain-f','troll-h','troll-f','droide-h','droide-f','demon-h','demon-f','trifide-h','trifide-f','elfe-h','elfe-f'], PERSO_ALIAS={};
-function persoKey(t){ if(t.type!=='player') return null; const r=PERSO_ALIAS[t.race]||t.race||'humain', k=r+'-'+(t.sexe==='f'?'f':'h'); return PERSOS.includes(k)?k:null; }
+
+
 

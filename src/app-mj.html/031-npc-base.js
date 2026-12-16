@@ -89,17 +89,8 @@ setInterval(()=>{ if(!HB.fp||!isPlayer) return; const cur=S.turn>=0&&typeof orde
    apparaissent quand le MJ allume la scène. Les tours suivent l'initiative.
    ========================================================= */
 const powerOf=o=>Object.values((o&&o.stats)||{}).reduce((a,v)=>a+(+v||0),0);
-function mobFromBest(b){ const t=clone(b); delete t.id; delete t.cat; delete t.scene; t.type=t.type==='npc'?'npc':'mob'; t.hp=t.hpMax; return t; }
+
 
 /* lever de rideau : les ennemis entrent, la scène s'allume, l'initiative démarre */
-function combatLight(){ const C=S.combat; if(!C||C.phase!=='intro') return; const add=b=>{ const t=mobFromBest(b); const same=S.tokens.filter(x=>x.name===t.name||(x.name||'').startsWith(t.name+' ')).length; if(same) t.name=t.name+' '+(same+1); t.x=0; t.y=0; addToken(t); };
-  if(C.mode==='pick') (C.pick||[]).forEach(p=>{ for(let k=0;k<p.n;k++) add(p.b); });
-  else { const P=(C.pool||[]).filter(b=>powerOf(b)>0), goal=S.tokens.filter(t=>t.type==='player').reduce((a,t)=>a+powerOf(t),0); let tot=0, guard=0;
-    if(P.length){ const minP=Math.min(...P.map(powerOf));
-      while(guard++<60){ const left=goal-tot; if(tot&&left<minP*.5) break; const fit=P.filter(b=>powerOf(b)<=Math.max(left,minP)*1.15); const b=(fit.length?fit:[P.reduce((a,c)=>powerOf(c)<powerOf(a)?c:a)])[Math.random()*(fit.length||1)|0]; add(b); tot+=powerOf(b); if(!goal) break; }
-      toast(`Matchmaking : POWER ${tot} contre ${goal}`); } }
-  C.phase='lit';
-  /* initiative : DEX décroissante */
-  const L=S.tokens.filter(t=>ALIVE(t)); L.sort((a,b)=>((b.stats&&b.stats.DEX)||0)-((a.stats&&a.stats.DEX)||0)||Math.random()-.5);
-  S.order=L.map(t=>t.id).concat(S.order.filter(id=>!L.some(t=>t.id===id))); S.turn=0; renderTracker(); markTurn(); combatPing(); renderAllBoard(); markDirty(); sync(); }
-function combatDark(){ const C=S.combat; if(!C) return; C.phase='intro'; markDirty(); sync(); thRender(true); }
+
+

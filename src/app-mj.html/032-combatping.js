@@ -1,26 +1,9 @@
-function combatPing(){ if(isPlayer||!S.combat||S.combat.phase!=='lit') return; const t=orderToks()[S.turn]; if(t&&t.owner) netTo(t.owner,{t:'sys',text:'À vous de jouer !',priv:1,vib:1}); }
+
 
 /* ---------- rendu du théâtre (MJ et joueurs) ---------- */
-let thSig='';
-function thRender(force){ const on=!!S.combat; let el=board.querySelector('.theatre');
-  document.documentElement.classList.toggle('incombat',on);
-  if(!on){ if(el) el.remove(); thSig=''; return; }
-  if(!el){ el=document.createElement('div'); el.className='theatre'; el.innerHTML=`<div class="th-bg"></div><div class="th-floor"></div><div class="th-cur l"></div><div class="th-cur r"></div><div class="th-acts"></div><div class="th-ctl"></div>`; board.appendChild(el);
-    el.addEventListener('click',e=>{ const a=e.target.closest('.act'); if(a&&!isPlayer){ toggleCard(a.dataset.id); return; } const b=e.target.closest('[data-th]'); if(b){ if(b.dataset.th==='light') combatLight(); else combatDark(); } }); }
-  const C=S.combat, cur=(orderToks()[S.turn]||{}).id, P=S.tokens.filter(t=>t.type==='player'&&!t.inveh), E=C.phase==='lit'?S.tokens.filter(t=>t.type==='mob'||t.type==='npc'):[];
-  const sig=JSON.stringify([C.phase,C.deco,cur,P.map(t=>[t.id,t.hp,t.hpMax,t.name,t.race,t.sexe,t.img]),E.map(t=>[t.id,t.hp,t.hpMax,t.name,t.img,t.ico,t.hidden])]);
-  if(!force&&sig===thSig) return; thSig=sig; el.dataset.phase=C.phase;
-  /* placement : deux rangs par camp, le rang du fond plus petit */
-  /* perspective : le premier de la file devant (en bas, grand), les suivants s'éloignent en diagonale vers le fond */
-  const lay=(L,side)=>L.map((t,k)=>{ const n=L.length, d=n>1?k/(n-1):0, x=14+(k%2?11:d*6), bot=13+d*26, sc=1-d*.4;
-      return {t,x:side==='l'?x:100-x,bot,sc,side}; });
-  const A=[...lay(P,'l'),...lay(E,'r')].sort((a,b)=>b.bot-a.bot);
-  el.querySelector('.th-acts').innerHTML=A.map(({t,x,bot,sc,side})=>{ const pk=t.type==='player'&&typeof persoKey==='function'&&persoKey(t), dead=t.hp!=null&&t.hp<=0, hp=t.hpMax?Math.max(0,Math.min(1,t.hp/t.hpMax)):1;
-    const body=pk?`<img class="spr" src="res/persos/${pk}.png" alt="">`:t.img?`<span class="pst"><img src="${esc(t.img)}" alt=""></span>`:`<span class="pst ico">${t.emo?esc(t.emo):IB(IC[t.ico]?t.ico:(t.type==='player'?'user':'skull'))}</span>`;
-    return `<div class="act ${side}${pk?' sp':''}${dead?' dead':''}${t.id===cur&&C.phase==='lit'?' cur':''}${t.type==='player'?' pl':''}" data-id="${t.id}" style="left:${x}%;bottom:${bot}%;--sc:${sc}">
-      <i class="spot"></i><i class="shd"></i>${t.id===cur&&C.phase==='lit'?'<i class="finger">👇</i>':''}<div class="fig">${body}</div><div class="nm">${esc(t.name||'')}</div>${C.phase==='lit'?`<div class="hpb"><i style="width:${hp*100}%"></i></div>`:''}</div>`; }).join('');
-  el.querySelector('.th-ctl').innerHTML=isPlayer?'':C.phase==='intro'?`<button type="button" class="btn" data-th="light">💡 Allumer la scène</button>`:`<button type="button" class="btn" data-th="dark">Éteindre</button>`; }
-setInterval(()=>{ if(S.combat||board.querySelector('.theatre')) thRender(); },250);
+
+
+setInterval(()=>{  },250);
 
 /* =========================================================
    Tarot du MJ : tirage de 5 cartes (endroit / inversée), oracles, tirages sauvegardés

@@ -258,11 +258,10 @@ function hubBubble(pid,html,cls,who){ const el=board.querySelector('.hubt'); if(
   const life=cls==='say'?6500:4200; setTimeout(()=>b.classList.add('out'),life); setTimeout(()=>b.remove(),life+600); return true; }
 
 /* ---------- XPLORE / FIGHT : le MJ entoure les combattants d'une « patate », ramenée à un cercle ---------- */
-function fightBtnPaint(){ const b=$('b-fight'); if(!b) return; const on=!!S.fight; b.setAttribute('aria-pressed',on?'true':'false'); b.innerHTML=on?'<i>⚔️</i>FIGHT':tool==='fzone'?'<i>✏️</i>ENTOUREZ':'<i>🔍</i>XPLORE';
-  b.title=on?'Combat : cliquer pour revenir en exploration':'Exploration : cliquer puis entourer les combattants pour lancer un combat'; }
-function fightToggle(){ if(S.fight){ if(S.fight.dx){ S.dexLock=false;  } S.tokens.forEach(t=>{ delete t.paU; }); S.fight=null; S.turn=-1; if(typeof markTurn==='function') markTurn();   /* fin du combat : plus de tour en cours */ toast('Exploration'); fightBtnPaint();  renderTracker(); markDirty(); sync(); return; }
+
+function fightToggle(){ if(S.fight){ if(S.fight.dx){ S.dexLock=false;  } S.tokens.forEach(t=>{ delete t.paU; }); S.fight=null; S.turn=-1; if(typeof markTurn==='function') markTurn();   /* fin du combat : plus de tour en cours */ toast('Exploration');   renderTracker(); markDirty(); sync(); return; }
   if(hubNow()){ fightEnd('hub'); return; }   /* hub : pas de carte, tout le monde autour de la table entre dans l'initiative */
-  if(tool==='fzone'){ setTool('fzone'); fightBtnPaint(); return; } closeLeft(); setTool('fzone'); toast('Entourez les combattants sur la carte'); fightBtnPaint(); }
+  if(tool==='fzone'){ setTool('fzone');  return; } closeLeft(); setTool('fzone'); toast('Entourez les combattants sur la carte');  }
 /* plus petit cercle englobant (approché) des points tracés */
 function encCircle(P){ let c=P[0].slice(), r=0; for(let it=0;it<3;it++) P.forEach(p=>{ const d=Math.hypot(p[0]-c[0],p[1]-c[1]); if(d>r){ const k=(d-r)/2/d; r=(r+d)/2; c[0]+=(p[0]-c[0])*k; c[1]+=(p[1]-c[1])*k; } });
   return {x:c[0],y:c[1],r}; }
@@ -273,7 +272,7 @@ function fightEnd(pts){ const hub=pts==='hub'; if(!hub&&pts.length<3){ toast('Tr
   ins.sort((a,b)=>dexOf(b)-dexOf(a)||Math.random()-.5);
   S.fight={c,ids:ins.map(t=>t.id)}; S.order=ins.map(t=>t.id).concat(S.order.filter(id=>!ins.some(t=>t.id===id))); S.turn=0;
   ins.forEach(t=>{  });
-  if(tool==='fzone') setTool('fzone'); fightBtnPaint(); renderTracker(); markTurn&&markTurn(); fightPing();  toast(`Combat : ${ins.length} participant${ins.length>1?'s':''}`); markDirty(); sync(); }
+  if(tool==='fzone') setTool('fzone');  renderTracker(); markTurn&&markTurn(); fightPing();  toast(`Combat : ${ins.length} participant${ins.length>1?'s':''}`); markDirty(); sync(); }
 function dexOf(t){ const P=t.owner&&typeof PL!=='undefined'?PL.get(t.owner):null; return +((P&&P.sheet&&P.sheet.stats&&P.sheet.stats.DEX)??(t.stats&&t.stats.DEX)??0); }
 function fightPing(){ if(isPlayer||!S.fight) return; const t=orderToks()[S.turn]; if(t&&t.owner) netTo(t.owner,{t:'sys',text:'À vous de jouer !',priv:1,vib:1}); }
 const fightCur=()=>S.fight?orderToks()[S.turn]||null:null;

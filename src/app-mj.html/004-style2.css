@@ -21,7 +21,6 @@ html.player .hubt .hb-pop .hbrow{max-width:none}
 .hubt .hb-pop .hbph{flex:none;width:64px;height:64px;object-fit:cover;border-radius:8px;background:#fff;display:block}
 .hubt .hb-pop .hbsnow{background-size:128px 128px;image-rendering:pixelated;animation:hbsnow .35s steps(4) infinite;filter:contrast(1.2)}
 html.player @keyframes hbsnow{0%{background-position:0 0}25%{background-position:-37px 61px}50%{background-position:53px -29px}75%{background-position:-71px -83px}100%{background-position:0 0}}
-.nbsep{align-self:center;margin:0 6px}
 .isheet{display:flex;flex-direction:column;gap:10px;padding:4px 0 16px}
 .isheet .isph{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--rule)}
 .isheet .isic{width:72px;height:72px;align-self:center}

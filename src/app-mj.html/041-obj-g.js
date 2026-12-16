@@ -155,216 +155,66 @@ function showRoll(label,n){ const th=threshold(), R=diceBlock(n,th); logRoll(lab
    ========================================================= */
 function snapshot(){ if(S.hub) return; if(S.scene<0||!S.scenes[S.scene]||S.scenes[S.scene].locked) return; if(S.scEdit!==S.scene) return;   /* la scène ne s'enregistre qu'en mode chantier */ S.tokens.forEach(t=>t.scene=true); const sc=S.scenes[S.scene], ids=new Set(S.tokens.filter(t=>t.scene).map(t=>t.id));
   Object.assign(sc,{bg:S.bg,bgKind:S.bgKind||'',bgW:S.bgW||0,bgH:S.bgH||0,bgNW:S.bgNW||0,bgNH:S.bgNH||0,bgScale:S.bgScale||1,geo:S.geo?{...S.geo}:null,light:S.light,weather:S.weather||'',ground:S.ground?{...S.ground}:null,seen:clone(S.seen||{}),blood:clone(S.blood||[]),fogAuto:S.fogAuto,hour:S.hour,fight:S.fight?clone(S.fight):null,combat:S.combat?clone(S.combat):null,dg:S.dg?clone(S.dg):null,drawings:clone(S.drawings),tokens:clone(S.tokens.filter(t=>t.scene)),order:S.order.filter(id=>ids.has(id))}); }
-function loadScene(i){ const wasPlay=S.scPlay!=null&&S.scPlay===S.scene; if(S.scEdit!==i) S.scEdit=null; SCJ.sel=i; SCJ.open=null;
+function loadScene(i){ const wasPlay=S.scPlay!=null&&S.scPlay===S.scene; if(S.scEdit!==i) S.scEdit=null; 
   const livePl=S.tokens.filter(t=>t.type==='player');   /* les aventuriers restent tels qu'ils sont (PV, place) */
-  closeCard(); const keep=S.tokens.filter(t=>!t.scene&&(t.type==='player'||t.kind==='vehicle'));   /* MOBs, PNJ et objets appartiennent à la scène qu'on quitte */ S.tokens=keep; S.order=S.order.filter(id=>keep.some(t=>t.id===id)); S.scene=i; { const sc0=S.scenes[i], last=(S.chrono||[]).slice(-1)[0]; if(sc0&&!(window.ATL&&ATL.on)&&!(last&&last.sep&&last.sc===i)) chronoAdd('MJ','',`SCÈNE N°${i+1}${sc0.title?' · '+sc0.title:''}`,1); }
-  const sc=S.scenes[i]; S.dg=sc&&sc.dg?clone(sc.dg):null; S.combat=sc&&sc.combat?clone(sc.combat):null; S.fight=sc&&sc.fight?clone(sc.fight):null; if(typeof fightBtnPaint==='function') fightBtnPaint(); S.hour=sc&&sc.hour!=null?sc.hour:undefined;
+  closeCard(); const keep=S.tokens.filter(t=>!t.scene&&(t.type==='player'||t.kind==='vehicle'));   /* MOBs, PNJ et objets appartiennent à la scène qu'on quitte */ S.tokens=keep; S.order=S.order.filter(id=>keep.some(t=>t.id===id)); S.scene=i; { const sc0=S.scenes[i], last=(S.chrono||[]).slice(-1)[0]; if((sc0)&&!(last&&last.sep&&last.sc===i)) chronoAdd('MJ','',`SCÈNE N°${i+1}${sc0.title?' · '+sc0.title:''}`,1); }
+  const sc=S.scenes[i]; S.dg=sc&&sc.dg?clone(sc.dg):null; S.combat=sc&&sc.combat?clone(sc.combat):null; S.fight=sc&&sc.fight?clone(sc.fight):null;  S.hour=sc&&sc.hour!=null?sc.hour:undefined;
   if(sc){ S.bg=sc.bg||''; S.bgKind=sc.bgKind||''; S.bgW=sc.bgW||0; S.bgH=sc.bgH||0; S.bgNW=sc.bgNW||0; S.bgNH=sc.bgNH||0; S.bgScale=sc.bgScale||1; S.geo=sc.geo?{...sc.geo}:null; S.light=sc.light!==false; S.weather=sc.weather||''; S.seen=clone(sc.seen||{}); S.blood=clone(sc.blood||[]); S.fogAuto=sc.fogAuto; S.ground=sc.ground?{...sc.ground}:null; S.drawings=clone(sc.drawings||[]); S.tokens.push(...clone(sc.tokens||[])); S.order.push(...(sc.order||[]).filter(id=>tok(id))); }
   livePl.forEach(p=>{ const k=S.tokens.findIndex(t=>t.id===p.id); if(k>=0){ const o=S.tokens[k]; S.tokens[k]=Object.assign(clone(p),{x:o.x,y:o.y,scene:true}); } else if(!S.tokens.some(t=>t.type==='player'&&p.owner&&t.owner===p.owner)){ const c=clone(p); c.scene=true; S.tokens.push(c); if(!S.order.includes(c.id)) S.order.push(c.id); } });
   S.scPlay=wasPlay?i:null;
   if(typeof PL!=='undefined') S.tokens.forEach(t=>{ const P=t.owner&&t.kind!=='vehicle'&&PL.get(t.owner); if(P&&P.sheet) Object.assign(t,tokenData(P.sheet)); });
-  S.turn=-1; renderAllBoard(); renderScenes(); markDirty(); sync(); if(typeof renderPtabs==='function') renderPtabs();
-  if(sc&&!(window.ATL&&ATL.on)) send({t:'scene',title:sc.title||`Scène ${i+1}`,idx:i+1});
-}
-function gotoScene(i){ if(S.hub) hubOff(); setTimeout(histInit,400); if(i<0||i>=S.scenes.length||i===S.scene) return; snapshot(); loadScene(i); }
-function newSceneDialog(){ { scNew(); return; }
-
+  S.turn=-1; renderAllBoard();  markDirty(); sync(); if(typeof renderPtabs==='function') renderPtabs();
+  if((sc)) send({t:'scene',title:sc.title||`Scène ${i+1}`,idx:i+1});
 }
 
-function sceneCounts(sc,live){ const L=live?S.tokens:(sc.tokens||[]); return {m:L.filter(t=>t.type==='mob'&&t.scene).length,p:L.filter(t=>(t.type==='prop'||t.type==='light')&&t.scene).length}; }
 
-/* première ouverture : couverture animée, rien n'est dessinable tant qu'aucune scène n'existe */
-function coverPaint(){ if(isPlayer) return; const none=S.scene<0||!S.scenes.length, c=$('cover'), tip=$('covertip'); if(none&&!S.scenes.length&&typeof hubScene==='function'&&!coverPaint.busy){ coverPaint.busy=1; setTimeout(()=>{ coverPaint.busy=0; if(!S.scenes.length) hubScene(); },0); }   /* mode classique : sans scène, on ouvre une table de jeu */ document.documentElement.classList.toggle('noscene',none); c.hidden=!none; tip.hidden=!none;
-  if(!none) return; if(!c.dataset.on){ c.dataset.on=1; const ci=c.querySelector('.ci'); let h='';
-    for(let i=0;i<18;i++) h+=`<i class="tw" style="left:${8+Math.random()*84}%;top:${3+Math.random()*30}%;--d:${(2+Math.random()*4).toFixed(1)}s;--o:${(Math.random()*-6).toFixed(1)}s"></i>`;
-    for(let i=0;i<26;i++){ const z=1+Math.random()*2.5; h+=`<i class="ff" style="left:${4+Math.random()*92}%;top:${55+Math.random()*42}%;width:${z}px;height:${z}px;--d:${(7+Math.random()*9).toFixed(1)}s;--o:${(Math.random()*-16).toFixed(1)}s;--x:${(Math.random()*60-30).toFixed(0)}px"></i>`; }
-    ci.insertAdjacentHTML('beforeend',h); tip.onclick=newSceneDialog; addEventListener('resize',placeTip); }
-  placeTip(); if(tool) setTool(tool); }
-function placeTip(){ const c=$('cover'); if(c&&!c.hidden){ const r=c.getBoundingClientRect(), k=Math.max(r.width/2576,r.height/1093), ox=(r.width-2576*k)*.5, oy=(r.height-1093*k)*.4; c.style.setProperty('--dx',(ox+1262*k)+'px'); c.style.setProperty('--dy',(oy+455*k)+'px'); }
-  const t=$('covertip'), b=$('b-scen'); if(!t||t.hidden||!b) return; const r=b.getBoundingClientRect(); t.style.left=Math.max(8,r.left+r.width/2-34)+'px'; t.style.top=(r.bottom+14)+'px'; }
+
+
+
+
 
 /* ---------- SCÉNARIO : on PRÉPARE une scène dans l'atelier (bac à sable, les joueurs ne voient rien), on la JOUE en conduite, étape par étape ---------- */
-const SCJ=window.SCJ=window.SCJ||{sel:null,open:null};
-const ATL=window.ATL=window.ATL||{on:false,i:-1,live:null,orig:null,ids:null,pick:null,q:''};
+
+
 if(typeof IC==='object'&&IC){
   IC.play=IC.play||'<path d="M8 5.2v13.6L18.6 12z"/>';
   IC.chantier='<path d="M12.4 8.2 17.2 2.9a1.5 1.5 0 0 1 2.2 2l-4.9 5.4"/><path d="M16.1 4.1l2.2 2"/><path d="M8.9 12.6 7 14.6l-2.4 5.6 5.4-2.8 1.2-1.3"/><path d="M7 14.6l3 2.8"/><path d="M10.4 10.2c1.4-1.4 3.6-1.5 5-.1l2.3 2.3c1.4 1.4 1.4 3.6 0 5l-1.3 1.3"/><path d="M9.5 11.6c.5-.9 1.5-1.2 2.4-.8l2.6 1.1c.9.4 1.1 1.6.4 2.3"/><path d="M9.2 13.7c.9.9 2.3 1.1 3.4.4"/><path d="M11 16.3c1.2 1.1 3 1.1 4.1 0"/><path d="M15.2 18.8l2.9-2.9 2.3 2.3-2.9 2.9z"/>';
   IC.chrono='<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M10 2.6h4M12 2.6V6M18.2 6.8l1.6-1.6"/>';
   IC.cloudsun='<path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/>';
   IC.check=IC.check||'<path d="m5 12.5 4.2 4.2L19 7"/>'; }
-const scIsDoc=t=>t.type==='prop'&&!!(t.doc||t.noteId);
-const scIsIt=t=>hubIsItem(t)&&!scIsDoc(t);
-const scElem=t=>t.type==='mob'||t.type==='npc'||(t.type==='prop'&&hubIsItem(t));
-const scSteps=sc=>{ if(!sc) return []; if(!Array.isArray(sc.steps)||!sc.steps.length) sc.steps=[{id:'s0',name:'Départ'}]; return sc.steps; };
-const scStepOf=(sc,t)=>{ const St=scSteps(sc), k=St.findIndex(s=>s.id===t.step); return k<0?0:k; };
-function scDecor(tbl){ if(!tbl||!tbl.k) return null; if(TB_DECOR[tbl.k]&&TB_DECOR[tbl.k].deco) return {lbl:TB_DECOR[tbl.k].lbl,img:TB_DECOR[tbl.k].deco};
-  if(/^p_/.test(tbl.k)){ const d=(S.decos||[]).find(x=>'p_'+x.id===tbl.k); return {lbl:d?d.lbl:'Fond importé',img:d?d.deco:tbl.deco||''}; } return null; }
-function scPic(t){ if(scIsIt(t)){ const ph=t.img||(t.data&&(t.data.photo||t.data.cover))||(typeof objImg==='function'?objImg(t.name||''):''); if(ph) return `<img src="${esc(ph)}" alt="" draggable="false">`; }
-  if(scIsDoc(t)){ const a=t.doc&&t.doc.att; if(a&&/^image\//.test(a.type||'')) return `<img src="${a.data}" alt="" draggable="false">`; } return faceHTML(t,'sm'); }
-function scRang(t){ if(t.type==='mob'){ const r=typeof mobRank==='function'?mobRank(t):0; return r?`<span class="scrg">${'★'.repeat(r)}</span>`:''; }
-  if(scIsIt(t)&&t.data&&typeof rarOf==='function'){ const r=rarOf(t.data,t.g,t.name); return r!=null&&RARS[r]?`<span class="scrg" style="color:${RARS[r][1]}">${RARS[r][0]}</span>`:''; } return ''; }
+
+
+
+
+
+
+
+
 function tminRefresh(){ if(typeof TMIN!=='undefined'&&TMIN.sig){ for(const k in TMIN.sig) TMIN.sig[k]=null; if(typeof tminRender==='function') tminRender(); } }
-const scRefresh=()=>{ if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} tminRefresh(); if(typeof renderTracker==='function') renderTracker(); };
-const scPlaying=()=>S.scPlay!=null&&S.scPlay===S.scene&&S.scene>=0&&!ATL.on;
 
-/* ---------- ATELIER ---------- */
-const ATL_KEYS=['scene','tokens','order','dg','hour','weather','bg','bgKind','bgW','bgH','bgNW','bgNH','bgScale','geo','light','ground','seen','blood','fogAuto','drawings','combat','fight','turn','scPlay','scStep','scEdit'];
-function atlOpen(i){ if(!S.scenes[i]) return;
-  if(ATL.on){ if(ATL.i===i) return; atlClose(true,true); }
-  if(S.hub) hubOff(); closeCard();
-  ATL.live={}; ATL_KEYS.forEach(k=>ATL.live[k]=S[k]===undefined?undefined:clone(S[k]));
-  ATL.on=true; ATL.i=i; ATL.pick=null; ATL.orig=clone(S.scenes[i]); scSteps(S.scenes[i]);
-  S.scEdit=null; loadScene(i); S.scEdit=i; S.scPlay=null;
-  ATL.ids=new Set(S.tokens.filter(scElem).map(t=>t.id));
-  document.documentElement.classList.add('atelier'); atlRender(); renderScenes(); scRefresh();
-  if(!$('scenario').classList.contains('open')) openLeft('scenario'); }
-/* enregistrer (ou annuler), puis la table revient exactement où en était la partie */
-function atlClose(save,keepLeft){ if(!ATL.on) return; const i=ATL.i, sc=S.scenes[i];
-  if(save&&sc){ const St=scSteps(sc); S.tokens.filter(scElem).forEach(t=>{ if(!St.some(s=>s.id===t.step)) t.step=St[0].id; t.hidden=scStepOf(sc,t)>0; });
-    snapshot(); }
-  else if(sc&&ATL.orig) S.scenes[i]=ATL.orig;
-  const L=ATL.live, prep=save&&sc?clone(sc.tokens||[]):null; ATL.on=false; ATL.pick=null;
-  ATL_KEYS.forEach(k=>{ S[k]=L[k]===undefined?undefined:L[k]; });
-  /* la scène retouchée est celle qu'on joue : les ajouts arrivent sur la table (cachés tant que leur étape n'est pas venue), les retraits s'en vont */
-  if(prep&&S.scene===i){ const cur=S.scStep||0, live=new Set(S.tokens.map(t=>t.id)), keep=new Set(prep.map(t=>t.id));
-    prep.filter(scElem).forEach(t=>{ if(!live.has(t.id)){ const c=clone(t); c.hidden=scStepOf(sc,c)>cur; S.tokens.push(c); } });
-    S.tokens=S.tokens.filter(t=>!(scElem(t)&&ATL.ids.has(t.id)&&!keep.has(t.id))); S.order=S.order.filter(id=>tok(id)); }
-  document.documentElement.classList.remove('atelier'); renderAllBoard(); renderScenes(); scRefresh(); markDirty(); sync();
-  if(save) toast(`Scène ${i+1} enregistrée`); }
-function atlAdd(kind,src,stId){ const sc=S.scenes[ATL.i]; if(!sc) return; const St=scSteps(sc), k=Math.max(0,St.findIndex(s=>s.id===stId));
-  let t=null;
-  if(kind==='mob'){ t=Object.assign(clone(src),{type:'mob',hp:src.hpMax}); delete t.cat; }
-  else if(kind==='npc'){ t=npcTok(src); }
-  else if(kind==='it'){ t=itemProfile(src); t.hx=+((Math.random()-.5)*.6).toFixed(3); t.hy=+((Math.random()-.5)*.45).toFixed(3); }
-  else if(kind==='doc'){ const title=(src.title||'').trim()||'Document'; t={type:'prop',kind:'item',name:title,g:'doc',ico:'scroll',img:null,s:1,hx:+((Math.random()-.5)*.5).toFixed(3),hy:+((Math.random()-.5)*.4).toFixed(3),doc:{id:Date.now(),title,content:src.content||'',att:src.att||null},data:{name:title,weight:0}}; }
-  if(!t) return; const same=S.tokens.filter(z=>z.name===t.name||(z.name||'').startsWith(t.name+' ')).length; if(same&&kind!=='it'&&kind!=='doc') t.name+=' '+(same+1);
-  t=addToken(t)||t; t.step=St[k].id; t.hidden=k>0; t.scene=true; scRefresh(); atlRender(); }
-function atlPickList(kind){ const q=normTxt(ATL.q||''), f=x=>!q||normTxt(x).includes(q);
-  if(kind==='mob'){ if(typeof importBook==='function') importBook(); return S.bestiary.map((m,i)=>({i,name:m.name,face:faceHTML({...m,type:'mob'},'sm'),rg:(()=>{ const r=CAT_STARS[m.cat]; return r?'★'.repeat(r):''; })()})).filter(x=>f(x.name)); }
-  if(kind==='npc'){ const L=[...npcMine().map((p,j)=>({k:'m:'+j,p})),...NPC_BASE.flatMap((g,gi)=>g[1].map((p,j)=>({k:'b:'+gi+':'+j,p})))]; return L.filter(x=>f(x.p.name)).map(x=>({i:x.k,name:x.p.name,face:faceHTML({type:'npc',ico:'emoji',emo:x.p.emo,img:x.p.img},'sm'),rg:x.p.role||''})); }
-  if(kind==='it'){ return invAll().map((x,i)=>({i,name:x.name,face:faceHTML(x,'sm'),rg:(()=>{ const r=rarOf(x.data,x.g,x.name); return r!=null&&RARS[r]?`<span style="color:${RARS[r][1]}">${RARS[r][0]}</span>`:''; })()})).filter(x=>f(x.name)); }
-  return []; }
-function atlPickGet(kind,i){ if(kind==='mob') return S.bestiary[+i]; if(kind==='it') return invAll()[+i];
-  if(kind==='npc'){ const a=String(i).split(':'); return a[0]==='m'?npcMine()[+a[1]]:NPC_BASE[+a[1]][1][+a[2]]; } }
-const ATL_KINDS=[['mob','MOB','skull'],['npc','PNJ','person'],['it','Objet','box'],['doc','Document','scroll']];
-function atlRender(){ let P=$('atl'); if(!ATL.on){ if(P) P.innerHTML=''; return; }
-  if(!P){ P=document.createElement('aside'); P.id='atl'; P.setAttribute('aria-label','Atelier de scène'); document.body.appendChild(P); }
-  const i=ATL.i, sc=S.scenes[i], St=scSteps(sc), curD=((S.dg&&S.dg.tbl)||{}).k||'';
-  const ELS=S.tokens.filter(scElem), keepScroll=P.querySelector('.atl-in')?P.querySelector('.atl-in').scrollTop:0;
-  const decs=[['','Aucun',null],...Object.entries(TB_DECOR).filter(([k,d])=>d.deco&&!/^(noir|vide|videch)$/.test(k)).map(([k,d])=>[k,d.lbl,d.deco]),...(S.decos||[]).map(d=>['p_'+d.id,d.lbl,d.deco])];
-  const wxOpt=(v,none)=>`${none?`<option value="~"${v==null?' selected':''}>${none}</option>`:''}${WXS.map(([k,,l])=>`<option value="${k}"${v===k?' selected':''}>${esc(l)}</option>`).join('')}`;
-  const row=t=>`<div class="atl-el${t.hidden?' hid':''}" data-el="${esc(t.id)}"><span class="f">${scPic(t)}</span><b>${esc(t.name||'Objet')}</b>${scRang(t)}<button type="button" class="atl-x" data-rm="${esc(t.id)}" aria-label="Retirer">${IB('x',1.8)}</button></div>`;
-  const picker=st=>{ const pk=ATL.pick; if(!pk||pk.st!==st.id) return '';
-    if(pk.kind==='doc') return `<div class="atl-pk"><input class="line-in" id="atl-dt" placeholder="Titre du document"><textarea class="line-in" id="atl-dc" rows="3" placeholder="Texte du document"></textarea><div class="atl-pkb"><button type="button" class="btn ghost" data-pkx>Fermer</button><button type="button" class="btn" data-dok>Ajouter</button></div></div>`;
-    const L=atlPickList(pk.kind), N=L.slice(0,60);
-    return `<div class="atl-pk"><input class="line-in" id="atl-q" placeholder="Rechercher…" value="${esc(ATL.q||'')}" autocomplete="off"><div class="atl-pl">${N.map(x=>`<button type="button" class="atl-pr" data-pk="${esc(String(x.i))}"><span class="f">${x.face}</span><b>${esc(x.name)}</b><span class="scrg">${x.rg}</span>${IB('plus',2)}</button>`).join('')||'<p class="meta">Rien ne correspond.</p>'}${L.length>N.length?`<p class="meta">${L.length-N.length} de plus : affinez la recherche.</p>`:''}</div><div class="atl-pkb"><button type="button" class="btn ghost" data-pkx>Fermer</button></div></div>`; };
-  P.innerHTML=`<div class="atl-in">
-    <div class="atl-hd"><span class="cap">Atelier · scène ${i+1}</span><input class="stt" id="atl-t" value="${esc(sc.title||'')}" placeholder="Titre de la scène"><textarea id="atl-c" rows="3" placeholder="Description, déroulé, répliques…">${esc(sc.content||'')}</textarea></div>
-    <section><h4>${IB('image',1.6)}Décor <small>${esc((decs.find(d=>d[0]===curD)||['','Aucun'])[1])}</small></h4><div class="atl-dec">${decs.map(([k,l,u])=>`<button type="button" class="atl-d${k===curD?' on':''}" data-dec="${esc(k)}" aria-label="${esc(l)}" aria-pressed="${k===curD}">${u?`<i style="background-image:url('${String(u).replace(/'/g,'%27')}')"></i>`:'<i class="none"></i>'}<span>${esc(l)}</span></button>`).join('')}</div></section>
-    <section class="atl-amb"><label>${IB('chrono',1.6)}<span>Heure</span><input type="time" id="atl-h" value="${S.hour!=null?hhmm(S.hour):''}"></label><label>${IB('cloudsun',1.6)}<span>Météo</span><select id="atl-w">${wxOpt(S.weather||'')}</select></label></section>
-    <section><h4>${IB('next',1.6)}Étapes <small>la première est en place au lancement, les suivantes se révèlent en jeu</small></h4>
-      ${St.map((s,k)=>{ const L=ELS.filter(t=>(scStepOf(sc,t))===k); return `<div class="atl-st" data-st="${esc(s.id)}"><div class="atl-sh"><i>${k+1}</i><input class="line-in" data-sn="${esc(s.id)}" value="${esc(s.name||'')}" placeholder="${k?'Nom de l\'étape':'Départ'}">${k?`<button type="button" class="atl-x" data-sdel="${esc(s.id)}" aria-label="Supprimer l'étape">${IB('bin',1.6)}</button>`:''}</div>
-        ${k?`<div class="atl-sx"><label>${IB('chrono',1.5)}<input type="time" data-sh="${esc(s.id)}" value="${s.hour!=null?hhmm(s.hour):''}"></label><label>${IB('cloudsun',1.5)}<select data-sw="${esc(s.id)}">${wxOpt(s.wx==null?null:s.wx,'Météo inchangée')}</select></label></div>`:''}
-        <div class="atl-els">${L.map(row).join('')||'<p class="atl-e">Rien pour l\'instant.</p>'}</div>
-        <div class="atl-add">${ATL_KINDS.map(([kk,l,ic])=>`<button type="button" class="atl-ab${ATL.pick&&ATL.pick.st===s.id&&ATL.pick.kind===kk?' on':''}" data-add="${kk}">${IB(ic,1.6)}<span>${l}</span></button>`).join('')}</div>${picker(s)}</div>`; }).join('')}
-      <button type="button" class="atl-new" id="atl-ns">${IB('plus',1.8)}Ajouter une étape</button></section></div>
-    <div class="atl-ft"><button type="button" class="atl-del" id="atl-del" aria-label="Supprimer la scène">${IB('bin',1.7)}</button><span class="spacer"></span><button type="button" class="btn ghost" id="atl-no">Annuler</button><button type="button" class="btn" id="atl-ok">Enregistrer</button></div>`;
-  P.querySelector('.atl-in').scrollTop=keepScroll;
-  $('atl-t').oninput=e=>{ sc.title=e.target.value; renderScenes(); renderSceneNav(); }; $('atl-c').oninput=e=>{ sc.content=e.target.value; };
-  P.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dec; if(!S.dg) S.dg=hubDg();
-    if(!k) S.dg.tbl=null; else if(/^p_/.test(k)){ const d=(S.decos||[]).find(x=>'p_'+x.id===k); S.dg.tbl={k,sol:'',ar:d?d.ar:2}; } else { const d=TB_DECOR[k]; S.dg.tbl={k,deco:d.deco,sol:d.sol||'',ar:d.ar||2}; }
-    scRefresh(); atlRender(); renderScenes(); });
-  $('atl-h').onchange=e=>{ const v=e.target.value; if(!v){ S.hour=undefined; } else { const [h,m]=v.split(':').map(Number); setHour(h+m/60,true); } scRefresh(); };
-  $('atl-w').onchange=e=>{ setWeather(e.target.value); scRefresh(); };
-  P.querySelectorAll('[data-sn]').forEach(n=>n.oninput=()=>{ const s=St.find(x=>x.id===n.dataset.sn); if(s) s.name=n.value; renderScenes(); });
-  P.querySelectorAll('[data-sh]').forEach(n=>n.onchange=()=>{ const s=St.find(x=>x.id===n.dataset.sh); if(!s) return; if(!n.value) delete s.hour; else { const [h,m]=n.value.split(':').map(Number); s.hour=h+m/60; } });
-  P.querySelectorAll('[data-sw]').forEach(n=>n.onchange=()=>{ const s=St.find(x=>x.id===n.dataset.sw); if(!s) return; if(n.value==='~') delete s.wx; else s.wx=n.value; });
-  P.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{ const id=b.dataset.sdel, k=St.findIndex(s=>s.id===id); if(k<1) return; const prev=St[k-1].id;
-    S.tokens.filter(scElem).forEach(t=>{ if(t.step===id){ t.step=prev; t.hidden=k-1>0; } }); St.splice(k,1); scRefresh(); atlRender(); renderScenes(); });
-  $('atl-ns').onclick=()=>{ St.push({id:'s'+nid(),name:`Étape ${St.length+1}`}); atlRender(); renderScenes(); const ins=P.querySelectorAll('[data-sn]'); const last=ins[ins.length-1]; if(last){ last.focus(); last.select(); } };
-  P.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); removeToken(b.dataset.rm); scRefresh(); atlRender(); });
-  P.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const st=b.closest('.atl-st').dataset.st, kk=b.dataset.add; ATL.pick=ATL.pick&&ATL.pick.st===st&&ATL.pick.kind===kk?null:{st,kind:kk}; ATL.q=''; atlRender(); const q=$('atl-q')||$('atl-dt'); if(q&&matchMedia('(pointer:fine)').matches) q.focus(); });
-  P.querySelectorAll('[data-pkx]').forEach(b=>b.onclick=()=>{ ATL.pick=null; atlRender(); });
-  if($('atl-q')) $('atl-q').oninput=e=>{ ATL.q=e.target.value; const pos=e.target.selectionStart; atlRender(); const q=$('atl-q'); if(q){ q.focus(); q.setSelectionRange(pos,pos); } };
-  P.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ const pk=ATL.pick, src=pk&&atlPickGet(pk.kind,b.dataset.pk); if(src) atlAdd(pk.kind,src,pk.st); });
-  if(P.querySelector('[data-dok]')) P.querySelector('[data-dok]').onclick=()=>{ const ti=$('atl-dt').value, tx=$('atl-dc').value; if(!ti.trim()&&!tx.trim()){ toast('Écrivez un titre ou un texte',true); return; } atlAdd('doc',{title:ti,content:tx},ATL.pick.st); ATL.pick=null; atlRender(); };
-  /* glisser un élément d'une étape à l'autre */
-  P.querySelectorAll('.atl-el').forEach(r=>{ r.onpointerdown=e=>{ if(e.button>0||e.target.closest('button')) return; const id=r.dataset.el, x0=e.clientX, y0=e.clientY; let g=null;
-    const over=ev=>{ const o=document.elementFromPoint(ev.clientX,ev.clientY); return o&&o.closest&&o.closest('.atl-st'); };
-    const mv=ev=>{ if(!g){ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6) return; g=r.cloneNode(true); g.classList.add('atl-gh'); g.style.width=r.offsetWidth+'px'; document.body.appendChild(g); r.classList.add('drag'); }
-      ev.preventDefault(); g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; P.querySelectorAll('.atl-st').forEach(s=>s.classList.toggle('drop',s===over(ev))); };
-    const up=ev=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); if(!g) return; g.remove(); r.classList.remove('drag'); P.querySelectorAll('.atl-st.drop').forEach(s=>s.classList.remove('drop'));
-      const s=over(ev), t=tok(id); if(s&&t){ const k=St.findIndex(x=>x.id===s.dataset.st); if(k>=0){ t.step=St[k].id; t.hidden=k>0; scRefresh(); atlRender(); } } };
-    addEventListener('pointermove',mv,{passive:false}); addEventListener('pointerup',up); }; });
-  $('atl-ok').onclick=()=>atlClose(true); $('atl-no').onclick=()=>atlClose(false);
-  $('atl-del').onclick=()=>{ const n=ATL.i; confirmDialog('Supprimer la scène',`« ${esc(sc.title||'Scène')} » et tout ce qu'elle contient seront effacés. C'est définitif.`,'Supprimer',()=>{ atlClose(false); scDelete(n); }); }; }
-/* un MOB posé ou retiré à la main sur la table pendant l'atelier : la liste suit */
-setInterval(()=>{ if(!ATL.on) return; const P=$('atl'); if(!P||P.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  const sig=S.tokens.filter(scElem).map(t=>t.id+(t.step||'')).join(','); if(sig!==atlRender.sig){ const had=atlRender.sig!=null; atlRender.sig=sig; if(had){ const sc=S.scenes[ATL.i], St=scSteps(sc); S.tokens.filter(scElem).forEach(t=>{ if(!t.step){ t.step=St[0].id; t.hidden=false; } }); atlRender(); } } },700);
 
-/* ---------- CONDUITE ---------- */
-function scDelete(i){ const sc=S.scenes[i]; if(!sc) return; const wasCur=i===S.scene; S.scenes.splice(i,1);
-  const fix=v=>v==null?v:v>i?v-1:v===i?null:v; S.scPlay=fix(S.scPlay); S.scEdit=null;
-  if(!wasCur){ if(i<S.scene) S.scene--; renderScenes(); markDirty(); return; }
-  S.scPlay=null; if(S.scenes.length) loadScene(Math.max(0,i-1)); else { S.tokens=S.tokens.filter(t=>!t.scene||t.type==='player'); S.order=S.order.filter(id=>tok(id)); S.scene=-1; renderAllBoard(); renderScenes(); markDirty(); sync(); } }
 
-function scPlay(i,quiet){ const go=()=>{ if(ATL.on) atlClose(true); S.scEdit=null; if(S.hub) hubOff(); loadScene(i); S.scPlay=i; S.scStep=0; renderScenes(); scRefresh(); if(!quiet) toast(`Scène ${i+1} lancée`); };
-  if(S.scPlay===i&&S.scene===i&&!quiet){ confirmDialog('Relancer la scène',`« ${esc(S.scenes[i].title||'Scène')} » repart de sa préparation : les MOBs, objets et documents reviennent comme au départ.`,'Relancer',go); return; } go(); }
-/* passer d'une étape à l'autre : ce qui appartient aux étapes atteintes apparaît, l'heure et la météo suivent */
-function stepGo(k){ if(!scPlaying()) return; const sc=S.scenes[S.scene], St=scSteps(sc), c=S.scStep||0; k=Math.max(0,Math.min(St.length-1,k)); if(k===c) return;
-  const els=S.tokens.filter(t=>scElem(t)&&t.step);
-  if(k>c){ for(let j=c+1;j<=k;j++){ els.filter(t=>t.step===St[j].id).forEach(t=>{ if(t.hidden){ t.hidden=false; } }); if(St[j].hour!=null) setHour(St[j].hour,true); if(St[j].wx!=null) setWeather(St[j].wx); } }
-  else { for(let j=k+1;j<=c;j++) els.filter(t=>t.step===St[j].id).forEach(t=>t.hidden=true); }
-  S.scStep=k; renderScenes(); scRefresh(); markDirty(); sync(); toast(`${St[k].name||'Étape '+(k+1)}`); }
-function scNav(d){ if(scPlaying()){ const St=scSteps(S.scenes[S.scene]), c=S.scStep||0;
-    if(d>0&&c<St.length-1){ stepGo(c+1); return; } if(d<0&&c>0){ stepGo(c-1); return; }
-    const n=S.scene+d; if(n>=0&&n<S.scenes.length) scPlay(n,true); return; }
-  gotoScene(S.scene+d); }
-function scEye(id){ const t=tok(id); if(!t) return; t.hidden=!t.hidden; scRefresh(); markDirty(); sync(); toast(`${t.name||'Élément'} : ${t.hidden?'caché aux joueurs':'visible par les joueurs'}`); renderScenes(); }
-function scNew(){ const n=S.scenes.length; S.scenes.push({id:nid(),title:`Scène ${n+1}`,content:'',bg:'',bgW:0,bgH:0,geo:null,light:true,ground:GROUND0(),drawings:[],tokens:[],order:[],dg:hubDg(),steps:[{id:'s0',name:'Départ'}]}); markDirty(); atlOpen(n); }
-function renderScenes(){ coverPaint(); const box=$('scenes'); if(!box) return;
-  const play=scPlaying();
-  box.innerHTML=S.scenes.length?S.scenes.map((sc,i)=>{ const St=scSteps(sc), d=scDecor((i===S.scene?S.dg:sc.dg)&&(i===S.scene?S.dg:sc.dg).tbl), isPlay=play&&i===S.scene, isAtl=ATL.on&&i===ATL.i;
-    const nM=(sc.tokens||[]).filter(t=>t.type==='mob'||t.type==='npc').length;
-    let h=`<div class="scr${isPlay?' play':''}${isAtl?' atl':''}" data-i="${i}"><div class="scr-row"><span class="scr-th"${d&&d.img?` style="background-image:url('${String(d.img).replace(/'/g,'%27')}')"`:''}><i>${i+1}</i></span><span class="scr-t"><b>${esc(sc.title||'Sans titre')}</b><small>${St.length} étape${St.length>1?'s':''}${nM?` · ${nM} personnage${nM>1?'s':''}`:''}${isAtl?' · en atelier':isPlay?' · en jeu':''}</small></span>
-      <button type="button" class="scbt${isAtl?' on':''}" data-atl aria-label="Préparer dans l'atelier">${IB('chantier',1.6)}</button>${ATL.on?'':`<button type="button" class="scbt${isPlay?' on':''}" data-play aria-label="Lancer la scène">${IB('play',1.8)}</button>`}</div>`;
-    if(isPlay){ const c=S.scStep||0, R=S.tokens.filter(t=>scElem(t)&&t.hidden);
-      h+=`<div class="scr-play">${sc.content?`<div class="scr-c">${esc(sc.content)}</div>`:''}
-        <div class="scr-st">${St.map((s,k)=>`<button type="button" class="scr-s${k<c?' done':k===c?' cur':''}" data-step="${k}"><i>${k<c?IB('check',2.2):k+1}</i><span>${esc(s.name||'Étape '+(k+1))}</span></button>`).join('')}</div>
-        ${c<St.length-1?`<button type="button" class="btn scr-next" data-next>${IB('next',1.8)}Étape suivante : ${esc(St[c+1].name||'Étape '+(c+2))}</button>`:''}
-        <div class="scr-rs"><div class="cap">En réserve <small>${R.length}</small></div>${R.length?R.map(t=>`<div class="scjrow hid"><span class="f">${scPic(t)}</span><b>${esc(t.name||'Objet')}</b>${scRang(t)}<button type="button" class="scje" data-jeye="${esc(t.id)}" aria-label="Montrer aux joueurs">${IB('eyeoff',1.8)}</button></div>`).join(''):'<p class="atl-e">Tout est déjà visible.</p>'}</div></div>`; }
-    return h+'</div>'; }).join('')
-    :`<div class="empty">Aucune scène.<br>Créez une scène avec le bouton +, préparez-la dans l'atelier, puis lancez-la avec Play.</div>`;
-  box.querySelectorAll('[data-atl]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.closest('.scr').dataset.i; if(ATL.on&&ATL.i===i) return; atlOpen(i); });
-  box.querySelectorAll('[data-play]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); scPlay(+b.closest('.scr').dataset.i); });
-  box.querySelectorAll('.scr-row').forEach(r=>r.onclick=e=>{ if(e.target.closest('button')) return; const i=+r.closest('.scr').dataset.i; if(ATL.on){ if(ATL.i!==i) atlOpen(i); } });
-  box.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>stepGo(+b.dataset.step));
-  box.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>stepGo((S.scStep||0)+1));
-  box.querySelectorAll('[data-jeye]').forEach(b=>b.onclick=()=>scEye(b.dataset.jeye));
-  if($('sc-up')){ $('sc-up').disabled=S.scene<=0; $('sc-down').disabled=S.scene<0||S.scene>=S.scenes.length-1; }
-  renderSceneNav();
-}
-setInterval(()=>{ if(isPlayer||ATL.on) return; const d=$('scenario'); if(!d||!d.classList.contains('open')) return;
-  const sig=S.scenes.length+'|'+S.scene+'|'+S.scPlay+'|'+S.scStep+'|'+S.tokens.map(t=>t.id+(t.hidden?'h':'')).join(','); if(sig===renderScenes.sig) return; renderScenes.sig=sig; renderScenes(); },1200);
-function renderSceneNav(){ const sc=S.scenes[S.scene], b=$('sc-title');
-  const pl=typeof scPlaying==='function'&&scPlaying(), St=pl?scSteps(sc):[], c=S.scStep||0; b.textContent=pl?`${S.scene+1} · ${St[c]&&St[c].name||'Étape '+(c+1)}`:S.scene+1; $('sc-num').hidden=!pl; document.documentElement.classList.toggle('scplay',pl); $('sc-num').title=sc?(sc.title||`Scène ${S.scene+1}`)+` — ${S.scene+1} / ${S.scenes.length}`:'Aucune scène'; b.classList.toggle('none',!sc);
-  $('sc-prev').disabled=S.scene<=0&&!(pl&&c>0); $('sc-next').disabled=(S.scene<0||S.scene>=S.scenes.length-1)&&!(pl&&c<St.length-1); }
-function exportScenario(){
-  if(!S.scenes.length){ toast('Le scénario est vide',true); return; } snapshot();
-  const e=s=>esc(s).replace(/\n/g,'<br>');
-  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Scénario — Aldebaran</title>
-  <link rel="stylesheet" href="${new URL('res/lib/fonts.css',location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&family=Quicksand:wght@500;700&display=swap"><style>@font-face{font-family:"Josefin Sans";src:url(data:font/woff;base64,d09GRk9UVE8AAARkAAkAAAAABKQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABDRkYgAAACEAAAAkgAAAJx9SFLCE9TLzIAAAFAAAAANQAAAGBFmGTCY21hcAAAAdAAAAAzAAAAPEFv395oZWFkAAAA4AAAADYAAAA2MO+XgGhoZWEAAAEYAAAAHwAAACQHBQLFaG10eAAABFgAAAAMAAAADAafADxtYXhwAAABOAAAAAYAAAAGAANQAG5hbWUAAAF4AAAAVQAAAGaRmJ//cG9zdAAAAgQAAAAMAAAAIAADAAAAAQAAAAEAAE4jp/RfDzz1AAMD6AAAAADnLKn0AAAAAOcsqfQAPP9WA0MDYgAAAAMAAgAAAAAAAHicY2BkYGBu+c/GwMBcz2DDYMPszMDIgAqYAUuBAtIAAABQAAADAAB4nGNgZjJlnMDAysDCQBgwMjAwMME49vb29gwMDAoK+5lb/rMxMDC3MPxCU6/AwAAA1KEGAAAAAHicLca7CcAgAADR0wjBJoSMkCEygCPoBBZiowh+CrcPhrziOEDxIFgE+usi2dFsCKURXJz/Sw5u41svzc1sQxzJVwyeRqfQcEwylkBkkPDUF6SBDb4AAAB4nCXKOw0AIRQAsPLJKUAAIz4QjhRySh4JTF2KjIKmSNdq4FMlWe8rgmf8e96FA54TCWgAeJxjYGbACwAAfQAEeJxFyslrE2EYgPGZ2G9mEKxrLxNJ8OLBizcR0QreelFR0EOLdsGF1iK1tjFtmmT2mfd9M5NvJmbSWiUFC5VC1S64oSgG9aCoJw+Cf4Fn0xoPUi/ynB74iUJbQhBFceuJvtGb10fPZoc3b8/63sT7VufGt41f7ON23GC7vu4UEqIo7+j/x/5jQRBE0RG2JARRaBPkxL51t735uv337vU3rc6OaxKtsjl6taLSCq5SRbnbZHJIrEKxH21W5gEvR5Ff9n0e+7zE/SpVlVKMDyBiXs2t2FU31GoWtwM9NH3TLwRGSXFMIiutEWvtl450ESAchePproa8OA+YRBwfSXfLp4gNduONZM+KRHV8To+Uh/RuSaUl/EDLyjK9XVBpAV/SotJotsn0gz2lx4hzCPOpFxIMsHE439cH/YYKU6yV8CSEy71p6MWLuqoDGYif4HuyeVAqU0gBKRFVA+5Xy/HtsOLzcsUPg2l/Dmah6s44kV0rzhQinet+LlAMOkNsaIQgCXUpxjpNp+43mVwDdgcq3oxzz6lr01poxxo3a/n4VpgNCkHOn1RKGvZ4OvOm0PNMt2BOmEU9l8/ltaJh2DlLcaEEjIB73J01anqcVyKDm7zINd8OikqUCUaGVQ3GPD3lZqyMNeVajuE5tmHpplHIF4oT+qSmORkra4+7o6DkAA6zCwCXEIdwMPkn0zzWMbUmlZrb8Bl9UWgNn9RUirHRaODneZVe/ESwmYvn4GSqdQBaA96hVAGuDKmn5avEsmNoJNv/AnyDG6QB9AAAASwAAAN/ADw=) format("woff");unicode-range:U+20BF;font-weight:100 900;font-style:normal}@font-face{font-family:"Quicksand";src:url(data:font/woff;base64,d09GRk9UVE8AAARkAAkAAAAABKQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABDRkYgAAACEAAAAkgAAAJx9SFLCE9TLzIAAAFAAAAANQAAAGBFmGTCY21hcAAAAdAAAAAzAAAAPEFv395oZWFkAAAA4AAAADYAAAA2MO+XgGhoZWEAAAEYAAAAHwAAACQHBQLFaG10eAAABFgAAAAMAAAADAafADxtYXhwAAABOAAAAAYAAAAGAANQAG5hbWUAAAF4AAAAVQAAAGaRmJ//cG9zdAAAAgQAAAAMAAAAIAADAAAAAQAAAAEAAE4jp/RfDzz1AAMD6AAAAADnLKn0AAAAAOcsqfQAPP9WA0MDYgAAAAMAAgAAAAAAAHicY2BkYGBu+c/GwMBcz2DDYMPszMDIgAqYAUuBAtIAAABQAAADAAB4nGNgZjJlnMDAysDCQBgwMjAwMME49vb29gwMDAoK+5lb/rMxMDC3MPxCU6/AwAAA1KEGAAAAAHicLca7CcAgAADR0wjBJoSMkCEygCPoBBZiowh+CrcPhrziOEDxIFgE+usi2dFsCKURXJz/Sw5u41svzc1sQxzJVwyeRqfQcEwylkBkkPDUF6SBDb4AAAB4nCXKOw0AIRQAsPLJKUAAIz4QjhRySh4JTF2KjIKmSNdq4FMlWe8rgmf8e96FA54TCWgAeJxjYGbACwAAfQAEeJxFyslrE2EYgPGZ2G9mEKxrLxNJ8OLBizcR0QreelFR0EOLdsGF1iK1tjFtmmT2mfd9M5NvJmbSWiUFC5VC1S64oSgG9aCoJw+Cf4Fn0xoPUi/ynB74iUJbQhBFceuJvtGb10fPZoc3b8/63sT7VufGt41f7ON23GC7vu4UEqIo7+j/x/5jQRBE0RG2JARRaBPkxL51t735uv337vU3rc6OaxKtsjl6taLSCq5SRbnbZHJIrEKxH21W5gEvR5Ff9n0e+7zE/SpVlVKMDyBiXs2t2FU31GoWtwM9NH3TLwRGSXFMIiutEWvtl450ESAchePproa8OA+YRBwfSXfLp4gNduONZM+KRHV8To+Uh/RuSaUl/EDLyjK9XVBpAV/SotJotsn0gz2lx4hzCPOpFxIMsHE439cH/YYKU6yV8CSEy71p6MWLuqoDGYif4HuyeVAqU0gBKRFVA+5Xy/HtsOLzcsUPg2l/Dmah6s44kV0rzhQinet+LlAMOkNsaIQgCXUpxjpNp+43mVwDdgcq3oxzz6lr01poxxo3a/n4VpgNCkHOn1RKGvZ4OvOm0PNMt2BOmEU9l8/ltaJh2DlLcaEEjIB73J01anqcVyKDm7zINd8OikqUCUaGVQ3GPD3lZqyMNeVajuE5tmHpplHIF4oT+qSmORkra4+7o6DkAA6zCwCXEIdwMPkn0zzWMbUmlZrb8Bl9UWgNn9RUirHRaODneZVe/ESwmYvn4GSqdQBaA96hVAGuDKmn5avEsmNoJNv/AnyDG6QB9AAAASwAAAN/ADw=) format("woff");unicode-range:U+20BF;font-weight:100 900;font-style:normal}@font-face{font-family:"Bastos";src:url(data:font/woff;base64,d09GRk9UVE8AAARkAAkAAAAABKQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABDRkYgAAACEAAAAkgAAAJx9SFLCE9TLzIAAAFAAAAANQAAAGBFmGTCY21hcAAAAdAAAAAzAAAAPEFv395oZWFkAAAA4AAAADYAAAA2MO+XgGhoZWEAAAEYAAAAHwAAACQHBQLFaG10eAAABFgAAAAMAAAADAafADxtYXhwAAABOAAAAAYAAAAGAANQAG5hbWUAAAF4AAAAVQAAAGaRmJ//cG9zdAAAAgQAAAAMAAAAIAADAAAAAQAAAAEAAE4jp/RfDzz1AAMD6AAAAADnLKn0AAAAAOcsqfQAPP9WA0MDYgAAAAMAAgAAAAAAAHicY2BkYGBu+c/GwMBcz2DDYMPszMDIgAqYAUuBAtIAAABQAAADAAB4nGNgZjJlnMDAysDCQBgwMjAwMME49vb29gwMDAoK+5lb/rMxMDC3MPxCU6/AwAAA1KEGAAAAAHicLca7CcAgAADR0wjBJoSMkCEygCPoBBZiowh+CrcPhrziOEDxIFgE+usi2dFsCKURXJz/Sw5u41svzc1sQxzJVwyeRqfQcEwylkBkkPDUF6SBDb4AAAB4nCXKOw0AIRQAsPLJKUAAIz4QjhRySh4JTF2KjIKmSNdq4FMlWe8rgmf8e96FA54TCWgAeJxjYGbACwAAfQAEeJxFyslrE2EYgPGZ2G9mEKxrLxNJ8OLBizcR0QreelFR0EOLdsGF1iK1tjFtmmT2mfd9M5NvJmbSWiUFC5VC1S64oSgG9aCoJw+Cf4Fn0xoPUi/ynB74iUJbQhBFceuJvtGb10fPZoc3b8/63sT7VufGt41f7ON23GC7vu4UEqIo7+j/x/5jQRBE0RG2JARRaBPkxL51t735uv337vU3rc6OaxKtsjl6taLSCq5SRbnbZHJIrEKxH21W5gEvR5Ff9n0e+7zE/SpVlVKMDyBiXs2t2FU31GoWtwM9NH3TLwRGSXFMIiutEWvtl450ESAchePproa8OA+YRBwfSXfLp4gNduONZM+KRHV8To+Uh/RuSaUl/EDLyjK9XVBpAV/SotJotsn0gz2lx4hzCPOpFxIMsHE439cH/YYKU6yV8CSEy71p6MWLuqoDGYif4HuyeVAqU0gBKRFVA+5Xy/HtsOLzcsUPg2l/Dmah6s44kV0rzhQinet+LlAMOkNsaIQgCXUpxjpNp+43mVwDdgcq3oxzz6lr01poxxo3a/n4VpgNCkHOn1RKGvZ4OvOm0PNMt2BOmEU9l8/ltaJh2DlLcaEEjIB73J01anqcVyKDm7zINd8OikqUCUaGVQ3GPD3lZqyMNeVajuE5tmHpplHIF4oT+qSmORkra4+7o6DkAA6zCwCXEIdwMPkn0zzWMbUmlZrb8Bl9UWgNn9RUirHRaODneZVe/ESwmYvn4GSqdQBaA96hVAGuDKmn5avEsmNoJNv/AnyDG6QB9AAAASwAAAN/ADw=) format("woff");unicode-range:U+20BF;font-weight:100 900;font-style:normal}</style>
-  <style>@page{size:A4;margin:16mm}body{font-family:Bastos,Quicksand,sans-serif;color:#2f3340;max-width:760px;margin:0 auto;padding:10px;font-size:11pt;line-height:1.55}
-  .br{font-family:Bastos,'Josefin Sans',sans-serif;letter-spacing:.4em;font-size:9pt;color:#8d92a2}.br i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e3262b;margin-right:8px}
-  h1{font-family:Bastos,'Josefin Sans',sans-serif;font-weight:300;letter-spacing:.2em;text-transform:uppercase;font-size:24pt;margin:4px 0 14px;border-bottom:1px solid #2f3340;padding-bottom:8px}
-  .sc{break-inside:avoid;margin:0 0 18px;padding-left:14px;border-left:3px solid #b5a1e1}
-  h2{font-family:Bastos,'Josefin Sans',sans-serif;font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:14pt;margin:0 0 6px}h2 small{color:#7556c2;margin-right:10px}
-  .m{font-size:8.5pt;color:#8d92a2;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}</style></head><body>
-  <div class="br"><i></i>ALDEBARAN</div><h1>Scénario</h1>${S.scenes.map((sc,i)=>{ const k=sceneCounts(sc,false);
-    return `<div class="sc"><h2><small>${i+1}</small>${esc(sc.title||'Sans titre')}</h2><div>${e(sc.content||'') || '<i style="color:#8d92a2">Pas de description.</i>'}</div><div class="m">${sc.light===false?'Nuit':'Jour'}${sc.bg?' · fond de carte':''} · ${k.m} monstre${k.m>1?'s':''} · ${k.p} décor${k.p>1?'s':''} &amp; lumière${k.p>1?'s':''}</div></div>`; }).join('')}</body></html>`;
-  const w=window.open('','_blank'); if(!w){ toast('Fenêtre bloquée par le navigateur',true); return; }
-  w.document.open(); w.document.write(html); w.document.close(); setTimeout(()=>w.print(),600);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* =========================================================
    Butin
@@ -410,3 +260,6 @@ setInterval(()=>{ let ch=false; timers.forEach(t=>{ if(t.paused||t.rem<=0) retur
 $('timers').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const id=b.closest('.timer').dataset.id, t=timers.find(x=>x.id===id);
   if(b.hasAttribute('data-tx')){ if(t&&t.rem>0) chronoAdd('MJ','',`✖️ sablier « ${t.label} » annulé`); timers=timers.filter(x=>x.id!==id); } else if(t&&t.rem>0){ t.paused=!t.paused; const r=Math.ceil(t.rem/1000), mm=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`; chronoAdd('MJ','',`${t.paused?'⏸️':'▶️'} sablier « ${t.label} » ${t.paused?'en pause':'relancé'} (reste ${mm})`); } renderTimers(); };
 
+
+/* première ouverture : sans scène, on crée la table */
+function coverPaint(){ if(isPlayer||S.scenes.length||coverPaint.busy) return; coverPaint.busy=1; setTimeout(()=>{ coverPaint.busy=0; if(!S.scenes.length) hubScene(); },0); }

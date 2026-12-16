@@ -6,15 +6,9 @@
 <header class="appbar">
   <div class="brand"><span class="dot"></span>ALDEBARAN<small>Maître du destin</small></div>
   <div class="scenenav">
-    <button class="nb" type="button" id="sc-prev" title="Scène précédente"></button>
-    <span class="sc-num" id="sc-num" hidden><span class="sc-ico" id="sc-ico"></span><b id="sc-title"></b></span>
-    <button class="scnb" type="button" id="b-scen" data-left="scenario" title="Scénario" aria-pressed="false"><span id="scn-ico"></span></button>
-    <button class="nb" type="button" id="sc-next" title="Scène suivante"></button>
-    <span class="sep nbsep" aria-hidden="true"></span>
     <button class="nb" type="button" id="b-ortho" title="Vue de dessus (ortho)" aria-label="Vue de dessus" aria-pressed="false"></button>
     <button class="nb fightb" type="button" id="b-fightx" title="Combat" aria-label="Combat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg></button>
     <button class="nb wash" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11.5" width="13.5" height="8.5" rx="3.4" transform="rotate(-10 9.75 15.75)"/><path d="M6.5 15.2l6.5-1.1"/><circle cx="17.6" cy="6.6" r="2.6"/><circle cx="11.8" cy="4.8" r="1.4"/><circle cx="20.6" cy="11.4" r="1.2"/></svg></button>
-    <button class="tool dexh fighth" type="button" id="b-fight" aria-pressed="false"></button>
 
   </div>
   <div class="spacer"></div>
@@ -48,7 +42,6 @@
   </nav>
 <div class="stage" id="stage">
   <div id="board">
-    <div id="cover" hidden><div class="ci"><i class="dot"></i></div></div>
     <div class="bands" aria-hidden="true"><div class="ribbon"><div class="band" style="background:var(--b-yel)"></div><div class="band" style="background:var(--b-blu)"></div><div class="band" style="background:var(--b-gre)"></div><div class="band" style="background:var(--b-red)"></div><div class="band" style="background:var(--b-pin)"></div><div class="band" style="background:var(--b-vio)"></div></div></div>
     <div id="world">
 
@@ -73,7 +66,6 @@
 <div class="zoomfl" id="zoomfl"><button type="button" id="zf-in" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zf-out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button type="button" id="zf-fit" aria-label="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button></div>
 <div class="flnav" id="flnav"></div><div class="fltr" id="fltr"></div>
 <div class="msgbar" id="msgbar"><div class="mb-ac" id="mb-ac" hidden></div><span class="mb-ico" id="mb-ico"></span><input id="mb-in" placeholder="Message système aux joueurs — @nom pour un seul joueur, [nk]texte[/nk] en narakéen" autocomplete="off" maxlength="1200"><button class="mb-go" type="button" id="mb-go" title="Envoyer (Entrée)"></button></div>
-<button type="button" id="covertip" hidden><b>Créez votre première scène</b><span>pour commencer votre histoire</span></button>
 <div class="timbar" id="timbar"><button class="tb-add" type="button" id="b-timer" title="Nouveau sablier"></button><div class="timers" id="timers"><span class="tim-empty">Sabliers</span></div></div>
 
 <div class="ptabs" id="ptabs"></div><div class="pbubs" id="pbubs"></div>
@@ -96,11 +88,6 @@
 <aside class="drawer ldrawer" id="lpnj" style="--tc:var(--c-cha)" aria-label="PNJ"><header><h3>PNJ</h3></header><div class="dscroll" id="lpnj-body"></div></aside>
 <aside class="drawer ldrawer" id="litem" style="--tc:var(--brown)" aria-label="Items"><header><h3>Items</h3></header><div class="dscroll" id="litem-body"></div></aside>
 <aside class="drawer ldrawer" id="lbest" style="--tc:var(--danger)" aria-label="Bestiaire"><header><h3>Bestiaire</h3></header><div class="dscroll" id="lbest-body"></div></aside>
-<aside class="drawer ldrawer" id="scenario" style="--tc:var(--c-per)" aria-label="Scénario">
-  <header><h3>Scénario</h3><span class="spacer"></span><button class="ib" type="button" id="sc-save" title="Enregistrer le scénario (.adb) — à recharger en glissant le fichier dans la fenêtre"></button><button class="ib" type="button" id="sc-pdf" title="Exporter le scénario (PDF)"></button></header>
-  <div class="dscroll" id="scenes"></div>
-  <div class="dfoot"><button class="scb sc-blue" type="button" id="sc-new" title="Nouvelle scène"></button><button class="scb sc-yel" type="button" id="sc-clean" title="Nettoyer la table : retire tracés, pictos, MOBs, PNJ, objets, sang et brouillard de la scène (le fond et les joueurs restent)"></button><button class="scb sc-red" type="button" id="sc-wipe" title="Effacer la campagne"></button><span class="spacer"></span><button class="nb" type="button" id="sc-up" title="Scène précédente"></button><button class="nb" type="button" id="sc-down" title="Scène suivante"></button></div>
-</aside>
 <aside class="drawer ldrawer" id="notes" style="--tc:var(--c-cha)" aria-label="Notes du MJ">
   <header><h3>Notes MJ</h3><span class="spacer"></span><button class="btn ghost" type="button" id="mn-add">Ajouter une entrée</button></header>
   <div class="dscroll mnotes" id="mn-list"></div>
