@@ -512,3 +512,6 @@ html.tmin #zoomfl{display:none!important}
 /* ouverture : l'écran de jeu reste noir tant que la table n'est pas prête (ni grille, ni premier décor) */
 html:not(.player) .stage::after,html.netview .stage::after{content:'';position:absolute;inset:0;background:#000;pointer-events:none;z-index:9999;opacity:0;transition:opacity .8s ease}
 html.tmboot .stage::after{opacity:1;transition:none}
+/* sortie de l'intro : le voile sombre se lève en fondu, sans à-coup */
+html.tmin .hubt>.hb-deco:not(.hb-nuit):not(.blur){transition:filter 1.2s ease!important}
+html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!important}

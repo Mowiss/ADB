@@ -1889,6 +1889,9 @@ html.tmin #zoomfl{display:none!important}
 /* ouverture : l'écran de jeu reste noir tant que la table n'est pas prête (ni grille, ni premier décor) */
 html:not(.player) .stage::after,html.netview .stage::after{content:'';position:absolute;inset:0;background:#000;pointer-events:none;z-index:9999;opacity:0;transition:opacity .8s ease}
 html.tmboot .stage::after{opacity:1;transition:none}
+/* sortie de l'intro : le voile sombre se lève en fondu, sans à-coup */
+html.tmin .hubt>.hb-deco:not(.hb-nuit):not(.blur){transition:filter 1.2s ease!important}
+html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!important}
 @keyframes healUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.2)) scale(1)}35%{transform:translate(calc(-50% - 6px),calc(var(--h)*-.42))}55%{opacity:1;transform:translate(calc(-50% + 6px),calc(var(--h)*-.62))}75%{transform:translate(calc(-50% - 5px),calc(var(--h)*-.82))}100%{opacity:0;transform:translate(-50%,calc(var(--h)*-1)) scale(.8)}}
 .tk.hit{animation:tkHit .45s linear}@keyframes tkHit{0%,100%{translate:0}15%{translate:-5px 0}30%{translate:5px 0}45%{translate:-4px 0}60%{translate:4px 0}75%{translate:-2px 0}}
 .splat{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:4}
@@ -3657,7 +3660,7 @@ const HB_DECO=window.HB_DECO=window.HB_DECO||{};
 /* intro : de l'ouverture jusqu'au premier clic, le logo sur un décor tiré au hasard, à l'heure de l'ordinateur */
 const TM_INTRO=window.TM_INTRO=window.TM_INTRO||{on:!isPlayer,k:null};   /* le joueur arrive directement sur la table */
 if(!TM_INTRO.k){ const K=Object.keys(TB_DECOR).filter(k=>TB_DECOR[k].deco&&k!=='vide'&&k!=='videch'); TM_INTRO.k=K[Math.random()*K.length|0]; }
-function introEnd(){ if(!TM_INTRO.on) return; if(!isPlayer&&S.hour==null){ const d=new Date(); S.hour=d.getHours()+d.getMinutes()/60; } TM_INTRO.on=false;   /* l'horloge du jeu part de l'heure réelle */ document.documentElement.classList.remove('tmintro'); if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} if(typeof tminRender==='function') try{ tminRender(); }catch(e){} }
+function introEnd(){ if(!TM_INTRO.on) return; if(!isPlayer&&S.hour==null){ const d=new Date(); S.hour=d.getHours()+d.getMinutes()/60; } TM_INTRO.on=false;   /* l'horloge du jeu part de l'heure réelle */ document.documentElement.classList.remove('tmintro'); if(typeof hubRender==='function') try{ hubRender(); }catch(e){} if(typeof tminRender==='function') try{ tminRender(); }catch(e){} }   /* pas de reconstruction : le décor reste, seul le voile de l'intro s'en va */
 if(TM_INTRO.on) document.documentElement.classList.add('tmintro');
 addEventListener('pointerdown',introEnd,{capture:true,once:true}); addEventListener('keydown',introEnd,{capture:true,once:true});
 const hubTbl=()=>{ let t=(S.dg&&S.dg.tbl)||{}; if(!t.k&&!t.deco) t={k:TM_INTRO.k};   /* pas de décor choisi : celui tiré au hasard à l'ouverture */   /* intro : le décor de la scène qui s'ouvre, sinon un décor au hasard */ if(t.k&&TB_DECOR[t.k]) return Object.assign({},t,TB_DECOR[t.k]);
@@ -4496,7 +4499,7 @@ function fpsTextures(k){ k=k||(S.dg&&S.dg.th)||'pierre'; if(WLIMG[k]&&!WLIMG[k].
     ceil=mk(x=>{ x.fillStyle=crypt?'#231b16':'#2f2e2b'; x.fillRect(0,0,N,N); noise(x,'0,0,0',.4,260); noise(x,'255,255,255',.05,60); }); }
     const T={wall,floor,ceil,door,N:NT}; for(const f in THF){ const im=thImg(k,THF[f]); T[f]=buf(im||T[f]); } { const im=thImg(k,'flanc'); T.side=im||side?buf(im||side):T.wall; } if(DOORIMG[k]&&!FLIMG[k]) doorImg(k,T); return FPS.texs[k0]=T; }
 /* heure du jour (molette du MJ) : soleil, coucher, lune et étoiles */
-const dgHour=()=>{ if(window.TM_INTRO&&TM_INTRO.on){ const d=new Date(); return d.getHours()+d.getMinutes()/60; } return S.hour!=null?+S.hour:(S.light===false?23:13); };
+const dgHour=()=>{ if(window.TM_INTRO&&TM_INTRO.on&&S.hour==null){ const d=new Date(); return d.getHours()+d.getMinutes()/60; } return S.hour!=null?+S.hour:(S.light===false?23:13); };
 function dgDay(h){ const e=Math.sin((h-6)/12*Math.PI); return Math.max(0,Math.min(1,(e+.12)/.42)); }
 const SKYK=[[0,'#04060e','#121a33'],[4.5,'#070b1c','#1c2647'],[5.6,'#2a2f5e','#e3895a'],[6.6,'#4a78c2','#f2c48a'],[8,'#3d82d6','#bfe0f5'],[16.5,'#3d82d6','#cfe7f7'],[18.2,'#4a5fa8','#f4a66a'],[19.2,'#2a2652','#d9624a'],[20.3,'#0b0f24','#2a2d55'],[24,'#04060e','#121a33']];
 const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
