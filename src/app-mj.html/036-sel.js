@@ -1,4 +1,4 @@
-const SEL=new Set(); let rselAt=0;
+ 
 /* Commerce : un PNJ vendeur garde un stock ; le MJ règle ses prix par tranches de 10 % */
 /* baril explosif : minuteur, dégâts, rayon (en cases) et effet facultatif ; il explose à la fin du minuteur, ou tout de suite */
 
@@ -27,14 +27,11 @@ const VMODS=[{"cid": "m-armement-balistique", "name": "Armement Balistique", "sl
 function priceOf(d,name){ if(d&&+d.price>=0&&d.price!==''&&d.price!=null) return +d.price; const n=name||(d&&d.name)||''; if(PRIX[n]!=null) return PRIX[n];
   const v=VEH_CAT.find(x=>x.name===n)||VMODS.find(x=>x.name===n); return v?v.price:0; }
 const modData=m=>({name:m.name,itemType:'misc',weight:1,armorPoints:0,diceBonus:0,successThreshold:8,bastosCost:'-',stat:'',specialAbility:`${m.desc} · occupe ${m.slot} PC de soute`,vmod:{slot:m.slot,eff:m.eff,req:m.req}});
-const vehAt=p=>S.tokens.find(v=>v.kind==='vehicle'&&v.id!==p.id&&Math.hypot(v.x-p.x,v.y-p.y)<40*(v.s||1)+12);
+
 const paxOf=v=>S.tokens.filter(p=>p.inveh===v.id), PAXT=['player','mob','npc'];
-function vehRingHTML(t){ const P=paxOf(t), R=74; return `<div class="vring">${P.map((p,i)=>{ const a=-Math.PI/2+i/P.length*Math.PI*2; return `<i data-eject="${p.id}" title="${esc(p.name||'')} : faire descendre" style="--c:${TYPES[p.type]?.col||'#555'};--x:${(Math.cos(a)*R).toFixed(0)}%;--y:${(Math.sin(a)*R).toFixed(0)}%;animation-delay:${i*40}ms">${faceHTML(p,'sm')}</i>`; }).join('')}</div>`; }
+
 const vehR=t=>{ const V=t.veh||{}; return V.integMax?V.integ/V.integMax:(V.r??1); };
-function vehFxHTML(t){ const r=vehR(t); if(r>.5) return ''; const fire=r<=.3; let h=`<div class="vfx${fire?' burn':''}">`;
-  for(let i=0;i<(fire?4:3);i++) h+=`<span class="sm" style="--dx:${[-18,14,-6,22][i]}px;animation-delay:${(i*2.6/(fire?4:3)).toFixed(2)}s">☁︎</span>`;
-  if(fire) [[18,22],[62,14],[40,48],[72,52]].forEach(([x,y],i)=>h+=`<span class="fi" style="left:${x}%;top:${y}%;margin:-12px 0 0 -10px;animation-delay:${(i*.17).toFixed(2)}s">🔥</span>`);
-  return h+'</div>'; }
+
 function boomFx(x,y,s){ const w=document.createElement('div'); w.className='boom'; w.style.left=x+'px'; w.style.top=y+'px'; w.style.setProperty('--s',s||1.6); const r=rnd(Date.now()|0);
   let h='<div class="bc"></div><div class="be">💥</div>'; for(let i=0;i<14;i++){ const a=r()*Math.PI*2, d=(70+r()*110)*(s||1.6)/1.6; h+=`<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;animation-delay:${(r()*.15).toFixed(2)}s">${r()<.6?'🔥':'💨'}</i>`; }
   w.innerHTML=h; $('world').appendChild(w); setTimeout(()=>w.remove(),1500); }
@@ -42,11 +39,10 @@ function boomFx(x,y,s){ const w=document.createElement('div'); w.className='boom
 function vehBoom(t){ const P=paxOf(t), n=P.length; P.forEach((p,i)=>{ const a=i/Math.max(1,n)*Math.PI*2+.3, r=80*(t.s||1)+40; p.inveh=null; p.x=bx(Math.round(t.x+Math.cos(a)*r),p); p.y=by(Math.round(t.y+Math.sin(a)*r),p); });
   boomFx(t.x,t.y,t.s); send({t:'boom',x:t.x,y:t.y,s:t.s||1.6});
   addBlood({k:'b',x:Math.round(t.x),y:Math.round(t.y),r:Math.round(46*(t.s||1.6)),n:hashStr(t.id+Date.now())%100000});
-  S.tokens=S.tokens.filter(x=>x!==t); S.order=S.order.filter(x=>x!==t.id); if(cardId===t.id) closeCard(); SEL.delete(t.id);
+  S.tokens=S.tokens.filter(x=>x!==t); S.order=S.order.filter(x=>x!==t.id); if(cardId===t.id) closeCard();
   if(t.owner&&typeof netTo==='function') netTo(t.owner,{t:'vboom',vid:t.veh&&t.veh.vid});
   renderTokens();  markDirty(); sync(); toast(`💥 ${t.name||'Le véhicule'} explose${n?` : ${n} passager${n>1?'s':''} éjecté${n>1?'s':''}`:''}`); }
-function boardVeh(p,v){ const n=paxOf(v).length, max=(v.veh&&v.veh.seats)||0; if(n>=max){ toast(`${v.name||'Véhicule'} : plus de place (${max})`,true); return false; }
-  p.inveh=v.id; p.x=v.x; p.y=v.y; SEL.delete(p.id); tokenEl(p); tokenEl(v); if(cardId===p.id) closeCard(); if(cardId===v.id) renderCard(); renderTracker(); toast(`${p.name||'Aventurier'} monte dans ${v.name||'le véhicule'}`); return true; }
+
 function ejectVeh(p,v,i){ const a=(i||0)*1.3+.4, r=60*(v.s||1)+30; p.inveh=null; p.x=bx(Math.round(v.x+Math.cos(a)*r),p); p.y=by(Math.round(v.y+Math.sin(a)*r),p); tokenEl(p); tokenEl(v); }
 function ejectAll(v){ paxOf(v).forEach((p,i)=>ejectVeh(p,v,i)); }
 function vehToken(x,owner){ const veh={cid:x.cid||'',kind:x.kind||'',factor:+x.factor||2,arm:x.arm==null?null:+x.arm||0,soute:+x.soute||0,pp:+x.pp||0,mot:+x.mot||0,seats:+x.seats||1,integ:+(x.integ??x.integMax)||1,integMax:+x.integMax||1,vid:x.id||null};
@@ -56,11 +52,11 @@ function vehFromSheet(pid,sh){ const t=S.tokens.find(x=>x.kind==='vehicle'&&x.ow
   if(!v&&sh.full.lastBoom&&sh.full.lastBoom===t.veh.vid){ vehBoom(t); return; }
   if(!v||(t.veh.vid&&v.id!==t.veh.vid)){ ejectAll(t); S.tokens=S.tokens.filter(x=>x!==t); if(cardId===t.id) closeCard(); renderTokens();  markDirty(); sync(); return; }
   const n=vehToken(v,pid); t.name=n.name; t.veh=n.veh; tokenEl(t); if(cardId===t.id) renderCard(); }
-function selPaint(){ document.querySelectorAll('.tk').forEach(el=>el.classList.toggle('sel',SEL.has(el.dataset.id))); }
-function selClear(){ if(!SEL.size) return; SEL.clear(); selPaint(); }
-function removeTokens(ids){ ids=ids.filter(id=>tok(id)); if(!ids.length) return; if(ids.length===1){ SEL.delete(ids[0]); removeToken(ids[0]); return; }
+
+
+function removeTokens(ids){ ids=ids.filter(id=>tok(id)); if(!ids.length) return; if(ids.length===1){ removeToken(ids[0]); return; }
   ids.forEach(id=>{ const v=tok(id); if(v&&v.kind==='vehicle') ejectAll(v); });
-  const K=new Set(ids); S.tokens=S.tokens.filter(x=>!K.has(x.id)); S.order=S.order.filter(x=>!K.has(x)); ids.forEach(id=>SEL.delete(id)); if(K.has(cardId)) closeCard();
+  const K=new Set(ids); S.tokens=S.tokens.filter(x=>!K.has(x.id)); S.order=S.order.filter(x=>!K.has(x)); if(K.has(cardId)) closeCard();
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
   renderTokens(); renderTracker();  markDirty(); sync(); toast(`${ids.length} éléments retirés du plateau`); }
 function removeToken(id){ const t=tok(id); if(!t) return; chrTokDel(t); if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard(); document.querySelectorAll(`.hb-pop[data-id="${CSS.escape(id)}"],.hcard[data-id="${CSS.escape(id)}"]`).forEach(x=>x.remove()); if(typeof HB!=='undefined'&&HB.card===id) HB.card=null;

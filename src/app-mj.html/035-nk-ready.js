@@ -135,35 +135,12 @@ function naraSkin(D,W){ if(!D||D.getElementById('mjskin')) return; const st=D.cr
   const sync=()=>{ const o=kb.classList.contains('open'); D.body.classList.toggle('kbo',o); D.body.style.setProperty('--kbh',o?kb.offsetHeight+'px':'0px'); };
   t.onclick=()=>{ D.getElementById('bKb').click(); setTimeout(sync,30); }; const shrink=()=>D.querySelectorAll('#keys .kg>div[style]').forEach(g=>{ const v=g.getAttribute('style'); if(/54px/.test(v)) g.setAttribute('style',v.replace(/54px/g,'42px')); }); new W.MutationObserver(shrink).observe(D.getElementById('keys'),{childList:true}); shrink(); new W.MutationObserver(sync).observe(kb,{attributes:true,attributeFilter:['class']}); sync(); }
 function naraOpen(){ if($('nara-send')) $('nara-send').onclick=naraSend; const b=$('nara-body'); if(!b||b.firstChild) return; const f=document.createElement('iframe'); f.title="Nahrrap's"; f.src='res/nahrraps.html'; f.onload=()=>{ try{ naraSkin(f.contentDocument,f.contentWindow); }catch(e){} }; b.appendChild(f); }
-let gesture=null;
-   /* zone de combat tracée au lasso */
-function boardDown(e){
-  if(isPlayer) return;
-  if(e.target.closest('.tk')||e.target.closest('#card')) return;
-  const [wx,wy]=toWorld(e.clientX,e.clientY);
-  if(e.button===2){ 
-    if(e.pointerType==='mouse'){ gesture={k:'rsel',sx:e.clientX,sy:e.clientY,x1:wx,y1:wy,moved:false,add:e.shiftKey||e.ctrlKey||e.metaKey}; board.setPointerCapture(e.pointerId); } return; }
-  closeCard(); if(e.button===0&&!tool) selClear();
-  /* vue : clic molette (ou Alt + clic) à la souris ; au doigt, glisser dans le vide */
-  if(e.button===1||(e.button===0&&e.altKey)||(e.button===0&&!tool&&e.pointerType!=='mouse')){ e.preventDefault(); gesture={k:'pan',sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y}; board.classList.add('panning'); board.setPointerCapture(e.pointerId); return; }
-  if(jetStampOn&&!tool&&e.button===0&&!e.target.closest('.tk')){ e.preventDefault(); jetStampAt(wx,wy); return; }
-}
 
-function boardMove(e){
-  if(jetStampOn&&!gesture){ const ob=e.target; if(ob&&ob.closest&&ob.closest('#board,#tmin')) stampGhost(e); else stampGhost(null); }
-  if(!gesture) return;
-  if(gesture.k==='rsel'){ const g=gesture; if(!g.moved&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<6) return; g.moved=true; g.ex=e.clientX; g.ey=e.clientY;
-    const b=$('selbox'); b.hidden=false; b.style.left=Math.min(g.sx,g.ex)+'px'; b.style.top=Math.min(g.sy,g.ey)+'px'; b.style.width=Math.abs(g.ex-g.sx)+'px'; b.style.height=Math.abs(g.ey-g.sy)+'px'; return; }
-  if(gesture.k==='pan'){ V.x=gesture.vx+e.clientX-gesture.sx; V.y=gesture.vy+e.clientY-gesture.sy; applyView(); }
-}
-function boardUp(e){
-  if(!gesture) return; const g=gesture; gesture=null; board.classList.remove('panning');
-  if(g.k==='rsel'){ rselAt=Date.now(); $('selbox').hidden=true;
-    if(!g.moved){ ping(g.x1,g.y1); send({t:'ping',x:g.x1,y:g.y1}); return; }
-    const [x2,y2]=toWorld(g.ex,g.ey), X0=Math.min(g.x1,x2), X1=Math.max(g.x1,x2), Y0=Math.min(g.y1,y2), Y1=Math.max(g.y1,y2);
-    if(!g.add) SEL.clear(); let n=0; S.tokens.forEach(t=>{ if(t.type==='player'&&t.x>=X0&&t.x<=X1&&t.y>=Y0&&t.y<=Y1){ SEL.add(t.id); n++; } });
-    selPaint(); if(n) toast(n>1?`${n} aventuriers sélectionnés`:'1 aventurier sélectionné'); return; }
-}
+   /* zone de combat tracée au lasso */
+
+
+
+
 
 function ping(wx,wy){ ['','b'].forEach(c=>{ const p=document.createElement('div'); p.className='ping '+c; p.style.left=wx+'px'; p.style.top=wy+'px'; world.appendChild(p); setTimeout(()=>p.remove(),2000); }); }
 
@@ -173,35 +150,4 @@ function closePop(){ document.querySelectorAll('.pop').forEach(p=>p.remove()); }
 /* =========================================================
    Jetons : glisser, ouvrir la fiche, redimensionner, jeter
    ========================================================= */
-function bindToken(el){
-  el.addEventListener('pointerdown',e=>{
-    if(e.button!==0) return;
-    e.preventDefault(); e.stopPropagation();
-    const t=tok(el.dataset.id); if(!t) return;
-    const ej=e.target.closest('.vring [data-eject]'); if(ej){ const p=tok(ej.dataset.eject); if(p){ ejectVeh(p,t,paxOf(t).length); if(cardId===t.id) renderCard(); markDirty(); sync(); } return; }
-    const [wx,wy]=toWorld(e.clientX,e.clientY), d={t,el,dx:t.x-wx,dy:t.y-wy,sx:e.clientX,sy:e.clientY,moved:false,ox:t.x,oy:t.y,grp:SEL.has(t.id)?S.tokens.filter(o=>o!==t&&SEL.has(o.id)).map(o=>({o,x:o.x,y:o.y})):[]};
-    el.parentNode.appendChild(el);
-    /* écoute sur la fenêtre : le jeton suit la souris même si elle va plus vite que lui */
-    const mv=ev=>{ if(ev.pointerId!==e.pointerId) return; if(!d.moved&&Math.hypot(ev.clientX-d.sx,ev.clientY-d.sy)<5) return;
-      if(!d.moved){ d.moved=true; el.classList.add('moving'); document.body.classList.add('dragging'); closeCard(); }
-      const [x,y]=toWorld(ev.clientX,ev.clientY); t.x=bx(Math.round(x+d.dx),t); t.y=by(Math.round(y+d.dy),t); moveTokenEl(t);
-      d.grp.forEach(g=>{ g.o.x=bx(g.x+t.x-d.ox,g.o); g.o.y=by(g.y+t.y-d.oy,g.o); moveTokenEl(g.o); });
-      if(PAXT.includes(t.type)){ const v=vehAt(t); document.querySelectorAll('.tk.vdrop').forEach(x=>x.classList.toggle('vdrop',!!v&&x.dataset.id===v.id)); if(v){ const ve=document.querySelector(`.tk[data-id="${v.id}"]`); if(ve) ve.classList.add('vdrop'); } }
-      const b=$('bin').getBoundingClientRect(); $('bin').classList.toggle('over',ev.clientX>=b.left-8&&ev.clientX<=b.right+8&&ev.clientY>=b.top-8&&ev.clientY<=b.bottom+8);
-       if(!d.raf) d.raf=requestAnimationFrame(()=>{ d.raf=0; send({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); d.grp.forEach(g=>send({t:'mv',id:g.o.id,x:g.o.x,y:g.o.y,s:g.o.s})); }); };
-    const up=ev=>{ if(ev&&ev.pointerId!==e.pointerId) return; window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
-      el.classList.remove('moving'); document.body.classList.remove('dragging');
-      if(d.moved){ if($('bin').classList.contains('over')){ $('bin').classList.remove('over'); if(d.grp.length) removeTokens([t.id,...d.grp.map(g=>g.o.id)]); else removeToken(t.id); return; }
-        document.querySelectorAll('.tk.vdrop').forEach(x=>x.classList.remove('vdrop'));
-        [t,...d.grp.map(g=>g.o)].filter(p=>PAXT.includes(p.type)).forEach(p=>{ const v=vehAt(p); if(v) boardVeh(p,v); });
-        if(t.kind==='item'){ const sh=shopAt(t.x,t.y,t); if(sh){ shopAdd(sh,itemData(t),t.g||'misc'); removeToken(t.id); return; } }
-        markDirty(); sync(); }
-      else toggleCard(t.id); };
-    window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
-  });
-  el.addEventListener('wheel',e=>{ if(!e.shiftKey) return; e.preventDefault(); e.stopPropagation(); const t=tok(el.dataset.id); if(!t) return;
-    if(t.type==='light'){ t.r=clamp((t.r||150)+(e.deltaY>0?-20:20),50,1000); tokenEl(t);  if(cardId===t.id) renderCard(); markDirty(); sync(); return; }
-    t.s=t.kind==='deco'?clamp(Math.round((t.s||1)*(e.deltaY>0?1/1.08:1.08)*10)/10,.5,30):clamp(Math.round(((t.s||1)+(e.deltaY>0?-.1:.1))*10)/10,.5,5); moveTokenEl(t); placeCard(); if(cardId===t.id&&$('c-s')){ $('c-s').value=t.s; $('c-sv').textContent=fmtMm(t.s); } markDirty(); send({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); },{passive:false});
-  el.addEventListener('contextmenu',e=>{ e.preventDefault(); e.stopPropagation(); if(isPlayer) return; const id=el.dataset.id; if(SEL.has(id)) SEL.delete(id); else SEL.add(id); selPaint(); });
-  el.addEventListener('touchend',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
-}
+

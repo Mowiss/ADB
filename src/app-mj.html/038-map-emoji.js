@@ -6,21 +6,16 @@ const r1=v=>Math.round(v*10)/10;
 const LIGHTS={candelabre:{r:180,c:'warm',fx:'flick'},bougies:{r:120,c:'warm',fx:'flick'},torche:{r:180,c:'warm',fx:'flick'},brasero:{r:280,c:'warm',fx:'flick'},feu_camp:{r:320,c:'warm',fx:'flick'},
   lanterne:{r:200,c:'warm',fx:'flick'},lustre:{r:280,c:'warm',fx:'flick'},lampadaire:{r:240,c:'warm'},reverbere:{r:300,c:'cool'},projecteur:{r:440,c:'cool'},enseigne:{r:170,c:'neon',fx:'neon'},
   feu_tricolore:{r:90,c:'red',fx:'traffic'},lampion:{r:200,c:'warm'},guirlande:{r:220,c:'warm'},lanterne_pierre:{r:180,c:'warm',fx:'flick'},lucioles:{r:120,c:'lime',fx:'blink'},cristal:{r:240,c:'cool'},balise:{r:150,c:'red',fx:'blink'},phare:{r:560,c:'warm',fx:'beam'}};
-const BEAM_MS=8000;
-const SWAY={sapin:1.6,arbre:2,palmier:2.6,buisson:1.2,buissons:1.2,arbre_mort:.8,champignons:.6,cactus:.4};
-const EMBERS={brasero:[50,36],feu_camp:[50,52],candelabre:[50,22]};
+
+
+
 const hashStr=s=>{ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
-function emberHTML(t){ const E=t.stamp&&EMBERS[t.stamp]; if(!E||!lightOf(t)||t.stamp==='candelabre') return ''; const h=hashStr(t.id);
-  return `<div class="embers" style="left:${E[0]}%;top:${E[1]}%">${Array.from({length:7},(_,i)=>`<i style="--x:${(((h>>i)%23)-11)}px;--d:${(1.6+((h>>(i+3))%10)/8).toFixed(2)}s;--t:-${(((h>>(i+5))%20)/10).toFixed(1)}s"></i>`).join('')}</div>`; }
+
 const lightState=t=>t.ls||(t.lit===false?'off':'on');
 const lightOf=t=>t&&t.stamp&&LIGHTS[t.stamp]&&lightState(t)!=='off'?LIGHTS[t.stamp]:null;
 const lightR=t=>{ const L=lightOf(t); if(!L) return 0; const r=t.lr||Math.round(L.r*(t.s||1)); return lightState(t)==='broken'?Math.round(r*.6):r; };
 /* halo / faisceau d'un picto lumineux (dans le jeton, donc à diviser par sa taille) */
-function lightHTML(t){ const L=lightOf(t); if(!L) return ''; const s=t.s||1, d=Math.round((t.lr||L.r*s)/s*2), br=lightState(t)==='broken';
-  const h=t.lh, col=h==null?null:[`hsla(${h},100%,76%,.85)`,`hsla(${h},100%,62%,.4)`,`hsla(${h},100%,55%,0)`];
-  if(L.fx==='beam'){ const c=h==null?'rgba(255,238,170,.8)':`hsla(${h},100%,78%,.8)`, z=h==null?'rgba(255,238,170,0)':`hsla(${h},100%,78%,0)`;
-    return `<div class="beam${br?' fx-broken':''}" style="width:${d}px;height:${d}px;animation-delay:-${((performance.now()%BEAM_MS)/1000).toFixed(2)}s;background:conic-gradient(from 0deg,${c} 0deg,${z} 24deg,transparent 180deg,${c} 180deg,${z} 204deg,transparent 360deg)"></div>`; }
-  return `<div class="glow g-${L.c} fx-${br?'broken':(L.fx||'n')}" style="width:${d}px;height:${d}px${col?`;background:radial-gradient(circle,${col[0]} 0,${col[1]} 28%,${col[2]} 70%)`:''}"></div>`; }
+
 const decoTok=(key,x,y,size)=>({type:'prop',kind:'deco',stamp:key,name:'',ico:'box',img:null,note:'',x:Math.round(x),y:Math.round(y),s:clamp(Math.round((size||72)/72*10)/10,.5,5)});
 /* anciens pictos dessinés sur la carte : ils deviennent des jetons */
 function decoMigrate(){ if(isPlayer||!Array.isArray(S.drawings)) return; const L=S.drawings.filter(d=>d&&d.type==='svg'); if(!L.length) return;

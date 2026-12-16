@@ -9,7 +9,7 @@ function shopDlg(id){ const t=tok(id); if(!t||!t.shop){ const o=$('shopdlg'); if
   w.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const x=L.find(y=>y.k===b.dataset.k); if(!x) return; if(window.DGTEST){ toast(`Démo : ${x.name} — achat simulé, rien n'est débité ni ajouté au sac`); return; } b.disabled=true; up({t:'buy',sid:t.id,k:x.k,price:x.price,name:x.name,w:x.w||0,perPC:x.perPC?1:0}); setTimeout(()=>{ b.disabled=false; },1500); }); }
 function vehBtnPaint(){ const b=$('vehbtn'); if(!b||!NETVIEW) return; const has=!VEH_OFF&&VEHME&&VEHME.has; b.hidden=!has; if(!has) return; if(!b.firstChild){ b.innerHTML=IB('carv',1.7); b.onclick=()=>up({t:'veh'}); }
   const on=S.tokens.some(x=>x.kind==='vehicle'&&x.owner===ME); b.classList.toggle('on',on); b.title=on?`Renvoyer ${VEHME.name}`:`Invoquer ${VEHME.name}`; }
-function bindMine(){}
+
 
 const Logo={play:()=>Promise.resolve()}; /* logo joué par l'accueil */
 
