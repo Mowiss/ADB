@@ -87,11 +87,10 @@ setInterval(()=>{ if(!HB.fp||!isPlayer) return; const cur=S.turn>=0&&typeof orde
    Le MJ y dessine le donjon (sol, gomme) et place les pions ; chaque joueur bouge le sien. ---------- */
 const MQ_CELL=36;
 const MQ={open:false,V:{x:0,y:0,z:1},tool:'pan',drag:null,dirtyT:0};
-const MQ_OFF=true; document.documentElement.classList.add('mqoff');   /* maquette mise de côté pour l'instant : bouton masqué, rien ne s'affiche */
-function mqOf(){ return !MQ_OFF&&S.dg&&S.dg.maq&&S.dg.maq.on?S.dg.maq:null; }
-function mqBtn(){ const b=document.getElementById('b-map'); if(b) b.setAttribute('aria-pressed',mqOf()?'true':'false'); }
-function mqToggle(){ if(isPlayer||MQ_OFF) return; if(typeof hubNow==='function'&&!hubNow()) return; if(!S.dg) S.dg=hubDg(); const M=S.dg.maq=S.dg.maq||{g:{},p:{}};
-  M.on=!M.on; if(M.on) M.k=Date.now(); mqBtn(); markDirty(); sync(); const el=board.querySelector('.hubt'); if(el) mqSync(el); }
+ document.documentElement.classList.add('mqoff');   /* maquette mise de côté pour l'instant : bouton masqué, rien ne s'affiche */
+function mqOf(){ return (null); }
+
+function mqToggle(){ return; }
 setTimeout(()=>{ const b=document.getElementById('b-map'); if(b) b.onclick=mqToggle; },0);
 function mqDust(el,x,y,w,n){ for(let i=0;i<(n||30);i++){ const p=document.createElement('i'); p.className='hb-dust'; const a=Math.PI+Math.random()*Math.PI, r=w*(.3+Math.random()*.7), sz=20+Math.random()*46;
     p.style.cssText=`left:${x+(Math.random()-.5)*w*.8}px;top:${y}px;width:${sz}px;height:${sz}px;z-index:900`; el.appendChild(p);

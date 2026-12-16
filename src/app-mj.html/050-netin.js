@@ -106,7 +106,7 @@ function camIn(m){ const me=typeof hubMe==='function'&&hubMe(), id=m.own?(me&&me
 function camRelay(c,d){ const t=S.tokens.find(x=>x.type==='player'&&x.owner===c.pid); if(!t) return; const m=d.off?{t:'cam',id:t.id,off:1}:{t:'cam',id:t.id,f:d.f}; if(!d.off&&!camOk(d.f)) return;
   camIn(m); NET.conns.forEach(o=>{ if(o.pid&&o.pid!==c.pid) try{ const dc=o.dataChannel; if(!dc||dc.bufferedAmount<200000) netSendTo(o,m); }catch(e){} }); try{ if(bc) bc.postMessage(Object.assign({from:'mj'},m)); }catch(e){} }
 setInterval(()=>{ let ch=false; CAM.forEach((v,k)=>{ if(Date.now()-v.at>5000){ CAM.delete(k); ch=true; } }); if(ch&&typeof hubRender==='function'){ HB.sig=''; hubRender(true); } },1500);   /* plus d'images depuis 5 s : retour au portrait */
-const AV3_ON=false;   /* avatar scan 3D désactivé : retour au portrait photo */
+   /* avatar scan 3D désactivé : retour au portrait photo */
 function avTall(u){ if(AVT.has(u)) return AVT.get(u)||u; AVT.set(u,null); const im=new Image(); im.onload=()=>{ const W=im.naturalWidth,H=im.naturalHeight; if(!W||H>W){ AVT.set(u,u); return; }
     const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0); const D=g.getImageData(0,0,W,H), d=D.data, y0=Math.floor(H*.56), y1=Math.floor(H*.94);
     for(let y=y0;y<H;y++) for(let x=0;x<W;x++){ const i=(y*W+x)*4, j=((y>y1?y1:y)*W+x)*4; if(y>y1){ d[i]=d[j];d[i+1]=d[j+1];d[i+2]=d[j+2];d[i+3]=d[j+3]; } else if(d[i+3]>6) d[i+3]=255; }
@@ -121,7 +121,7 @@ function tokenData(sh){ sh=sh||{}; const st={}; STATS.forEach(s=>st[s]=Math.max(
   data.hp=Number.isFinite(+sh.pv)?clamp(+sh.pv,-1,data.hpMax):data.hpMax;
   if(typeof sh.img==='string'&&sh.img.startsWith('data:image/')&&sh.img.length<120000) data.img=sh.img;
   const F=sh.full||{}, ast=[]; data.race=F.race||'humain'; data.sexe=F.sexe==='f'?'f':'h'; data.frac=(F.fractures||[]).slice(); if((F.fractures||[]).length) ast.push('fracture');
-  const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=undefined; { const V=AV3_ON&&(F.avatar3d||{}).v; data.av3=Array.isArray(V)&&V.length===8&&V.every(avOk)?V.slice():undefined; }   /* scan 3D : 8 vues, tous les 45° */   /* plus de photo de dos : de dos, silhouette noire */   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
+  const AI=F.avatarImg||{}; data.avf=avOk(AI.f)?AI.f:undefined; data.avd=undefined; { const V=false; data.av3=Array.isArray(V)&&V.length===8&&V.every(avOk)?V.slice():undefined; }   /* scan 3D : 8 vues, tous les 45° */   /* plus de photo de dos : de dos, silhouette noire */   /* portrait de la cabine photo : vu de face ou de dos à la table */ if(data.hp<5&&data.hp>0) ast.push('pastop');
   const PK={burn:'brulure',bleed:'saignement',stun:'etourdi',hypoesthesia:'hypostasie',pasTop:'pastop',snare:'entrave',sick:'maladie',frenzy:'frenesie',pompette1:'pompette',pompette2:'pinte',pompette3:'eclate',crado:'crado',terrified:'terrifie',piteux:'piteux',encumbered:'encombre',soaked:'trempe',fracture:'fracture'};
   (F.effects||[]).forEach(e=>{ const k=PK[e&&e.key]; if(k&&!ast.includes(k)) ast.push(k); }); data.ast=ast;
   data.cfx=(F.effects||[]).filter(e=>e&&!PK[e.key]&&e.name).slice(0,8).map(e=>({n:String(e.name).slice(0,24),k:['buff','malus'].includes(e.kind)?e.kind:'etat'}));   /* effets créés à la main : affichés aussi à la table */

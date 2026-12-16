@@ -109,7 +109,7 @@ function renderCard(){
       return `<span class="cap">Lumière</span><div class="seg lseg">${[['on','Allumé'],['off','Éteint'],['broken','Cassé']].map(([k,l])=>`<button type="button" data-ls="${k}" class="${st===k?'on':''}">${l}</button>`).join('')}</div>
       <span class="cap">Spectre de couleur</span><div class="crange"><input type="range" class="hue" min="0" max="360" step="1" value="${t.lh??(L.c==='cool'?210:L.c==='neon'?315:L.c==='red'?4:38)}" id="c-h"><button class="mini" type="button" id="c-h0" title="Couleur d'origine"${t.lh==null?' disabled':''}>Origine</button></div>
       <span class="cap">Taille du halo</span><div class="crange"><input type="range" min="40" max="1400" step="10" value="${r}" id="c-lr"><b id="c-lrv">${fmtMm(r/PX_M)}</b></div>`; })():''}
-    ${typeof MAP_OFF!=='undefined'&&MAP_OFF?'':`<span class="cap">Taille</span><div class="crange"><input type="range" min="0.5" max="30" step="0.1" value="${t.s||1}" id="c-s"><b id="c-sv">${fmtMm(t.s||1)}</b></div>`}
+    ${('')}
     <div class="cfoot"><span></span><button class="mini" type="button" data-a="del">${IB('bin')}Retirer</button></div>`; c.onclick=e=>{ const b=e.target.closest('button'); if(!b||performance.now()-cardAt<450) return; if(b.dataset.a==='close') closeCard(); else if(b.dataset.a==='del') removeToken(t.id); };
     if(LIGHTS[t.stamp]){ const up=()=>{ tokenEl(t);  markDirty(); }, done=()=>{ sync(); };
       c.querySelectorAll('[data-ls]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); t.ls=b.dataset.ls; delete t.lit; up(); done(); renderCard(); });
@@ -149,8 +149,8 @@ function renderCard(){
   if(t.type==='mob'||t.type==='npc') body+=typeof mobNoteHTML==='function'?mobNoteHTML(t):'';   /* lecture seule : on n'écrit les notes qu'à la création du MOB */
   if(t.type==='light') body+=`<span class="cap">Halo de lumière</span><div class="crange"><input type="range" min="50" max="1000" step="10" value="${t.r||150}" id="c-r"><b id="c-rv">${(((t.r||150)/CELL)*CELL_M).toFixed(1).replace('.',',')} m</b></div>`;
   if(t.type==='player'&&t.owner&&!isPlayer){ const P=PL.get(t.owner); body+=`<label class="switch catsw"><input type="checkbox" id="c-cat"${P&&P.catOk?' checked':''}>Catalogue d'objets ouvert à ce joueur</label>`; }   /* le MJ ouvre ou ferme le catalogue du joueur */
-  if(t.type==='player'&&!(typeof MAP_OFF!=='undefined'&&MAP_OFF)) body+=`<span class="cap">Vision dans le noir</span><div class="crange"><input type="range" min="0" max="1000" step="10" value="${t.r??250}" id="c-r"><b id="c-rv">${((t.r??250)/CELL*CELL_M).toFixed(1).replace('.',',')} m</b></div>`;
-  if(t.type!=='light'&&!(typeof MAP_OFF!=='undefined'&&MAP_OFF)) body+=`<span class="cap">Taille du jeton</span><div class="crange"><input type="range" min="0.5" max="5" step="0.1" value="${t.s||1}" id="c-s"><b id="c-sv">${fmtMm(t.s||1)}</b></div>`;
+  ;
+  ;
   body+=`<div class="cfoot"><span></span><button class="mini" type="button" data-a="del">${IB('bin')}Retirer</button></div>`;
   c.innerHTML=head+body; if($('c-cat')) $('c-cat').onchange=e=>{ const P=PL.get(t.owner); if(!P) return; P.catOk=e.target.checked; markDirty(); if(P.online) netTo(t.owner,{t:'catok',on:P.catOk}); toast(P.catOk?`Catalogue ouvert à ${P.name||'ce joueur'}`:`Catalogue fermé à ${P.name||'ce joueur'}`); }; if($('c-box')) $('c-box').onchange=e=>setInbox(t,e.target.checked); c.querySelectorAll('.ctpick [data-ct]').forEach(b=>b.onclick=()=>{ t.ct=b.dataset.ct; renderCard(); markDirty(); sync(); });
   c.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(performance.now()-cardAt<450) return;

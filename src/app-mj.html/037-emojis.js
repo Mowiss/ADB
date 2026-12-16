@@ -17,7 +17,7 @@ function mobForm(box,t,o){
         ${o.look?`<div class="mopts"><button type="button" class="mopt" data-m="logo">${IB('skull',1.8)}<span>Logo MOB</span></button><button type="button" class="mopt" data-m="emoji"><span class="me" id="m-emo"></span><span>Émoji</span></button><button type="button" class="mopt" data-m="img">${IB('upload',1.8)}<span>Image</span></button></div>`:''}
       </div></div>
     ${o.look?`<div class="emogrid" id="m-emos" hidden>${EMOJIS.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('')}<input class="line-in" id="m-emoin" maxlength="12" placeholder="Autre…" aria-label="Autre émoji"></div>`:''}
-    ${typeof MAP_OFF!=='undefined'&&MAP_OFF?'':`<div class="subttl">Taille du jeton</div><div class="bgscale"><input type="range" id="m-s" min="0.5" max="5" step="0.1" value="${t.s||1}" aria-label="Taille du jeton"><b id="m-sv" style="min-width:40px">${fmtMm(t.s||1)}</b></div>`}
+    ${('')}
     <div class="subttl">Vitalité</div>
     <div class="sgrid vit${edit?' five':''}">${V.map(([k,e,l,v])=>`<label class="sin"><div class="cir"><i class="vb">${e}</i><input inputmode="numeric" maxlength="3" id="m-${k}" value="${v??0}"></div><span>${l}</span></label>`).join('')}${edit?`<label class="sin"><div class="cir"><i class="vb">❤️</i><input inputmode="numeric" maxlength="3" id="m-hpc" value="${t.hp}"></div><span>PV ACTUELS</span></label>`:''}</div>
     <div class="subttl">Caractéristiques</div>

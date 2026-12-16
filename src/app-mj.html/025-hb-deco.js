@@ -54,9 +54,7 @@ function hubBake(d,url,blur){ if(!url) return; const key=url+'|'+(blur?1:0), don
 /* légende des états, en bas à gauche de la table */
 function hubLegend(el){ const b=document.createElement('button'); b.type='button'; b.className='hslb'; b.innerHTML=SL_ICO; ['pointerdown','mousedown','touchstart'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
   b.onclick=e=>{ e.stopPropagation(); if(!b.disabled) slOpen(); }; el.appendChild(b); slBtn();
-  if(isPlayer&&false){ const f=document.createElement('button'); f.type='button'; f.className='hfpb hortb'+(HB.ortho?' on':''); f.setAttribute('aria-pressed',HB.ortho?'true':'false'); f.title=f.ariaLabel='Vue de dessus';
-    f.innerHTML=ORTHO_ICO; ['pointerdown','mousedown','touchstart'].forEach(ev=>f.addEventListener(ev,e=>e.stopPropagation()));
-    f.onclick=e=>{ e.stopPropagation(); hubOrtho(!HB.ortho); }; el.appendChild(f); } }
+  ; }
 /* objet sans photo : de la neige, façon écran sans signal */
 function hubSnow(){ if(HB.snow) return HB.snow; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), im=g.createImageData(128,128); for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255|0; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; } g.putImageData(im,0,0); return HB.snow=c.toDataURL(); }
 /* la marque qui distribue un objet : son logo sur le carton */

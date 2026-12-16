@@ -145,7 +145,7 @@ function renderDrawPanel(){ const box=$('ldraw-body'); if(!box) return; const on
    Volets de gauche : Dessin, Bestiaire
    ========================================================= */
 function closeLeft(){  if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); if(d.id==='ldraw'&&(tool==='map'||tool==='measure')) setTool(tool); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
-function openLeft(id,force){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&['ldraw'].includes(id)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
+function openLeft(id,force){ if((['ldraw'].includes(id))) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
   $(id).classList.add('open'); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed','true')); drawerOpened(id);
   if(id==='ldraw'){ if(tool!=='map') setTool('map'); renderDrawPanel(); } else if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='lpnj'){ renderNpcPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='taro') renderTaro(); else if(id==='forge') renderForge(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); }
 function bestRows(q){ q=normTxt(q); const L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
@@ -205,8 +205,7 @@ function propForm(box,t,o){ const T=TYPES[t.type], light=t.type==='light', P=o.p
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div class="field"><label class="cap" for="${P}-name">Nom</label><input id="${P}-name" class="line-in name-in" placeholder="${light?'Torche, lampe…':item?'Pistolet, medkit…':'Caisse, porte…'}" value="${esc(t.name||'')}" autocomplete="off"></div>
       ${light||item&&o.noIcons?'':`<div class="picks sq" id="${P}-icons" style="--c:${item?'var(--brown)':T.col}">${ICS.map(k=>`<button type="button" data-ico="${k}" class="${!t.img&&t.ico===k?'on':''}" title="${item?OBJ_GL[k.slice(2)]:k}">${IB(k,1.8)}</button>`).join('')}<button type="button" class="up" data-ico="upload" title="Image depuis l'ordinateur">${IB('upload',1.8)}</button></div>`}</div></div>
     ${light?`<div class="subttl">Portée de la lumière</div><div class="bgscale"><input type="range" id="${P}-r" min="40" max="900" step="10" value="${t.r||200}" aria-label="Portée"><b id="${P}-rv" style="min-width:64px"></b></div>`
-      :(typeof MAP_OFF!=='undefined'&&MAP_OFF)?'':`<div class="subttl">Taille du jeton</div><div class="bgscale"><input type="range" id="${P}-s" min="0.5" max="5" step="0.1" value="${t.s||1}" aria-label="Taille du jeton"><b id="${P}-sv" style="min-width:40px">${fmtMm(t.s||1)}</b></div>
-      <label class="field"><span class="cap">${item?(t.g==='book'?'Texte du livre':'Description'):'Note secrète (MJ)'}</span><textarea class="cnote${t.g==='book'?' booktx':''}" id="${P}-note" placeholder="${item?(t.g==='book'?'Le texte que les joueurs liront… (l\'image est la couverture)':'Effets, dégâts, poids, prix…'):'Ce que cache ce mobilier…'}">${esc(t.note||'')}</textarea></label>`}
+      :('')}
     ${o.edit?`<div class="actions"><button class="btn ghost" type="button" id="${P}-cancel">Annuler</button><button class="btn" type="button" id="${P}-ok" style="background:${T.col};border-color:${T.col}">Valider</button></div>`
       :(o.save?`${item?boxChk(t,P+'-box'):''}<div class="actions jstamp"><button class="btn ghost" type="button" id="${P}-save">${IB('chest')}Enregistrer à l'inventaire</button></div>`:'')}</div>`;
   const face=()=>{ $p('face').innerHTML=faceHTML({...t,name:$p('name').value||t.name}); };
@@ -229,10 +228,10 @@ function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=nu
     else propForm($('jt-main'),t,{edit:JP.edit,top:top('Modifier'),onBack:back});
     $('jt-back').onclick=back; jetStamp(false); return; }
   /* boutons en tête de volet : un seul contenu affiché à la fois ; recliquer le bouton actif replie tout */
-  const SECS=typeof MAP_OFF!=='undefined'&&MAP_OFF?[['secBest','Bestiaire','book','var(--danger)'],['secCreate','Créer un MOB','plus','var(--danger)']]:[['secBoard','Sur le plateau','target','var(--ink-strong)'],['secCreate','Créer un MOB','plus','var(--danger)'],['secBest','Bestiaire','book','var(--danger)']];
-  if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&JP.secBoard){ JP.secBoard=false; if(!JP.secCreate) JP.secBest=true; }   /* à la table, le bestiaire d'abord */
+  const SECS=([['secBest','Bestiaire','book','var(--danger)'],['secCreate','Créer un MOB','plus','var(--danger)']]);
+  if((JP.secBoard)){ JP.secBoard=false; if(!JP.secCreate) JP.secBest=true; }   /* à la table, le bestiaire d'abord */
   const cur=SECS.find(x=>JP[x[0]]);
-  const MO1=typeof MAP_OFF!=='undefined'&&MAP_OFF;   /* à la table : pas d'onglets, le bestiaire directement ; « + » à côté de la recherche pour créer */
+  const MO1=(true);   /* à la table : pas d'onglets, le bestiaire directement ; « + » à côté de la recherche pour créer */
   box.innerHTML=`${MO1?(cur&&cur[0]==='secCreate'?top('Créer un MOB'):''):`<div class="jtabs">${SECS.map(([k,l,ic,col])=>`<button type="button" class="wxb${JP[k]?' on':''}" data-sec="${k}" style="--tc:${col}" aria-pressed="${JP[k]?'true':'false'}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div>`}
     <div class="jbody" id="jt-body">${!cur?''
       :cur[0]==='secBoard'?`<div class="bsearch"><input class="line-in" id="lj-q" placeholder="Rechercher un jeton…" autocomplete="off"></div><div class="jlist" id="lj-list"></div>`

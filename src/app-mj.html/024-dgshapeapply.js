@@ -42,11 +42,11 @@ function hubScene(){ snapshot(); const pl=S.tokens.filter(t=>t.type==='player'&&
 
 function hubOff(){ const H=S.hub; if(!H) return; S.hub=null; S.dg=H.dg; S.tokens=H.tokens; S.order=H.order; S.hour=H.hour; S.weather=H.weather; S.turn=H.turn??-1;
   hubPaint(); renderAllBoard(); renderTracker(); fitBoard(); toast('Retour à la scène'); markDirty(); sync(); }
-function hubPaint(){ document.documentElement.classList.toggle('inhub',!!(MAP_OFF||S.hub||(S.dg&&S.dg.hub))); }
+function hubPaint(){ document.documentElement.classList.toggle('inhub',true); }
 
 /* ---------- Table ronde du hub : on joue sans carte. Les pastilles des personnages autour de la table,
    les objets posés dessus ; on les glisse sur une pastille pour les donner (ou sur la sienne pour les prendre). ---------- */
-const hubNow=()=>MAP_OFF||!!(S.dg&&S.dg.hub);
+const hubNow=()=>true;
 const hubIsItem=t=>(t.kind==='item'||t.item)&&!t.inbox&&!t.box;
 const hubIsShop=t=>t.kind==='shop'||!!t.shop;
 /* sols (test) : une texture en perspective sous la table, fondue dans le décor */

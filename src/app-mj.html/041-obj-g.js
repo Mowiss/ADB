@@ -167,15 +167,7 @@ function loadScene(i){ const wasPlay=S.scPlay!=null&&S.scPlay===S.scene; if(S.sc
   if(sc&&!(window.ATL&&ATL.on)) send({t:'scene',title:sc.title||`Scène ${i+1}`,idx:i+1});
 }
 function gotoScene(i){ if(S.hub) hubOff(); setTimeout(histInit,400); if(i<0||i>=S.scenes.length||i===S.scene) return; snapshot(); loadScene(i); }
-function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ scNew(); return; }   /* en veille : une scène, c'est une nouvelle table */
-  const t3=true;   /* toutes les scènes sont en 3D */
-  /* toujours une scène vierge : une table de jeu, ou un donjon 3D à creuser */
-  openDialog(`<h3>Nouvelle scène</h3>
-    <div class="choice" style="grid-template-columns:repeat(2,1fr)">
-    <button type="button" id="ns-hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="3.4" r="1.5"/><circle cx="12" cy="20.6" r="1.5"/><circle cx="3.4" cy="12" r="1.5"/><circle cx="20.6" cy="12" r="1.5"/></svg><b>Table de jeu</b><span>Une table ronde dans le noir : les aventuriers s'y assoient, on joue sans carte et on s'y passe les objets.</span></button>
-    <button type="button" id="ns-chase" class="soon" disabled aria-disabled="true"><i class="soonico">🏗️</i><b>Course-poursuite</b><span>Coming soon…</span></button></div>
-    <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`,'var(--c-per)');
-  $('ns-hub').onclick=()=>{ dlg.close(); hubScene(); };
+function newSceneDialog(){ { scNew(); return; }
 
 }
 

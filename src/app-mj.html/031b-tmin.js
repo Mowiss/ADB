@@ -22,8 +22,8 @@ const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
   :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors'],['wx','Météo et heure']];
 
-const TM_FORCE=true;   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
-function tminSet(v){ v=TM_FORCE?'min':v==='fps'||v==='3d'||v==='ortho'?v:'min'; const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
+   /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
+function tminSet(v){ v=('min'); const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
   { const o=v==='ortho'; if(!!HB.ortho!==o&&typeof hubOrtho==='function') hubOrtho(o); }   /* minimale : l'ambiance, pas le fond noir de la vue de dessus */
   if(was!==v&&typeof hubRender==='function') hubRender(true);
   tminRender(); }
@@ -214,8 +214,8 @@ if(isPlayer){ const _rcv=receive; receive=function(m){ const n0=lastSeq, r=_rcv(
     return r; };
 }
 setInterval(()=>{ tminTurnCheck(); if(TMIN.on) tminRender(); },700);
-if(isPlayer&&TM_FORCE) setTimeout(()=>{ if(typeof NETVIEW!=='undefined'&&NETVIEW) tminSet('min'); },0);   /* aventurier (fiche) : minimale d'emblée */
-if(!isPlayer) setTimeout(()=>{ if(TM_FORCE||(typeof prefs!=='undefined'&&prefs.tview)) tminSet(TM_FORCE?'min':prefs.tview); },0);   /* MJ : vue choisie dans Paramètres › Table et appareil */
+if((isPlayer)) setTimeout(()=>{ if(typeof NETVIEW!=='undefined'&&NETVIEW) tminSet('min'); },0);   /* aventurier (fiche) : minimale d'emblée */
+if(!isPlayer) setTimeout(()=>{ tminSet(('min')); },0);   /* MJ : vue choisie dans Paramètres › Table et appareil */
 
 (()=>{ const st=document.createElement('style'); st.textContent=`
 #tmin{position:absolute;inset:0;z-index:1650;pointer-events:none;overflow:hidden}

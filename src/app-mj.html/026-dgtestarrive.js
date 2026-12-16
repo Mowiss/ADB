@@ -24,19 +24,12 @@ function dexMax(t){ const P=t.owner&&typeof PL!=='undefined'?PL.get(t.owner):nul
 
 /* ---------- combats lancés par un joueur : PA, attaque, bandeau FIGHT ---------- */
 
-const paMax=t=>t.dxm!=null?Math.max(0,+t.dxm):Math.max(0,dexMax(t)-(t.paU||0));   /* PA du tour (DEX × 2) moins les attaques déjà portées */
-function paLeft(t){ return t?paMax(t):0; }
+   /* PA du tour (DEX × 2) moins les attaques déjà portées */
+
 const atkTarget=t=>!!t&&!t.hidden&&!t.inveh&&(((t.type==='mob'||t.type==='npc')&&ALIVE(t))||t.kind==='bomb');
 const myTok=()=>S.tokens.find(t=>t.type==='player'&&!t.inveh&&((typeof ME!=='undefined'&&ME&&t.owner===ME)))||null;
 const myTurn=()=>{ const me=myTok(), c=S.fight&&fightCur(); return !!(me&&c&&c.id===me.id); };
-function atkAsk(id){ return false; if(!isPlayer||!S.atkOn) return false; const t=tok(id), me=myTok(); if(!atkTarget(t)||!me) return false;
-  if(S.fight&&!myTurn()){ toast('Ce n\'est pas votre tour'); return true; }
-  if(S.fight&&paLeft(me)<1){ toast('Plus de PA : cliquez sur Fini'); return true; }
-  const contact=Math.hypot(t.x-me.x,t.y-me.y)/CELL<=1.6;
-  let w=$('atksheet'); if(!w){ w=document.createElement('div'); w.id='atksheet'; document.body.appendChild(w); }
-  w.innerHTML=`<span class="as-f">${faceHTML(t,'sm')}</span><b>${esc(t.name||(t.kind==='bomb'?'Baril':'Cible'))}</b><button type="button" class="as-go">${IB('sword',1.8)}Attaquer</button><button type="button" class="as-x" title="Fermer">${IB('x',2)}</button>`; w.hidden=false;
-  w.querySelector('.as-go').onclick=()=>{ w.hidden=true; up({t:'atkpick',tid:t.id,name:t.name||'',contact:contact?1:0}); };
-  w.querySelector('.as-x').onclick=()=>{ w.hidden=true; }; return true; }
+function atkAsk(id){ return false; }
 /* tap en vue 2D (joueur) : la cible la plus proche du doigt */
 function atkTapWorld(wx,wy){ if(!isPlayer||!S.atkOn) return false; const h=S.tokens.filter(t=>atkTarget(t)&&Math.hypot(t.x-wx,t.y-wy)<38*(t.s||1)+8).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0]; return h?atkAsk(h.id):false; }
 /* PA restants et bouton Fini, pendant mon tour */

@@ -107,7 +107,7 @@ function hubDemo(){ if(typeof introEnd==='function') introEnd(); window.DGTEST=t
   const pick=(L,n)=>L.slice().sort(()=>Math.random()-.5).slice(0,n), NP=pick(typeof NPC_BASE!=='undefined'?NPC_BASE.flatMap(g=>g[1]).filter(p=>p.img):[],2), ST=[['saignement'],['pinte'],[]];   /* démo : de vrais PNJ et un vrai MOB de l'appli */
   const npc=(p,i)=>Object.assign(npcTok(p),{id:'d'+(i+1),x:0,y:0,hp:Math.max(1,p.hp-(i?0:2)),st:ST[i]}), MB=pick((typeof BOOK_BEST!=='undefined'?BOOK_BEST:[]).filter(m=>m.img&&+m.hpMax>=4&&+m.hpMax<=20),1)[0];
   const mob=MB?{id:'d3',type:'mob',name:MB.name,img:MB.img,ico:MB.ico||'skull',emo:MB.emo,hpMax:+MB.hpMax,hp:Math.max(1,Math.ceil(+MB.hpMax*.6)),pp:MB.pp||0,stats:Object.assign({},MB.stats),attacks:JSON.parse(JSON.stringify(MB.attacks||[])),note:MB.note||'',x:0,y:0,st:['terrifie']}:{id:'d3',type:'mob',name:'Gobelin',hp:4,hpMax:6,x:0,y:0,ico:'skull',st:['terrifie']};
-  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined,avd:undefined,av3:(AV3_ON&&VEHME&&Array.isArray(VEHME.av3&&VEHME.av3.v)&&VEHME.av3.v.length===8)?VEHME.av3.v.slice():undefined},
+  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:0,y:0,s:1,avf:avOk(AV.f)?AV.f:undefined,avd:undefined,av3:(undefined)},
     ...pick([['Lena',1],['Morgane',2],['Tom',3],['Jay',4]],2).map(([n,i],j)=>({id:'dp'+i,type:'player',name:n,owner:'demo'+i,race:'humain',sexe:i<3?'f':'h',hp:j?10:7,hpMax:10,x:0,y:0,s:1,avf:'res/hub/demo-av/p'+i+'.png',st:j?[]:['pinte']})),   /* démo : deux autres joueurs, avec leur avatar de cabine photo */
     ...NP.map(npc), mob,
     sh,...OBJ,DOC];
@@ -127,8 +127,8 @@ function hubTrash(on,over){ const el=board.querySelector('.hubt'); if(!el) retur
 function hubOverTrash(x,y){ const z=board.querySelector('.hubt .hbtrash.on'); if(!z) return false; const r=z.getBoundingClientRect(); return Math.hypot(r.right-x,r.bottom-y)<=r.width*.9; }/* ARDOISE : le MJ la fait tomber sur la table ; tout le monde peut la prendre (elle se redresse et vient au premier plan) pour y dessiner à la craie et la regarder */
 const SL_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="21" height="15" rx="1.6" fill="#a8743f" stroke="#4a2e14" stroke-width="1.2"/><path d="M2.6 5.2h18.8" stroke="#d29a5e" stroke-width="1"/><rect x="4" y="6.4" width="16" height="10.2" rx=".6" fill="#2b2d2f"/><path d="M6.2 13.6c1.6-3.2 3-3.4 4.1-1.2s2.6 1.6 3.4-.9 2.3-2.8 4.1-.6" fill="none" stroke="#f1ede4" stroke-width="1.15" stroke-linecap="round"/><rect x="13.6" y="19.3" width="4.6" height="1.5" rx=".6" fill="#f1ede4" stroke="#8a857c" stroke-width=".5"/></svg>';
 const SL_COL=['#f4f1ea','#f6dd6a','#f5a3c3','#8fd2f6'], SL_NM=['Craie blanche','Craie jaune','Craie rose','Craie bleue'], SL_AR=871/581;
-const SL_OFF=true;   /* ardoise (tableau à craie) : désactivée complètement */
-const slOf=()=>SL_OFF?null:(S.dg&&S.dg.sl)||null;
+   /* ardoise (tableau à craie) : désactivée complètement */
+const slOf=()=>(null);
 let SLN=null, SLD=null;
 function slNoise(){ if(SLN) return SLN; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), d=g.createImageData(128,128); for(let i=0;i<d.data.length;i+=4) d.data[i+3]=Math.random()<.22?Math.round(70+Math.random()*150):0; g.putImageData(d,0,0); return SLN=c; }
 function slSeg(g,s,W,H,from,mono){ const p=s.p; if(!p||p.length<2) return; g.globalCompositeOperation=s.e?'destination-out':'source-over'; g.strokeStyle=s.e||mono?'#000':(SL_COL[s.c|0]||SL_COL[0]); g.globalAlpha=s.e?1:.93; g.lineWidth=Math.max(1,(s.w||6)/1000*W); g.lineCap='round'; g.lineJoin='round';

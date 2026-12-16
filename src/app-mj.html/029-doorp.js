@@ -43,7 +43,7 @@ function hubBleed(t,n,dead){ if(!hubNow()||(typeof TMIN!=='undefined'&&TMIN.on))
     if(K==='rob'&&Math.random()<.45) T.push({k:'n',x,y,r:3+Math.round(Math.random()*2),n:rnd0()}); else T.push({k:drop,x,y,r:2+Math.round(Math.random()*3),n:rnd0()}); }
   if(dead||n>=3){ const [x,y]=at(dead?.88:.82,.4); T.push({k:big,x,y,r:dead?16:9+Math.round(Math.random()*4),n:rnd0()}); }
   if(T.length>400) T.splice(0,T.length-400); markDirty(); syncLater(); hubRender(); }
-function hubHit(t){ setTimeout(()=>hubHpFx(t.id,-1,1),80); return; const s=document.querySelector(`.hubt .hs[data-id="${CSS.escape(t.id)}"] .pw`); if(!s) return; s.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380}); }
+function hubHit(t){ setTimeout(()=>hubHpFx(t.id,-1,1),80); return; }
 /* ---------- Décors : une mosaïque dans la palette du haut, comme les autres volets ---------- */
 function tmDec(){ const curD=((S.dg&&S.dg.tbl)||{}).k||(window.TM_INTRO?TM_INTRO.k:'');
   const tile=(attr,lbl,img,on,del)=>`<button type="button" class="dm-t${on?' on':''}" ${attr} aria-pressed="${on}"><span class="dm-i">${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false">`:''}${del?`<i class="dm-x" data-dmdel="1" role="button" aria-label="Retirer ce fond">${IB('x',2)}</i>`:''}</span><span class="dm-l">${esc(lbl)}</span></button>`;

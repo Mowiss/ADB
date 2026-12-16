@@ -14,37 +14,14 @@ function bindMine(){}
 /* =========================================================
    OUVERTURE : logo, puis l'interface se trace et les bandes ferment
    ========================================================= */
-let traceAnims=[];
-function playTrace(){
-  document.documentElement.classList.remove('booting');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
-  const catcher=document.createElement('div'); catcher.id='tracecatch'; document.body.appendChild(catcher);
-  const A=(el,kf,opt)=>{ const a=el.animate(kf,Object.assign({fill:'backwards',easing:'ease-in-out'},opt)); traceAnims.push(a); return a; };
-  const vis=el=>el.getClientRects().length>0, qa=s=>[...document.querySelectorAll(s)].filter(vis);
-  const fade=(el,t,d=380)=>A(el,[{opacity:0},{opacity:1}],{delay:t*1000,duration:d,easing:'ease-out'});
-  const wipe=(el,t,d)=>A(el,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{delay:t*1000,duration:d*1000});
-  A(document.querySelector('.appbar'),[{borderBottomColor:'transparent'},{borderBottomColor:'var(--rule)'}],{duration:600});
-  qa('.brand, .scenenav, .tools').forEach((el,i)=>fade(el,.05+i*.12));
-  qa('.rail > *').forEach((el,i)=>fade(el,.3+i*.05));
-  qa('.vtab').forEach((el,i)=>fade(el,.5+i*.08));
-  fade($('grid'),.6,900);
-  qa('.ttl').forEach(svg=>[...svg.querySelectorAll('tspan')].forEach((sp,i)=>A(sp,[{strokeOpacity:1,strokeDasharray:'240 240',strokeDashoffset:240,fillOpacity:0},{strokeOpacity:1,strokeDasharray:'240 240',strokeDashoffset:0,fillOpacity:0,offset:.72},{strokeOpacity:0,strokeDasharray:'240 240',strokeDashoffset:0,fillOpacity:1}],{delay:(.7+i*.065)*1000,duration:480,easing:'ease-out'})));
-  qa('.bottom .mini').forEach((el,i)=>fade(el,1.2+i*.1));
-  qa('.band').forEach((b,i)=>wipe(b,1.3+i*.07,.7));
-  qa('.tk').forEach((el,i)=>A(el,[{opacity:0,scale:.4},{opacity:1,scale:1}],{delay:(2.0+Math.min(i,24)*.06)*1000,duration:420,easing:'cubic-bezier(.3,1.5,.5,1)'}));
-  qa('.tr').forEach((el,i)=>A(el,[{opacity:0,scale:.4},{opacity:1,scale:1}],{delay:(2.2+i*.06)*1000,duration:380,easing:'cubic-bezier(.3,1.5,.5,1)'}));
-  qa('#draw path').forEach(p=>{ let L=200; try{ L=Math.ceil(p.getTotalLength())+2; }catch(e){} A(p,[{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{delay:2000,duration:900}); });
-  const end=Math.max(0,...traceAnims.map(a=>{ const t=a.effect.getTiming(); return t.delay+t.duration; }));
-  return new Promise(res=>{ const fin=()=>{ traceAnims.forEach(a=>a.finish()); catcher.remove(); res(); }; catcher.onclick=fin; setTimeout(()=>{ catcher.remove(); res(); },end+50); });
-}
+
+
 
 const Logo={play:()=>Promise.resolve()}; /* logo joué par l'accueil */
 
 async function runOpening(){
   const sp=$('splash');
-  if(true||isPlayer||matchMedia('(prefers-reduced-motion: reduce)').matches){ sp.hidden=true;   /* l'ancien écran d'accueil animé n'est plus joué : le logo de la table le remplace */ document.documentElement.classList.remove('booting'); return; }
-  await Logo.play(); sp.classList.add('out'); setTimeout(()=>{ sp.hidden=true; },650);
-  await playTrace();
+  { sp.hidden=true;   /* l'ancien écran d'accueil animé n'est plus joué : le logo de la table le remplace */ document.documentElement.classList.remove('booting'); return; }
 }
 
 /* Écran toujours allumé (Wake Lock) : réglage commun Aventurier / Maître du destin */

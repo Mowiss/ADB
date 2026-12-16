@@ -163,10 +163,10 @@ function setTool(t){
   board.classList.toggle('erasing',tool==='map'&&MT.tool==='eraser');
   if($('rb-draw')) $('rb-draw').classList.toggle('on-tool',tool==='map'); if($('ldraw')&&$('ldraw').classList.contains('open')) renderDrawPanel();
 }
-const MODS_OFF=false;
+
 const VEH_OFF=true;   // véhicules désactivés : reviendront avec le module course-poursuite   // Fond de carte et Dessin masqués pour le moment
 /* Carte / 3D en veille : toute scène est une table de joueurs (le décor change, pas le plateau) */
-const MAP_OFF=true;
+
 /* =========================================================
    Donjon 3D : le MJ creuse des zones jouables dans un bloc plein,
    chaque joueur s'y déplace case par case, en vue à la première personne
