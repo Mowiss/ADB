@@ -19,7 +19,7 @@ function hpFx(t,d){ if(!d) return; if(typeof hubNow==='function'&&hubNow()){ if(
   if(d>0){ spots().forEach(p=>{ const w=document.createElement('div'); w.className='healfx'+(p.w?'':' fix'); w.style.left=p.x+'px'; w.style.top=(p.w?p.y-20*(t.s||1):p.y+30)+'px';
       let h=''; for(let i=0;i<7;i++) h+=`<i style="--x:${((Math.random()-.5)*(p.w?56:70)*(t.s||1)).toFixed(0)}px;--d:${(Math.random()*.5).toFixed(2)}s;--h:${(55+Math.random()*45).toFixed(0)}px">✚</i>`;
       w.innerHTML=h; (p.w?$('world'):document.body).appendChild(w); setTimeout(()=>w.remove(),2300); }); return; }
-  const rob=isRobot(t); if(typeof FPS!=='undefined'){ FPS.shk=FPS.shk||new Map(); FPS.shk.set(t.id,performance.now());  }
+  const rob=isRobot(t); 
   const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(()=>el.classList.remove('hit'),500); }
   if(typeof hubNow==='function'&&hubNow()){ if(!isPlayer&&t.hp>0) hubBleed(t,-d); hubHit(t); return; }   /* table de jeu : ça saigne sur la table */
   splatBurst(t,rob?'#9aa3ad':'#a10f12',10);
@@ -46,7 +46,7 @@ function bloodShape(b){ if(b.k==='c'){ const r=rnd(b.n||1), a=(r()*180).toFixed(
   return h; }
 function renderBlood(){ const g=$('blood'); if(!g) return; g.innerHTML=(S.blood||[]).map(bloodShape).join(''); }
 function eraseBlood(p){ const L=S.blood||[]; const k=L.findIndex(b=>Math.hypot(b.x-p.x,b.y-p.y)<=(b.k==='s'?b.r*1.6:b.r*2.5)+10); if(k<0) return false; L.splice(k,1); renderBlood(); markDirty(); syncLater(); return true; }
-function clearBlood(){ if(!(S.blood||[]).length){ toast('Aucune trace de sang'); return; } S.blood=[]; renderBlood(); markDirty(); sync(); toast('Sang nettoyé'); }
+
 /* ===== Lucioles : une nuée de points lumineux ===== */
 function swarmHTML(t){ if(t.stamp!=='lucioles'||lightState(t)==='off') return ''; const r=rnd(hashStr(t.id)); let h='<div class="swarm">';
   const R=()=>((r()-.5)*70).toFixed(0)+'px';
@@ -68,7 +68,7 @@ const hpCls=p=>p<=.25?'crit':p<=.5?'low':'';
 function tokenHTML(t){
   const p=hpRatio(t), C=2*Math.PI*46, alive=ALIVE(t);
   return `${alive?`<svg class="ring" viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="46"/><circle class="hp ${hpCls(p)}" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg>`:''}
-    <div class="face"${t.stamp?` style="--sd:-${(hashStr(t.id)%50)/10}s;--sa:${SWAY[t.stamp]||0}deg"`:""}>${faceHTML(t)}</div>${emberHTML(t)}${swarmHTML(t)}${stHTML(t)}${t.type==='player'?'<i class="mineo"></i>':''}${dgDirEl(t)}
+    <div class="face"${t.stamp?` style="--sd:-${(hashStr(t.id)%50)/10}s;--sa:${SWAY[t.stamp]||0}deg"`:""}>${faceHTML(t)}</div>${emberHTML(t)}${swarmHTML(t)}${stHTML(t)}${t.type==='player'?'<i class="mineo"></i>':''}
     ${alive?`<div class="dead">${SKULL}</div><svg class="turn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${IC.hand}</svg>`:''}
     ${t.type==='prop'&&t.note?'<i class="ndot"></i>':''}
     ${t.type==='light'?`<div class="halo" style="width:${t.r*2}px;height:${t.r*2}px"></div>`:''}
@@ -93,7 +93,7 @@ function renderTokens(){
   [...SEL].forEach(id=>{ if(!keep.has(id)) SEL.delete(id); });
   S.tokens.forEach(tokenEl); markTurn(); if(isPlayer){ vehBtnPaint(); const w=$('shopdlg'); if(w&&w.dataset.id) shopDlg(w.dataset.id); }
 }
-function moveTokenEl(t){ bleedTrail(t); if(CASTON()) fowLater();  if(t.kind==='vehicle') S.tokens.forEach(p=>{ if(p.inveh===t.id){ p.x=t.x; p.y=t.y; } }); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.style.left=t.x+'px'; el.style.top=t.y+'px'; el.style.setProperty('--s',t.s||1); if(t.stamp&&el.dataset.ss!==String(t.s||1)){ el.dataset.ss=String(t.s||1); const f=el.querySelector('.face'); if(f) f.innerHTML=faceHTML(t); const g=el.querySelector('.glow,.beam'); if(g){ const d=lightHTML(t); if(d) g.outerHTML=d; } } } }
+function moveTokenEl(t){ bleedTrail(t);   if(t.kind==='vehicle') S.tokens.forEach(p=>{ if(p.inveh===t.id){ p.x=t.x; p.y=t.y; } }); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.style.left=t.x+'px'; el.style.top=t.y+'px'; el.style.setProperty('--s',t.s||1); if(t.stamp&&el.dataset.ss!==String(t.s||1)){ el.dataset.ss=String(t.s||1); const f=el.querySelector('.face'); if(f) f.innerHTML=faceHTML(t); const g=el.querySelector('.glow,.beam'); if(g){ const d=lightHTML(t); if(d) g.outerHTML=d; } } } }
 function renderBoard(){
   if(S.bg&&!S.bgW){ S.bgW=S.bgH=4000; }   // ancienne table : fond sur 4000 × 4000
   const bg=$('bg'), gr=$('grid');
@@ -106,52 +106,35 @@ function renderBoard(){
   if(S.bg&&S.bgW){ const e=Math.round(Math.min(S.bgW,S.bgH)*.07);
     [bg,gr].forEach(el=>{ el.classList.add('fade'); el.style.setProperty('--mx',`linear-gradient(to right,transparent,#000 ${e}px,#000 calc(100% - ${e}px),transparent)`); el.style.setProperty('--my',`linear-gradient(to bottom,transparent,#000 ${e}px,#000 calc(100% - ${e}px),transparent)`); }); }
   else [bg,gr].forEach(el=>el.classList.remove('fade'));
-  renderGeo(); renderGround(); renderWeather(); fondRefresh();
+  renderGeo(); renderGround(); renderWeather(); 
   bg.style.width=gr.style.width=(S.bg?S.bgW:0)+'px'; bg.style.height=gr.style.height=(S.bg?S.bgH:0)+'px'; gr.hidden=!S.bg; board.classList.toggle('inf',!S.bg&&!S.geo); board.classList.toggle('geo',!!S.geo); board.classList.toggle('img',!!S.bg);
   document.body.classList.toggle('nogrid',S.grid===false);
-  $('fow').hidden=true; renderFoW(); mapWxPaint();
+  $('fow').hidden=true;  mapWxPaint();
 }
 /* Brouillard : les joueurs et les lumières découpent l'obscurité */
 
 
 /* ===== Brouillard : zones découvertes (grisées) ===== */
-const FOG_C=72, FOG={mode:'rev',r:3,ver:0,list:null,obj:null,sig:''};
-function seenObj(){ return S.seen||(S.seen={}); }
-function seenEdit(wx,wy,R,add){ const o=seenObj(); let n=0; const a=Math.floor((wx-R)/FOG_C), b=Math.floor((wx+R)/FOG_C), c=Math.floor((wy-R)/FOG_C), d=Math.floor((wy+R)/FOG_C);
-  const all=!!o['*']; for(let x=a;x<=b;x++) for(let y=c;y<=d;y++){ if(Math.hypot((x+.5)*FOG_C-wx,(y+.5)*FOG_C-wy)>R+FOG_C*.35) continue; const k=x+','+y;
-    if(all){ if(add){ if(o[k]===0){ delete o[k]; n++; } } else if(o[k]!==0){ o[k]=0; n++; } }
-    else if(add){ if(!o[k]){ o[k]=1; n++; } } else if(o[k]){ delete o[k]; n++; } }
-  if(n) FOG.ver++; return n; }
+
+
+
 
 /* les joueurs découvrent en avançant : leur vue et les lumières marquent le terrain */
 
-function fogPaint(wx,wy){ const n=seenEdit(wx,wy,FOG.r*PX_M,FOG.mode==='rev'); if(n){ renderFoW(); } }
-function fogAll(rev){ S.seen=rev?{'*':1}:{}; FOG.ver++; FOG.sig=''; renderFoW(); markDirty(); sync(); }
-/* 2e écran (vue joueur castée par le MJ, ou 🗺️ sur l'écran de table d'un joueur) : jetons des personnages et leur perception ; MOB, PNJ et butin seulement s'ils sont perçus */
-let CASTV=false; const CASTON=()=>isPlayer&&(!NETVIEW||CASTV);
-const perR=t=>Math.max(2,(t&&t.stats&&t.stats.PER!=null?+t.stats.PER:3)*2)*CELL;   /* même portée que la vue 3D (2 m par point de Perception) */
-/* ligne de vue sur le plan : murs tracés (sauf invisibles et fenêtres), blocs de mur et portes fermées arrêtent le regard */
-function sightBlock(i,j,ni,nj){ const D=S.dg; if(!D) return false; const k=dgEK(i,j,ni,nj), e=D.ew&&D.ew[k], d=D.d&&D.d[k];
-  if(d&&!d.open) return true; if(e&&!e.inv&&!e.win&&!d) return true; const w=D.w&&D.w[ni+','+nj]; return !!(w&&!w.no); }
-function sightRay(x,y,dx,dy,R){ let i=Math.floor(x), j=Math.floor(y); const sx=dx>0?1:-1, sy=dy>0?1:-1, tdx=Math.abs(1/(dx||1e-9)), tdy=Math.abs(1/(dy||1e-9)); let tx=(dx>0?i+1-x:x-i)*tdx, ty=(dy>0?j+1-y:y-j)*tdy;
-  for(let n=0;n<200;n++){ if(tx<ty){ if(tx>R) return R; if(sightBlock(i,j,i+sx,j)) return tx; i+=sx; tx+=tdx; } else { if(ty>R) return R; if(sightBlock(i,j,i,j+sy)) return ty; j+=sy; ty+=tdy; } } return R; }
-function sightPoly(p){ const x=p.x/CELL, y=p.y/CELL, R=perR(p)/CELL, N=360, pts=[]; for(let a=0;a<N;a++){ const t=a/N*Math.PI*2, dx=Math.cos(t), dy=Math.sin(t); pts.push([x+dx*sightRay(x,y,dx,dy,R),y+dy*sightRay(x,y,dx,dy,R)]); } return pts; }
-const sees=(p,t)=>{ const x=p.x/CELL, y=p.y/CELL, dx=t.x/CELL-x, dy=t.y/CELL-y, L=Math.hypot(dx,dy); if(L*CELL>perR(p)) return false; if(L<.01||!S.dg) return true; return sightRay(x,y,dx/L,dy/L,L)>=L-.02; };
-function renderFoW(){ board.classList.remove('night'); mapWxPaint(); const cv=$('fow');
-  if(!CASTON()||!S.tokens.some(t=>t.type==='player'&&!t.hidden&&t.kind!=='vehicle'&&!t.inveh)){ cv.hidden=true; if(isPlayer) document.querySelectorAll('#tokens .tk.unseen').forEach(el=>el.classList.remove('unseen')); return; }
-  const P=S.tokens.filter(t=>t.type==='player'&&!t.hidden&&t.kind!=='vehicle'&&!t.inveh);
-  document.querySelectorAll('#tokens .tk').forEach(el=>{ const t=tok(el.dataset.id), hid=t&&(t.type==='mob'||t.type==='npc'||(t.type==='prop'&&t.kind!=='deco'))&&!P.some(p=>sees(p,t)); el.classList.toggle('unseen',!!hid); });
-  cv.hidden=false; const r=board.getBoundingClientRect(), k=.5, W=Math.max(2,Math.round(r.width*k)), H=Math.max(2,Math.round(r.height*k)); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
-  const x=cv.getContext('2d'); x.globalCompositeOperation='source-over'; x.clearRect(0,0,W,H); x.fillStyle='#000'; x.fillRect(0,0,W,H);   /* hors perception : noir complet */
-  const X=wx=>(V.x+wx*CELL*V.z)*k, Y=wy=>(V.y+wy*CELL*V.z)*k;
-  x.globalCompositeOperation='destination-out'; x.fillStyle='#000';
-  P.forEach(p=>{ const pts=sightPoly(p), cx=X(p.x/CELL), cy=Y(p.y/CELL), rr=perR(p)*V.z*k, g=x.createRadialGradient(cx,cy,rr*.82,cx,cy,rr); g.addColorStop(0,'#000'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g;
-    x.beginPath(); pts.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b))); x.closePath(); x.fill();  x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,(p.s||1)*CELL*.55*V.z*k,0,7); x.fill(); });   /* le jeton lui-même reste visible */   /* champ de vision : coupé par les murs, angles morts compris */
-  x.globalCompositeOperation='source-over'; }
-function castFit(){ const me=NETVIEW&&ME?S.tokens.find(t=>t.owner===ME&&t.type==='player'&&t.kind!=='vehicle'):null, P=me?[me]:S.tokens.filter(t=>t.type==='player'&&!t.hidden&&t.kind!=='vehicle'&&!t.inveh); if(!P.length) return;   /* chez un joueur : centré sur son personnage */ let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity; P.forEach(t=>{ const R=perR(t); a=Math.min(a,t.x-R); b=Math.min(b,t.y-R); c=Math.max(c,t.x+R); d=Math.max(d,t.y+R); });
-  const r=board.getBoundingClientRect(); V.z=clamp(Math.min(r.width/(c-a),r.height/(d-b))*(me?.8:.92),.1,4); V.x=r.width/2-(a+c)/2*V.z; V.y=r.height/2-(b+d)/2*V.z; applyView(); }
 
-let fowRaf=0; const fowLater=()=>{ if((S.light&&!CASTON())||fowRaf) return; fowRaf=requestAnimationFrame(()=>{ fowRaf=0; renderFoW(); renderTracker(); }); };
+
+/* 2e écran (vue joueur castée par le MJ, ou 🗺️ sur l'écran de table d'un joueur) : jetons des personnages et leur perception ; MOB, PNJ et butin seulement s'ils sont perçus */
+ 
+   /* même portée que la vue 3D (2 m par point de Perception) */
+/* ligne de vue sur le plan : murs tracés (sauf invisibles et fenêtres), blocs de mur et portes fermées arrêtent le regard */
+
+
+
+
+
+
+
+ 
 function inLight(t){ if(S.light) return true; return S.tokens.some(l=>((l.type==='player'||l.type==='light')&&!(isPlayer&&l.hidden)&&Math.hypot(l.x-t.x,l.y-t.y)<=(l.r||(l.type==='player'?250:150)))||(lightOf(l)&&lightOf(l).fx!=='beam'&&!(isPlayer&&l.hidden)&&Math.hypot(l.x-t.x,l.y-t.y)<=lightR(l))); }
 
 /* Initiative */
@@ -175,8 +158,8 @@ function setTool(t){
   tool=(tool===t)?null:t; closePop(); if(tool!=='map') mapReset();
   document.querySelectorAll('.rb[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool?'true':'false'));
   board.classList.toggle('cross',tool==='measure'||tool==='scale'||tool==='fog'||(tool==='map'&&MT.tool!=='eraser'));
-  if($('fond-body')&&$('fond-body').closest('.ldrawer.open')) renderFond();
-  board.classList.toggle('dgpaint',tool==='dgn'); board.classList.toggle('fzone',tool==='fzone'); if(typeof fightBtnPaint==='function') fightBtnPaint(); if(tool!=='dgn') DG.hover=null; drawDgLater(); if($('dgdrw')&&$('dgdrw').classList.contains('open')) renderDgPanel();
+  
+  board.classList.toggle('fzone',tool==='fzone'); if(typeof fightBtnPaint==='function') fightBtnPaint();  
   board.classList.toggle('erasing',tool==='map'&&MT.tool==='eraser');
   if($('rb-draw')) $('rb-draw').classList.toggle('on-tool',tool==='map'); if($('ldraw')&&$('ldraw').classList.contains('open')) renderDrawPanel();
 }
@@ -189,34 +172,6 @@ const MAP_OFF=true;
    chaque joueur s'y déplace case par case, en vue à la première personne
    (rendu par lancer de rayons, façon Wizardry / Wolfenstein)
    ========================================================= */
-const DG={tool:'sel',n:3,hover:null,raf:0,th:null,sky:false,iw:false,step:.5,rmode:'pente'};
-const DG_TH={
-  blanc:{lbl:'Blanc',sw:'#f2f2ef',rock:'#e9e9e6',floor2d:'#f4f4f1',wall2d:'#b9bcc2',seed:17},
-  pierre:{lbl:'Pierre',sw:'#8d8a82',rock:'#1d1f24',floor2d:'#9b978c',wall2d:'#3b3d44',seed:1},
-  crypte:{lbl:'Crypte',sw:'#7b5f4d',rock:'#1a1513',floor2d:'#8a7461',wall2d:'#3a2a22',seed:2},
-  station:{lbl:'Station',sw:'#6f8796',rock:'#12161b',floor2d:'#7d8d97',wall2d:'#2a3a46',seed:3},
-  hub:{lbl:'Hub',sw:'#7d7a74',rock:'#050505',floor2d:'#8a8780',wall2d:'#222',seed:5,hidden:true},
-  ruelle:{lbl:'Ruelle',hidden:true,sw:'#d43ad6',rock:'#0b0710',floor2d:'#3b3550',wall2d:'#1a1426',seed:6,sky:1,wh:4},
-  ruines:{lbl:'Ruines',sw:'#8b7d6b',rock:'#14120f',floor2d:'#7a7064',wall2d:'#3a342c',seed:7,sky:1,wh:2},
-  desert:{lbl:'Désert',sw:'#d9a75a',rock:'#2a1d0e',floor2d:'#d8b878',wall2d:'#8a5a2a',seed:8,sky:1,wh:2.5},
-  jungle:{lbl:'Jungle',sw:'#2f8a3a',rock:'#0c1a0d',floor2d:'#4d6b33',wall2d:'#163a1a',seed:9,sky:1,wh:3},
-  prairie:{lbl:'Prairie',sw:'#6f9a3e',rock:'#1b2416',floor2d:'#86a95a',wall2d:'#2f4a22',seed:4},
-  plage:{lbl:'Plage',sw:'#efd59b',rock:'#2a2215',floor2d:'#ecd49a',wall2d:'#8a6a3e',seed:10,sky:1,wh:2},
-  rondins:{lbl:'Troncs',sw:'#7a5230',rock:'#1a120a',floor2d:'#6e5a40',wall2d:'#4a3018',seed:12},
-  planches:{lbl:'Planches',sw:'#a8794a',rock:'#1a130b',floor2d:'#9c7a52',wall2d:'#5a3c20',seed:13},
-  trottoir:{lbl:'Trottoir',sw:'#4d5866',rock:'#0b0710',floor2d:'#56606c',wall2d:'#1a1426',seed:14,sky:1},
-  bitume:{lbl:'Route',sw:'#2c333c',rock:'#0b0710',floor2d:'#353c46',wall2d:'#1a1426',seed:15,sky:1},
-  ferraille:{lbl:'Tartaros',sw:'#8a5a34',rock:'#140d08',floor2d:'#6a5040',wall2d:'#4a3020',seed:26},
-  tartint:{lbl:'Tartaros intérieur',sw:'#7a6a5a',rock:'#140d08',floor2d:'#5a4a3c',wall2d:'#3a2a20',seed:27},
-  naraka:{lbl:'Naraka',sw:'#3a2a4a',rock:'#08060c',floor2d:'#2a2236',wall2d:'#1a1424',seed:28},
-  pise:{lbl:'Pisé',sw:'#c0703c',rock:'#1e120a',floor2d:'#c89060',wall2d:'#8a4a24',seed:24},
-  solarint:{lbl:'Flamingo intérieur',sw:'#7a5a3a',rock:'#120d08',floor2d:'#6a5038',wall2d:'#3a2a1a',seed:23},
-  interieur:{lbl:'Cité 17 intérieur',sw:'#3c5260',rock:'#0b0710',floor2d:'#3f5560',wall2d:'#1a2430',seed:16},
-  flamingo:{lbl:'Flamingo',sw:'#d9a07a',rock:'#1a1410',floor2d:'#c9a27a',wall2d:'#7a9a6a',seed:17,sky:1,noCeil:1},
-  mer:{lbl:'Mer',sw:'#2f8fc9',rock:'#06202e',floor2d:'#3a95c8',wall2d:'#1c5a80',seed:11,sky:1,wh:1,water:1},
-  neige:{lbl:'Neige',sw:'#dff3fb',rock:'#1a2630',floor2d:'#e4f5fb',wall2d:'#8fb4c8',seed:25,sky:1,noCeil:1},
-  herbe:{lbl:'Herbe',sw:'#3f8f2a',rock:'#0d2208',floor2d:'#4a9a32',wall2d:'#2a5a1c',seed:21,sky:1,noCeil:1},
-  herbnoc:{lbl:'Herbe noctile',sw:'#7a2fc0',rock:'#14062a',floor2d:'#7d34c8',wall2d:'#3e1670',seed:22,sky:1,noCeil:1},
-  mermut:{lbl:'Mer mutante',sw:'#3fae2a',rock:'#0a2206',floor2d:'#4cae36',wall2d:'#1f5a14',seed:11,sky:1,wh:1,water:1,mer:1},
-  mermag:{lbl:'Mer magique',sw:'#8a3fd0',rock:'#1a0830',floor2d:'#8f4fd6',wall2d:'#45207a',seed:11,sky:1,wh:1,water:1,mer:1}};
+
+
 /* style d'une case : « thème » + « |s » (ciel au lieu du plafond) + « |i » (murs invisibles) ; 1 = ancien format */

@@ -65,7 +65,7 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
       const row=t=>`<div class="jrow${t.hidden?' hid':''}" data-id="${t.id}" style="--c:var(--brown)"><span class="bface">${faceHTML(t,'sm')}</span><b>${esc(t.name||'Objet')}</b>${boxChk(t)}<button class="ib" type="button" data-hide title="${t.hidden?'Montrer aux joueurs':'Cacher aux joueurs'}">${IB(t.hidden?'eyeoff':'eye')}</button><button class="ib del" type="button" data-rm title="Retirer du plateau">${IB('bin')}</button></div>`;
       $('li-list').innerHTML=L.length?grouped(L,row,'ib',qq):`<p class="meta" style="text-align:left;padding:6px 2px">Aucun objet dans cette scène.</p>`;
       $('li-list').querySelectorAll('.jrow').forEach(r=>{ const t=tok(r.dataset.id); if(!t) return; const cb=r.querySelector('[data-box]'); if(cb){ cb.onclick=e=>e.stopPropagation(); cb.onchange=()=>setInbox(t,cb.checked); } r.onclick=e=>{ if(e.target.closest('.boxchk')) return;
-        if(e.target.closest('[data-hide]')){ t.hidden=!t.hidden; tokenEl(t); renderTracker(); renderFoW(); markDirty(); sync(); draw(); return; }
+        if(e.target.closest('[data-hide]')){ t.hidden=!t.hidden; tokenEl(t); renderTracker();  markDirty(); sync(); draw(); return; }
         if(e.target.closest('[data-rm]')){ removeToken(t.id); draw(); return; }
         centerOn(t.x,t.y); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }; }); };
     $('li-q').oninput=draw; draw(); IP.drawB=draw; }
@@ -159,7 +159,7 @@ function loadScene(i){ const wasPlay=S.scPlay!=null&&S.scPlay===S.scene; if(S.sc
   const livePl=S.tokens.filter(t=>t.type==='player');   /* les aventuriers restent tels qu'ils sont (PV, place) */
   closeCard(); const keep=S.tokens.filter(t=>!t.scene&&(t.type==='player'||t.kind==='vehicle'));   /* MOBs, PNJ et objets appartiennent à la scène qu'on quitte */ S.tokens=keep; S.order=S.order.filter(id=>keep.some(t=>t.id===id)); S.scene=i; { const sc0=S.scenes[i], last=(S.chrono||[]).slice(-1)[0]; if(sc0&&!(window.ATL&&ATL.on)&&!(last&&last.sep&&last.sc===i)) chronoAdd('MJ','',`SCÈNE N°${i+1}${sc0.title?' · '+sc0.title:''}`,1); }
   const sc=S.scenes[i]; S.dg=sc&&sc.dg?clone(sc.dg):null; S.combat=sc&&sc.combat?clone(sc.combat):null; S.fight=sc&&sc.fight?clone(sc.fight):null; if(typeof fightBtnPaint==='function') fightBtnPaint(); S.hour=sc&&sc.hour!=null?sc.hour:undefined;
-  if(sc){ S.bg=sc.bg||''; S.bgKind=sc.bgKind||''; S.bgW=sc.bgW||0; S.bgH=sc.bgH||0; S.bgNW=sc.bgNW||0; S.bgNH=sc.bgNH||0; S.bgScale=sc.bgScale||1; S.geo=sc.geo?{...sc.geo}:null; S.light=sc.light!==false; S.weather=sc.weather||''; S.seen=clone(sc.seen||{}); S.blood=clone(sc.blood||[]); S.fogAuto=sc.fogAuto; FOG.sig=''; S.ground=sc.ground?{...sc.ground}:null; S.drawings=clone(sc.drawings||[]); S.tokens.push(...clone(sc.tokens||[])); S.order.push(...(sc.order||[]).filter(id=>tok(id))); }
+  if(sc){ S.bg=sc.bg||''; S.bgKind=sc.bgKind||''; S.bgW=sc.bgW||0; S.bgH=sc.bgH||0; S.bgNW=sc.bgNW||0; S.bgNH=sc.bgNH||0; S.bgScale=sc.bgScale||1; S.geo=sc.geo?{...sc.geo}:null; S.light=sc.light!==false; S.weather=sc.weather||''; S.seen=clone(sc.seen||{}); S.blood=clone(sc.blood||[]); S.fogAuto=sc.fogAuto; S.ground=sc.ground?{...sc.ground}:null; S.drawings=clone(sc.drawings||[]); S.tokens.push(...clone(sc.tokens||[])); S.order.push(...(sc.order||[]).filter(id=>tok(id))); }
   livePl.forEach(p=>{ const k=S.tokens.findIndex(t=>t.id===p.id); if(k>=0){ const o=S.tokens[k]; S.tokens[k]=Object.assign(clone(p),{x:o.x,y:o.y,scene:true}); } else if(!S.tokens.some(t=>t.type==='player'&&p.owner&&t.owner===p.owner)){ const c=clone(p); c.scene=true; S.tokens.push(c); if(!S.order.includes(c.id)) S.order.push(c.id); } });
   S.scPlay=wasPlay?i:null;
   if(typeof PL!=='undefined') S.tokens.forEach(t=>{ const P=t.owner&&t.kind!=='vehicle'&&PL.get(t.owner); if(P&&P.sheet) Object.assign(t,tokenData(P.sheet)); });
@@ -171,14 +171,12 @@ function newSceneDialog(){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF){ scNew(); r
   const t3=true;   /* toutes les scènes sont en 3D */
   /* toujours une scène vierge : une table de jeu, ou un donjon 3D à creuser */
   openDialog(`<h3>Nouvelle scène</h3>
-    <div class="choice" style="grid-template-columns:repeat(3,1fr)">
+    <div class="choice" style="grid-template-columns:repeat(2,1fr)">
     <button type="button" id="ns-hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="3.4" r="1.5"/><circle cx="12" cy="20.6" r="1.5"/><circle cx="3.4" cy="12" r="1.5"/><circle cx="20.6" cy="12" r="1.5"/></svg><b>Table de jeu</b><span>Une table ronde dans le noir : les aventuriers s'y assoient, on joue sans carte et on s'y passe les objets.</span></button>
-    <button type="button" id="ns-dg">${dgI('dgn',1.7)}<b>Donjon 3D <small style="font-weight:700;letter-spacing:.08em;color:var(--c-per,#8e5bd6)">BETA</small></b><span>Un bloc de roche à creuser, exploré en vue 3D ; les jetons des joueurs retournent dans leurs onglets.</span></button>
     <button type="button" id="ns-chase" class="soon" disabled aria-disabled="true"><i class="soonico">🏗️</i><b>Course-poursuite</b><span>Coming soon…</span></button></div>
     <div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button></div>`,'var(--c-per)');
   $('ns-hub').onclick=()=>{ dlg.close(); hubScene(); };
 
-  $('ns-dg').onclick=()=>{ dlg.close(); snapshot(); S.scenes.push({id:nid(),title:`Scène ${S.scenes.length+1}`,content:'',bg:'',bgW:0,bgH:0,geo:null,light:true,ground:GROUND0(),drawings:[],tokens:[],order:[],dg:{on:true,v2:true,th:'pierre',c:{},d:{},ew:{}}}); loadScene(S.scenes.length-1); startCreation(); };
 }
 
 function sceneCounts(sc,live){ const L=live?S.tokens:(sc.tokens||[]); return {m:L.filter(t=>t.type==='mob'&&t.scene).length,p:L.filter(t=>(t.type==='prop'||t.type==='light')&&t.scene).length}; }
@@ -193,7 +191,7 @@ function coverPaint(){ if(isPlayer) return; const none=S.scene<0||!S.scenes.leng
 function placeTip(){ const c=$('cover'); if(c&&!c.hidden){ const r=c.getBoundingClientRect(), k=Math.max(r.width/2576,r.height/1093), ox=(r.width-2576*k)*.5, oy=(r.height-1093*k)*.4; c.style.setProperty('--dx',(ox+1262*k)+'px'); c.style.setProperty('--dy',(oy+455*k)+'px'); }
   const t=$('covertip'), b=$('b-scen'); if(!t||t.hidden||!b) return; const r=b.getBoundingClientRect(); t.style.left=Math.max(8,r.left+r.width/2-34)+'px'; t.style.top=(r.bottom+14)+'px'; }
 /* nouvelle scène : on passe directement aux outils de création (dessin en 2D, donjon en 3D) */
-function startCreation(){ closeLeft(); fitBoard(); if(sceneIs3D()){ DG.tool='sel'; openLeft('dgdrw'); if(tool!=='dgn') setTool('dgn'); } else openLeft('ldraw'); }
+
 /* ---------- SCÉNARIO : on PRÉPARE une scène dans l'atelier (bac à sable, les joueurs ne voient rien), on la JOUE en conduite, étape par étape ---------- */
 const SCJ=window.SCJ=window.SCJ||{sel:null,open:null};
 const ATL=window.ATL=window.ATL||{on:false,i:-1,live:null,orig:null,ids:null,pick:null,q:''};

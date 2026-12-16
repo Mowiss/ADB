@@ -86,7 +86,7 @@ function newTable(){ confirmDialog('Effacer la campagne','Êtes-vous sûr ? Tout
     renderAll(); fitBoard(); saveLocal(true); updateSaveState(); sync(); if(typeof renderPtabs==='function') renderPtabs(); toast('Campagne effacée : la table repart de zéro'); }),60)); }
 /* nettoyer la table : la scène est vidée, le fond et les joueurs restent */
 function cleanTable(){ confirmDialog('Nettoyer la table','Les tracés, pictos, MOBs, PNJ, objets, taches de sang et zones découvertes de la scène sont retirés. Le fond de carte et les joueurs restent.','Nettoyer',()=>{
-  closeCard(); S.drawings=[]; S.blood=[]; S.seen={}; FOG.ver++; FOG.sig=''; S.tokens=S.tokens.filter(t=>t.type==='player'); S.order=S.order.filter(id=>tok(id)); S.turn=-1;
+  closeCard(); S.drawings=[]; S.blood=[]; S.seen={}; S.tokens=S.tokens.filter(t=>t.type==='player'); S.order=S.order.filter(id=>tok(id)); S.turn=-1;
   if(typeof mapVer!=='undefined'){ mapVer++; } renderAllBoard(); markDirty(); sync(); toast('Table nettoyée'); }); }
 let autoTimer=null;
 function setupAutosave(){ clearInterval(autoTimer); if(isPlayer||!+prefs.autosave) return;
@@ -165,7 +165,7 @@ async function doInstall(){ const ev=installEvt||window.__adbInstall;
 /* =========================================================
    Branchements
    ========================================================= */
-function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true); drawDg();  renderBoard(); renderDrawings(); renderBlood(); renderTokens(); renderTracker(); renderFoW(); if(cardId) renderCard(); }
+function renderAllBoard(){ sceneMode(); if(typeof thRender==='function') thRender(true);   renderBoard(); renderDrawings(); renderBlood(); renderTokens(); renderTracker();  if(cardId) renderCard(); }
 /* bandes pastel : peintes dans le fond des cadres (en-tête, barre d'outils, bandeaux du bas), sous leurs éléments, jamais sur la zone de travail */
 let bandsKey='';
 function edgeBands(){ if(isPlayer) return; const W=innerWidth, H=innerHeight, key=W+'x'+H; if(key===bandsKey) return; bandsKey=key;

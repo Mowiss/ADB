@@ -165,7 +165,7 @@ function histInit(){ HIST.u=[]; HIST.r=[]; HIST.cur=histSnap(); histBtns(); }
 function histLater(){ if(isPlayer||HIST.busy) return; clearTimeout(HIST.t); HIST.t=setTimeout(histPush,350); }
 function histPush(){ if(HIST.busy) return; const s=histSnap(); if(HIST.cur===null){ HIST.cur=s; return; } if(s===HIST.cur) return;
   HIST.u.push(HIST.cur); if(HIST.u.length>50) HIST.u.shift(); HIST.cur=s; HIST.r=[]; histBtns(); }
-function histApply(js){ HIST.busy=true; Object.assign(S,JSON.parse(js)); HIST.cur=js; if(typeof mapVer!=='undefined') mapVer++; closeCard&&closeCard(); renderAll(); if(typeof drawDgLater==='function'){ drawDgLater(); if(typeof FPS!=='undefined'&&FPS.sprites) FPS.sprites.clear();  } sync(); dirty=true; updateSaveState(); setTimeout(()=>{ HIST.busy=false; },0); histBtns(); }
+function histApply(js){ HIST.busy=true; Object.assign(S,JSON.parse(js)); HIST.cur=js; if(typeof mapVer!=='undefined') mapVer++; closeCard&&closeCard(); renderAll();  sync(); dirty=true; updateSaveState(); setTimeout(()=>{ HIST.busy=false; },0); histBtns(); }
 function undo(){ clearTimeout(HIST.t); histPush(); if(!HIST.u.length) return; HIST.r.push(HIST.cur); histApply(HIST.u.pop()); }
 function redo(){ clearTimeout(HIST.t); if(!HIST.r.length) return; HIST.u.push(HIST.cur); histApply(HIST.r.pop()); }
 function histBtns(){ const u=$('b-undo'), r=$('b-redo'); if(u) u.disabled=!HIST.u.length&&!(HIST.cur&&HIST.cur!==histSnap()); if(r) r.disabled=!HIST.r.length; }
@@ -182,7 +182,7 @@ const board=$('board'), world=$('world');
 function applyView(){
   world.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`; world.style.setProperty('--iz',(1/V.z).toFixed(4)); mapViewT=performance.now(); drawMapLater(); world.style.setProperty('--gl',Math.max(1,1/V.z).toFixed(2)+'px'); geoLater();
   board.style.backgroundSize=`${CELL*V.z}px ${CELL*V.z}px`; board.style.backgroundPosition=`${V.x}px ${V.y}px`; groundView();
-  placeCard(); placeMeasureLabel(); placePtrs(); if(!S.light||CASTON()) fowLater(); if(!isPlayer){ S.view={...V}; sendView(); } }
+  placeCard(); placeMeasureLabel(); placePtrs();  if(!isPlayer){ S.view={...V}; sendView(); } }
 function toWorld(cx,cy){ const r=board.getBoundingClientRect(); return [(cx-r.left-V.x)/V.z,(cy-r.top-V.y)/V.z]; }
 function toScreen(wx,wy){ const r=board.getBoundingClientRect(); return [r.left+V.x+wx*V.z, r.top+V.y+wy*V.z]; }
 function centerOn(wx,wy,z){ const r=board.getBoundingClientRect(); if(z) V.z=z; V.x=r.width/2-wx*V.z; V.y=r.height/2-wy*V.z; applyView(); }

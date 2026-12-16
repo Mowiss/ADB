@@ -268,7 +268,7 @@ function hubBubble(pid,html,cls,who){ const el=board.querySelector('.hubt'); if(
 /* ---------- XPLORE / FIGHT : le MJ entoure les combattants d'une « patate », ramenée à un cercle ---------- */
 function fightBtnPaint(){ const b=$('b-fight'); if(!b) return; const on=!!S.fight; b.setAttribute('aria-pressed',on?'true':'false'); b.innerHTML=on?'<i>⚔️</i>FIGHT':tool==='fzone'?'<i>✏️</i>ENTOUREZ':'<i>🔍</i>XPLORE';
   b.title=on?'Combat : cliquer pour revenir en exploration':'Exploration : cliquer puis entourer les combattants pour lancer un combat'; }
-function fightToggle(){ if(S.fight){ if(S.fight.dx){ S.dexLock=false; dexPaint(); } S.tokens.forEach(t=>{ delete t.paU; }); S.fight=null; S.turn=-1; if(typeof markTurn==='function') markTurn();   /* fin du combat : plus de tour en cours */ toast('Exploration'); fightBtnPaint(); drawDgLater(); renderTracker(); markDirty(); sync(); return; }
+function fightToggle(){ if(S.fight){ if(S.fight.dx){ S.dexLock=false;  } S.tokens.forEach(t=>{ delete t.paU; }); S.fight=null; S.turn=-1; if(typeof markTurn==='function') markTurn();   /* fin du combat : plus de tour en cours */ toast('Exploration'); fightBtnPaint();  renderTracker(); markDirty(); sync(); return; }
   if(hubNow()){ fightEnd('hub'); return; }   /* hub : pas de carte, tout le monde autour de la table entre dans l'initiative */
   if(tool==='fzone'){ setTool('fzone'); fightBtnPaint(); return; } closeLeft(); setTool('fzone'); toast('Entourez les combattants sur la carte'); fightBtnPaint(); }
 /* plus petit cercle englobant (approché) des points tracés */
@@ -280,8 +280,8 @@ function fightEnd(pts){ const hub=pts==='hub'; if(!hub&&pts.length<3){ toast('Tr
   if(!ins.length){ toast(hub?'Personne autour de la table':'Aucun combattant dans la zone',true); return; }
   ins.sort((a,b)=>dexOf(b)-dexOf(a)||Math.random()-.5);
   S.fight={c,ids:ins.map(t=>t.id)}; S.order=ins.map(t=>t.id).concat(S.order.filter(id=>!ins.some(t=>t.id===id))); S.turn=0;
-  ins.forEach(t=>{ if(t.type==='player') dexAnchor(t); });
-  if(tool==='fzone') setTool('fzone'); fightBtnPaint(); renderTracker(); markTurn&&markTurn(); fightPing(); drawDgLater(); toast(`Combat : ${ins.length} participant${ins.length>1?'s':''}`); markDirty(); sync(); }
+  ins.forEach(t=>{  });
+  if(tool==='fzone') setTool('fzone'); fightBtnPaint(); renderTracker(); markTurn&&markTurn(); fightPing();  toast(`Combat : ${ins.length} participant${ins.length>1?'s':''}`); markDirty(); sync(); }
 function dexOf(t){ const P=t.owner&&typeof PL!=='undefined'?PL.get(t.owner):null; return +((P&&P.sheet&&P.sheet.stats&&P.sheet.stats.DEX)??(t.stats&&t.stats.DEX)??0); }
 function fightPing(){ if(isPlayer||!S.fight) return; const t=orderToks()[S.turn]; if(t&&t.owner) netTo(t.owner,{t:'sys',text:'À vous de jouer !',priv:1,vib:1}); }
 const fightCur=()=>S.fight?orderToks()[S.turn]||null:null;
@@ -289,15 +289,4 @@ const fightCur=()=>S.fight?orderToks()[S.turn]||null:null;
 
 /* ---------- mode test (joueur, en développement) : un bout de complexe à explorer sans MJ ---------- */
 /* ---------- mode test 🔷 : le scénario de démonstration « La plaine » (res/demo), scènes reliées par leurs passages ---------- */
-const DGT={sc:null,si:0,cell:null};
-function dgTestLoad(){ window.DGTEST=true; if(!ME) ME='test'; if(MAP_OFF){ hubDemo(); return; }
-  fetch('res/demo/la-plaine.adb').then(r=>r.json()).then(d=>{ if(!d||!Array.isArray(d.scenes)||!d.scenes.length) throw 0; DGT.sc=d.scenes; const m0=Object.entries(d.scenes[0].dg.m||{}).find(([k,m])=>m.k==='sign');
-    dgTestScene(0,m0?m0[0].split(',').map(Number):null); const me=S.tokens.find(t=>t.id==='me'); if(me){ me.ang=3*Math.PI/4; me.dir=1; } FPS.cam=null; followMe(); toast(`🔷 Démo : ${d.title||'scénario'}`); }).catch(()=>dgTestLoadOld()); }
-function dgTestScene(si,cell){ const sc=DGT.sc&&DGT.sc[si]; if(!sc) return; DGT.si=si; const D=JSON.parse(JSON.stringify(sc.dg||{})); D.on=true; for(const k in (D.d||{})) D.d[k].open=false; S.dg=D;
-  S.blood=JSON.parse(JSON.stringify(sc.blood||[])); S.weather=sc.weather||''; if(S.hour==null||!DGT.hourSet){ S.hour=14; DGT.hourSet=1; } S.combat=null; S.fight=null; S.dexLock=false; FPS.skys=null; FPS.dst={}; FPS.bld=null;
-  let c=cell; if(!c||!dgOpen(c[0],c[1])){ const k=Object.keys(D.c||{}).find(k=>dgOpen(...k.split(',').map(Number))); c=k?k.split(',').map(Number):[0,0]; }
-  const L=JSON.parse(JSON.stringify(sc.tokens||[])).filter(t=>t.type!=='player'&&!t.hidden), [fi,fj]=typeof dgFree==='function'?dgFree(c[0],c[1],L,null):c;
-  const race=(typeof VEHME!=='undefined'&&VEHME&&VEHME.race)||'humain';
-  S.tokens=[{id:'me',type:'player',name:'Vous',owner:ME,race,sexe:'h',hp:10,hpMax:10,x:(fi+.5)*CELL,y:(fj+.5)*CELL,dir:0,s:1},...L];
-  DGT.cell=fi+','+fj; S.order=[]; S.turn=-1; FPS.cam=null; FPS.dp=null; FPS.sprites&&FPS.sprites.clear(); renderTokens(); followMe(); if(si) toast(`🔷 ${sc.title||'Scène '+(si+1)}`); }
-/* mode test : en entrant sur un passage (escalier, TP, panneau), on part vers sa destination, même dans une autre scène */
+function dgTestLoad(){ window.DGTEST=true; if(!ME) ME='test'; hubDemo(); }

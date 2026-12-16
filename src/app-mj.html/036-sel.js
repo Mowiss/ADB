@@ -1,14 +1,13 @@
 const SEL=new Set(); let rselAt=0;
 /* Commerce : un PNJ vendeur garde un stock ; le MJ règle ses prix par tranches de 10 % */
 /* baril explosif : minuteur, dégâts, rayon (en cases) et effet facultatif ; il explose à la fin du minuteur, ou tout de suite */
-const bombToken=()=>({type:'prop',kind:'bomb',ico:'shop',name:'Baril explosif',s:1,bomb:{dmg:3,r:2,sec:10,fx:'brulure',end:null},note:''});
+
 function bombBoom(id){ const b=tok(id); if(!b||!b.bomb) return; const B=b.bomb, R=(+B.r||0)+.5, hit=[];
   S.tokens.forEach(v=>{ if(v===b||!['player','mob','npc'].includes(v.type)||v.inveh||!ALIVE(v)||v.hp==null) return; if(Math.hypot(v.x-b.x,v.y-b.y)/CELL>R) return; hit.push(v);
     v.hp=clamp(v.hp-(+B.dmg||0),-1,v.hpMax); tokenEl(v); if(v.owner&&typeof netTo==='function') netTo(v.owner,{t:'pv',v:v.hp});
     if(B.fx&&!effSt(v).includes(B.fx)) toggleSt(v,B.fx); });
   const w=document.createElement('div'); w.className='boomfx'; w.style.left=b.x+'px'; w.style.top=b.y+'px'; w.style.setProperty('--r',(R*CELL)+'px'); $('world').appendChild(w); setTimeout(()=>w.remove(),1400);
-  if(typeof FPS!=='undefined'&&FPS.el&&!FPS.el.hidden&&FPS.cam&&Math.hypot(FPS.cam.x-b.x/CELL,FPS.cam.y-b.y/CELL)<R+8){ const f=document.createElement('div'); f.className='boomflash'; FPS.el.appendChild(f); setTimeout(()=>f.remove(),900); }
-  removeToken(b.id); renderTracker(); markDirty(); sync(); toast(`Explosion : ${hit.length?hit.map(v=>v.name||'?').join(', ')+` (−${+B.dmg||0} PV)`:'personne n\'est touché'}`); }
+    removeToken(b.id); renderTracker(); markDirty(); sync(); toast(`Explosion : ${hit.length?hit.map(v=>v.name||'?').join(', ')+` (−${+B.dmg||0} PV)`:'personne n\'est touché'}`); }
 setInterval(()=>{ if(isPlayer) return; const now=Date.now(); (S.tokens||[]).forEach(b=>{ if(b.kind!=='bomb'||!b.bomb) return; const el=document.querySelector(`.tk[data-id="${b.id}"]`), on=!!b.bomb.end;
   if(el){ el.classList.toggle('armed',on); el.dataset.cd=on?Math.max(0,Math.ceil((b.bomb.end-now)/1000)):''; }
   const cd=document.querySelector(`[data-bcd="${b.id}"]`); if(cd) cd.textContent=on?`${Math.max(0,Math.ceil((b.bomb.end-now)/1000))} s`:'à l\'arrêt';
@@ -45,7 +44,7 @@ function vehBoom(t){ const P=paxOf(t), n=P.length; P.forEach((p,i)=>{ const a=i/
   addBlood({k:'b',x:Math.round(t.x),y:Math.round(t.y),r:Math.round(46*(t.s||1.6)),n:hashStr(t.id+Date.now())%100000});
   S.tokens=S.tokens.filter(x=>x!==t); S.order=S.order.filter(x=>x!==t.id); if(cardId===t.id) closeCard(); SEL.delete(t.id);
   if(t.owner&&typeof netTo==='function') netTo(t.owner,{t:'vboom',vid:t.veh&&t.veh.vid});
-  renderTokens(); renderFoW(); markDirty(); sync(); toast(`💥 ${t.name||'Le véhicule'} explose${n?` : ${n} passager${n>1?'s':''} éjecté${n>1?'s':''}`:''}`); }
+  renderTokens();  markDirty(); sync(); toast(`💥 ${t.name||'Le véhicule'} explose${n?` : ${n} passager${n>1?'s':''} éjecté${n>1?'s':''}`:''}`); }
 function boardVeh(p,v){ const n=paxOf(v).length, max=(v.veh&&v.veh.seats)||0; if(n>=max){ toast(`${v.name||'Véhicule'} : plus de place (${max})`,true); return false; }
   p.inveh=v.id; p.x=v.x; p.y=v.y; SEL.delete(p.id); tokenEl(p); tokenEl(v); if(cardId===p.id) closeCard(); if(cardId===v.id) renderCard(); renderTracker(); toast(`${p.name||'Aventurier'} monte dans ${v.name||'le véhicule'}`); return true; }
 function ejectVeh(p,v,i){ const a=(i||0)*1.3+.4, r=60*(v.s||1)+30; p.inveh=null; p.x=bx(Math.round(v.x+Math.cos(a)*r),p); p.y=by(Math.round(v.y+Math.sin(a)*r),p); tokenEl(p); tokenEl(v); }
@@ -55,7 +54,7 @@ function vehToken(x,owner){ const veh={cid:x.cid||'',kind:x.kind||'',factor:+x.f
 function vehFromSheet(pid,sh){ const t=S.tokens.find(x=>x.kind==='vehicle'&&x.owner===pid); if(!t) return; const v=sh&&sh.full&&sh.full.vehicle;
   if(v&&v.id===t.veh.vid&&+v.integ<=0){ vehBoom(t); return; }
   if(!v&&sh.full.lastBoom&&sh.full.lastBoom===t.veh.vid){ vehBoom(t); return; }
-  if(!v||(t.veh.vid&&v.id!==t.veh.vid)){ ejectAll(t); S.tokens=S.tokens.filter(x=>x!==t); if(cardId===t.id) closeCard(); renderTokens(); renderFoW(); markDirty(); sync(); return; }
+  if(!v||(t.veh.vid&&v.id!==t.veh.vid)){ ejectAll(t); S.tokens=S.tokens.filter(x=>x!==t); if(cardId===t.id) closeCard(); renderTokens();  markDirty(); sync(); return; }
   const n=vehToken(v,pid); t.name=n.name; t.veh=n.veh; tokenEl(t); if(cardId===t.id) renderCard(); }
 function selPaint(){ document.querySelectorAll('.tk').forEach(el=>el.classList.toggle('sel',SEL.has(el.dataset.id))); }
 function selClear(){ if(!SEL.size) return; SEL.clear(); selPaint(); }
@@ -63,10 +62,10 @@ function removeTokens(ids){ ids=ids.filter(id=>tok(id)); if(!ids.length) return;
   ids.forEach(id=>{ const v=tok(id); if(v&&v.kind==='vehicle') ejectAll(v); });
   const K=new Set(ids); S.tokens=S.tokens.filter(x=>!K.has(x.id)); S.order=S.order.filter(x=>!K.has(x)); ids.forEach(id=>SEL.delete(id)); if(K.has(cardId)) closeCard();
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
-  renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${ids.length} éléments retirés du plateau`); }
+  renderTokens(); renderTracker();  markDirty(); sync(); toast(`${ids.length} éléments retirés du plateau`); }
 function removeToken(id){ const t=tok(id); if(!t) return; chrTokDel(t); if(t.kind==='vehicle') ejectAll(t); if(t.inveh){ const v=tok(t.inveh); t.inveh=null; if(v) setTimeout(()=>tokenEl(v)); } S.tokens=S.tokens.filter(x=>x.id!==id); S.order=S.order.filter(x=>x!==id); if(cardId===id) closeCard(); document.querySelectorAll(`.hb-pop[data-id="${CSS.escape(id)}"],.hcard[data-id="${CSS.escape(id)}"]`).forEach(x=>x.remove()); if(typeof HB!=='undefined'&&HB.card===id) HB.card=null;
   const L=orderToks(); if(S.turn>=L.length) S.turn=L.length?0:-1;
-  renderTokens(); renderTracker(); renderFoW(); markDirty(); sync(); toast(`${t.name||TYPES[t.type].label} retiré du plateau`); }
+  renderTokens(); renderTracker();  markDirty(); sync(); toast(`${t.name||TYPES[t.type].label} retiré du plateau`); }
 function addToken(t){ if(window.DROP_PT&&!isPlayer&&typeof hubIsItem==='function'&&hubIsItem(t)&&tok(window.DROP_PT)){ const to=window.DROP_PT; window.DROP_PT=null; t.id=t.id||nid(); S.tokens.push(t); hubGive(t.id,to,'Le maître du destin'); if(typeof hubRender==='function') hubRender(true); if(typeof TMIN!=='undefined'){ TMIN.sig={}; tminRender(); } return t; }   /* lâché sur une pastille : directement dans son inventaire */
   chrTokAdd(t); if(!isPlayer&&S.scEdit!=null&&S.scEdit===S.scene&&(t.type==='mob'||(t.type==='prop'&&t.kind==='item'))) t.hidden=true;   /* chantier : ce qu'on prépare reste caché aux joueurs */
   const r=board.getBoundingClientRect(); const [cx,cy]=toWorld(r.left+r.width/2,r.top+r.height/2);
@@ -74,7 +73,7 @@ function addToken(t){ if(window.DROP_PT&&!isPlayer&&typeof hubIsItem==='function
   Object.assign(t,{id:t.id||nid(),x:bx(t.x??Math.round(cx+n*24),t),y:by(t.y??Math.round(cy+n*24),t),s:t.s||1});
   if(S.scene>=0) t.scene=true;   // chaque scène garde ses jetons, joueurs compris
   S.tokens.push(t); if(ALIVE(t)) S.order.push(t.id);
-  renderTokens(); renderTracker(); renderFoW(); markDirty(); sync();
+  renderTokens(); renderTracker();  markDirty(); sync();
   const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el&&el.animate) el.animate([{opacity:0,scale:.4},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)'});
   return t;
 }
@@ -82,15 +81,15 @@ function addToken(t){ if(window.DROP_PT&&!isPlayer&&typeof hubIsItem==='function
 /* Fiche flottante */
 let cardId=null;
 function toggleCard(id){ if(cardId===id) closeCard(); else openCard(id); }
-function closeCard(){ if(!cardId) return; const el=document.querySelector(`.tk[data-id="${cardId}"]`); if(el) el.classList.remove('open'); cardId=null; $('card').hidden=true;  if($('dg-back')&&typeof renderDgPanel==='function'&&!DG.cfgFn&&!DG.edgeSel) setTimeout(renderDgPanel,0); }
+function closeCard(){ if(!cardId) return; const el=document.querySelector(`.tk[data-id="${cardId}"]`); if(el) el.classList.remove('open'); cardId=null; $('card').hidden=true;   }
 let cardAt=0;
 function openCard(id){
   const t=tok(id); if(!t) return; closeCard(); if(document.querySelector('.ldrawer.open')) closeLeft(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet(); cardId=id; cardAt=performance.now();
   const el=document.querySelector(`.tk[data-id="${id}"]`); if(el) el.classList.add('open');
-  renderCard(); $('card').hidden=false; if(typeof dgDockCard==='function') dgDockCard(); placeCard();
+  renderCard(); $('card').hidden=false;  placeCard();
 }
 const boxChk=(t,id)=>'', boxChkOld=(t,id)=>`<label class="boxchk${t.inbox?' on':''}" title="Dans un contenant (caisse, coffre…) : invisible des joueurs"><input type="checkbox" ${id?`id="${id}"`:'data-box'} ${t.inbox?'checked':''}>${IB('chest',1.7)}<span>Dans un contenant</span></label>`;
-function setInbox(t,v){ t.inbox=!!v; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty(); sync(); }
+function setInbox(t,v){ t.inbox=!!v; tokenEl(t); renderTracker();  if(cardId===t.id) renderCard(); jetRefresh(); markDirty(); sync(); }
 /* envoi aux joueurs groupé à la frame : une réglette ne noie pas le réseau */
 let sendQ=null; function sendLater(m){ const first=!sendQ; sendQ=m; if(first) requestAnimationFrame(()=>{ const q=sendQ; sendQ=null; if(q) send(q); }); }
 /* boutique (MJ) : caractéristiques d'un objet, dans un volet sous sa ligne */
@@ -112,7 +111,7 @@ function renderCard(){
       <span class="cap">Taille du halo</span><div class="crange"><input type="range" min="40" max="1400" step="10" value="${r}" id="c-lr"><b id="c-lrv">${fmtMm(r/PX_M)}</b></div>`; })():''}
     ${typeof MAP_OFF!=='undefined'&&MAP_OFF?'':`<span class="cap">Taille</span><div class="crange"><input type="range" min="0.5" max="30" step="0.1" value="${t.s||1}" id="c-s"><b id="c-sv">${fmtMm(t.s||1)}</b></div>`}
     <div class="cfoot"><span></span><button class="mini" type="button" data-a="del">${IB('bin')}Retirer</button></div>`; c.onclick=e=>{ const b=e.target.closest('button'); if(!b||performance.now()-cardAt<450) return; if(b.dataset.a==='close') closeCard(); else if(b.dataset.a==='del') removeToken(t.id); };
-    if(LIGHTS[t.stamp]){ const up=()=>{ tokenEl(t); fowLater(); markDirty(); }, done=()=>{ sync(); };
+    if(LIGHTS[t.stamp]){ const up=()=>{ tokenEl(t);  markDirty(); }, done=()=>{ sync(); };
       c.querySelectorAll('[data-ls]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); t.ls=b.dataset.ls; delete t.lit; up(); done(); renderCard(); });
       $('c-h').oninput=e=>{ t.lh=+e.target.value; $('c-h0').disabled=false; up(); }; $('c-h').onchange=done;
       $('c-h0').onclick=e=>{ e.stopPropagation(); delete t.lh; up(); done(); renderCard(); };
@@ -171,7 +170,7 @@ function renderCard(){
     if(b.dataset.vi){ const V=t.veh; V.integ=clamp(V.integ+(+b.dataset.vi),0,V.integMax); if(V.integ<=0){ vehBoom(t); return; } tokenEl(t); renderCard(); markDirty(); sync(); if(t.owner) netTo(t.owner,{t:'vinteg',v:V.integ}); return; }
     if(b.dataset.a==='close') closeCard();
     else if(b.dataset.a==='npcsave'){ npcSave(t); }
-    else if(b.dataset.a==='hide'){ t.hidden=!t.hidden; tokenEl(t); renderCard(); renderTracker(); renderFoW(); markDirty(); sync(); toast(t.hidden?'Caché aux joueurs':'Visible des joueurs'); }
+    else if(b.dataset.a==='hide'){ t.hidden=!t.hidden; tokenEl(t); renderCard(); renderTracker();  markDirty(); sync(); toast(t.hidden?'Caché aux joueurs':'Visible des joueurs'); }
     else if(b.dataset.a==='edit'){ entityDialog(t.type,t); }
     else if(b.dataset.a==='del') removeToken(t.id);
     else if(b.dataset.hp){ t.hp=clamp(t.hp+(+b.dataset.hp),-1,t.hpMax); tokenEl(t); renderCard(); renderTracker(); markDirty(); sync(); if(t.owner) netTo(t.owner,{t:'pv',v:t.hp}); }
@@ -191,8 +190,8 @@ function renderCard(){
     else if(b.dataset.atk!=null){ const a=t.attacks[+b.dataset.atk]; showRoll(`${t.name||'Monstre'} · ${a.name||'Attaque'}`,(t.stats[a.stat]||0)+(+a.bonus||0)); }
   };
   const nt=$('c-note'); if(nt) nt.oninput=()=>{ t.note=nt.value; const has=!!t.note.trim(), el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el&&!!el.querySelector('.ndot')!==has) tokenEl(t); markDirty(); };
-  const cs=$('c-s'); if(cs){ cs.oninput=()=>{ t.s=+cs.value; $('c-sv').textContent=fmtMm(t.s); moveTokenEl(t); fowLater(); markDirty(); sendLater({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); }; cs.onchange=()=>placeCard(); }
-  const rr=$('c-r'); if(rr) rr.oninput=()=>{ t.r=+rr.value; $('c-rv').textContent=(t.r/CELL*CELL_M).toFixed(1).replace('.',',')+' m'; const h=document.querySelector(`.tk[data-id="${t.id}"] .halo`); if(h){ h.style.width=h.style.height=(t.r*2)+'px'; } fowLater(); markDirty(); syncLater(); };
+  const cs=$('c-s'); if(cs){ cs.oninput=()=>{ t.s=+cs.value; $('c-sv').textContent=fmtMm(t.s); moveTokenEl(t);  markDirty(); sendLater({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s}); }; cs.onchange=()=>placeCard(); }
+  const rr=$('c-r'); if(rr) rr.oninput=()=>{ t.r=+rr.value; $('c-rv').textContent=(t.r/CELL*CELL_M).toFixed(1).replace('.',',')+' m'; const h=document.querySelector(`.tk[data-id="${t.id}"] .halo`); if(h){ h.style.width=h.style.height=(t.r*2)+'px'; }  markDirty(); syncLater(); };
 }
 function placeCard(){
   if(!cardId||$('card').classList.contains('docked')) return; const t=tok(cardId), c=$('card'); if(!t){ closeCard(); return; }

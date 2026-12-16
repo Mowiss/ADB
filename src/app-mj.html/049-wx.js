@@ -21,93 +21,18 @@ function wxTick(t){ WX.raf=0; const cv=$('wx'); if(!WX.kind||!cv||cv.hidden) ret
   if(storm&&t>WX.next){ $('flash').style.background=K==='demo'?'#c79bff':''; WX.next=t+3500+Math.random()*9000; const f=$('flash'); if(f.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches) f.animate([{opacity:0},{opacity:.75,offset:.06},{opacity:.1,offset:.2},{opacity:.55,offset:.3},{opacity:0}],{duration:700,easing:'ease-out'}); }
   WX.raf=requestAnimationFrame(wxTick); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderWeather(); });
-function useGeo(lat,lon,label){ S.bg=''; S.bgKind=''; S.bgW=S.bgH=S.bgNW=S.bgNH=0; S.geo={lat:+(+lat).toFixed(6),lon:+(+lon).toFixed(6),label:label||''};
-  renderAllBoard(); centerOn(0,0,.3); markDirty(); sync(); toast(`Orthophoto : ${label||(lat.toFixed(4)+', '+lon.toFixed(4))} — échelle 1 (un jeton ≈ 1 m)`); }
 
-function wxPanelHTML(wb,W){ const cur=WXS.find(x=>x[0]===W)||WXS[0], F=WXFX[W];
-  const P=S.tokens.filter(t=>t.type==='player'&&t.kind!=='vehicle');
-  return `<button type="button" class="wxcur${WXOPEN?' on':''}" id="wx-menu" aria-expanded="${WXOPEN}"><span class="wxic">${IB('rain')}</span><span class="wxl">${IB(cur[1])}<b>${cur[2]}</b></span><svg class="i chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div class="wxrow wxgrid" ${WXOPEN?'':'hidden'}>${WXS.map(([k,ic,l])=>`<button type="button" class="wxb${W===k?' on':''}" data-wx="${k}" title="${l}" aria-pressed="${W===k}">${IB(ic)}<span>${l}</span></button>`).join('')}</div>
-    ${F?`<div class="wxfx"><div class="wxfd">${F.d}</div>${P.length?`<div class="wxpl">${P.map(t=>{ const ex=!(S.wxOff||{})[t.id]; return `<button type="button" class="wxp${ex?' on':''}" data-wxp="${t.id}" title="${ex?'Exposé : effets appliqués':'Protégé : aucun effet'}"><span class="bface">${faceHTML(t,'sm')}</span><b>${esc(t.name||'Aventurier')}</b><i>${ex?'Exposé':'Protégé'}</i></button>`; }).join('')}</div>`:''}</div>`:''}`; }
-function wxPanelWire(box){ const m=$('wx-menu'); if(m) m.onclick=()=>{ WXOPEN=!WXOPEN; renderFond(); };
-  box.querySelectorAll('[data-wx]').forEach(b=>b.onclick=()=>{ setWeather(b.dataset.wx); WXOPEN=false; renderFond(); });
-  box.querySelectorAll('[data-wxp]').forEach(b=>b.onclick=()=>{ const id=b.dataset.wxp; S.wxOff=S.wxOff||{}; if(S.wxOff[id]) delete S.wxOff[id]; else S.wxOff[id]=1; wxApply(); markDirty(); renderFond(); }); }
-function renderFond(){ const box=$('fond-body'); if(!box) return;
-  const sc=Math.log10(S.bgScale||1), W=S.weather||'';
-  const wb=(id,ico,lbl,on)=>`<button type="button" class="wxb${on?' on':''}" id="${id}" title="${lbl}" aria-pressed="${on?'true':'false'}">${IB(ico)}<span>${lbl}</span></button>`;
-  const d3=sceneIs3D(), only2=h=>d3?'':h;  if(FOG.r!==DG.n) FOG.r=DG.n;
-  box.innerHTML=(`
-    <div class="subttl">Heure</div>${clockHTML()}
-    <div class="subttl">Météo</div>
-    ${wxPanelHTML(wb,W)}`+only2(`
-    <div class="subttl">Fond</div>
-    <div class="wxrow gnd">${Object.entries(GROUNDS).map(([k,l])=>`<button type="button" class="wxb${S.ground&&S.ground.k===k?' on':''}" data-gnd="${k}" title="${l}${S.ground&&S.ground.k===k?' — cliquer pour revenir au fond normal':''}"><i class="gsw" style="${k==='color'?`background:${esc(S.ground&&S.ground.c||'#2a2e36')}`:`background-image:url('${groundTile(k)}');background-size:120px`}"></i><span>${l}</span></button>`).join('')}</div>
-    <div class="subttl">Brouillard</div>
-    <div class="wxrow">${wb('fog-rev','eraser','Révéler',tool==='fog'&&FOG.mode==='rev')}${wb('fog-hide','brush','Masquer',tool==='fog'&&FOG.mode==='hide')}${wb('fog-all','sun','Tout révéler',false)}${wb('fog-none','moon','Tout masquer',false)}</div>
-    <div class="crange fogr"><span class="cap">Taille</span><input type="range" min="1" max="15" step="1" value="${DG.n}" id="fog-r" aria-label="Taille du pinceau"><b id="fog-rv">${DG.n} m</b></div>
-    <label class="switch"><input type="checkbox" id="fog-auto" ${S.fogAuto!==false?'checked':''}>Les joueurs découvrent en avançant</label>`)+`
-    <div class="subttl">Plateau</div>
-    <div class="wxrow">${wb('wx-grid','grid','Grille',S.grid!==false)}${wb('wx-center','target','Recentrer',false)}${wb('wx-blood','drop','Nettoyer le sang',false)}</div>`+only2(`
-    <div class="subttl">Image</div>
-    <div class="wxrow"><button type="button" class="wxb${fondCat?' on':''}" id="bg-cat" title="Catalogue des fonds">${IB('book')}<span>Catalogue</span></button><button type="button" class="wxb" id="bg-pc" title="Importer une image de l'ordinateur">${IB('upload')}<span>Importer</span></button></div>
-    <div class="fdgrid" id="fd-grid" ${fondCat?'':'hidden'}><p class="meta" style="text-align:left;grid-column:1/-1">Chargement du catalogue…</p></div>
-    <div class="drop" id="bg-drop">Déposez une image dans ce volet</div>
-    ${S.bg&&S.bgKind!=='video'?`<div class="bgscale"><input type="range" id="bg-sc" min="-1.7" max="1.3" step="0.005" value="${sc}" aria-label="Taille de l'image"><b id="bg-scv"></b></div>
-    <div class="georow" style="align-items:center"><button class="mini" type="button" id="bg-ech">${IB('ruler')}Mettre à l'échelle</button></div>`:''}
-    <div class="subttl">Orthophoto</div>
-    <div class="georow"><input class="line-in" id="geo-q" placeholder="Un lieu, une adresse, ou « 44.559, 6.079 »" value="${esc(S.geo&&S.geo.label||'')}"><button class="mini" type="button" id="geo-go">Chercher</button><button class="mini" type="button" id="geo-me" title="Ma position">${IB('target')}</button></div>
-    <div class="geores" id="geo-res"></div>
 
-    <button class="btn ghost wide" type="button" id="bg-rm" ${S.bg||S.geo?'':'disabled'}>${IB('bin')}Retirer le fond</button>`));
-  clockWire();
-  wxPanelWire(box);
-  if(d3){
-    $('wx-grid').onclick=()=>{ S.grid=S.grid===false; renderBoard(); drawDgLater(); markDirty(); sync(); }; $('wx-center').onclick=fitBoard; $('wx-blood').onclick=clearBlood; return; }
-  box.querySelectorAll('[data-gnd]').forEach(b=>b.onclick=()=>{ const k=b.dataset.gnd; S.ground={k,c:'#2a2e36'}; renderBoard(); markDirty(); sync(); });
-  if($('gnd-c')) $('gnd-c').oninput=e=>{ S.ground={k:'color',c:e.target.value}; fondHold=true; try{ renderGround(); } finally{ fondHold=false; } box.querySelector('[data-gnd="color"] .gsw').style.background=e.target.value; markDirty(); syncLater(); };
-  $('wx-grid').onclick=()=>{ S.grid=S.grid===false; renderBoard(); markDirty(); sync(); };
-  $('wx-center').onclick=fitBoard; $('wx-blood').onclick=clearBlood;
-  const fogT=m=>{ if(tool==='fog'&&FOG.mode===m) setTool('fog'); else { FOG.mode=m; if(tool!=='fog') setTool('fog'); } if(S.light&&tool==='fog') toast('Le brouillard se voit la nuit : tournez l\'heure vers la nuit'); renderFond(); };
-  $('fog-rev').onclick=()=>fogT('rev'); $('fog-hide').onclick=()=>fogT('hide');
-  $('fog-all').onclick=()=>fogAll(true); $('fog-none').onclick=()=>confirmDialog('Tout masquer','Toutes les zones découvertes de cette scène redeviennent noires.','Tout masquer',()=>fogAll(false));
-  $('fog-r').oninput=e=>{ brushSize(+e.target.value); $('fog-rv').textContent=DG.n+' m'; };
-  $('fog-auto').onchange=e=>{ S.fogAuto=e.target.checked; FOG.sig=''; renderFoW(); markDirty(); };
-  $('bg-cat').onclick=()=>{ fondCat=!fondCat; renderFond(); };
-  $('bg-pc').onclick=pickBgFile;
-  const sv=$('bg-sc'); if(sv){ const lab=()=>{ $('bg-scv').textContent=`${Math.round((S.bgScale||1)*100)} % · ${fmtM(S.bgW/PX_M)} × ${fmtM(S.bgH/PX_M)} m`; }; lab(); sv.oninput=()=>{ fondHold=true; try{ setBgScale(Math.pow(10,+sv.value)); } finally{ fondHold=false; } lab(); };
-    $('bg-ech').onclick=()=>{ closeLeft(); if(tool!=='scale') setTool('scale'); toast('Mise à l\'échelle : tracez sur la carte une distance dont vous connaissez la longueur'); }; }
-  loadFonds().then(L=>{ const g=$('fd-grid'); if(!g) return;
-    g.innerHTML=L.length?L.map(x=>{ const u=FONDS+x.f; return `<button type="button" class="fd${S.bg===u?' on':''}" data-f="${esc(x.f)}" title="${esc(x.nom)}"><span class="m"><img src="${esc(u)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b></button>`; }).join('')
-      :`<p class="meta" style="text-align:left;grid-column:1/-1">${location.protocol.startsWith('http')?'Le catalogue est vide pour l\'instant : déposez des photos dans le dossier « fonds » du dépôt.':'Le catalogue s\'affiche sur la version en ligne de l\'appli.'}</p>`;
-    g.querySelectorAll('.fd').forEach(b=>b.onclick=()=>{ setFond(b.dataset.f); }); });
-  $('bg-drop').onclick=pickBgFile;
-  const search=async()=>{ const q=$('geo-q').value.trim(), res=$('geo-res'); if(!q) return;
-    const ll=q.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/); if(ll){ useGeo(+ll[1].replace(',','.'),+ll[2].replace(',','.'),q); return; }
-    res.innerHTML='<p class="meta" style="text-align:left">Recherche…</p>';
-    try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fr&q='+encodeURIComponent(q)); const L=await r.json();
-      res.innerHTML=L.length?L.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.display_name)}</button>`).join(''):'<p class="meta" style="text-align:left">Aucun lieu trouvé.</p>';
-      res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const x=L[+b.dataset.i]; useGeo(+x.lat,+x.lon,x.display_name.split(',').slice(0,2).join(',')); }); }
-    catch(e){ res.innerHTML='<p class="meta" style="text-align:left">Recherche impossible (connexion ?).</p>'; } };
-  $('geo-go').onclick=search; $('geo-q').onkeydown=e=>{ if(e.key==='Enter') search(); };
-  $('geo-me').onclick=()=>{ if(!navigator.geolocation){ toast('Position indisponible sur cet appareil',true); return; }
-    navigator.geolocation.getCurrentPosition(p=>{ useGeo(p.coords.latitude,p.coords.longitude,'Ma position'); },()=>toast('Position refusée ou indisponible',true),{enableHighAccuracy:true,timeout:10000}); };
-  $('bg-rm').onclick=()=>{ S.bg=''; S.bgKind=''; S.bgW=S.bgH=S.bgNW=S.bgNH=0; S.geo=null; renderAllBoard(); markDirty(); sync(); };
-}
+
+
+
 /* le panneau se met à jour quand le fond change (sauf pendant qu'on règle le curseur) */
 let fondHold=false, fondCat=false;
 const isImgFile=f=>f&&(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name||''));
-function pickBgFile(){ imgTarget=null; const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.onchange=()=>{ if(i.files[0]) setBackground(i.files[0]); }; i.click(); }
+
 /* tout le volet accepte une image déposée (fichier, ou image glissée depuis une page web) */
-function bindFondDrop(){ const F=$('fond'); let n=0;
-  F.addEventListener('dragenter',e=>{ e.preventDefault(); n++; F.classList.add('dropping'); });
-  F.addEventListener('dragleave',()=>{ if(--n<=0){ n=0; F.classList.remove('dropping'); } });
-  F.addEventListener('dragover',e=>{ e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
-  F.addEventListener('drop',e=>{ e.preventDefault(); n=0; F.classList.remove('dropping'); const dt=e.dataTransfer, f=[...(dt.files||[])].find(isImgFile);
-    if(f){ setBackground(f); return; }
-    const u=(dt.getData('text/uri-list')||dt.getData('text/plain')||'').split('\n').map(x=>x.trim()).find(x=>/^(https?:|data:image)/.test(x));
-    if(u){ const im=new Image(); im.onload=()=>useImage(u,im.naturalWidth,im.naturalHeight); im.onerror=()=>toast('Cette image ne peut pas être reprise : enregistrez-la puis déposez le fichier',true); im.src=u; return; }
-    toast('Déposez un fichier image (jpg, png, webp…)',true); }); }
-function fondRefresh(){ const f=$('fond'); if(!fondHold&&f&&f.classList.contains('open')) renderFond(); }
+
+
 
 /* =========================================================
    TABLE EN LIGNE — connexion pair-à-pair (PeerJS / WebRTC)

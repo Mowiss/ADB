@@ -1,18 +1,6 @@
 
 
 
-/* clavier de la construction : Maj (creuser / retirer), sélection (Suppr, Ctrl+C/X/V, R), polygone (Entrée / Échap) */
-document.addEventListener('keydown',e=>{ if(isPlayer||tool!=='dgn') return; if(e.key==='Shift'&&!DG.shiftDown){ DG.shiftDown=true; drawDgLater(); }
-  if((typeof dlg!=='undefined'&&dlg.open)||(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))) return;
-  const k=e.key.toLowerCase(), m=e.ctrlKey||e.metaKey, stop=()=>{ e.preventDefault(); e.stopPropagation(); };
-  if(DG.tool==='rect'&&DG.poly){ if(k==='enter'){ stop(); dgPolyEnd(); return; } if(k==='escape'){ stop(); DG.poly=null; drawDgLater(); return; } }
-  if(DG.tool!=='sel') return;
-  if((k==='delete'||k==='backspace')&&(DG.zone||DG.edgeSel)){ stop(); if(DG.zone) dgZoneDel(); else { if(S.dg.ew) delete S.dg.ew[DG.edgeSel]; if(S.dg.d) delete S.dg.d[DG.edgeSel]; DG.edgeSel=null; dgChanged(); renderDgPanel(); } return; }
-  if(m&&k==='c'&&DG.zone){ stop(); dgZoneCopy(); return; } if(m&&k==='x'&&DG.zone){ stop(); dgZoneCopy(true); return; } if(m&&k==='v'&&DG.clip){ stop(); dgZonePaste(); return; }
-  if(!m&&!e.altKey&&k==='r'&&DG.zone){ stop(); dgZoneRotate(); return; }
-  if(k==='escape'&&(DG.zone||DG.edgeSel)){ DG.zone=null; DG.edgeSel=null; drawDgLater(); renderDgPanel(); } },true);
-document.addEventListener('keyup',e=>{ if(e.key==='Shift'&&DG.shiftDown){ DG.shiftDown=false; if(typeof drawDgLater==='function') drawDgLater(); } });
-window.addEventListener('blur',()=>{ DG.shiftDown=false; });
 
 /* volet TABLE (MJ) : qui est assis, ce qui est posé */
 const TBOPEN=new Set();   /* sections du volet Table : repliées à l'ouverture */

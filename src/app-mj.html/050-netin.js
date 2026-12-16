@@ -32,7 +32,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     if(d.t==='join'){ c.bgId=null; const st=publicState(); st.n=Date.now()*100+(seq++%100); st.from='mj'; netSendTo(c,st); } }
   else if(d.t==='bye'&&c.pid){ const P=PL.get(c.pid); if(P){ P.online=false; P.offAt=0; P.left=1; clearTimeout(P.bye); renderPtabs(); netStatus(NET.status); sync(); if(typeof hubRender==='function') hubRender(true); if(typeof tminRefresh==='function') tminRefresh(); toast(`${P.name} quitte la table`); } }   /* départ volontaire : la place se libère tout de suite */
   else if(d.t==='ptr'&&c.pid){ const m={t:'ptr',pid:c.pid,name:c.name,color:pcol(c.pid),x:Math.round(+d.x||0),y:Math.round(+d.y||0),end:d.end?1:0}; showPtr(m); send(m); }
-  else if(d.t==='open'&&c.pid){ const t=tok(String(d.id)); if(!t||!t.inbox) return; t.inbox=false; tokenEl(t); renderTracker(); renderFoW(); if(cardId===t.id) renderCard(); jetRefresh(); markDirty();
+  else if(d.t==='open'&&c.pid){ const t=tok(String(d.id)); if(!t||!t.inbox) return; t.inbox=false; tokenEl(t); renderTracker();  if(cardId===t.id) renderCard(); jetRefresh(); markDirty();
     const it={name:t.name||'Objet',ico:t.ico,img:t.img||null,type:'prop'}; toast(`${c.name} ouvre le contenant : ${it.name}`); reveal(t.id,it,c.name); send({t:'opened',id:t.id,by:c.name,item:it}); sync(); }
   else if(d.t==='tburn'&&c.pid){ const t=tok(String(d.id)); if(t&&t.kind==='item'&&t.data&&t.data.burn){ removeToken(t.id); toast(`${c.name} a lu ${t.name} : le livre s'embrase !`); markDirty(); sync(); } }   /* livre à usage unique lu sur la table */
   else if(d.t==='take'&&c.pid){ const t=tok(String(d.id)); if(!t||t.kind!=='item'||t.inbox||t.hidden) return;
@@ -74,19 +74,6 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
   else if(d.t==='tgive'&&c.pid){ const t=tok(String(d.id)); if(!t||!hubIsItem(t)||t.hidden) return; hubGive(t.id,String(d.to),c.name); }
   else if(d.t==='tmove'&&c.pid){ const t=tok(String(d.id)); if(!t||!hubIsItem(t)||!hubNow()) return; const L=Math.hypot(+d.hx||0,+d.hy||0)||1, k=L>1?1/L:1; t.hx=+((+d.hx||0)*k).toFixed(3); t.hy=+((+d.hy||0)*k).toFixed(3); markDirty(); sync(); }
   else if(d.t==='endturn'&&c.pid){ const t=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'); if(S.fight&&t&&fightCur()&&fightCur().id===t.id){ toast(`${t.name||c.name} a fini son tour`); const b=$('b-next'); if(b){ b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } } }
-  else if(d.t==='dsw'&&c.pid){ const t=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'&&!x.inveh); if(!t||!dgOn()||!S.dg.sw||!S.dg.sw[d.k]) return; const [ci,cj]=swCell(String(d.k)); if(Math.floor(t.x/CELL)===ci&&Math.floor(t.y/CELL)===cj) swToggle(String(d.k)); }
-  else if(d.t==='ddoor'&&c.pid){ const t=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'&&!x.inveh); if(!t||!dgOn()) return; const [i,j]=dgCell(+d.x,+d.y), [ni,nj]=dgCell(+d.nx,+d.ny), [i0,j0]=dgCell(t.x,t.y);
-    if(i!==i0||j!==j0||Math.abs(ni-i)+Math.abs(nj-j)!==1||!dgToggleDoor(dgEK(i,j,ni,nj))) sync(); }
-  else if(d.t==='dmove'&&c.pid){ const t=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'&&!x.inveh); if(!t||!dgOn()) return;
-    const back=()=>netTo(c.pid,{t:'mv',id:t.id,x:t.x,y:t.y,s:t.s,dir:t.dir||0,ang:t.ang});
-    const [i,j]=dgCell(+d.x,+d.y), [i0,j0]=dgCell(t.x,t.y), moved=i!==i0||j!==j0, dir=((+d.dir|0)%4+4)%4;
-    if(S.fight&&(fightCur()||{}).id!==t.id&&moved){ back(); return; }
-    if(moved){ const busy=S.tokens.some(o=>o!==t&&!o.inveh&&!dgDead(o)&&['player','mob','npc'].includes(o.type)&&Math.floor(o.x/CELL)===i&&Math.floor(o.y/CELL)===j&&Math.hypot(o.x-(+d.x),o.y-(+d.y))<CELL*.5);
-      const di=i-i0, dj=j-j0, okStep=Math.abs(di)<=1&&Math.abs(dj)<=1&&(Math.abs(di)+Math.abs(dj)===1?dgPass(i0,j0,i,j):(dgPass(i0,j0,i,j0)&&dgPass(i,j0,i,j))||(dgPass(i0,j0,i0,j)&&dgPass(i0,j,i,j)));
-      if(!okStep||!dgOpen(i,j)||busy){ back(); return; }
-      if(S.dexLock){ if(!t.dxa) t.dxa=[i0,j0]; if(!dexReach(t.dxa,Math.max(0,dexMax(t)-(t.paU||0))).has(i+','+j)){ back(); return; } } }
-    t.x=Math.round(+d.x); t.y=Math.round(+d.y); t.dir=dir; if(d.ang!=null&&isFinite(+d.ang)) t.ang=+(+d.ang).toFixed(3); moveTokenEl(t); tokenEl(t); send({t:'mv',id:t.id,x:t.x,y:t.y,s:t.s,dir,ang:t.ang}); fowLater();  markDirty();
-    if(moved&&dgPassAt(i0,j0,i,j)) setTimeout(()=>{ if(tok(t.id)) dgArrive(t,i,j,i0,j0); },120); }   /* passage : il suffit d'y entrer, même en le traversant */
   else if(d.t==='veh'&&c.pid){ const P=PL.get(c.pid), v=P&&P.sheet&&P.sheet.full&&P.sheet.full.vehicle, cur=S.tokens.find(x=>x.kind==='vehicle'&&x.owner===c.pid);
     if(cur){ removeToken(cur.id); toast(`${c.name} renvoie son véhicule`); return; }
     if(!v){ return; } const me=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'), t=vehToken(v,c.pid);
@@ -171,7 +158,7 @@ function bindPtab(el){ el.addEventListener('pointerdown',e=>{ if(e.button!==0) r
   document.addEventListener('pointermove',mv); document.addEventListener('pointerup',upf); document.addEventListener('pointercancel',upf); }); }
 function placePlayer(pid,x,y){ const P=PL.get(pid); if(!P) return; let t=S.tokens.find(z=>z.owner===pid&&z.type==='player');   /* sa pastille, pas son véhicule */
   if(!t) t=S.tokens.find(z=>z.type==='player'&&!z.owner&&z.name&&z.name===P.name);
-  if(t){ t.x=x; t.y=y; t.hidden=false; claimToken(pid,P.sheet,t); moveTokenEl(t); renderFoW(); }
+  if(t){ t.x=x; t.y=y; t.hidden=false; claimToken(pid,P.sheet,t); moveTokenEl(t);  }
   else addToken(Object.assign({type:'player',ico:'person',img:null,attacks:[],r:250,owner:pid,x,y},tokenData(P.sheet)));
   renderPtabs(); }
 

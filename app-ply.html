@@ -3635,15 +3635,13 @@ async function pwApply(){ try{
 }catch(e){} pwBtn(); }
 function pwBtn(){ const b=$('tb-wake'); if(!b) return; const on=pwOn(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
   b.title=on?'Pas de veille : activé':'Pas de veille : désactivé'; b.hidden=!NETP.want; }
-/* 🔷 mode test (en développement) : un complexe à explorer en vue 3D, sans MJ */
+/* 🔷 démo : une table d'essai, hors ligne, sans MJ */
 (()=>{ const x=$('tb-leave'); if(!x) return; const b=document.createElement('button'); b.type='button'; b.className='tb-x tb-test'; b.id='tb-test'; b.title='Démo : une table d\'essai, hors ligne'; b.textContent='🔷';
-  b.onclick=()=>{ if(netOpen()){ NETP.cast=!NETP.cast; tbToFrame({t:'cast',on:NETP.cast}); tbTestUpd(); return; }   /* 🗺️ : 2e écran (plan + perception des personnages) */
-    NETP.test=true; if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); };
+  b.onclick=()=>{ if(netOpen()) return; NETP.test=true; if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); };
   x.parentNode.insertBefore(b,x);
   const st=document.createElement('style'); st.textContent='.tb-test{display:inline-grid;place-items:center}.tb-test svg{display:block}.tb-test.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}'; document.head.appendChild(st); })();
-/* le bouton 🔷 (mode test) devient 🗺️ (2e écran) dès qu'une table est trouvée */
-function tbTestUpd(){ const b=$('tb-test'); if(!b) return; const live=!!netOpen(); if(!live) NETP.cast=false; b.style.display=live?'none':'';   /* connecté : plus de bouton carte 2D/3D, il ne reste que le X */ if(live) b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l5.5-2.5 7 2.5 5.5-2.5v13.5L15.5 20.5l-7-2.5L3 20.5z"/><path d="M8.5 4v14M15.5 6.5v6"/><path d="M15.5 21.2s3.4-3.1 3.4-5.6a3.4 3.4 0 0 0-6.8 0c0 2.5 3.4 5.6 3.4 5.6z" fill="var(--paper,#fff)"/><circle cx="15.5" cy="15.6" r="1.1"/></svg>'; else b.textContent='🔷'; b.classList.toggle('on',live&&!!NETP.cast); b.setAttribute('aria-pressed',live&&NETP.cast?'true':'false');
-  b.title=live?(NETP.cast?'Revenir à la vue 3D':'2e écran : plan de la table avec les personnages et leur perception'):'Mode test : charger un complexe à explorer'; }
+/* connecté à une table : le bouton 🔷 disparaît */
+function tbTestUpd(){ const b=$('tb-test'); if(b) b.style.display=netOpen()?'none':''; }
 { const _ts=tbStatus; tbStatus=function(){ _ts.apply(this,arguments); tbTestUpd(); }; }
 /* « pas de veille » : se règle dans les paramètres (plus de bouton sur la table) */
 document.addEventListener('visibilitychange',pwApply);

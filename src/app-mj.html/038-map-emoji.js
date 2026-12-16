@@ -14,7 +14,7 @@ const MAP_INKS=[['#241a12','Encre'],['#ffffff','Blanc'],['#e3262b','Rouge'],['#2
 let mapLive=null, mapPrev=null, wallDraft=null, wallHover=null, wallEnd=null, wallShift=false, arrowTip=null, mapRaf=0;
 const legacyPen=d=>{ const n=String(d.d).match(/-?[\d.]+/g)||[], pts=[]; for(let i=0;i+1<n.length;i+=2) pts.push({x:+n[i],y:+n[i+1]}); return {id:d.id,type:'pencil',points:pts,c:d.c,w:d.w}; };
 function renderDrawings(){ mapVer++; if((S.drawings||[]).some(d=>!d.type&&typeof d.d==='string')) S.drawings=S.drawings.map(d=>!d.type&&typeof d.d==='string'?legacyPen(d):d); drawMapLater(); }
-function drawMapLater(){ drawDgLater(); if(!mapRaf) mapRaf=requestAnimationFrame(()=>{ mapRaf=0; drawMap(); }); }
+function drawMapLater(){  if(!mapRaf) mapRaf=requestAnimationFrame(()=>{ mapRaf=0; drawMap(); }); }
 /* rendu mis en cache : les tracés posés sont dessinés une fois dans une image ; pendant un déplacement de la vue
    ou un tracé en cours, on ne fait que recaler cette image et dessiner le trait en cours par-dessus */
 let mapVer=0, mapCache=null, mapViewT=0, mapIdle=0;
@@ -144,10 +144,10 @@ function renderDrawPanel(){ const box=$('ldraw-body'); if(!box) return; const on
 /* =========================================================
    Volets de gauche : Dessin, Bestiaire
    ========================================================= */
-function closeLeft(){ if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); if(d.id==='ldraw'&&(tool==='map'||tool==='measure')) setTool(tool); if(d.id==='dgdrw'&&tool==='dgn') setTool('dgn'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
-function openLeft(id,force){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&['fond','ldraw','dgdrw'].includes(id)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft(); if(typeof drawDgLater==='function') setTimeout(drawDgLater,0); if(was) return;
+function closeLeft(){  if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); if(d.id==='ldraw'&&(tool==='map'||tool==='measure')) setTool(tool); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
+function openLeft(id,force){ if(typeof MAP_OFF!=='undefined'&&MAP_OFF&&['ldraw'].includes(id)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
   $(id).classList.add('open'); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed','true')); drawerOpened(id);
-  if(id==='ldraw'){ if(tool!=='map') setTool('map'); renderDrawPanel(); } else if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='lpnj'){ renderNpcPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='fond') renderFond(); else if(id==='taro') renderTaro(); else if(id==='forge') renderForge(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); else if(id==='dgdrw'){ if(tool!=='dgn'&&!(S.dg&&S.dg.hub)) setTool('dgn'); renderDgPanel(); } }
+  if(id==='ldraw'){ if(tool!=='map') setTool('map'); renderDrawPanel(); } else if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='lpnj'){ renderNpcPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='taro') renderTaro(); else if(id==='forge') renderForge(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); }
 function bestRows(q){ q=normTxt(q); const L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
   const row=x=>{ const m=x.m; return `<div class="brow" data-i="${x.i}" title="Glisser sur le plateau · cliquer pour ouvrir"><span class="bface">${faceHTML({...m,type:'mob'},'sm')}</span><b>${esc(m.name)}</b><span class="bv">${m.hpMax}</span><span class="bv">${m.pp||0}</span><span class="bss">${STATS.map(s=>`<i style="--sc:${STAT_INFO[s].col}" title="${s}">${m.stats&&m.stats[s]!=null?m.stats[s]:0}</i>`).join('')}</span>${m.cat?'<span class="nodel"></span>':`<button class="ib del" type="button" data-del="${x.i}" title="Retirer du bestiaire">${IB('bin')}</button>`}</div>`; };
   const cats=[...BEST_CATS,...new Set(L.map(x=>x.m.cat).filter(c=>c&&!BEST_CATS.includes(c)))], mine=L.filter(x=>!x.m.cat);
@@ -216,7 +216,7 @@ function propForm(box,t,o){ const T=TYPES[t.type], light=t.type==='light', P=o.p
   if(!light){ $p('face').onclick=upl; box.querySelectorAll('#'+P+'-icons [data-ico]').forEach(b=>b.onclick=()=>{ if(b.dataset.ico==='upload'){ upl(); return; } t.img=null; t.ico=b.dataset.ico; if(item&&$p('note')){ const bk=t.ico==='o_book', cap=$p('note').previousElementSibling; if(cap) cap.textContent=bk?'Texte du livre':'Description'; $p('note').classList.toggle('booktx',bk); } box.querySelectorAll('#'+P+'-icons [data-ico]').forEach(x=>x.classList.toggle('on',x===b)); face(); o.onChange&&o.onChange(); }); }
   box.oninput=()=>{ read(); rv(); face(); o.onChange&&o.onChange(); };
   if($p('cancel')) $p('cancel').onclick=()=>o.onBack();
-  if($p('ok')) $p('ok').onclick=()=>{ Object.assign(o.edit,read()); tokenEl(o.edit); renderTracker(); renderFoW(); if(cardId===o.edit.id) renderCard(); markDirty(); sync(); o.onBack(); };
+  if($p('ok')) $p('ok').onclick=()=>{ Object.assign(o.edit,read()); tokenEl(o.edit); renderTracker();  if(cardId===o.edit.id) renderCard(); markDirty(); sync(); o.onBack(); };
   if($p('save')) $p('save').onclick=()=>o.save(read());
   face(); rv(); return read; }
 function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=null; document.onpaste=null; $('ljet').style.setProperty('--tc','var(--danger)');
@@ -264,7 +264,7 @@ function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=nu
       :`<p class="meta" style="text-align:left;padding:6px 2px">${S.tokens.length?'Aucun jeton ne correspond.':'Aucun jeton dans cette scène.'}</p>`;
     $('lj-list').querySelectorAll('.jrow').forEach(r=>{ const t=tok(r.dataset.id); if(!t) return;
       r.onclick=e=>{ const h=e.target.closest('[data-hide]'), d=e.target.closest('[data-rm]');
-        if(h){ t.hidden=!t.hidden; tokenEl(t); renderTracker(); renderFoW(); markDirty(); sync(); drawB(); return; }
+        if(h){ t.hidden=!t.hidden; tokenEl(t); renderTracker();  markDirty(); sync(); drawB(); return; }
         if(d){ removeToken(t.id); drawB(); return; }
         centerOn(t.x,t.y); const el=document.querySelector(`.tk[data-id="${t.id}"]`); if(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }; }); };
   $('lj-q').oninput=drawB; drawB(); JP.drawB=drawB;

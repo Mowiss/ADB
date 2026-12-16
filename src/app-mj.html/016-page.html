@@ -17,7 +17,6 @@
     <button class="nb wash" type="button" id="b-wash" title="Nettoyer la table" aria-label="Nettoyer la table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11.5" width="13.5" height="8.5" rx="3.4" transform="rotate(-10 9.75 15.75)"/><path d="M6.5 15.2l6.5-1.1"/><circle cx="17.6" cy="6.6" r="2.6"/><circle cx="11.8" cy="4.8" r="1.4"/><circle cx="20.6" cy="11.4" r="1.2"/></svg></button>
     <button class="nb mapb" type="button" id="b-map" title="Map" aria-label="Map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21h19"/><path d="M4 21v-9l4-2.2V21"/><path d="M8 21V5.5L14 3v18"/><path d="M14 21V9.5l5.5 2.5v9"/><path d="M10.5 7.5h1.2M10.5 10.5h1.2M10.5 13.5h1.2M16.3 14h1.2M16.3 17h1.2"/></svg></button>
     <button class="tool dexh fighth" type="button" id="b-fight" aria-pressed="false"></button>
-    <button class="tool dexh" type="button" id="b-dex" title="Déplacements : libres, ou limités à DEX × 2 cases par tour" aria-pressed="false"></button>
 
   </div>
   <div class="spacer"></div>
@@ -34,8 +33,6 @@
 
 <nav class="rail" id="rail" aria-label="Outils">
     <span class="cap">Créa</span>
-    <button class="rb" type="button" data-left="fond" id="rb-fond" title="Environnement (F)" aria-pressed="false"></button>
-    <button class="rb" type="button" data-left="dgdrw" id="rb-dgn" title="Donjon 3D" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="ltable" id="rb-table" title="Météo et heure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/></svg></button>
     <button class="rb" type="button" data-left="ldraw" id="rb-draw" title="Dessin (D)" aria-pressed="false"></button>
     <button class="rb" type="button" data-left="ljet" id="rb-jet" title="MOBs (J)" aria-pressed="false"></button>
@@ -61,7 +58,7 @@
       <div id="geo"></div><div id="ggrid" hidden></div>
       <div id="bg"></div>
       <div id="grid"></div>
-      <canvas id="dgn" hidden></canvas>
+
       <canvas id="dmap" hidden></canvas>
       <svg id="blood" aria-hidden="true"></svg>
       <div id="tokens"></div>
@@ -146,14 +143,6 @@
     <button class="btn" type="button" id="lt-go">Fouiller</button>
     <div class="loot" id="lt-out"></div>
   </div>
-</aside>
-<aside class="drawer ldrawer" id="dgdrw" style="--tc:var(--c-sav,var(--gold))" aria-label="Donjon 3D">
-  <header><h3>Donjon 3D</h3></header>
-  <div class="dscroll" id="dg-body"></div>
-</aside>
-<aside class="drawer ldrawer" id="fond" style="--tc:var(--c-dex)" aria-label="Environnement">
-  <header><h3>Environnement</h3></header>
-  <div class="dscroll" id="fond-body"></div>
 </aside>
 <aside class="drawer ldrawer map-drawer" id="mapdrw" style="--tc:var(--c-res)" aria-label="GPS — ADB MAP">
   <header><h3>GPS</h3></header>

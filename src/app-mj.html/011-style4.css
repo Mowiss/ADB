@@ -17,7 +17,6 @@
 .boxchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-soft,#7a7f8c);user-select:none}.boxchk input{width:16px;height:16px;margin:0;accent-color:var(--brown);cursor:pointer}.boxchk svg{width:17px;height:17px}.boxchk.on{color:var(--brown)}
 #litem .jrow .boxchk span{display:none}#litem .jrow .boxchk{padding:4px 6px;border-radius:8px}#litem .jrow .boxchk:hover{background:var(--wash)}
 #card .boxchk{margin:2px 0 6px}
-.ctpick{display:flex;gap:5px;margin:0 0 8px}.ctpick button{flex:1;aspect-ratio:1;padding:4px;border:1px solid var(--rule);border-radius:9px;background:var(--paper);cursor:pointer;display:grid;place-items:center}.ctpick button.on{border-color:var(--brown);box-shadow:inset 0 0 0 1px var(--brown)}.ctpick img{max-width:100%;max-height:100%;image-rendering:pixelated}
 #openask{position:absolute;z-index:30;transform:translate(-50%,-100%);display:flex;gap:4px;padding:5px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 24px rgba(30,32,40,.22);animation:oaIn .18s ease-out}
 #openask button{display:flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:8px 12px;font:700 13px Bastos,Quicksand,sans-serif;cursor:pointer}
 #openask .oa-go{background:var(--brown);color:#fff}#openask .oa-n{align-self:center;padding:0 6px 0 4px;font:700 13px Bastos,Quicksand,sans-serif;color:var(--ink-strong);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -298,3 +297,5 @@ a{text-decoration:none}
 .hist .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px dashed var(--rule);font-size:12.5px}
 .hist .h b{color:var(--ink-strong)}
 .hist .h .r{font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:11.5px;grid-column:1/-1;letter-spacing:.04em}
+
+.ctpick{display:flex;gap:5px;margin:0 0 8px}.ctpick button{flex:1;aspect-ratio:1;padding:4px;border:1px solid var(--rule);border-radius:9px;background:var(--paper);cursor:pointer;display:grid;place-items:center}.ctpick button.on{border-color:var(--brown);box-shadow:inset 0 0 0 1px var(--brown)}.ctpick img{max-width:100%;max-height:100%;image-rendering:pixelated}
