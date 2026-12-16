@@ -392,7 +392,7 @@ html.tmin #mapwx{display:none!important}
 html.tmin:not(.player) #b-fightx,html.tmin:not(.player) #msgbar,html.tmin:not(.player) #bottom .bsec.ini,html.tmin:not(.player) #clk-tab,html.tmin:not(.player) #clkp,html.tmin:not(.player) #chr-tab,html.tmin:not(.player) #chrono{display:none!important}
 html.tmin:not(.player) #bottom{display:none!important}html.tmin:not(.player){--bot:0px;--tim:30px}html.tmin:not(.player) #b-timer{display:none!important}   /* bande du bas : seulement les sabliers en cours */
 #tmin .wxb{background:rgba(255,255,255,.1)!important;color:#f4f1ea!important;border:1px solid rgba(255,255,255,.18)!important}#tmin .wxb.on{background:#f4f1ea!important;color:#1d1b22!important}#tmin .wxb:hover{background:rgba(255,255,255,.2)!important}#tmin .wxb.on:hover{background:#fff!important}
-html:not(.player) #tmin .tm-col{right:64px;left:16px}   /* MJ : les boutons ronds du bord droit restent libres */
+html:not(.player) #tmin .tm-col{right:16px;left:16px}   /* même marge des deux côtés */
 #b-ortho,#p-tview,.kv:has(#p-tview){display:none!important}
 @media (max-width:820px){#tmin .tp-party{gap:0;padding:0}#tmin .tp-p{flex:0 0 150px;margin:0 -10px}#tmin .tp-p:first-child{margin-left:0}#tmin .tp-p:last-child{margin-right:0}#tmin .tp-lab b{font-size:11px}#tmin .tm-col{top:12px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
 #tmin *{scrollbar-width:none}#tmin *::-webkit-scrollbar{display:none}
