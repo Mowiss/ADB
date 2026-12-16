@@ -503,3 +503,9 @@ details.fg-cal>summary{cursor:pointer;list-style:none}details.fg-cal>summary::-w
 @media (max-width:900px){#tmin .tm-wxl{grid-template-columns:1fr}#tmin .tm-wxl .tm-clk{display:flex}}
 .bub.tmbub{position:fixed;z-index:80;--iz:1}
 html.tmin:not(.player) .pbubs{bottom:calc(var(--tim,30px) - 1px);left:calc(var(--rail) + 16px)}   /* onglets des joueurs posés sur le bandeau des sabliers */
+.hubt{transition:opacity .8s ease}html.hbwait .hubt,html.hbwait #tmin .tm-scene{opacity:0!important}
+/* débogage : pastilles cliquables partout, tas de viande à la taille d'une pastille, pas de zoom en vue minimale */
+
+html.tmin #zoomfl{display:none!important}
+#tmin .tp-f.dead .tp-gw{width:150%!important}
+@media (max-width:640px){#tmin .tm-bar{left:8px!important;right:8px!important;transform:none!important;max-width:none!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:6px;padding-bottom:2px}#tmin .tm-bar::-webkit-scrollbar{display:none}#tmin .tm-bb{flex:none!important;width:42px!important;height:42px!important}#tmin .tm-hr{top:62px!important;right:8px!important}#tmin .tm-col{top:108px!important}}
