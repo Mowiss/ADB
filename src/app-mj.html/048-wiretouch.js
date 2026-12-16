@@ -5,7 +5,7 @@ function wireTouch(){ if(isPlayer) return;
   document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.msgbar,.timbar,.bbx')) close(); },true);
   const sab=()=>{ const n=document.querySelectorAll('#timers .timer').length, b=$('bb-sabn'); b.hidden=!n; b.textContent=n; };
   new MutationObserver(sab).observe($('timers'),{childList:true}); sab();
-  const zc=f=>{ const r=board.getBoundingClientRect(); zoomAt(r.left+r.width/2,r.top+r.height/2,f); };
+  const zc=f=>{ const r=board.getBoundingClientRect();  };
   $('zf-in').onclick=()=>zc(1.25); $('zf-out').onclick=()=>zc(.8); $('zf-fit').onclick=()=>fitBoard();
   touchLayout(); let t=0; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(touchLayout,120); }); }
 function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if($('chr-tab')) $('chr-tab').onclick=()=>chronoToggle(); if($('clk-tab')) $('clk-tab').onclick=()=>clkToggle(); if($('chr-pdf')) $('chr-pdf').onclick=chronoPdf; document.querySelectorAll('#chrono [data-ctab]').forEach(b=>b.onclick=()=>{ CHR_TAB=b.dataset.ctab; if(CHR_TAB==='ctl') CHR_NEW=0; chronoPaint(); }); if($('chr-purge')) $('chr-purge').onclick=()=>{ const ctl=CHR_TAB==='ctl', n=(S.chrono||[]).filter(e=>ctl?e.ctl:!e.ctl).length, nm=ctl?'le contrôle':'la chronologie'; if(!n){ toast(ctl?'Le contrôle est déjà vide':'La chronologie est déjà vide'); return; }
@@ -116,8 +116,8 @@ const ST_NORES=['fracture','trempe','encombre','pompette','pinte','eclate','terr
 function endTurnRes(t){ if(!t||!ALIVE(t)) return; const K=effSt(t).filter(k=>!ST_NORES.includes(k)); if(!K.length) return; const N=K.map(k=>(STATUS.find(x=>x[0]===k)||[0,k])[1]);
   const txt=`Fin de tour : test de RES pour mettre fin à ${N.join(', ')}`; toast(`${t.name||'?'} · ${txt}`,true); chronoAdd('MJ','',`${t.name||'?'} · ${txt}`);
   if(t.type==='player'&&t.owner&&typeof netTo==='function') netTo(t.owner,{t:'sys',text:txt,priv:1,vib:1}); }
-function nextTurn(){ const L=orderToks(); if(!L.length) return; if(S.turn>=0) endTurnRes(L[S.turn]); S.turn=(S.turn+1)%L.length; for(let g=0;g<L.length&&L[S.turn]&&L[S.turn].type!=='player'&&L[S.turn].hpMax&&(L[S.turn].hp??1)<=0;g++) S.turn=(S.turn+1)%L.length;   /* un mort ne joue plus (sa dépouille reste) */ if(L[S.turn]) delete L[S.turn].paU; if(L[S.turn]&&L[S.turn].type==='player'){  if(S.dexLock) setTimeout(sync,0); }  fightPing(); renderTracker(); markTurn(); const on=$('tracker').querySelector('.tr.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); const t=L[S.turn]; if(t) centerOnIfOut(t); markDirty(); sync(); }
-function centerOnIfOut(t){ const r=board.getBoundingClientRect(), [sx,sy]=toScreen(t.x,t.y); if(sx<r.left+60||sx>r.right-60||sy<r.top+60||sy>r.bottom-60) centerOn(t.x,t.y); }
+function nextTurn(){ const L=orderToks(); if(!L.length) return; if(S.turn>=0) endTurnRes(L[S.turn]); S.turn=(S.turn+1)%L.length; for(let g=0;g<L.length&&L[S.turn]&&L[S.turn].type!=='player'&&L[S.turn].hpMax&&(L[S.turn].hp??1)<=0;g++) S.turn=(S.turn+1)%L.length;   /* un mort ne joue plus (sa dépouille reste) */ if(L[S.turn]) delete L[S.turn].paU; if(L[S.turn]&&L[S.turn].type==='player'){  if(S.dexLock) setTimeout(sync,0); }  fightPing(); renderTracker(); markTurn(); const on=$('tracker').querySelector('.tr.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); const t=L[S.turn];  markDirty(); sync(); }
+
 
 /* Orthophoto (IGN, repli Esri ; recherche OpenStreetMap) à l'échelle 1 : un jeton ≈ 1 m, un humain vu de dessus. Le plateau reste infini. */
    // mètres par pixel du plateau

@@ -1,7 +1,7 @@
 
 /* clic hors d'un volet : il se ferme (sauf pendant qu'un outil dessine ou pose sur le plateau) */
 document.addEventListener('pointerdown',e=>{ if(isPlayer||!document.querySelector('.ldrawer.open')||e.button>0) return; const t=e.target;
-  if(!t.closest||t.closest('.ldrawer,[data-left],.rail,dialog,#card,#openask,#fpsprev,.msgbar,.timbar,.bbx,.toast,.chatac,.fracfly,#selbox')) return;
+  if(!t.closest||t.closest('.ldrawer,[data-left],.rail,dialog,#card,.msgbar,.timbar,.bbx,.toast,.chatac,.fracfly,#selbox')) return;
   if(t.closest('#board,#tmin')&&(tool||(typeof jetStampOn!=='undefined'&&jetStampOn))) return;
   closeLeft(); },true);
 /* volets de création : chaque section (titre .subttl) se replie ; l'état est retenu */
@@ -67,31 +67,30 @@ let skyWin=null; function openSkyView(){ skyWin=window.open(location.href.split(
   if(!skyWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Ciel ouvert : glissez-le sur le second affichage, double-clic pour le plein écran'); setTimeout(sync,900); }
 function receive(m){ if(!m) return; if(m.t==='cam'){ camIn(m); return; } if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(window.DGTEST&&m.t!=='veh') return;
   if(!isPlayer){ if(m.t==='hello') sync(); return; }
-  if(m.t==='me'){ ME=m.id; renderTokens(); followMe(); return; }
+  if(m.t==='me'){ ME=m.id; renderTokens();  return; }
   if(m.t==='veh'){ const phNew=m.ph&&(!VEHME||VEHME.ph!==m.ph); VEHME=m;
     { const t=ME&&S.tokens.find(x=>x.type==='player'&&x.owner===ME); let ch=false; if(t){ if(m.pname&&t.name!==m.pname){ t.name=m.pname.slice(0,40); ch=true; } if(m.race&&t.race!==m.race){ t.race=m.race; ch=true; } if(m.sexe&&/^[hf]$/.test(m.sexe)&&t.sexe!==m.sexe){ t.sexe=m.sexe; ch=true; } }   /* pseudo, race : la fiche change, la table suit tout de suite */
       if(ch){ if(typeof hubRender==='function') setTimeout(()=>hubRender(true),0); if(typeof tminRefresh==='function') setTimeout(tminRefresh,0); } } if(m.tv&&typeof tminSet==='function') tminSet(m.tv); if(phNew&&typeof hubRender==='function') setTimeout(()=>hubRender(true),0);  if(m.purse!=null){ PURSE=m.purse; const w=$('shopdlg'); if(w&&w.dataset.id) shopDlg(w.dataset.id); } vehBtnPaint(); return; }
   if(m.t==='bg'){ S.bg=m.data||''; S.bgKind=m.kind||''; renderBoard(); return; }
   if(m.t==='deco'){ (window.HB_DECO=window.HB_DECO||{})[m.id]=m.data; if(typeof hubRender==='function') hubRender(true); return; }
-  if(m.t==='full'){ noRoom(m.id); return; }
+  if(m.t==='full'){  return; }
   if(m.t==='boom'){ if(typeof hubBoom==='function') hubBoom(); return; }
   if(m.t==='sys'&&m.priv){ sysMsg(m.text,true); return; }
   if(m.t==='say'&&m.priv){ bubble(m.pid,`<span><small class="to">${m.pid===ME?'→ '+esc(m.to||''):'Message privé'}</small>${esc(m.text||'')}</span>`,'say priv',m.who); return; }
-  if(m.t==='closed'){ followMe.closed=1; $('pwait').classList.add('gone'); S.tokens=[]; S.order=[]; renderAllBoard(); followMe(); return; }   /* table fermée : NO SIGNAL */
+  if(m.t==='closed'){ $('pwait').classList.add('gone'); S.tokens=[]; S.order=[]; renderAllBoard();  return; }   /* table fermée : NO SIGNAL */
   if(m.from!=='mj'||m.n<=lastSeq) return; lastSeq=m.n;
   if(m.t==='state'){ $('pwait').classList.add('gone');
     if(m.bg!==undefined) S.bg=m.bg;
     Object.assign(S,{atkOn:!!m.atkOn,fight:m.fight||null,combat:m.combat||null,dexLock:!!m.dexLock,dg:m.dg||null,hour:m.hour,seen:m.seen||{},blood:m.blood||[],bgKind:m.bgKind||'',bgW:m.bgW||0,bgH:m.bgH||0,geo:m.geo||null,light:m.light,weather:m.weather||'',ground:m.ground||null,grid:m.grid,drawings:m.drawings,tokens:m.tokens,order:m.order}); const L=orderToks(); S.turn=L.findIndex(t=>t.id===m.turn);
     if(myDrag){ const t=tok(myDrag.id); if(t){ t.x=myDrag.x; t.y=myDrag.y; } }
-    followMe.got=1; followMe.closed=0; renderAllBoard(); if(NETVIEW) followMe(); }
-  else if(m.t==='opened'){ reveal(m.id,m.item||{},m.by); }
+    renderAllBoard(); }
+  else if(m.t==='opened'){  }
   else if(m.t==='roll') bubble(m.pid,m.e?rollHTML(0,m.rn,m.e):rollHTML(m.succ,m.dn),'',m.who);
   else if(m.t==='boom') boomFx(m.x,m.y,m.s);
   else if(m.t==='say') bubble(m.pid,(m.priv?`<span><small class="to">${m.pid===ME?'→ '+esc(m.to||''):'Message privé'}</small>${esc(m.text||'')}</span>`:esc(m.text||'')),'say'+(m.priv?' priv':''),m.who);
   else if(m.t==='sys') sysMsg(m.text,false);
   else if(m.t==='view'){  }
-  else if(m.t==='ptr'){ if(m.pid!==ME) showPtr(m); }
-  else if(m.t==='mv'){ const t=tok(m.id); if(t&&!(myDrag&&myDrag.id===m.id)){ t.x=m.x; t.y=m.y; t.s=m.s; if(m.dir!=null) t.dir=m.dir; if(m.ang!=null) t.ang=m.ang; moveTokenEl(t);   if(NETVIEW&&(t.owner===ME||t.kind==='vehicle')) followMe(); } }
+  else if(m.t==='mv'){ const t=tok(m.id); if(t&&!(myDrag&&myDrag.id===m.id)){ t.x=m.x; t.y=m.y; t.s=m.s; if(m.dir!=null) t.dir=m.dir; if(m.ang!=null) t.ang=m.ang; moveTokenEl(t);    } }
   else if(m.t==='ping') ping(m.x,m.y);
   else if(m.t==='scene') sceneTitle(m.title,m.idx);
 }
@@ -99,29 +98,11 @@ function receive(m){ if(!m) return; if(m.t==='cam'){ camIn(m); return; } if(m.t=
 /* pointeurs des joueurs : une couleur par joueur, visibles de tous */
 const PCOL=['#2b79bd','#33964d','#c74990','#7556c2','#d24c45','#c79600','#0e9aa7','#e07b1a'];
 const pcol=pid=>{ let h=0; for(const ch of String(pid)) h=(h*31+ch.charCodeAt(0))>>>0; return PCOL[h%PCOL.length]; };
-const PTRS=new Map();
+
 /* Contenant : « Ouvrir ? » puis l'objet sort par le dessus, dans un halo */
-function openAsk(id,at){ const t=tok(id); if(!t) return; if(t.shop){ shopDlg(t.id); return; } let a=$('openask'); if(!a){ a=document.createElement('div'); a.id='openask'; board.appendChild(a); }
-  const b=board.getBoundingClientRect(); if(at){ a.style.left=(at[0]-b.left)+'px'; a.style.top=(at[1]-b.top-8)+'px'; } else { const [sx,sy]=toScreen(t.x,t.y); a.style.left=(sx-b.left)+'px'; a.style.top=(sy-b.top-(t.s||1)*V.z*36-14)+'px'; }
-  const box=t.box||t.inbox; a.classList.remove('full'); a.innerHTML=box?`<button type="button" class="oa-go">${IB('chest',1.8)}Ouvrir ?</button><button type="button" class="oa-x" title="Laisser fermé">${IB('x',2)}</button>`
-    :`<b class="oa-n">${esc(t.name||'Objet')}</b><button type="button" class="oa-go">${IB('o_backpack',1.8)}Prendre</button><button type="button" class="oa-x" title="Laisser">${IB('x',2)}</button>`; a.hidden=false;
-  a.querySelector('.oa-go').onpointerdown=e=>{ e.stopPropagation(); a.hidden=true;
-    if(window.DGTEST){ /* mode test : pas de MJ, on joue l'ouverture et la prise sur place */
-      const it={name:(t.data&&t.data.name)||t.name||'Objet',ico:t.ico,img:t.img||null,type:'prop'};
-      if(box){ t.box=false; t.inbox=false; if(t.data&&t.data.name) t.name=t.data.name; renderTokens(); reveal(t.id,it,'Vous'); }
-      else { S.tokens=S.tokens.filter(x=>x.id!==t.id); renderTokens(); toast(`${t.name||'Objet'} : ramassé (test, rien n'est ajouté au sac)`); }
-       return; }
-    up(box?{t:'open',id}:{t:'take',id}); };
-  a.querySelector('.oa-x').onpointerdown=e=>{ e.stopPropagation(); a.hidden=true; }; }
-function noRoom(id){ const el=document.querySelector(`.tk[data-id="${id}"]`); if(el){ el.classList.remove('nofit'); void el.offsetWidth; el.classList.add('nofit'); setTimeout(()=>el.classList.remove('nofit'),900); }
-  const t=tok(id); if(!t) return; openAsk(id); const a=$('openask'); a.classList.add('full'); a.innerHTML=`${IB('o_backpack',1.8)}<b>Plus de place</b>`; clearTimeout(noRoom.T); noRoom.T=setTimeout(()=>{ a.hidden=true; },1800); }
-function reveal(id,it,by){ const t=tok(id); if(!t) return; const [sx,sy]=toScreen(t.x,t.y), b=board.getBoundingClientRect(), k=clamp(V.z*(t.s||1)*1.4,1,2.2);
-  const el=document.createElement('div'); el.className='reveal'; el.style.left=(sx-b.left)+'px'; el.style.top=(sy-b.top)+'px'; el.style.setProperty('--k',k);
-  /* le contenant éclate en petits morceaux ; l'objet monte doucement et flotte dans un halo de lumière */
-  const PAL={tech:['#5b6670','#8a96a0','#2fd4e8','#3a434b'],jarre:['#b4602e','#d9824a','#7a3a1a','#e8a46a'],coffre:['#7a4a22','#a8743c','#d4a24a','#4a2c12'],caisse:['#8a5a2c','#b5803e','#d9a65a','#5a3818']}[t.ct]||['#8a5a2c','#b5803e','#d9a65a','#5a3818'];
-  let bits=''; for(let i=0;i<22;i++){ const a=Math.random()*Math.PI*2, d=26+Math.random()*46, sz=3+Math.random()*6; bits+=`<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(-20-Math.random()*40).toFixed(0)}px;--g:${(30+Math.random()*30).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;--w:${sz.toFixed(1)}px;--h:${(sz*(.5+Math.random())).toFixed(1)}px;background:${PAL[i%PAL.length]};animation-delay:${(Math.random()*.05).toFixed(2)}s"></i>`; }
-  el.innerHTML=`<i class="rv-halo"></i><i class="rv-rays"></i><span class="rv-bits">${bits}</span><div class="rv-float"><div class="rv-item">${faceHTML(Object.assign({type:'prop'},it))}</div></div><b class="rv-name">${esc(it.name||'Objet')}${by?`<small>${esc(by)}</small>`:''}</b>`;
-  board.appendChild(el); setTimeout(()=>el.classList.add('out'),5200); setTimeout(()=>el.remove(),6000); }
+
+
+
 /* bulles de BD au-dessus du jeton du joueur (ou en bas de l'écran s'il n'a pas de jeton) */
 function bubble(pid,html,cls,who){ if(typeof hubBubble==='function'&&hubBubble(pid,html,cls,who)) return; const t=pid&&S.tokens.find(x=>x.owner===pid&&x.kind!=='vehicle'); const el=document.createElement('div'); el.className='bub '+(cls||'');
   if(t){ document.querySelectorAll(`.bub[data-pid="${CSS.escape(pid)}"]`).forEach(b=>b.remove()); el.dataset.pid=pid; el.style.left=t.x+'px'; el.style.top=(t.y-36*(t.s||1))+'px'; el.innerHTML=`<div>${html}</div>`; $('world').appendChild(el); }
@@ -180,27 +161,14 @@ function chronoToggle(on){ const box=$('chrono'), tb=$('chr-tab'); if(!box) retu
 function sysMsg(text,priv){ const box=$('sysbox'); if(!box) return; const el=document.createElement('div'); el.className='sysm';
   el.innerHTML=`${IB('mega',1.7)}<span><small>Maître du destin${priv?' · pour vous':''}</small>${nkHTML(text)}</span>`; el.onclick=()=>el.remove(); box.appendChild(el);
   setTimeout(()=>el.classList.add('out'),9000); setTimeout(()=>el.remove(),9600); }
-function showPtr(m){ let p=PTRS.get(m.pid); if(!p){ const el=document.createElement('div'); el.className='ptr'; el.innerHTML='<i></i><b></b>'; board.appendChild(el); p={el}; PTRS.set(m.pid,p); }
-  p.x=+m.x||0; p.y=+m.y||0; p.el.style.setProperty('--pc',m.color||pcol(m.pid)); p.el.querySelector('b').textContent=m.name||''; p.el.classList.remove('fade'); clearTimeout(p.t);
-  placePtr(p); if(!m.end) p.t=setTimeout(()=>{ p.el.classList.add('fade'); p.t=setTimeout(()=>{ p.el.remove(); PTRS.delete(m.pid); },700); },3000);
-  /* au relâcher : un petit écho à la couleur du joueur, puis le pointeur s'estompe */
-  if(m.end){ const col=m.color||pcol(m.pid), sx=V.x+p.x*V.z, sy=V.y+p.y*V.z;
-    ['','b'].forEach(c=>{ const e=document.createElement('div'); e.className='ping sm '+c; e.style.setProperty('--pc',col); e.style.left=sx+'px'; e.style.top=sy+'px'; board.appendChild(e); setTimeout(()=>e.remove(),1800); });
-    p.t=setTimeout(()=>{ p.el.classList.add('fade'); p.t=setTimeout(()=>{ p.el.remove(); PTRS.delete(m.pid); },700); },350); } }
-function placePtr(p){ p.el.style.left=(V.x+p.x*V.z)+'px'; p.el.style.top=(V.y+p.y*V.z)+'px'; }
-function placePtrs(){ if(typeof PTRS!=='undefined') PTRS.forEach(placePtr); }
-/* vue à distance : la caméra suit le jeton du joueur ; sans jeton posé, pas de signal */
-function followMe(){ if(!NETVIEW) return; const t=ME?S.tokens.find(x=>x.owner===ME&&x.kind!=='vehicle'):null;
-  document.documentElement.classList.remove('nosignal');  noiseRun(false);   /* la neige NO SIGNAL ne sert plus qu'au GPS (ADB MAP) */ { const w=$('nosig-why'); if(w) w.textContent=t?'':followMe.closed?'La table est fermée':followMe.got?'Le MJ doit poser votre jeton':''; } if(!t) return;
 
-  if(!followMe.z0){ followMe.z0=1; if(V.z<.9) V.z=1.1; }
-  const r=board.getBoundingClientRect(); V.x=r.width/2-t.x*V.z; V.y=r.height/2-t.y*V.z; applyView();  }
-let noiseOn=false;
-function noiseRun(on){ if(on===noiseOn) return; noiseOn=on; if(on) noiseTick(); }
-function noiseTick(){ if(!noiseOn) return; const cv=$('nosig-cv'), x=cv.getContext('2d'), d=x.createImageData(cv.width,cv.height), a=d.data;
-  for(let i=0;i<a.length;i+=4){ const v=Math.random()*255|0; a[i]=a[i+1]=a[i+2]=v; a[i+3]=255; }
-  x.putImageData(d,0,0); const y=(performance.now()/9)%(cv.height+20)-10; x.fillStyle='rgba(255,255,255,.12)'; x.fillRect(0,y,cv.width,5); x.fillStyle='rgba(0,0,0,.18)'; x.fillRect(0,(y*2.3)%cv.height,cv.width,3);
-  setTimeout(()=>requestAnimationFrame(noiseTick),45); }
+
+function placePtrs(){  }
+/* vue à distance : la caméra suit le jeton du joueur ; sans jeton posé, pas de signal */
+
+
+
+
 
 function sceneTitle(title,n){ const st=$('stitle'), tx=st.querySelector('text'); tx.innerHTML=[...String(title).toUpperCase()].map(ch=>`<tspan>${ch===' '?'&#160;':esc(ch)}</tspan>`).join('');
   st.querySelector('.cap').textContent=`Scène ${n}`; st.classList.add('on');

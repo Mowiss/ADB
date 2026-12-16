@@ -112,7 +112,7 @@ function hubDemo(){ if(typeof introEnd==='function') introEnd(); window.DGTEST=t
     ...NP.map(npc), mob,
     sh,...OBJ,DOC];
   S.dg.tbb=[{k:'d',x:-20,y:95,r:4,n:12},{k:'s',x:70,y:-60,r:10,n:7},{k:'c',x:30,y:80,r:3.4,n:3},{k:'c',x:36,y:84,r:3.4,n:9}];
-  HB.yaw=null; HB.meId=null; HB.sig=''; renderAllBoard(); followMe(); hubRender(true); toast(`🔷 Démo : table ${TB_DECOR[k].lbl} — tournez autour, touchez la boutique, les objets, et les joueurs pour tester les effets`); }
+  HB.yaw=null; HB.meId=null; HB.sig=''; renderAllBoard();  hubRender(true); toast(`🔷 Démo : table ${TB_DECOR[k].lbl} — tournez autour, touchez la boutique, les objets, et les joueurs pour tester les effets`); }
 
 /* note d'un MOB : en lecture seule, entière ; MOB du bestiaire = sa description du livre ; Léviathan = attaque tirée au D10 */
 function mobNoteHTML(t){ const base=String(t.name||'').replace(/\s+\d+$/,'').trim(), D=typeof MOB_DESC!=='undefined'?MOB_DESC[base]:null, lev=mobRank(t)>=5, txt=D||String(t.note||'').replace(/Puissance\s*\S+\s*/,'').trim(); if(!txt) return '';

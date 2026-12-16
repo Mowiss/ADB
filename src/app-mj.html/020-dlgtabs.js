@@ -186,7 +186,7 @@ function applyView(){
 function toWorld(cx,cy){ const r=board.getBoundingClientRect(); return [(cx-r.left-V.x)/V.z,(cy-r.top-V.y)/V.z]; }
 function toScreen(wx,wy){ const r=board.getBoundingClientRect(); return [r.left+V.x+wx*V.z, r.top+V.y+wy*V.z]; }
 function centerOn(wx,wy,z){ const r=board.getBoundingClientRect(); if(z) V.z=z; V.x=r.width/2-wx*V.z; V.y=r.height/2-wy*V.z; applyView(); }
-function zoomAt(cx,cy,f){ const r=board.getBoundingClientRect(), z=clamp(V.z*f,S.geo?1e-6:.15,S.geo?8:3.5), k=z/V.z; V.x=cx-r.left-(cx-r.left-V.x)*k; V.y=cy-r.top-(cy-r.top-V.y)*k; V.z=z; applyView(); }
+
 
 /* ===== États des jetons ===== */
 const STATUS=[

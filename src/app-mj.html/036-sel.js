@@ -28,7 +28,7 @@ function priceOf(d,name){ if(d&&+d.price>=0&&d.price!==''&&d.price!=null) return
   const v=VEH_CAT.find(x=>x.name===n)||VMODS.find(x=>x.name===n); return v?v.price:0; }
 const modData=m=>({name:m.name,itemType:'misc',weight:1,armorPoints:0,diceBonus:0,successThreshold:8,bastosCost:'-',stat:'',specialAbility:`${m.desc} · occupe ${m.slot} PC de soute`,vmod:{slot:m.slot,eff:m.eff,req:m.req}});
 
-const paxOf=v=>S.tokens.filter(p=>p.inveh===v.id), PAXT=['player','mob','npc'];
+const paxOf=v=>S.tokens.filter(p=>p.inveh===v.id);
 
 const vehR=t=>{ const V=t.veh||{}; return V.integMax?V.integ/V.integMax:(V.r??1); };
 

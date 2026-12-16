@@ -36,8 +36,7 @@ wire();
 if(isPlayer){
   document.title='Aldebaran — Vue joueur';
   renderAllBoard(); fitBoard();
-  window.addEventListener('resize',()=>{ if(NETVIEW) followMe(); });
-  if(NETVIEW){ $('pwait').classList.add('gone'); V.z=.32; followMe(); window.addEventListener('message',e=>{ if(e.data&&e.data.__adb) receive(e.data.m); }); up({t:'ready'});
+  if(NETVIEW){ $('pwait').classList.add('gone'); V.z=.32;  window.addEventListener('message',e=>{ if(e.data&&e.data.__adb) receive(e.data.m); }); up({t:'ready'});
     /* petit message : bouton rond en bas à droite */
     const cb=$('chatbtn'), cp=$('chatpop'), ci=$('chat-in'); cb.hidden=false; cb.innerHTML=IB('chat',1.7); $('chat-go').innerHTML=IB('send',1.9);
     const say=()=>{ const t=ci.value.trim(); if(!t) return; up({t:'say',text:t}); ci.value=''; cp.hidden=true; ac.hidden=true; ci.blur(); };
@@ -61,28 +60,7 @@ if(isPlayer){
     new MutationObserver(()=>document.documentElement.classList.toggle('chatopen',!cp.hidden)).observe(cp,{attributes:true,attributeFilter:['hidden']});
     window.chatKbClosed=()=>{ if(!cp.hidden){ cp.hidden=true; acHide(); ci.blur(); } };   /* appelé par la fiche quand le clavier se referme */
     $('chat-go').onclick=say; ci.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); say(); } else if(e.key==='Escape') cp.hidden=true; });
-    /* le joueur ne déplace pas son jeton : il montre avec son pointeur */
-    let pd=false, raf=0, last=null, pdAt=null;
-    const ptr=(e,end)=>{ const w=toWorld(e.clientX,e.clientY); const [x,y]=w; last={x:Math.round(x),y:Math.round(y)};
-      showPtr({pid:ME||'moi',name:'Vous',color:pcol(ME||'moi'),x:last.x,y:last.y,end});
-      if(end){ up({t:'ptr',x:last.x,y:last.y,end:1}); return; } if(!raf) raf=requestAnimationFrame(()=>{ raf=0; up({t:'ptr',x:last.x,y:last.y}); }); };
-    /* zoom : molette, ou pincer à deux doigts — la vue reste centrée sur son jeton */
-    const PZ=[.06,2.5], touches=new Map(); let pinch=null;
-    const pdist=()=>{ const a=[...touches.values()]; return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1; };
-    board.addEventListener('pointerdown',e=>{
-      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(touches.size===2){ if(pd){ pd=false; ptr(e,true); } pinch={d:pdist(),z:V.z}; return; }
-      const oa=$('openask'); if(oa&&!oa.hidden&&!e.target.closest('#openask')) oa.hidden=true;
-      if(e.target.closest('#openask')) return;
-      /* un appui sur un bouton (croix de déplacement, véhicule, parler…) n'est jamais un pointage */
-      if(e.target.closest('button,input,textarea,select,.chatpop')) return;
-      pd=true; pdAt={x:e.clientX,y:e.clientY}; try{ board.setPointerCapture(e.pointerId); }catch(err){} ptr(e); });
-    board.addEventListener('pointermove',e=>{ if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(pinch&&touches.size>=2){ V.z=clamp(pinch.z*pdist()/pinch.d,PZ[0],PZ[1]); followMe(); return; } if(pd) ptr(e); });
-    const endp=e=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=null; if(!pd) return; pd=false;
-      ptr(e,true);
-      if(e.type==='pointerup'&&pdAt&&Math.hypot(e.clientX-pdAt.x,e.clientY-pdAt.y)<8){ const [wx,wy]=toWorld(e.clientX,e.clientY), h=S.tokens.filter(t=>(t.box||t.item||t.shop)&&Math.hypot(t.x-wx,t.y-wy)<36*(t.s||1)+6).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0]; if(h) openAsk(h.id); } pdAt=null; }; board.addEventListener('pointerup',endp); board.addEventListener('pointercancel',endp);
-    board.addEventListener('wheel',e=>{ e.preventDefault(); V.z=clamp(V.z*(e.deltaY>0?1/1.12:1.12),PZ[0],PZ[1]); followMe(); },{passive:false}); }
+  }
   else { try{ const m=JSON.parse(ls.get(LS_SYNC)||'null'); if(m&&m.t==='state') receive(m); }catch(e){}
     const hello={t:'hello',from:'player'}; if(bc) bc.postMessage(hello); try{ localStorage.setItem(LS_SYNC+'.hello',Date.now()+''); }catch(e){} }
 } else {
