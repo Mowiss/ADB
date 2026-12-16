@@ -67,7 +67,8 @@ function tmHpFx(id,d){ const w=document.getElementById('tmin'); if(!TMIN.on||!w|
   if(d>0){ const f=document.createElement('div'); f.className='healfx fix'; f.style.left=cx+'px'; f.style.top=(cy-r.height*.1)+'px'; let h='';
     for(let i=0;i<8;i++) h+=`<i style="--x:${((Math.random()-.5)*r.width*1.1).toFixed(0)}px;--d:${(Math.random()*.5).toFixed(2)}s;--h:${(r.height*.7+Math.random()*r.height*.6).toFixed(0)}px">✚</i>`;
     f.innerHTML=h; document.body.appendChild(f); setTimeout(()=>f.remove(),2400);
-    tg.animate([{filter:'drop-shadow(0 0 0 #4dff7a)'},{filter:'drop-shadow(0 0 14px #4dff7a) brightness(1.25)'},{filter:'none'}],{duration:1200,easing:'ease-out'}); return true; }
+    { const b0=getComputedStyle(tg).filter, b=b0&&b0!=='none'?b0+' ':'';   /* le flou de la silhouette reste ; la lueur monte et redescend en fondu */
+      tg.animate([{filter:b+'drop-shadow(0 0 0 rgba(77,255,122,0)) brightness(1)'},{filter:b+'drop-shadow(0 0 16px rgba(77,255,122,.9)) brightness(1.22)',offset:.45},{filter:b+'drop-shadow(0 0 0 rgba(77,255,122,0)) brightness(1)'}],{duration:2000,easing:'ease-in-out'}); } return true; }
   tg.animate([{translate:'0 0'},{translate:'-7px 2px'},{translate:'6px -2px'},{translate:'-5px 1px'},{translate:'4px 0'},{translate:'0 0'}],{duration:420,easing:'ease-out'});
   tg.animate([{filter:'none'},{filter:'brightness(1.4) sepia(1) saturate(6) hue-rotate(-35deg)'},{filter:'none'}],{duration:450}); return true; }
 /* hémorragie d'un aventurier : de temps en temps, du sang se pose sur l'écran, au droit de sa silhouette */

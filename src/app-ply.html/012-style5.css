@@ -1,1 +1,1 @@
-#splash canvas,#splash .skip{visibility:hidden}
+#splash canvas,#splash .skip{visibility:hidden}.oslot:has(.bub:hover),.oslot:has(.bub:focus-within){z-index:60}.bub-tip{z-index:60}   /* la bulle d'un statut passe au-dessus des autres pastilles */

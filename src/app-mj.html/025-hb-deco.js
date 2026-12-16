@@ -1,9 +1,9 @@
 const HB_DECO=window.HB_DECO=window.HB_DECO||{};
 /* intro : de l'ouverture jusqu'au premier clic, le logo sur un décor tiré au hasard, à l'heure de l'ordinateur */
-const TM_INTRO=window.TM_INTRO=window.TM_INTRO||{on:true,k:null};
+const TM_INTRO=window.TM_INTRO=window.TM_INTRO||{on:!isPlayer,k:null};   /* le joueur arrive directement sur la table */
 if(!TM_INTRO.k){ const K=Object.keys(TB_DECOR).filter(k=>TB_DECOR[k].deco&&k!=='vide'&&k!=='videch'); TM_INTRO.k=K[Math.random()*K.length|0]; }
 function introEnd(){ if(!TM_INTRO.on) return; if(!isPlayer&&S.hour==null){ const d=new Date(); S.hour=d.getHours()+d.getMinutes()/60; } TM_INTRO.on=false;   /* l'horloge du jeu part de l'heure réelle */ document.documentElement.classList.remove('tmintro'); if(typeof hubRender==='function') try{ hubRender(true); }catch(e){} if(typeof tminRender==='function') try{ tminRender(); }catch(e){} }
-document.documentElement.classList.add('tmintro');
+if(TM_INTRO.on) document.documentElement.classList.add('tmintro');
 addEventListener('pointerdown',introEnd,{capture:true,once:true}); addEventListener('keydown',introEnd,{capture:true,once:true});
 const hubTbl=()=>{ let t=(S.dg&&S.dg.tbl)||{}; if(!t.k&&!t.deco) t={k:TM_INTRO.k};   /* pas de décor choisi : celui tiré au hasard à l'ouverture */   /* intro : le décor de la scène qui s'ouvre, sinon un décor au hasard */ if(t.k&&TB_DECOR[t.k]) return Object.assign({},t,TB_DECOR[t.k]);
   if(t.k&&/^p_/.test(t.k)&&!t.deco){ const id=t.k.slice(2), d=(S.decos||[]).find(x=>x.id===id); const u=d?d.deco:HB_DECO[id]; if(u) return Object.assign({},t,{deco:u}); } return t; };
@@ -252,7 +252,13 @@ function hubGive(id,toId,by){ const t=tok(id), P=tok(toId); if(!t||!P||!hubIsIte
   else { const it=itemData(t), g=t.g||'misc'; removeToken(t.id); netTo(P.owner,{t:'given',g,item:it}); }
   if(typeof jetRefresh==='function') jetRefresh(); toast(`${by} donne ${t.name||'un objet'} à ${P.name}`); markDirty(); sync(); }finally{ CHR_Q--; } }
 /* bulles (jets, messages) au-dessus des pastilles */
-function hubBubble(pid,html,cls,who){ const el=board.querySelector('.hubt'); if(!el||!hubNow()) return false; const t=pid&&S.tokens.find(x=>x.owner===pid&&x.type==='player'), s=t&&el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return false; hubLookTok(t.id);
+function hubBubble(pid,html,cls,who){ const el=board.querySelector('.hubt'); if(!el||!hubNow()) return false; const t=pid&&S.tokens.find(x=>x.owner===pid&&x.type==='player'),
+    tw=document.getElementById('tmin'), tp=t&&typeof TMIN!=='undefined'&&TMIN.on&&tw&&!tw.hidden&&tw.querySelector(`.tm-scene [data-pt="${CSS.escape(t.id)}"]`);
+  if(tp){ document.querySelectorAll(`.bub.tmbub[data-pid="${CSS.escape(pid)}"]`).forEach(b=>b.remove());   /* vue minimale : la bulle au-dessus de la silhouette, devant tout le monde */
+    const r=(tp.querySelector('.tp-fa,img')||tp).getBoundingClientRect(), b=document.createElement('div'); b.className='bub tmbub '+(cls||''); b.dataset.pid=pid;
+    b.style.left=(r.left+r.width/2)+'px'; b.style.top=Math.max(70,r.top+r.height*.12)+'px'; b.innerHTML=`<div>${html}</div>`; document.body.appendChild(b);
+    const life=cls==='say'?6500:4200; setTimeout(()=>b.classList.add('out'),life); setTimeout(()=>b.remove(),life+600); return true; }
+  const s=t&&el.querySelector(`.hs[data-id="${CSS.escape(t.id)}"]`); if(!s) return false; hubLookTok(t.id);
   el.querySelectorAll(`.bub[data-pid="${CSS.escape(pid)}"]`).forEach(b=>b.remove()); const b=document.createElement('div'); b.className='bub '+(cls||''); b.dataset.pid=pid;
   b.style.left=s.style.left; b.style.top=(parseFloat(s.style.top)-s.offsetHeight-4)+'px'; b.style.zIndex=999; b.innerHTML=`<div>${html}</div>`; el.appendChild(b);
   const life=cls==='say'?6500:4200; setTimeout(()=>b.classList.add('out'),life); setTimeout(()=>b.remove(),life+600); return true; }
