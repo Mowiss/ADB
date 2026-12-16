@@ -502,3 +502,4 @@ details.fg-cal>summary{cursor:pointer;list-style:none}details.fg-cal>summary::-w
 .tspd .tspd-p b{letter-spacing:.3em;text-transform:uppercase;font-size:15px}.tspd .tspd-p svg{width:20px;height:20px;fill:currentColor}
 @media (max-width:900px){#tmin .tm-wxl{grid-template-columns:1fr}#tmin .tm-wxl .tm-clk{display:flex}}
 .bub.tmbub{position:fixed;z-index:80;--iz:1}
+html.tmin:not(.player) .pbubs{bottom:calc(var(--tim,30px) - 1px);left:calc(var(--rail) + 16px)}   /* onglets des joueurs posés sur le bandeau des sabliers */
