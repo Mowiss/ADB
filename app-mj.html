@@ -5959,7 +5959,7 @@ function tmPanWire(box){ if(box.dataset.pw) return; box.dataset.pw=1; let x0=nul
   box.addEventListener('pointermove',e=>{ if(x0==null) return; const dx=e.clientX-x0; if(Math.abs(dx)>4) moved=true; const W=Math.max(1,box.clientWidth); TMIN.pan=clamp(p0-dx/(W*1.2),0,1); tmPanApply(); });
   const end=()=>{ x0=null; box.classList.remove('pan'); if(moved) TMIN.noClick=Date.now(); }; box.addEventListener('pointerup',end); box.addEventListener('pointercancel',end); }
 function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; const C=typeof hubChars==='function'?hubChars():S.tokens.filter(t=>t.type&&t.kind!=='item');
-  const P=S.tokens.filter(t=>t.type==='player'&&!t.inveh&&!(isPlayer&&t.hidden)), M=C.filter(t=>t.type!=='player'&&!(isPlayer&&t.hidden)), me=hubMe();
+  const P=S.tokens.filter(t=>t.type==='player'&&!t.inveh&&!(isPlayer&&t.hidden)&&(window.DGTEST||!(typeof hubAway==='function'&&hubAway(t)))),   /* un joueur parti, ou une table fermée : pas de silhouette fantôme */ M=C.filter(t=>t.type!=='player'&&!(isPlayer&&t.hidden)), me=hubMe();
   const sts=t=>[...(ALIVE(t)&&Array.isArray(t.cfx)?t.cfx.map(c=>[c.n,CFX_COL[c.k]||CFX_COL.etat]):[]),...effSt(t).map(k=>{ const x=STATUS.find(y=>y[0]===k); return x?[x[1],x[2]]:null; }).filter(Boolean)];
   const OT=typeof orderToks==='function'?orderToks():[], cur=S.turn>=0&&OT[S.turn]?OT[S.turn].id:null, ARR='<i class="tp-arr" aria-label="À son tour"></i>';   /* une flèche sur celui dont c'est le tour */
   const tim=t=>{ const T=(typeof timers!=='undefined'?timers:[]).filter(x=>x.tid===t.id&&x.rem>0); return T.length&&!isPlayer?`<span class="tp-tim${T[0].paused?' paused':''}">${TM_HG}${fmt(T[0].rem)}</span>`:''; };
