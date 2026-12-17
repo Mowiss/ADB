@@ -42,7 +42,6 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
   else if(d.t==='boom'&&c.pid){ hubBoom(); }
   else if(d.t==='docget'&&c.pid&&tok(String(d.id))&&typeof tok(String(d.id)).doc==='object'){ const t=tok(String(d.id)); netTo(c.pid,{t:'docview',id:t.id,title:t.doc.title||t.name||'',content:t.doc.content||'',att:t.doc.att||null}); }
   else if(d.t==='docget'&&c.pid){ const t=tok(String(d.id)), n=t&&t.noteId&&mjNotes().find(x=>x.id===t.noteId); if(n) netTo(c.pid,{t:'docview',id:t.id,title:n.title||'',content:n.content||'',att:n.att||null}); }   /* lire un document posé sur la table */
-  else if(d.t==='cam'&&c.pid){ camRelay(c,d); }   /* webcam d'un joueur : affichée et renvoyée aux autres */
 
   else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
   else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
@@ -93,15 +92,6 @@ setInterval(()=>{ if(!netUp()) return; const now=Date.now();
 /* le jeton du joueur suit sa fiche (nom, portrait, statistiques, PV) */
 /* anciens portraits (carrés, fondu transparent) : on leur refait un corps noir prolongé, une fois, à l'affichage */
 const AVT=new Map();
-/* webcam des joueurs : dernière image par jeton (jamais enregistrée dans la partie) */
-const CAM=new Map(); const camOk=f=>typeof f==='string'&&/^data:image\/(webp|png);base64,/.test(f)&&f.length<90000;
-function camIn(m){ const me=typeof hubMe==='function'&&hubMe(), id=m.own?(me&&me.id):m.id; if(!id) return;
-  if(m.off){ if(CAM.delete(id)){ HB.sig=''; hubRender(true); } return; } if(!camOk(m.f)) return;
-  const had=CAM.has(id); CAM.set(id,{f:m.f,at:Date.now()});
-  if(!had){ HB.sig=''; hubRender(true); return; } document.querySelectorAll(`.hubt .hs[data-id="${CSS.escape(id)}"] .pf.pav img.af,.hubt .hs[data-id="${CSS.escape(id)}"] .pf.pav img.ad.blk`).forEach(e=>{ e.src=m.f; }); }   /* webcam : la face, et la silhouette de dos s'il n'y a pas de photo de dos */
-function camRelay(c,d){ const t=S.tokens.find(x=>x.type==='player'&&x.owner===c.pid); if(!t) return; const m=d.off?{t:'cam',id:t.id,off:1}:{t:'cam',id:t.id,f:d.f}; if(!d.off&&!camOk(d.f)) return;
-  camIn(m); NET.conns.forEach(o=>{ if(o.pid&&o.pid!==c.pid) try{ const dc=o.dataChannel; if(!dc||dc.bufferedAmount<200000) netSendTo(o,m); }catch(e){} }); try{ if(bc) bc.postMessage(Object.assign({from:'mj'},m)); }catch(e){} }
-setInterval(()=>{ let ch=false; CAM.forEach((v,k)=>{ if(Date.now()-v.at>5000){ CAM.delete(k); ch=true; } }); if(ch&&typeof hubRender==='function'){ HB.sig=''; hubRender(true); } },1500);   /* plus d'images depuis 5 s : retour au portrait */
    /* avatar scan 3D désactivé : retour au portrait photo */
 function avTall(u){ if(AVT.has(u)) return AVT.get(u)||u; AVT.set(u,null); const im=new Image(); im.onload=()=>{ const W=im.naturalWidth,H=im.naturalHeight; if(!W||H>W){ AVT.set(u,u); return; }
     const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0); const D=g.getImageData(0,0,W,H), d=D.data, y0=Math.floor(H*.56), y1=Math.floor(H*.94);

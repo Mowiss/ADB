@@ -97,7 +97,7 @@ function palClose(){ if(!PAL.doc) return; clearInterval(PAL.iv); [PAL.mo,PAL.ho,
   PAL.doc=null; PAL.win=null; PAL.last=document; PAL.bgu=null; palBtn(); tminRender(); }
 function palBtn(){ const b=$('b-sky'); if(b){ b.classList.toggle('on',palOn()); b.setAttribute('aria-pressed',palOn()); } }
 addEventListener('pagehide',()=>{ if(PAL.win&&!PAL.win.closed) PAL.win.close(); });
-function receive(m){ if(!m) return; if(m.t==='cam'){ camIn(m); return; } if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(window.DGTEST&&m.t!=='veh') return;
+function receive(m){ if(!m) return; if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(window.DGTEST&&m.t!=='veh') return;
   if(!isPlayer){ if(m.t==='hello') sync(); return; }
   if(m.t==='me'){ ME=m.id; renderTokens();  return; }
   if(m.t==='veh'){ const phNew=m.ph&&(!VEHME||VEHME.ph!==m.ph); VEHME=m;

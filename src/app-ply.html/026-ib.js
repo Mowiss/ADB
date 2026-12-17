@@ -17,16 +17,12 @@ $('b-settings').onclick=()=>{
     <div class="subttl">Table</div>
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
     ${A11Y.html()}
-    <div class="subttl">Avatar</div>
-    <div class="inst avinst"><span class="avprev">${C.avatarImg&&C.avatarImg.f?`<img src="${C.avatarImg.f}" alt="">`:IB('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>')}</span><div><b>Cabine photo</b><span>Votre portrait de face, détouré et pixelisé. De dos, on voit votre silhouette noire.</span></div><button class="btn" type="button" id="p-avatar">${IB('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}${('Ouvrir la cabine')}</button></div>
-    <div class="inst avinst camcard"><span class="avprev camprev">${IB('<path d="M3 7h12v10H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>')}</span><div><b>Webcam à la table</b><span>On vous voit en direct, fond détouré automatiquement. L'image est détourée sur cet appareil et envoyée en petites images au maître du destin, qui la renvoie aux joueurs.</span></div>
-      <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Activer la webcam</label></div>
     <div class="subttl">Fiche</div>
     <div class="inst"><div><b>Mode triche</b><span>${atTable()?'À une table, c\'est le maître du destin qui vous redonne (ou non) le bouton + pour ajouter des objets.':'Une fois la dotation de départ terminée, le bouton + disparaît : les objets viennent du maître du destin. Le mode triche le réactive (catalogue et création d\'objets).'}</span></div><label class="switch"><input type="checkbox" id="p-cat"${(atTable()?CATOK:catPref())?' checked':''}${atTable()?' disabled':''}>Activé</label></div>
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall; $('p-avatar').onclick=()=>{ dlg.close(); avatarOpen(); }; if($('p-cam')) $('p-cam').onchange=e=>{ CAMP.setPref(e.target.checked); e.target.checked?camStart():camStop(); }; A11Y.wire(); dlgTabs('ply');
+  $('p-install').onclick=doInstall; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   if($('p-cat')) $('p-cat').onchange=e=>{ try{ localStorage.setItem('aldebaran.joueur.cat',e.target.checked?'1':'0'); }catch(er){} toast(e.target.checked?'Mode triche : le bouton + est de retour':'Mode triche désactivé'); addBtnSync(); };
@@ -36,47 +32,6 @@ $('b-settings').onclick=()=>{
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; ls.set(LS_PREF,JSON.stringify(prefs)); setupAutosave(); updateSaveState(); };
 };
 
-/* ================= webcam à la table : détourage sur l'appareil (MediaPipe, hébergé dans res/lib/selfie), ~5 images/s envoyées au MJ ================= */
-const CAMP={on:false,stream:null,video:null,seg:null,busy:false,tm:0,last:'',
-  pref(){ try{ return localStorage.getItem('aldebaran.cam')==='1'; }catch(e){ return false; } },
-  setPref(v){ try{ localStorage.setItem('aldebaran.cam',v?'1':'0'); }catch(e){} }};
-function camLib(){ if(window.SelfieSegmentation) return Promise.resolve(); return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='res/lib/selfie/selfie_segmentation.js'; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
-async function camStart(){ if(CAMP.on) return; CAMP.on=true;
-  try{ CAMP.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:480},frameRate:{ideal:15}},audio:false}); }
-  catch(e){ CAMP.on=false; CAMP.setPref(false); if($('p-cam')) $('p-cam').checked=false; toast('Webcam indisponible ou refusée',true); return; }
-  const v=CAMP.video=document.createElement('video'); v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(v); v.srcObject=CAMP.stream; try{ await v.play(); }catch(e){}
-  try{ await camLib(); }catch(e){ toast('Détourage indisponible (fichiers manquants)',true); camStop(); return; }
-  if(!CAMP.seg){ CAMP.seg=new SelfieSegmentation({locateFile:f=>'res/lib/selfie/'+f}); CAMP.seg.setOptions({modelSelection:0,selfieMode:true}); CAMP.seg.onResults(camFrame); }
-  toast('Webcam à la table : activée');
-  const tick=async()=>{ if(!CAMP.on) return; CAMP.tm=setTimeout(tick,190); if(CAMP.busy||!CAMP.video||CAMP.video.readyState<2) return; CAMP.busy=true; try{ await CAMP.seg.send({image:CAMP.video}); }catch(e){} CAMP.busy=false; };
-  tick(); }
-function camStop(){ const was=CAMP.on; CAMP.on=false; clearTimeout(CAMP.tm); if(CAMP.stream) CAMP.stream.getTracks().forEach(k=>k.stop()); CAMP.stream=null; if(CAMP.video){ CAMP.video.remove(); CAMP.video=null; }
-  if(was){ if((NETP.conn&&NETP.conn.open)) try{ NETP.conn.send({t:'cam',off:1}); }catch(e){} if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,off:1}); } }
-/* image détourée 96 px (cadrage buste) + corps prolongé en noir, comme les portraits */
-function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMask, w=im.width||im.videoWidth, h=im.height||im.videoHeight; if(!w||!h) return;
-  const N=96, s=Math.min(w,h)*.92, sx=(w-s)/2, sy=Math.max(0,(h-s)*.35);
-  const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'); g.imageSmoothingQuality='high';
-  g.drawImage(mk,sx,sy,s,s,0,0,N,N); const D=g.getImageData(0,0,N,N), d=D.data; for(let i=0;i<d.length;i+=4){ const a=Math.max(d[i],d[i+3]===255?d[i]:d[i+3]); d[i+3]=a>110?255:0; } g.putImageData(D,0,0);   /* masque net : pixel art */
-  g.globalCompositeOperation='source-in'; g.drawImage(im,sx,sy,s,s,0,0,N,N); g.globalCompositeOperation='source-over';
-  const X=Math.round(N*.55), o=document.createElement('canvas'); o.width=N; o.height=N+X; const q=o.getContext('2d'); q.imageSmoothingEnabled=false;
-  const sil=document.createElement('canvas'); sil.width=sil.height=N; const sg=sil.getContext('2d'); sg.drawImage(c,0,0); sg.globalCompositeOperation='source-in'; sg.fillStyle='#0d0d10'; sg.fillRect(0,0,N,N);
-  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y])=>q.drawImage(sil,x,y)); q.drawImage(c,0,0);
-  q.globalCompositeOperation='source-atop'; const dk=q.createLinearGradient(0,N*.5,0,N*.92); dk.addColorStop(0,'rgba(13,13,16,0)'); dk.addColorStop(1,'rgba(13,13,16,1)'); q.fillStyle=dk; q.fillRect(0,0,N,N);
-  q.globalCompositeOperation='source-over'; q.drawImage(o,0,N-1,N,1,0,N,N,X); const fa=q.createLinearGradient(0,N+X*.2,0,N+X); fa.addColorStop(0,'rgba(0,0,0,1)'); fa.addColorStop(1,'rgba(0,0,0,0)'); q.globalCompositeOperation='destination-in'; q.fillStyle=fa; q.fillRect(0,0,N,N+X);
-  let f=o.toDataURL('image/webp',.72); if(!/^data:image\/webp/.test(f)) f=o.toDataURL('image/png');
-  if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
-  if((NETP.conn&&NETP.conn.open)){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
-  const pv=document.querySelector('.camprev'); if(pv){ let li=pv.querySelector('img.live'); if(!li){ pv.innerHTML='<img class="live" alt="">'; li=pv.querySelector('img.live'); } li.src=f; } }
-/* avatar : portrait pris dans la cabine photo */
-/* cabine photo (res/photo/cabine.html) : plein écran ; face et dos détourés, pixelisés, gardés dans la fiche */
-function avatarOpen(){ if(document.getElementById('avov')) return; const ov=document.createElement('div'); ov.id='avov';
-  ov.innerHTML=`<iframe src="res/photo/cabine.html" title="Cabine photo" allow="camera"></iframe><button type="button" class="avx" aria-label="Fermer la cabine">${IB('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
-  document.body.appendChild(ov); const fr=ov.querySelector('iframe');
-  const close=()=>{ removeEventListener('message',onMsg); removeEventListener('keydown',esc); ov.classList.add('out'); setTimeout(()=>ov.remove(),220); };
-  const onMsg=e=>{ if(e.source!==fr.contentWindow) return; const ok=u=>/^data:image\/png;base64,/.test(u||'')&&u.length<120000;
-    const d=(e.data||{}).__adbPhoto; if(!d) return;
-    if(!ok(d.f)) return; C.avatarImg={f:d.f}; delete C.avatar; delete C.avatar3d; markDirty(); toast('Portrait enregistré dans la fiche'); close(); };
-  const esc=e=>{ if(e.key==='Escape') close(); }; addEventListener('message',onMsg); addEventListener('keydown',esc); ov.querySelector('.avx').onclick=close; }
 /* purger des succès : choix des tableaux, puis trois confirmations. Les PE gagnés restent ; un succès purgé ne revient pas au renvoi du MJ */
 function famePurgeDlg(){ const L=(C.fame||[]).slice().sort((a,b)=>b.at-a.at); if(!L.length) return; const SEL=new Set();
   const pick=()=>{ openDialog(`<h3>Purger les succès</h3><p class="meta" style="text-align:left;margin:0 0 8px">Choisissez les tableaux à retirer du mur.</p>
