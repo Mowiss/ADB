@@ -171,7 +171,7 @@ html.player .hubt .hb-pop .hbclose{display:block;position:absolute;right:12px;to
 
 .bsearch .lb-new{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--danger,#d23);color:var(--danger,#d23);background:none;display:grid;place-items:center;cursor:pointer}.bsearch .lb-new:hover{background:var(--danger,#d23);color:#fff}.bsearch .lb-new svg{width:18px;height:18px}
 </style>
-<script>document.documentElement.classList.add("booting","nomap","tmboot");setTimeout(function(){document.documentElement.classList.remove("tmboot")},7000);if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
+<script>document.documentElement.classList.add("booting","nomap","tmboot","tmin");setTimeout(function(){document.documentElement.classList.remove("tmboot")},7000);if(new URLSearchParams(location.search).get('role')==='player'||window.__ADB_NET_VIEW)document.documentElement.classList.add('player');if(window.__ADB_NET_VIEW)document.documentElement.classList.add('netview')</script>
 <style>
 /* ALDEBARAN MJ — table du maître du jeu, habillée comme la fiche joueur :
    papier blanc, encre grise, bandes pastel, titres Josefin tracés, pictos dessinés. */
@@ -2702,7 +2702,9 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   
   if(force||sig!==HB.sig){ HB.sig=sig; HB.built=1; const dk=(hubTbl().deco||'')+'|'+(S.weather||''), old=HB.dk!=null&&HB.dk.split('|')[0]!==(hubTbl().deco||'')?[...el.querySelectorAll('.hb-deco,.hb-fx,.hb-focus')].map(n=>n.cloneNode(true)):null; if(old&&old.length&&!snap&&!TM_INTRO.on&&!document.documentElement.classList.contains('hbwait')) HB.dsnap=el.cloneNode(true); HB.dk=dk; hubBuild(el,L,I,cur,me);
     goneShops.forEach(c=>{ el.appendChild(c); c.animate([{translate:'0 0'},{translate:'0 10px',scale:'1.15 .8',offset:.18},{translate:'0 -40px',scale:'.9 1.15',offset:.38},{translate:'0 -24px',scale:'1',offset:.5},{translate:'0 -120vh',scale:'.9 1.2',offset:1}],{duration:1100,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).onfinish=()=>c.remove(); });   /* les boutiques révoquées remontent dans un boing */
-    if(snap){ board.appendChild(snap); snap.animate([{opacity:1},{opacity:0}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>snap.remove(); }
+    if(snap){ board.appendChild(snap); board.querySelectorAll('.hbsnap:not(.dch)').forEach(x=>{ if(x!==snap) x.remove(); });   /* l'ancienne table reste affichée tant que le nouveau décor n'est pas décodé : pas de passage au noir */
+      const tb=hubTbl(), dec=u=>u?new Promise(r=>{ const i=new Image(); i.src=u; (i.decode?i.decode():new Promise((a,b)=>{ i.onload=a; i.onerror=b; })).then(r,r); }):Promise.resolve();
+      Promise.race([Promise.all([dec(tb.deco),dec(tb.night)]),new Promise(r=>setTimeout(r,4000))]).then(()=>{ if(!snap.isConnected) return; snap.animate([{opacity:1},{opacity:0}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>snap.remove(); }); }
     else if(old&&old.length&&HB.dsnap){ const sn=HB.dsnap; HB.dsnap=null; board.querySelectorAll('.hbsnap.dch').forEach(x=>x.remove());   /* changement de décor : l'ancien passe au noir, le nouveau sort du noir déjà à la bonne heure */
       sn.classList.add('hbsnap','dch'); const blk=document.createElement('div'); blk.className='hb-deco hb-blk'; sn.appendChild(blk); board.appendChild(sn);
       const tb=hubTbl(), ld=u=>u?new Promise(r=>{ const i=new Image(); i.onload=i.onerror=r; i.src=u; }):Promise.resolve();
