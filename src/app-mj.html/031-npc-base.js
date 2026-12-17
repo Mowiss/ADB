@@ -15,7 +15,7 @@ const npcTok=p=>({type:'npc',name:p.name,race:npcRace(p)||undefined,role:p.role|
 function npcInv(p){ if(Array.isArray(p.bag)) return JSON.parse(JSON.stringify(p.bag)).map(x=>Object.assign(x,{k:nid()})); const B=typeof OBJ_BOOK!=='undefined'?OBJ_BOOK:[], o=[]; (p.inv||[]).forEach(([n,q])=>{ if(n==='₿'){ o.push({k:nid(),g:'misc',name:`${q} Bastos`,img:'',ico:'o_misc',data:{name:`${q} Bastos`,bastos:+q,weight:0}}); return; } const x=B.find(b=>b.data&&b.data.name===n); if(!x) return; const g=x.g==='drug'?'care':x.g; for(let i=0;i<(q||1);i++) o.push({k:nid(),g,name:x.data.name,img:'',ico:'o_'+g,data:objClean(x.data)}); }); return o; }
 const npcMine=()=>Array.isArray(S.npcs)?S.npcs:(S.npcs=[]);
 const NPC_OPEN=new Set();
-function npcPlace(p,x,y){ const t=npcTok(p); if(x!=null){ t.x=Math.round(x); t.y=Math.round(y); } else { t.x=0; t.y=0; } const same=S.tokens.filter(z=>z.name===t.name||(z.name||'').startsWith(t.name+' ')).length; if(same) t.name+=' '+(same+1);
+function npcPlace(p,x,y,hid){ const t=npcTok(p); if(hid) t.hidden=true; if(x!=null){ t.x=Math.round(x); t.y=Math.round(y); } else { t.x=0; t.y=0; } const same=S.tokens.filter(z=>z.name===t.name||(z.name||'').startsWith(t.name+' ')).length; if(same) t.name+=' '+(same+1);
   addToken(t); if(typeof chronoAdd==='function') chronoAdd('MJ','',`🙂 ${t.name} rejoint la table`); toast(`${t.name} rejoint la table`); }
 function renderNpcPanel(){ const box=$('lpnj-body'); if(!box) return; const q=normTxt(box.querySelector('#np-q')?box.querySelector('#np-q').value:'');
   if(!box.querySelector('#np-q')) box.innerHTML='<div class="bsearch"><input class="line-in" id="np-q" placeholder="Rechercher un PNJ…" autocomplete="off"></div><div class="blist" id="np-list"></div>';

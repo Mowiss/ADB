@@ -358,3 +358,4 @@ a{text-decoration:none}
 .mz-drop .i,.mz-drop svg{width:20px;height:20px}
 .mz-drop.on{display:flex}.mz-drop.hot{background:rgba(255,255,255,.14);border-color:#f4f1ea}
 @media (max-width:760px){.mz-main{grid-template-columns:1fr}.mz-sum{border-left:0;border-top:1px solid var(--rule);padding:12px 0 0}.mz-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mz-act .mz-put{flex:1 1 0;justify-content:center;text-transform:uppercase;letter-spacing:.06em;font-weight:800;gap:8px}.mz-act .mz-put .i,.mz-act .mz-put svg{width:18px;height:18px}

@@ -105,6 +105,10 @@ const MZ_ICO={'Formes de vie intelligentes':'<path d="M12 3c-4.4 0-7.5 3.2-7.5 7
   'Organismes':'<circle cx="12" cy="12" r="5.2"/><circle cx="10.4" cy="11" r="1.2"/><circle cx="13.7" cy="13.5" r=".8"/><path d="M12 6.8V4M12 17.2V20M6.8 12H4M17.2 12H20M8.3 8.3 6.4 6.4M15.7 15.7l1.9 1.9M15.7 8.3l1.9-1.9M8.3 15.7l-1.9 1.9"/><circle cx="12" cy="3.4" r=".7"/><circle cx="12" cy="20.6" r=".7"/><circle cx="3.4" cy="12" r=".7"/><circle cx="20.6" cy="12" r=".7"/>',
   heros:'<path d="M12 3.2a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4z"/><path d="M7.9 6.9c1.3-.7 2.7-.7 4.1.2 1.4-.9 2.8-.9 4.1-.2-.2 1.4-1.2 2.1-2.3 2.1-.8 0-1.4-.4-1.8-.9-.4.5-1 .9-1.8.9-1.1 0-2.1-.7-2.3-2.1z"/><path d="M4.5 21c.6-4.2 3.6-7 7.5-7s6.9 2.8 7.5 7"/><path d="M7.6 15.6 4 21M16.4 15.6 20 21"/>',
   perso:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.9 3.1-6.6 7-6.6s7 2.7 7 6.6"/>'};
+/* poser un MOB du bestiaire, visible ou invisible (caché aux joueurs, le MJ le voit en transparence) */
+function mzPlaceMob(M,wx,wy,hid){ const t=Object.assign(clone(M),{type:'mob',hp:M.hpMax,x:Math.round(wx||0),y:Math.round(wy||0)}); delete t.cat; if(hid) t.hidden=true;
+  const same=S.tokens.filter(z=>z.name===t.name||(z.name||'').startsWith(t.name+' ')).length; if(same) t.name+=' '+(same+1);
+  addToken(t); toast(`${t.name} ${hid?'posé invisible sur la table':'rejoint la table'}`); }
 function mzRender(host,onNew){ const B=S.bestiary.map((m,i)=>({key:'b'+i,m,i,cat:m.cat||'perso'}));
   const H=[...npcMine().map((p,i)=>({key:'m:'+i,p,mine:1})),...NPC_BASE.flatMap(([g,L],gi)=>L.map((p,i)=>({key:'b:'+gi+':'+i,p})))].map(x=>Object.assign(x,{cat:'heros'})).sort((a,b)=>(b.mine||0)-(a.mine||0)||a.p.name.localeCompare(b.p.name,'fr'));
   const U=[...H,...B], nm=x=>x.p?x.p.name:x.m.name;
@@ -112,7 +116,7 @@ function mzRender(host,onNew){ const B=S.bestiary.map((m,i)=>({key:'b'+i,m,i,cat
   if(!cats.includes(JP.mzCat)) JP.mzCat=cats.find(c=>BEST_CATS.includes(c))||cats[0];
   const LBL={heros:'Héros (PNJ)',perso:'MOBs perso'}, catBtn=c=>{ const st=CAT_STARS[c], n=U.filter(x=>x.cat===c).length;
     return `<button type="button" class="mz-c${JP.mzCat===c?' on':''}" data-mzc="${esc(c)}" aria-pressed="${JP.mzCat===c}" aria-label="${esc(LBL[c]||c)} (${n})">${st?`<span class="stars">${'★'.repeat(st)}<i>${'☆'.repeat(5-st)}</i></span>`:MZ_ICO[c]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${MZ_ICO[c]}</svg>`:`<span class="mz-cl">${esc(c)}</span>`}<small>${n}</small></button>`; };
-  host.innerHTML=`<div class="mz"><div class="bsearch"><input class="line-in" id="lb-q" placeholder="Rechercher un héros ou un MOB…" autocomplete="off" value="${esc(JP.mzQ||'')}"><button type="button" class="ib lb-new" id="lb-new" aria-label="Créer un MOB">${IB('plus',2)}</button></div>
+  host.innerHTML=`<div class="mz"><div class="bsearch"><input class="line-in" id="lb-q" placeholder="Rechercher un héros ou un MOB…" autocomplete="off" value="${esc(JP.mzQ||'')}"></div>
     <div class="mz-cats">${cats.map(catBtn).join('')}</div>
     <div class="mz-main"><div class="mz-grid" id="mz-grid"></div><div class="mz-sum" id="mz-sum"></div></div>
     <div class="mz-drop" id="mz-drop" aria-hidden="true">${IB('down',1.8)}<span>Lâchez ici pour le poser sur la table</span></div></div>`;
@@ -126,8 +130,8 @@ function mzRender(host,onNew){ const B=S.bestiary.map((m,i)=>({key:'b'+i,m,i,cat
         ${(p.atk||[]).length?`<div class="mz-at">${p.atk.map(a=>`<span>${esc(a[0])} <small>${NPC_STK[a[1]]||''}${a[2]?'+'+a[2]:''}</small></span>`).join('')}</div>`:''}
         ${(p.inv||p.bag||[]).length?`<p class="mz-no"><b>Sac :</b> ${(p.inv||p.bag).map(it=>esc(Array.isArray(it)?it[0]:it.name)).join(', ')}</p>`:''}
         ${p.note?`<p class="mz-no">${esc(p.note)}</p>`:''}
-        <div class="mz-act"><button type="button" class="btn ghost" id="mz-put">${IB('plus')}Poser à la table</button>${x.mine?`<button type="button" class="btn ghost" id="mz-del">${IB('bin')}Retirer de Mes PNJ</button>`:''}</div>`;
-      $('mz-put').onclick=()=>npcPlace(p);
+        <div class="mz-act"><button type="button" class="btn mz-put" data-put="0">Poser sur la table${IB('eye')}</button><button type="button" class="btn ghost mz-put" data-put="1">Poser sur la table${IB('eyeoff')}</button>${x.mine?`<button type="button" class="btn ghost" id="mz-del">${IB('bin')}Retirer de Mes PNJ</button>`:''}</div>`;
+      sum.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>npcPlace(p,null,null,b.dataset.put==='1'));
       if($('mz-del')) $('mz-del').onclick=()=>{ npcMine().splice(+x.key.split(':')[1],1); JP.mzSel=null; markDirty(); toast(`« ${p.name} » retiré du catalogue`); renderJetPanel(); };
       return; }
     const m=x.m, st=CAT_STARS[m.cat];
@@ -136,19 +140,19 @@ function mzRender(host,onNew){ const B=S.bestiary.map((m,i)=>({key:'b'+i,m,i,cat
       ${statRow(s=>m.stats&&m.stats[s]!=null?m.stats[s]:0)}
       ${(m.attacks||[]).length?`<div class="mz-at">${m.attacks.map(a=>`<span>${esc(a.name||'Attaque')}${a.stat?` <small>${esc(a.stat)}${a.bonus?(a.bonus>0?'+':'')+a.bonus:''}</small>`:''}</span>`).join('')}</div>`:''}
       ${m.note?`<p class="mz-no">${esc(m.note)}</p>`:''}
-      <div class="mz-act"><button type="button" class="btn ghost" id="mz-cfg">${IB('edit')}Personnaliser avant de poser</button>${m.cat?'':`<button type="button" class="btn ghost" id="mz-del">${IB('bin')}Retirer du bestiaire</button>`}</div>`;
-    $('mz-cfg').onclick=()=>{ JP.cfg=Object.assign(mobBase(),clone(m),{type:'mob',hp:m.hpMax}); delete JP.cfg.cat; renderJetPanel(); };
+      <div class="mz-act"><button type="button" class="btn mz-put" data-put="0">Poser sur la table${IB('eye')}</button><button type="button" class="btn ghost mz-put" data-put="1">Poser sur la table${IB('eyeoff')}</button>${m.cat?'':`<button type="button" class="btn ghost" id="mz-del">${IB('bin')}Retirer du bestiaire</button>`}</div>`;
+    sum.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>mzPlaceMob(m,0,0,b.dataset.put==='1'));
     if($('mz-del')) $('mz-del').onclick=()=>{ S.bestiary.splice(x.i,1); JP.mzSel=null; markDirty(); toast(`« ${m.name} » retiré du bestiaire`); renderJetPanel(); }; };
   const drawGrid=()=>{ const G=list(); if(!G.some(x=>x.key===JP.mzSel)) JP.mzSel=G.length?G[0].key:null;
     grid.innerHTML=G.length?G.map(x=>`<button type="button" class="mz-p${x.p?' hero':''}${x.key===JP.mzSel?' on':''}" data-mzk="${esc(x.key)}" aria-label="${esc(nm(x))}"><span class="bface">${faceOf(x)}</span><span class="mz-n">${esc(nm(x))}</span></button>`).join(''):'<p class="mz-hint">Aucun résultat.</p>';
     host.querySelectorAll('.mz-c').forEach(b=>b.classList.toggle('dim',!!JP.mzQ));
     grid.querySelectorAll('.mz-p').forEach(b=>{ const x=U.find(y=>y.key===b.dataset.mzk);
-      mzDrag(b,()=>faceOf(x),(wx,wy)=>{ if(x.p) npcPlace(x.p,wx,wy); else { const M=x.m, t=Object.assign(clone(M),{type:'mob',hp:M.hpMax,x:Math.round(wx),y:Math.round(wy)}); delete t.cat; addToken(t); toast(`${M.name} rejoint la table`); } },
+      mzDrag(b,()=>faceOf(x),(wx,wy)=>{ if(x.p) npcPlace(x.p,wx,wy); else mzPlaceMob(x.m,wx,wy); },
         ()=>{ JP.mzSel=x.key; grid.querySelectorAll('.mz-p').forEach(y=>y.classList.toggle('on',y===b)); drawSum(); }); });
     drawSum(); };
   host.querySelectorAll('[data-mzc]').forEach(b=>b.onclick=()=>{ JP.mzCat=b.dataset.mzc; JP.mzQ=''; $('lb-q').value=''; host.querySelectorAll('[data-mzc]').forEach(y=>{ y.classList.toggle('on',y===b); y.setAttribute('aria-pressed',y===b); }); JP.mzSel=null; drawGrid(); });
   $('lb-q').oninput=()=>{ JP.mzQ=$('lb-q').value; drawGrid(); };
-  $('lb-new').onclick=onNew; drawGrid(); }
+  drawGrid(); }
 /* glisser une pastille : la zone de dépôt apparaît sous la mosaïque ; lâcher sur la zone ou sur la table pose le MOB */
 function mzDrag(btn,face,onDrop,onClick){ btn.querySelectorAll('img').forEach(i=>i.draggable=false);
   btn.onpointerdown=e=>{ if(e.button!==0) return; if(e.pointerType==='mouse') e.preventDefault(); const sx=e.clientX, sy=e.clientY, dz=$('mz-drop'); let gh=null;
