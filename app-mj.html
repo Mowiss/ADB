@@ -1590,7 +1590,7 @@ html.atelier .tm-hr{opacity:0;pointer-events:none}
 #tmin .dm-imp .dm-i{border-style:dashed}#tmin .dm-imp .dm-i svg{width:26px;height:26px}
 #tmin .dm-x{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}#tmin .dm-x svg{width:13px;height:13px}#tmin .dm-t:hover .dm-x{opacity:1}
 .hbsnap.dch{z-index:5;pointer-events:none}.hbsnap.dch>.hb-blk{background:#000!important;opacity:0;visibility:visible!important;-webkit-mask:none!important;mask:none!important;filter:none!important;inset:-2px!important;height:auto!important;z-index:9}
-#rb-table{display:none!important}   /* météo et heure : dans la palette du haut */
+#rb-table,#rb-jet,#rb-pnj,#rb-item,#rail>.cap:first-child,#rb-item+.hr{display:none!important}   /* météo et heure : dans la palette du haut */
 /* ===== forge : la fiche de l'arme ===== */
 .fgc{--rc:#8b5a2b;border:1.5px solid var(--brown);border-radius:12px;background:color-mix(in srgb,var(--brown) 5%,var(--paper));padding:10px;display:flex;flex-direction:column;gap:8px;font-family:Arial,Helvetica,sans-serif;color:#3a3530}
 .fgc-top{display:flex;gap:10px;align-items:stretch}
@@ -3262,9 +3262,10 @@ const TM_I={
   chev:'<path d="m6 9 6 6 6-6"/>', send:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>', at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>' };
 TM_I.wx='<path d="M9 2.6v1.6M3.2 8.4h1.6M4.9 4.3 6 5.4M13.2 4.3l-1.1 1.1"/><path d="M5.9 11.7A3.7 3.7 0 1 1 12.5 8"/><path d="M8.8 20.4h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.5 1.4 2.9 2.9 0 0 0 .5 5.8z"/>';
 TM_I.dec='<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="16" cy="9" r="1.8"/><path d="m3 17 5.5-6 4.5 5 2.5-2.5L21 18"/>';
+Object.assign(TM_I,{mob:IC.skull,item:IC.box,pnj:'<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M14.5 3.5h6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1h-3.3L15.5 11V9.1h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>'});
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
-  :[['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors'],['wx','Météo et heure']];
+  :[['mob','MOBs'],['pnj','PNJ'],['item','Items'],['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors'],['wx','Météo et heure']];
 
    /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=('min'); const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
@@ -3276,7 +3277,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   w=document.createElement('div'); w.id='tmin'; w.setAttribute('aria-label','Table');
   w.innerHTML=`<div class="tm-scene"></div><div class="tm-hr" aria-live="off"></div>${`<div class="tm-bar" role="toolbar" aria-label="Volets">${TM_SEC.map(([k,l])=>`<button type="button" class="tm-bb" data-bb="${k}" title="${l}" aria-label="${l}" aria-pressed="false">${tmIco(k)}</button>`).join('')}</div>`}<div class="tm-col">${TM_SEC.map(([k,l])=>`<section class="tm-s" data-k="${k}"><button type="button" class="tm-h" aria-expanded="false"><span class="tm-ic">${tmIco(k)}</span><b>${l}</b><em class="tm-n"></em><span class="tm-ch">${tmIco('chev')}</span></button><div class="tm-b"><div class="tm-in"><div class="tm-c"></div>${k==='msg'?`<div class="tm-ac" hidden></div><form class="tm-f" autocomplete="off"><input type="text" class="tm-t" maxlength="140" placeholder="Message à tous… ou @nom pour un message privé" aria-label="Message"><button type="submit" class="tm-go" aria-label="Envoyer">${tmIco('send')}</button></form>`:''}</div></div></section>`).join('')}</div>`;
   (document.getElementById('stage')||document.body).appendChild(w);
-  w.addEventListener('pointerdown',e=>e.stopPropagation());
+  w.addEventListener('pointerdown',e=>{ if(!e.target.closest('.tmh')) e.stopPropagation(); });   /* volets de création : leurs gestes restent ceux du volet */
   if(!isPlayer){ const tr=document.createElement('div'); tr.className='tm-trash hbtrash'; tr.title='Glisser ici pour retirer de la scène'; tr.setAttribute('aria-label','Corbeille : glisser ici pour retirer de la scène'); tr.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><path class="tzf" d="M28 200A172 172 0 0 1 200 28V200Z"/><path class="tzl" d="M28 200A172 172 0 0 1 200 28"/><path id="tzp2" fill="none" d="M52 200A148 148 0 0 1 200 52"/><text class="tzt"><textPath href="#tzp2" startOffset="50%" text-anchor="middle">TRASH ZONE</textPath></text><g class="tzb" transform="translate(150 150) scale(1.5)"><path d="M-8-6h16M-5-6v-2.5h10V-6M-6.5-6l1 13h11l1-13M-2-3v7M2-3v7" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;   /* la même TRASH ZONE que sur la table : quart de cercle en pointillé jaune */ w.appendChild(tr);   /* MJ : la corbeille, toujours là */
     w.addEventListener('pointerdown',e=>{ const src=e.target.closest('.tp-f[data-pt],.tm-it[data-it]'); if(!src||e.button>0) return; const id=src.dataset.pt||src.dataset.it, x0=e.clientX, y0=e.clientY; let g=null;
       const over=ev=>{ const b=tr.getBoundingClientRect(); return Math.hypot(b.right-ev.clientX,b.bottom-ev.clientY)<=b.width*.9; };
@@ -3287,7 +3288,7 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
         const pt=src.dataset.it&&document.elementFromPoint(ev.clientX,ev.clientY), to=pt&&pt.closest&&pt.closest('[data-pt]');   /* un objet lâché sur une pastille : il entre dans son inventaire */
         if(to&&to.dataset.pt!==id&&tok(id)){ hubGiveReq(id,to.dataset.pt); if(typeof hubRender==='function') hubRender(true); TMIN.sig={}; tminRender(); } };
       addEventListener('pointermove',mv); addEventListener('pointerup',upf); }); } w.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
-  w.addEventListener('click',e=>{ e.stopPropagation(); if(TMIN.noClick&&Date.now()-TMIN.noClick<300) return;
+  w.addEventListener('click',e=>{ if(e.target.closest('.tmh')) return; e.stopPropagation(); if(TMIN.noClick&&Date.now()-TMIN.noClick<300) return;
     const dk=e.target.closest('[data-dmk],[data-dmp],[data-dmimp]'); if(dk){ decPick(dk,e); return; }
     const bb=e.target.closest('[data-bb]'); if(bb){ const k=bb.dataset.bb; tminOpen(k,!TMIN.open[k]); return; }
     const pf=e.target.closest('[data-pt]'); if(pf){ if(!isPlayer) toggleCard(pf.dataset.pt); return; }
@@ -3327,9 +3328,21 @@ function tminBuild(){ let w=document.getElementById('tmin'); if(w) return w;
   return w; }
 
 function tmPop(id){ const w=tminBuild(); w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); { const o=board.querySelector('.hubt .hb-pop'); if(o) o.remove(); } hubPop(id,1); const p=board.querySelector('.hubt .hb-pop'); if(p){ let pw=w.querySelector('.tm-pw'); if(!pw){ pw=document.createElement('div'); pw.className='hubt tm-pw'; w.appendChild(pw); } p.classList.add('tm-pop'); pw.appendChild(p); } }   /* la fiche passe au-dessus des volets (même habillage que sur la table) */
-function tminOpen(k,on){ document.querySelectorAll('#tmin .hb-pop').forEach(x=>x.remove()); TMIN.open[k]=!!on; try{ localStorage.setItem('adb-tmin-open',JSON.stringify(TMIN.open)); }catch(e){} if(k==='msg'&&on) TMIN.unread=0; tminRender();
+function tminOpen(k,on){ document.querySelectorAll('#tmin .hb-pop').forEach(x=>x.remove()); TMIN.open[k]=!!on; if(TM_HOSTK[k]) tmHostSet(k,!!on); try{ localStorage.setItem('adb-tmin-open',JSON.stringify(TMIN.open)); }catch(e){} if(k==='msg'&&on) TMIN.unread=0; tminRender();
   if(k==='msg'&&on){ const c=document.querySelector('#tmin [data-k="msg"] .tm-c'); if(c) setTimeout(()=>c.scrollTop=c.scrollHeight,30); } }
 
+
+/* outils de création (MOBs, PNJ, Items) : leurs volets vivent dans la barre du haut, contenu et classement inchangés */
+const TM_HOST={ljet:'mob',lpnj:'pnj',litem:'item'}, TM_HOSTK={mob:'ljet',pnj:'lpnj',item:'litem'};
+function tmHostC(){ return ['',null]; }
+function tmHostSet(k,on){ const id=TM_HOSTK[k], a=$(id), w=document.getElementById('tmin'); if(!a||!w) return; const c=w.querySelector(`.tm-s[data-k="${k}"] .tm-c`);
+  if(c&&a.parentNode!==c){ a.classList.add('tmh'); c.appendChild(a); }
+  a.classList.toggle('open',on); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',String(on)));
+  if(!on){ if(id==='ljet'&&typeof jetStamp==='function') jetStamp(false); return; }
+  if(id==='ljet') renderJetPanel(); else if(id==='litem') renderItemPanel(); else renderNpcPanel(); }
+function tmHostOpen(id,force){ const k=TM_HOST[id]; if(!k||isPlayer||!TMIN.on||!document.getElementById('tmin')) return false;
+  if(TMIN.open[k]){ if(force){ tmHostSet(k,true); return true; } tminOpen(k,false); return true; }
+  tminOpen(k,true); const s=document.querySelector(`#tmin .tm-s[data-k="${k}"]`); if(s) setTimeout(()=>s.scrollIntoView({block:'nearest'}),30); return true; }
 /* --- contenus --- */
 function tmFace(t){ return `<span class="tm-av${t.type==='player'?'':' foe'}">${hubCharFace(t)}</span>`; }
 function tmTeam(){ const me=hubMe(), L=S.tokens.filter(t=>t.type==='player'&&!t.inveh&&(!me||t.id!==me.id));
@@ -3405,10 +3418,10 @@ function tminRender(){ if(document.documentElement.classList.contains('tmboot')&
   const w=on?tminBuild():document.getElementById('tmin'); if(!w) return; w.hidden=!on; if(!on){ w.querySelectorAll('.hb-pop').forEach(x=>x.remove()); return; }
   tmScene(w); tmHrPaint();
   w.querySelectorAll('[data-bb]').forEach(b=>{ const k=b.dataset.bb, o=!!TMIN.open[k]; b.classList.toggle('on',o); b.setAttribute('aria-pressed',o); b.classList.toggle('alert',k==='msg'&&!!TMIN.unread); });
-  const F={dec:tmDec,sab:tmSab,wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
+  const F={mob:tmHostC,pnj:tmHostC,item:tmHostC,dec:tmDec,sab:tmSab,wx:tmWx,team:tmTeam,turn:tmTurn,table:tmTable,shop:tmShop,msg:tmMsg,chr:tmChr};
   w.querySelectorAll('.tm-s').forEach(s=>{ const k=s.dataset.k, on=!!TMIN.open[k]; s.classList.toggle('open',on); s.querySelector('.tm-h').setAttribute('aria-expanded',on);
     const [n,html]=F[k](); const ne=s.querySelector('.tm-n'); if(ne.textContent!==n) ne.textContent=n; s.classList.toggle('alert',k==='msg'&&!!TMIN.unread);
-    const c=s.querySelector('.tm-c'); if(k==='sab') setTimeout(tmSabRun,0); if(TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='chr') c.scrollTop=c.scrollHeight; if(k==='wx'&&!isPlayer){ const ck=c.querySelector('.tm-clk'); if(ck&&typeof clockHTML==='function'){ const o=document.getElementById('dg-clk'); if(o&&!ck.contains(o)) o.closest('.dgclock').remove(); ck.innerHTML=clockHTML()+tspdHTML(); clockWire(); tspdWire(); } }  } }); }
+    const c=s.querySelector('.tm-c'); if(k==='sab') setTimeout(tmSabRun,0); if(html!==null&&TMIN.sig[k]!==html){ TMIN.sig[k]=html; c.innerHTML=html; if(k==='chr') c.scrollTop=c.scrollHeight; if(k==='wx'&&!isPlayer){ const ck=c.querySelector('.tm-clk'); if(ck&&typeof clockHTML==='function'){ const o=document.getElementById('dg-clk'); if(o&&!ck.contains(o)) o.closest('.dgclock').remove(); ck.innerHTML=clockHTML()+tspdHTML(); clockWire(); tspdWire(); } }  } }); }
 
 /* la scène : l'équipe vue de dos en bas (silhouette selon race et sexe), les adversaires en pastilles face à elle */
 const TM_RACES=['humain','elfe','demon','droide','trifide','troll'];
@@ -3503,6 +3516,9 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 #tmin .tp-p .tp-fx{top:4%}
 #tmin .tp-f.ko{opacity:.4;filter:grayscale(1)}
 /* MJ : boutons des volets à l'horizontale, centrés sous le bandeau ; un volet ouvert se déplie dessous */
+#tmin .ldrawer.tmh{position:static!important;inset:auto!important;transform:none!important;visibility:visible!important;opacity:1!important;width:auto!important;max-width:none!important;height:auto!important;max-height:min(62vh,640px);display:flex!important;flex-direction:column;box-shadow:none!important;border-radius:12px;overflow:hidden;margin:0;z-index:auto;pointer-events:auto}
+#tmin .ldrawer.tmh>header{display:none}
+#tmin .ldrawer.tmh>.dscroll{flex:1 1 auto;min-height:0;overflow:auto}
 #tmin .tm-bar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;z-index:2}
 #tmin .tm-bb{all:unset;box-sizing:border-box;position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#f4f1ea;border:1px solid rgba(255,255,255,.2);background:rgba(18,16,26,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,color .2s}
 #tmin .tm-bb svg{width:20px;height:20px}
@@ -6628,8 +6644,8 @@ function decoMigrate(){ if(isPlayer||!Array.isArray(S.drawings)) return; const L
 /* =========================================================
    Volets de gauche : Dessin, Bestiaire
    ========================================================= */
-function closeLeft(){  if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
-function openLeft(id,force){ if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
+function closeLeft(){  if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open:not(.tmh)').forEach(d=>{ d.classList.remove('open'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
+function openLeft(id,force){ if(typeof tmHostOpen==='function'&&tmHostOpen(id,force)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
   $(id).classList.add('open'); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed','true')); drawerOpened(id);
   if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='lpnj'){ renderNpcPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='taro') renderTaro(); else if(id==='forge') renderForge(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); }
 function bestRows(q){ q=normTxt(q); const L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
@@ -6661,6 +6677,7 @@ function bindBestList(list,onPick,drag){ { const bh=list.querySelector('.bhead')
 const JP={view:'home',edit:null,cfg:null,secBoard:true,secCreate:false,secBest:false,secProp:false,secLight:false,newMob:null,prop:null,light:null};
 let jetRead=null, jetStampOn=false;
 function openJet(o){ Object.assign(JP,{view:'home',edit:null},o||{}); const P=$('ljet');
+  if(typeof tmHostOpen==='function'&&tmHostOpen('ljet',true)){ $('ljet-body').scrollTop=0; return; }
   if(!P.classList.contains('open')){ closeLeft(); P.classList.add('open'); document.querySelector('.rb[data-left="ljet"]').setAttribute('aria-pressed','true'); }
   renderJetPanel(); $('ljet-body').scrollTop=0; }
 

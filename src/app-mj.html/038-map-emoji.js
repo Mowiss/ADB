@@ -24,8 +24,8 @@ function decoMigrate(){ if(isPlayer||!Array.isArray(S.drawings)) return; const L
 /* =========================================================
    Volets de gauche : Dessin, Bestiaire
    ========================================================= */
-function closeLeft(){  if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open').forEach(d=>{ d.classList.remove('open'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
-function openLeft(id,force){ if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
+function closeLeft(){  if(typeof jetStamp==='function') jetStamp(false); document.querySelectorAll('.ldrawer.open:not(.tmh)').forEach(d=>{ d.classList.remove('open'); }); document.querySelectorAll('[data-left]').forEach(b=>b.setAttribute('aria-pressed','false')); }
+function openLeft(id,force){ if(typeof tmHostOpen==='function'&&tmHostOpen(id,force)) return; if(cardId&&!force) closeCard(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet();   /* un seul volet à la fois, fiche d'un jeton comprise */ const was=$(id).classList.contains('open'); if(was&&force) return; closeLeft();  if(was) return;
   $(id).classList.add('open'); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed','true')); drawerOpened(id);
   if(id==='lbest') renderBestPanel(); else if(id==='ljet'){ renderJetPanel(); } else if(id==='litem'){ renderItemPanel(); } else if(id==='lpnj'){ renderNpcPanel(); } else if(id==='ltable'){ renderTablePanel(); } else if(id==='taro') renderTaro(); else if(id==='forge') renderForge(); else if(id==='nara') naraOpen(); else if(id==='famed') renderFame(); }
 function bestRows(q){ q=normTxt(q); const L=S.bestiary.map((m,i)=>({m,i})).filter(x=>!q||normTxt(x.m.name).includes(q));
@@ -57,6 +57,7 @@ function bindBestList(list,onPick,drag){ { const bh=list.querySelector('.bhead')
 const JP={view:'home',edit:null,cfg:null,secBoard:true,secCreate:false,secBest:false,secProp:false,secLight:false,newMob:null,prop:null,light:null};
 let jetRead=null, jetStampOn=false;
 function openJet(o){ Object.assign(JP,{view:'home',edit:null},o||{}); const P=$('ljet');
+  if(typeof tmHostOpen==='function'&&tmHostOpen('ljet',true)){ $('ljet-body').scrollTop=0; return; }
   if(!P.classList.contains('open')){ closeLeft(); P.classList.add('open'); document.querySelector('.rb[data-left="ljet"]').setAttribute('aria-pressed','true'); }
   renderJetPanel(); $('ljet-body').scrollTop=0; }
 
