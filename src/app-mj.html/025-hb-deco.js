@@ -85,7 +85,8 @@ function hubRender(force){ let el=board.querySelector('.hubt'); const on=hubNow(
   const first=!HB.shops; HB.shops=HB.shops||new Set();
   if(el.dataset.wx!==(S.weather||'')){ el.dataset.wx=S.weather||''; if(typeof renderWeather==='function') renderWeather(); }
   const scK=isPlayer?(HB.scN||0):S.scene, scCh=HB.scK!==undefined&&scK!==HB.scK; HB.scK=scK; let snap=null;
-  if(scCh&&el.childElementCount){ snap=el.cloneNode(true); snap.classList.add('hbsnap'); force=true; }   /* changement de scène : fondu de toute la table */
+  const boot=TM_INTRO.on||document.documentElement.classList.contains('hbwait');   /* ouverture : la table s'installe sans fondu */
+  if(scCh&&el.childElementCount&&!boot){ snap=el.cloneNode(true); snap.classList.add('hbsnap'); force=true; }   /* changement de scène : fondu de toute la table */
   const goneShops=[...el.querySelectorAll('.hshop')].filter(x=>!tok(x.dataset.id)).map(x=>{ const c=x.cloneNode(true); return c; });
   
   if(force||sig!==HB.sig){ HB.sig=sig; HB.built=1; const dk=(hubTbl().deco||'')+'|'+(S.weather||''), old=HB.dk!=null&&HB.dk.split('|')[0]!==(hubTbl().deco||'')?[...el.querySelectorAll('.hb-deco,.hb-fx,.hb-focus')].map(n=>n.cloneNode(true)):null; if(old&&old.length&&!snap&&!TM_INTRO.on&&!document.documentElement.classList.contains('hbwait')) HB.dsnap=el.cloneNode(true); HB.dk=dk; hubBuild(el,L,I,cur,me);
