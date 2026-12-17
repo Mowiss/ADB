@@ -58,7 +58,7 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   document.querySelectorAll('.rb[data-tool]').forEach(b=>{
     b.onclick=()=>setTool(b.dataset.tool); });
   // haut
-  if($('b-player')) $('b-player').onclick=openPlayerView; $('b-sky').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3v1.6M3.8 5.1l1.1 1.1M2 9.6h1.6M13.2 5.1l-1.1 1.1"/><path d="M5.3 12.3a3.4 3.4 0 1 1 6.2-2.9"/><path d="M8.8 20h8.7a3.6 3.6 0 0 0 .5-7.2 5 5 0 0 0-9.6 1.4 2.9 2.9 0 0 0 .4 5.8z"/></svg>'; $('b-sky').onclick=openSkyView; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet; netStatus('off'); $('b-settings').onclick=settings;
+  if($('b-player')) $('b-player').onclick=openPlayerView; $('b-sky').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="13.5" height="9.5" rx="1.5"/><path d="M7.5 8V5a1.5 1.5 0 0 1 1.5-1.5h10.5A1.5 1.5 0 0 1 21 5v7.5a1.5 1.5 0 0 1-1.5 1.5H16M6.5 21h5.5M9.25 17.5V21"/></svg>'; $('b-sky').onclick=palToggle; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet; netStatus('off'); $('b-settings').onclick=settings;
   $('b-full').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
   
   // scénario

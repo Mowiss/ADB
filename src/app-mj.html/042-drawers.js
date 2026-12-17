@@ -63,8 +63,32 @@ const TSPD={last:performance.now(),acc:0};
 setInterval(()=>{ const now=performance.now(), dt=(now-TSPD.last)/3600000; TSPD.last=now; if(typeof isPlayer!=='undefined'&&isPlayer) return; if(!S||!S.tspd){ TSPD.acc=0; return; }
   ; TSPD.acc+=dt*S.tspd; if(TSPD.acc>=1/60){ const q=Math.floor(TSPD.acc*60)/60; TSPD.acc-=q; setHour(dgHour()+q,true); } },1000);
 
-let skyWin=null; function openSkyView(){ skyWin=window.open(location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'res/ciel/ciel.html','aldebaran-ciel','width=1280,height=760');
-  if(!skyWin){ toast('Fenêtre bloquée par le navigateur',true); return; } toast('Ciel ouvert : glissez-le sur le second affichage, double-clic pour le plein écran'); setTimeout(sync,900); }
+/* palette déportée : les volets de la barre du haut passent dans une 2e fenêtre (second écran) ; la table reste nue sur l'écran de jeu */
+function palOn(){ return !!(PAL.win&&!PAL.win.closed&&PAL.doc); }
+function palToggle(){ if(palOn()){ PAL.win.close(); palClose(); return; } palOpen(); }
+function palOpen(){ const w=window.open('','aldebaran-palette','width=1180,height=820'); if(!w){ toast('Fenêtre bloquée par le navigateur : autorisez les fenêtres pour ce site',true); return; }
+  const d=w.document; d.open(); d.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aldebaran — palette</title><base href="${esc(location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,''))}"></head><body></body></html>`); d.close();
+  const cp=n=>{ if(n.nodeName==='STYLE'||(n.nodeName==='LINK'&&/stylesheet/i.test(n.rel))) d.head.appendChild(d.importNode(n,true)); };
+  PAL.qsa.call(document,'head style,head link[rel~="stylesheet"]').forEach(cp);
+  const st=d.createElement('style'); st.textContent=`html,body{margin:0;height:100%;background:#100d16;overflow:hidden}body{position:relative;font-family:Quicksand,sans-serif}
+    .pal-bg{position:fixed;inset:-40px;background:center/cover no-repeat var(--pbg,none);filter:blur(18px) brightness(.55) saturate(1.1);transform:scale(1.05)}
+    #tmin{position:fixed!important;inset:0!important;z-index:1!important}#tmin .tm-scene{display:none}
+    .pal-hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:rgba(244,241,234,.45);font-size:12px;letter-spacing:.08em;pointer-events:none}`; d.head.appendChild(st);
+  d.body.innerHTML='<div class="pal-bg"></div><div class="pal-hint">Palette du Maître du destin · fermez cette fenêtre pour ramener les volets sur la table</div>';
+  const sync=()=>{ d.documentElement.className=document.documentElement.className+' palwin'; };
+  sync(); PAL.mo=new MutationObserver(sync); PAL.mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  PAL.ho=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(cp))); PAL.ho.observe(document.head,{childList:true});
+  PAL.win=w; PAL.doc=d; PAL.L.forEach(([t,f,o])=>d.addEventListener(t,f,o)); d.addEventListener('pointerdown',()=>{ PAL.last=d; },true); d.addEventListener('pointermove',()=>{ PAL.last=d; },true);
+  tminRender(); const t=PAL.qsa.call(document,'#tmin')[0]; if(t){ PAL.home=t.parentNode; d.body.appendChild(d.adoptNode(t)); }
+  const bg=()=>{ const u=(hubTbl()||{}).deco||''; if(PAL.bgu!==u){ PAL.bgu=u; d.body.style.setProperty('--pbg',u?`url("${u}")`:'none'); } }; bg();
+  clearInterval(PAL.iv); PAL.iv=setInterval(()=>{ if(!PAL.win||PAL.win.closed) palClose(); else bg(); },700);
+  w.addEventListener('pagehide',()=>setTimeout(()=>{ if(PAL.win&&PAL.win.closed) palClose(); },50));
+  palBtn(); toast('Palette ouverte : glissez la fenêtre sur le second écran'); }
+function palClose(){ if(!PAL.doc) return; clearInterval(PAL.iv); if(PAL.mo) PAL.mo.disconnect(); if(PAL.ho) PAL.ho.disconnect(); const d=PAL.doc, t=d.getElementById('tmin');
+  PAL.L.forEach(([ty,f,o])=>{ try{ d.removeEventListener(ty,f,o); }catch(e){} }); PAL.doc=null; PAL.win=null; PAL.last=document;
+  if(t) (PAL.home&&PAL.home.isConnected?PAL.home:(document.getElementById('stage')||document.body)).appendChild(document.adoptNode(t)); PAL.bgu=null; palBtn(); tminRender(); }
+function palBtn(){ const b=$('b-sky'); if(b){ b.classList.toggle('on',palOn()); b.setAttribute('aria-pressed',palOn()); } }
+addEventListener('pagehide',()=>{ if(PAL.win&&!PAL.win.closed) PAL.win.close(); });
 function receive(m){ if(!m) return; if(m.t==='cam'){ camIn(m); return; } if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(window.DGTEST&&m.t!=='veh') return;
   if(!isPlayer){ if(m.t==='hello') sync(); return; }
   if(m.t==='me'){ ME=m.id; renderTokens();  return; }
