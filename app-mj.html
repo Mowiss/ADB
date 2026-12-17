@@ -3577,7 +3577,8 @@ function tmFit(w,z){ let lab=Element.prototype.querySelector.call(w,':scope>.tm-
   tmDrumWire(w);
   const F=w.querySelector('.tm-scene .tp-foes'), hasF=!!(F&&F.querySelector('.tp-f')&&!F.classList.contains('off')), zl=z.querySelector('[data-z="loot"]'), zs=z.querySelector('[data-z="shop"]');
   lab.classList.toggle('off',!hasF);
-  const U=[]; if(!zl.classList.contains('off')) U.push({k:'loot',el:zl}); if(!zs.classList.contains('off')) U.push({k:'shop',el:zs}); if(hasF) U.push({k:'chars',el:F});
+  const fight=S.turn>=0&&typeof orderToks==='function'&&orderToks().length>0; w.classList.toggle('tmfight',fight&&hasF);   /* combat : seuls les personnages restent, au centre, jusqu'à la fin du combat */
+  const U=[]; if(!(fight&&hasF)){ if(!zl.classList.contains('off')) U.push({k:'loot',el:zl}); if(!zs.classList.contains('off')) U.push({k:'shop',el:zs}); } if(hasF) U.push({k:'chars',el:F});
   const D=TMIN.drum||(TMIN.drum={k:null,seen:null}), keys=U.map(u=>u.k);
   if(D.seen){ const nw=keys.find(k=>!D.seen.includes(k)); if(nw) D.k=nw; }   /* une catégorie qui apparaît passe au premier plan */
   D.seen=keys; D.U=keys; if(!keys.includes(D.k)) D.k=keys[0]||null;
@@ -3822,7 +3823,8 @@ html:not(.player) #tmin .tm-col{right:16px;left:16px}   /* même marge des deux 
 #tmin .tp-foes{left:0!important;right:0;min-width:0!important;width:auto!important;transform:none!important;flex-wrap:wrap!important;row-gap:14px;padding:0 16px!important}
 #tmin .tm-fzl{position:absolute;left:16px;right:16px;z-index:1;width:auto;transform-origin:0 0;transition:opacity .55s ease,top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease}
 #tmin .tp-foes{transform-origin:0 0;transition:top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease,opacity .55s ease}
-#tmin .tm-zone.back,#tmin .tp-foes.back,#tmin .tm-fzl.back{cursor:pointer}#tmin .tm-zone.back *,#tmin .tp-foes.back *{pointer-events:none}#tmin .tm-fzl.back{pointer-events:auto}#tmin .tm-fzl.off{opacity:0}
+#tmin .tm-zone.back,#tmin .tp-foes.back,#tmin .tm-fzl.back{cursor:pointer}
+#tmin.tmfight .tm-zone{opacity:0!important;pointer-events:none!important;filter:blur(4px)!important}#tmin.tmfight .tm-fzl{opacity:0!important}#tmin.tmfight .tp-foes{justify-content:center!important;transform-origin:50% 0}#tmin .tm-zone.back *,#tmin .tp-foes.back *{pointer-events:none}#tmin .tm-fzl.back{pointer-events:auto}#tmin .tm-fzl.off{opacity:0}
 #tmin.empty .tm-fzl{opacity:0!important}
 #tmin .tm-col{z-index:3}
 #tmin .tp-foes.in{animation:tpFzIn .65s cubic-bezier(.3,.7,.2,1) both}#tmin .tp-foes.off{animation:tpFzOut .65s cubic-bezier(.5,0,.75,0) both;pointer-events:none}
