@@ -21,7 +21,7 @@ TM_I.dec='<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="16" cy=
 Object.assign(TM_I,{mob:IC.skull,item:IC.box,pnj:'<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M14.5 3.5h6a1 1 0 0 1 1 1v3.6a1 1 0 0 1-1 1h-3.3L15.5 11V9.1h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>'});
 const tmIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TM_I[k]}</svg>`;
 const TM_SEC=isPlayer?[['msg','Messagerie'],['wx','Météo'],['table','Sur la table']]   /* joueurs : pas de tour de jeu (une notification), commerces en tête de « Sur la table » */
-  :[['mob','MOBs'],['pnj','PNJ'],['item','Items'],['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors'],['wx','Météo et heure']];
+  :[['mob','MOBs'],['item','Items'],['msg','Messagerie'],['turn','Tour de jeu'],['table','Sur la table'],['shop','Commerce'],['sab','Sabliers'],['chr','Chronologie'],['dec','Décors'],['wx','Météo et heure']];
 
    /* minimale pour tous (MJ et joueurs) ; les vues 3D / dessus restent dans le code */
 function tminSet(v){ v=('min'); const was=TMIN.v; TMIN.v=v; TMIN.on=v==='min';
@@ -89,14 +89,14 @@ function tminOpen(k,on){ document.querySelectorAll('#tmin .hb-pop').forEach(x=>x
 
 
 /* outils de création (MOBs, PNJ, Items) : leurs volets vivent dans la barre du haut, contenu et classement inchangés */
-const TM_HOST={ljet:'mob',lpnj:'pnj',litem:'item'}, TM_HOSTK={mob:'ljet',pnj:'lpnj',item:'litem'};
+const TM_HOST={ljet:'mob',litem:'item'}, TM_HOSTK={mob:'ljet',item:'litem'};
 function tmHostC(){ return ['',null]; }
 function tmHostSet(k,on){ const id=TM_HOSTK[k], a=$(id), w=document.getElementById('tmin'); if(!a||!w) return; const c=w.querySelector(`.tm-s[data-k="${k}"] .tm-c`);
   if(c&&a.parentNode!==c){ a.classList.add('tmh'); c.appendChild(a); }
   a.classList.toggle('open',on); document.querySelectorAll(`[data-left="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',String(on)));
   if(!on){ if(id==='ljet'&&typeof jetStamp==='function') jetStamp(false); return; }
-  if(id==='ljet') renderJetPanel(); else if(id==='litem') renderItemPanel(); else renderNpcPanel(); }
-function tmHostOpen(id,force){ const k=TM_HOST[id]; if(!k||isPlayer||!TMIN.on||!document.getElementById('tmin')) return false;
+  if(id==='ljet') renderJetPanel(); else renderItemPanel(); }
+function tmHostOpen(id,force){ if(id==='lpnj'){ if(typeof JP!=='undefined'){ JP.mzCat='heros'; JP.mzQ=''; JP.view='home'; JP.cfg=null; JP.secCreate=false; JP.secBest=true; } id='ljet'; force=true; }   /* les PNJ vivent dans le bouton Héros des MOBs */ const k=TM_HOST[id]; if(!k||isPlayer||!TMIN.on||!document.getElementById('tmin')) return false;
   if(TMIN.open[k]){ if(force){ tmHostSet(k,true); return true; } tminOpen(k,false); return true; }
   tminOpen(k,true); const s=document.querySelector(`#tmin .tm-s[data-k="${k}"]`); if(s) setTimeout(()=>s.scrollIntoView({block:'nearest'}),30); return true; }
 /* --- contenus --- */
