@@ -110,7 +110,7 @@ function tmTeam(){ const me=hubMe(), L=S.tokens.filter(t=>t.type==='player'&&!t.
       ${sts.length?`<div class="tm-st">${sts.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</div>`:''}</div></div>`; }).join('')]; }
 function tmTurn(){ const L=typeof orderToks==='function'?orderToks():[], i=S.turn;
   if(!(i>=0&&L.length)){ if(isPlayer) return ['','<p class="tm-e">Pas de tour de jeu en cours.</p>'];   /* hors combat : aperçu de l'ordre d'initiative (DEX) */
-    const C=[...new Set([...(typeof hubChars==='function'?hubChars():[]),...S.tokens.filter(t=>t.type==='player'&&!t.inveh)])].filter(t=>!t.hidden&&ALIVE(t)).sort((a,b)=>dexOf(b)-dexOf(a)||String(a.name).localeCompare(String(b.name),'fr'));
+    const C=[...new Set([...(typeof hubChars==='function'?hubChars():[]),...S.tokens.filter(t=>t.type==='player'&&!t.inveh&&(window.DGTEST||!(typeof hubAway==='function'&&hubAway(t))))])].filter(t=>!t.hidden&&ALIVE(t)).sort((a,b)=>dexOf(b)-dexOf(a)||String(a.name).localeCompare(String(b.name),'fr'));
     return ['Hors combat',`${C.length?`<p class="tm-e">Aperçu de l'ordre d'initiative (selon la DEX) :</p><div class="tm-fr prev">${C.map((t,j)=>`<div class="tm-fi">${tmFace(t)}<b>${esc(t.name||'?')}</b><em class="tm-dx">${j+1}</em></div>`).join('<i class="tm-fl"></i>')}</div>`:'<p class="tm-e">Personne dans la scène.</p>'}${TM_TCTL()}`]; }
   const me=hubMe(), cur=L[i], mine=!!(me&&cur&&cur.id===me.id);
   const n=L.length, K=4, R=[]; for(let d=-K;d<=K;d++) R.push([d,L[((i+d)%n+n)%n]]);   /* la frise continue des deux côtés (elle boucle) */
@@ -221,9 +221,10 @@ function tmLoot(w){ let z=Element.prototype.querySelector.call(w,':scope>.tm-loo
   const L=S.tokens.filter(t=>hubIsItem(t)&&!(isPlayer&&t.hidden)), SH=isPlayer?S.tokens.filter(t=>hubIsShop(t)&&!t.hidden):[], on=!!(L.length||SH.length);
   if(on){ const h=`${SH.map(tmShTile).join('')}${L.map(t=>{ const de=document.querySelector(`.hubt .hi[data-id="${CSS.escape(t.id)}"] .dcw img:not(.th)`), ph=t.doc?(de&&de.src||''):(t.img||(t.data&&(t.data.photo||t.data.cover))||objImg(t.name||'')), r=t.doc||!t.data?null:rarOf(t.data,t.g,t.name);
       const bz=t.data&&+t.data.bastos>0, rc=r==null?'rgba(255,255,255,.25)':rarCol(r);
-      return `<button type="button" class="tm-it${t.hidden?' inv':''}" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${bz?`<img src="${BASTOS_IMG}" alt="" draggable="false"><span class="tm-bz">${(+t.data.bastos).toLocaleString('fr-FR')}</span>`:ph?`<img src="${esc(ph)}" alt="" draggable="false">`:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}${!isPlayer&&L.length?`<button type="button" class="tm-lclr" data-clear aria-label="Débarrasser la table">${IB('bin',1.7)}</button>`:''}`;
+      return `<button type="button" class="tm-it${t.hidden?' inv':''}" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${bz?`<img src="${BASTOS_IMG}" alt="" draggable="false"><span class="tm-bz">${(+t.data.bastos).toLocaleString('fr-FR')}</span>`:ph?`<img src="${esc(ph)}" alt="" draggable="false">`:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}`;
     if(z.dataset.h!==h){ z.dataset.h=h; z.innerHTML=h; } }
-  if(z.classList.contains('off')===on){ z.classList.toggle('off',!on); } }
+  if(z.classList.contains('off')===on){ z.classList.toggle('off',!on); }
+  const cb=w.querySelector('.tm-clrt'); if(cb&&cb.disabled===!!L.length) cb.disabled=!L.length; }
 /* tour de jeu : quand ça passe à vous, le téléphone vibre et le volet s'ouvre (toutes vues) */
 function tminTurnCheck(){ if(!isPlayer) return; const L=typeof orderToks==='function'?orderToks():[], c=S.turn>=0?L[S.turn]:null, id=c?c.id:null; if(id===TMIN.turnId) return; TMIN.turnId=id;
   const me=hubMe(); if(c&&me&&c.id===me.id){ try{ const nv=(window.parent&&window.parent!==window&&window.parent.navigator&&window.parent.navigator.vibrate)?window.parent.navigator:navigator; nv.vibrate&&nv.vibrate([260,110,260,110,420]); }catch(e){}
@@ -437,7 +438,6 @@ html:not(.player) #tmin .tm-col{right:16px;left:16px}   /* même marge des deux 
 #tmin .tm-loot.off{transform:translateY(calc(-100% - 90px));opacity:0;pointer-events:none}
 #tmin .tm-loot .tm-it,#tmin .tm-loot .tm-sh{flex:none;width:64px;height:64px}#tmin .tm-loot .tm-it img{width:100%;height:100%;object-fit:cover}
 #tmin .tm-loot .tm-sh{display:grid;place-items:center;border-radius:12px;overflow:hidden}#tmin .tm-loot .tm-sh b{display:none}#tmin .tm-loot .tm-sh img{width:100%;height:100%;object-fit:contain}
-#tmin .tm-lclr{all:unset;flex:none;cursor:pointer;width:40px;height:64px;display:grid;place-items:center;border-radius:12px;color:#f4f1ea;background:rgba(12,12,18,.35);border:1px dashed rgba(255,255,255,.35)}#tmin .tm-lclr svg,#tmin .tm-lclr .i{width:20px;height:20px}
 #tmin .tm-col{z-index:3}
 #tmin .tp-foes.in{animation:tpFzIn .65s cubic-bezier(.3,.7,.2,1) both}#tmin .tp-foes.off{animation:tpFzOut .65s cubic-bezier(.5,0,.75,0) both;pointer-events:none}
 @keyframes tpFzIn{from{transform:translate(var(--tfx,0px),60px);opacity:0}to{transform:translate(var(--tfx,0px),0);opacity:1}}

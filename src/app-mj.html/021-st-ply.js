@@ -61,7 +61,7 @@ function inLight(t){ if(S.light) return true; return S.tokens.some(l=>((l.type==
 
 /* Initiative */
 const fightOut=id=>!!(S.fight&&((S.fight.ids&&!S.fight.ids.includes(id))||(S.fight.out||[]).includes(id)));
-const orderToks=()=>S.order.map(tok).filter(t=>ALIVE(t)&&!(isPlayer&&t.hidden)&&!fightOut(t.id));   /* en combat : seuls les combattants jouent */
+const orderToks=()=>S.order.map(tok).filter(t=>ALIVE(t)&&!(isPlayer&&t.hidden)&&!fightOut(t.id)&&!(t.type==='player'&&!window.DGTEST&&typeof hubAway==='function'&&hubAway(t)));   /* un joueur déconnecté sort du tour de jeu */   /* en combat : seuls les combattants jouent */
 function renderTracker(){ jetRefresh(); 
   const L=S.fight&&S.fight.ids?S.order.map(tok).filter(t=>ALIVE(t)&&!(isPlayer&&t.hidden)&&S.fight.ids.includes(t.id)):orderToks(), box=$('tracker'), cid=curTurnId();   /* en combat : les sortis restent dans la frise, assombris */
   if(!L.length){ box.innerHTML=`<span class="tr-empty">${isPlayer?'':'INITIATIVE'}</span>`; return; }
