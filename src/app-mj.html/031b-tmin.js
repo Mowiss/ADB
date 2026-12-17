@@ -197,7 +197,7 @@ function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; co
   const FX=t=>{ const h=typeof fxHTML==='function'?fxHTML(t):''; return h?`<div class="tp-fx" aria-hidden="true">${h}</div>`:''; }, FC=t=>typeof fxFaceCls==='function'?fxFaceCls(t):'';   /* effets dessinés (sans emoji) */   /* les effets se voient sur la pastille / la silhouette */
   const hp=t=>t.hpMax?Math.max(0,Math.min(1,(t.hp??t.hpMax)/t.hpMax)):1, col=p=>p>.5?'#3fb56a':p>.25?'#e0a526':'#d6453d';
   const FZ=TMIN.fz||(TMIN.fz={n:0,t:0,last:''}), now=performance.now(); if(!!M.length!==!!FZ.n){ FZ.t=now; } FZ.n=M.length; const fzMode=now-FZ.t<700?(M.length?' in':' off'):'';   /* la zone des personnages sort du bord ou s'y replie en douceur */
-  const html=`<div class="tp-foes${fzMode}">${!M.length&&fzMode?FZ.last:''}${M.map(t=>{ const r=typeof mobRank==='function'?mobRank(t):0, sc=(typeof RANK_SZ!=='undefined'&&RANK_SZ[r])||1, p=hp(t), st=sts(t);
+  const html=`<div class="tp-foes${fzMode}"><div class="tm-zl"><span>Personnages</span></div>${!M.length&&fzMode?FZ.last:''}${M.map(t=>{ const r=typeof mobRank==='function'?mobRank(t):0, sc=(typeof RANK_SZ!=='undefined'&&RANK_SZ[r])||1, p=hp(t), st=sts(t);
       const MO=TMIN.mo||(TMIN.mo={a:new Set(),t:{}});   /* il vient de mourir : la pastille se fond en dépouille */
       if(typeof goreDead==='function'&&goreDead(t)){ if(MO.a.has(t.id)){ MO.a.delete(t.id); MO.t[t.id]=performance.now(); } const el=MO.t[t.id]!=null?performance.now()-MO.t[t.id]:1e9, mf=el<1400;
         return `<div class="tp-f dead${mf?' morph':''}${t.hidden?' inv':''}${t.type==='npc'?' npc':''}" data-pt="${esc(t.id)}" style="--s:${sc};--md:${mf?-Math.round(el):0}ms">${mf?`<span class="tp-fa tp-mo">${hubCharFace(t)}</span>`:''}<span class="tp-gw"><img class="tp-gore" src="${GORE_IMG[goreKind(t)]}" alt="Dépouille : ${esc(t.name||'?')}" draggable="false"><i class="tp-hit"></i></span></div>`;   /* mort : sa dépouille reste sur le terrain */ }
@@ -208,7 +208,7 @@ function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; co
       return `<div class="tp-f${ALIVE(t)?'':' ko'}${t.hidden?' inv':''}${rv!==false?' rvl':''}${t.type==='npc'?' npc':''}${t.id===cur?' cur':''}${FC(t)}" data-pt="${esc(t.id)}" style="--s:${sc}${rv!==false?`;--rd:${rv}ms${isPlayer?'':';--r0:.38'}`:''}"><span class="tp-top">${t.id===cur?ARR:''}${tim(t)}</span><span class="tp-fa">${hubCharFace(t)}</span>${FX(t)}<span class="tp-lb"><b>${esc(t.name||'?')}</b>${!isPlayer&&t.hpMax?`<i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i>`:''}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}</span></div>`; }).join('')}</div>
     <div class="tp-party">${P.map(t=>{ const rk=normTxt(t.race||''), race=TM_RACES.find(x=>rk.startsWith(x))||'humain', p=hp(t), st=sts(t);
       return `<div class="tp-p${(t.hp??1)<=0?' ko':''}${hubAway(t)&&!window.DGTEST?' away':''}${me&&t.id===me.id?' me':''}${(t.hp??1)>0?FC(t):''}" data-pt="${esc(t.id)}" style="--sil:url(res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp)">${t.id===cur?ARR:''}${(t.hp??1)>0&&typeof fxHTMLP==='function'?fxHTMLP(t):''}<img src="res/persos/dos/${race}-${t.sexe==='f'?'f':'h'}.webp" alt="" draggable="false">${(t.hp??1)<=0&&typeof goreKind==='function'?`<img class="tp-gore" src="${GORE_IMG[goreKind(t)]}" alt="" draggable="false">`:''}<div class="tp-lab">${tim(t)}${st.length?`<span class="tp-st">${st.map(([n,c])=>`<i style="--c:${c}">${esc(n)}</i>`).join('')}</span>`:''}<b>${esc(me&&t.id===me.id?(t.name||'Vous'):t.name||'')}</b><i class="tp-hp"><i style="width:${(p*100).toFixed(0)}%;--c:${col(p)}"></i></i></div></div>`; }).join('')}</div>`;
-  if(M.length){ const m=html.match(/^<div class="tp-foes[^"]*">([\s\S]*?)<\/div>\s*<div class="tp-party">/); if(m) FZ.last=m[1]; }
+  if(M.length){ const m=html.match(/^<div class="tp-foes[^"]*"><div class="tm-zl"><span>Personnages<\/span><\/div>([\s\S]*?)<\/div>\s*<div class="tp-party">/); if(m) FZ.last=m[1]; }
   if(TMIN.sig.scene!==html){ TMIN.sig.scene=html; box.innerHTML=html; }
   tmLoot(w);
   box.querySelectorAll('.tp-fx').forEach(f=>{ const host=f.parentElement, a=host.querySelector('.tp-fa'), w=a?a.offsetWidth:host.offsetWidth*.42; if(w) f.style.setProperty('--fk',(w/72).toFixed(3)); });   /* les effets suivent la taille de chaque pastille (rang, écran) */
@@ -216,15 +216,19 @@ function tmScene(w){ const box=w.querySelector('.tm-scene'); if(!box) return; co
     if(empty&&typeof LIVRET_LOGO!=='undefined'){ const l=document.createElement('div'); l.className='tm-logo'; l.innerHTML=`<img src="${LIVRET_LOGO}" alt="Aldebaran" draggable="false">`; w.insertBefore(l,w.querySelector('.tm-bar')); } }   /* personne en scène : le décor s'assombrit, le logo descend et flotte */
   tmPanWire(box); tmPanApply(); }
 
-/* butins : les objets posés s'alignent sous la barre, sur la table ; sans objet, la bande se replie dans le bord du haut */
-function tmLoot(w){ let z=Element.prototype.querySelector.call(w,':scope>.tm-loot'); if(!z){ z=document.createElement('div'); z.className='tm-loot off'; z.setAttribute('aria-label','Butins'); const sc=Element.prototype.querySelector.call(w,':scope>.tm-scene'); w.insertBefore(z,sc?sc.nextSibling:w.firstChild); }
-  const L=S.tokens.filter(t=>hubIsItem(t)&&!(isPlayer&&t.hidden)), SH=isPlayer?S.tokens.filter(t=>hubIsShop(t)&&!t.hidden):[], on=!!(L.length||SH.length);
-  if(on){ const h=`${SH.map(tmShTile).join('')}${L.map(t=>{ const de=document.querySelector(`.hubt .hi[data-id="${CSS.escape(t.id)}"] .dcw img:not(.th)`), ph=t.doc?(de&&de.src||''):(t.img||(t.data&&(t.data.photo||t.data.cover))||objImg(t.name||'')), r=t.doc||!t.data?null:rarOf(t.data,t.g,t.name);
+/* sur la table, sous la barre : BUTINS puis COMMERCES, chacun avec son intitulé ; une zone vide se replie dans le bord du haut */
+function tmLoot(w){ let z=Element.prototype.querySelector.call(w,':scope>.tm-loot'); if(!z){ z=document.createElement('div'); z.className='tm-loot'; z.innerHTML='<div class="tm-zone off" data-z="loot"><div class="tm-zl"><span>Butins</span></div><div class="tm-zr"></div></div><div class="tm-zone off" data-z="shop"><div class="tm-zl"><span>Commerces</span></div><div class="tm-zr"></div></div>'; const sc=Element.prototype.querySelector.call(w,':scope>.tm-scene'); w.insertBefore(z,sc?sc.nextSibling:w.firstChild); }
+  const L=S.tokens.filter(t=>hubIsItem(t)&&!(isPlayer&&t.hidden)), SH=S.tokens.filter(t=>hubIsShop(t)&&!(isPlayer&&t.hidden));
+  const put=(k,h,on)=>{ const zz=z.querySelector(`[data-z="${k}"]`), r=zz.querySelector('.tm-zr'); if(on&&r.dataset.h!==h){ r.dataset.h=h; r.innerHTML=h; } if(zz.classList.contains('off')===on) zz.classList.toggle('off',!on); };
+  put('loot',L.map(t=>{ const de=document.querySelector(`.hubt .hi[data-id="${CSS.escape(t.id)}"] .dcw img:not(.th)`), ph=t.doc?(de&&de.src||''):(t.img||(t.data&&(t.data.photo||t.data.cover))||objImg(t.name||'')), r=t.doc||!t.data?null:rarOf(t.data,t.g,t.name);
       const bz=t.data&&+t.data.bastos>0, rc=r==null?'rgba(255,255,255,.25)':rarCol(r);
-      return `<button type="button" class="tm-it${t.hidden?' inv':''}" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${bz?`<img src="${BASTOS_IMG}" alt="" draggable="false"><span class="tm-bz">${(+t.data.bastos).toLocaleString('fr-FR')}</span>`:ph?`<img src="${esc(ph)}" alt="" draggable="false">`:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join('')}`;
-    if(z.dataset.h!==h){ z.dataset.h=h; z.innerHTML=h; } }
-  if(z.classList.contains('off')===on){ z.classList.toggle('off',!on); }
-  const cb=w.querySelector('.tm-clrt'); if(cb&&cb.disabled===!!L.length) cb.disabled=!L.length; }
+      return `<button type="button" class="tm-it${t.hidden?' inv':''}" data-it="${esc(t.id)}" aria-label="${esc(t.name||'Objet')}" style="--rc:${rc}">${bz?`<img src="${BASTOS_IMG}" alt="" draggable="false"><span class="tm-bz">${(+t.data.bastos).toLocaleString('fr-FR')}</span>`:ph?`<img src="${esc(ph)}" alt="" draggable="false">`:`<i style="background-image:url(${hubSnow()})"></i>`}</button>`; }).join(''),!!L.length);
+  put('shop',SH.map(t=>tmShTile(t).replace('class="tm-sh"',`class="tm-sh${t.hidden?' inv':''}"`)).join(''),!!SH.length);
+  const cb=w.querySelector('.tm-clrt'); if(cb&&cb.disabled===!!L.length) cb.disabled=!L.length;   tmFit(w,z); }
+/* la zone des personnages ne monte jamais sur les butins : si elle manque de place, elle rétrécit (ancrée en bas, au-dessus des joueurs) */
+function tmFit(w,z){ const F=w.querySelector('.tm-scene .tp-foes'); if(!F) return; const prev=F.style.scale; F.style.scale=''; const fr=F.getBoundingClientRect(); if(!fr.height){ return; }
+  const zs=[...z.querySelectorAll('.tm-zone:not(.off)')], lb=zs.length?Math.max(...zs.map(x=>x.getBoundingClientRect().bottom)):z.getBoundingClientRect().top, av=fr.bottom-lb-10;
+  const k=fr.height>av&&av>60?Math.max(.45,av/fr.height):1; F.style.scale=k<1?k.toFixed(3):''; if(prev!==F.style.scale) F.style.transformOrigin='50% 100%'; }
 /* tour de jeu : quand ça passe à vous, le téléphone vibre et le volet s'ouvre (toutes vues) */
 function tminTurnCheck(){ if(!isPlayer) return; const L=typeof orderToks==='function'?orderToks():[], c=S.turn>=0?L[S.turn]:null, id=c?c.id:null; if(id===TMIN.turnId) return; TMIN.turnId=id;
   const me=hubMe(); if(c&&me&&c.id===me.id){ try{ const nv=(window.parent&&window.parent!==window&&window.parent.navigator&&window.parent.navigator.vibrate)?window.parent.navigator:navigator; nv.vibrate&&nv.vibrate([260,110,260,110,420]); }catch(e){}
@@ -434,15 +438,21 @@ html:not(.player) #tmin .tm-col{right:16px;left:16px}   /* même marge des deux 
 #b-ortho,#p-tview,.kv:has(#p-tview){display:none!important}
 @media (max-width:820px){#tmin .tp-party{gap:0;padding:0}#tmin .tp-p{flex:0 0 150px;margin:0 -10px}#tmin .tp-p:first-child{margin-left:0}#tmin .tp-p:last-child{margin-right:0}#tmin .tp-lab b{font-size:11px}#tmin .tm-col{top:12px;left:12px;right:12px}#tmin .tm-mz{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
 #tmin *{scrollbar-width:none}#tmin *::-webkit-scrollbar{display:none}
-#tmin .tm-loot{position:absolute;top:70px;left:16px;right:16px;z-index:1;display:flex;justify-content:center;gap:10px;overflow-x:auto;padding:6px 4px;pointer-events:auto;transition:transform .6s cubic-bezier(.3,.7,.2,1),opacity .5s ease}
-#tmin .tm-loot.off{transform:translateY(calc(-100% - 90px));opacity:0;pointer-events:none}
-#tmin .tm-loot .tm-it,#tmin .tm-loot .tm-sh{flex:none;width:64px;height:64px}#tmin .tm-loot .tm-it img{width:100%;height:100%;object-fit:cover}
-#tmin .tm-loot .tm-sh{display:grid;place-items:center;border-radius:12px;overflow:hidden}#tmin .tm-loot .tm-sh b{display:none}#tmin .tm-loot .tm-sh img{width:100%;height:100%;object-fit:contain}
+#tmin .tm-loot{position:absolute;top:70px;left:16px;right:16px;z-index:1;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+#tmin .tm-zone{pointer-events:auto;max-height:320px;overflow:hidden;transition:max-height .6s cubic-bezier(.3,.7,.2,1),opacity .5s ease,transform .6s cubic-bezier(.3,.7,.2,1)}
+#tmin .tm-zone.off{max-height:0;opacity:0;transform:translateY(-40px);pointer-events:none}
+#tmin .tm-zl{flex:0 0 100%;width:100%;box-sizing:border-box;text-align:left;pointer-events:none}
+#tmin .tm-zl span{display:block;width:min(50%,520px);padding:0 0 4px 2px;border-bottom:1.5px solid rgba(255,255,255,.75);color:#fff;font:600 13px Quicksand,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#tmin .tm-zr{display:flex;flex-wrap:wrap;gap:10px;padding:8px 2px 6px}
+#tmin .tm-zr .tm-it,#tmin .tm-zr .tm-sh{flex:none;width:64px;height:64px}#tmin .tm-zr .tm-it img{width:100%;height:100%;object-fit:cover}
+#tmin .tm-zr .tm-sh{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:64px;height:64px;border-radius:12px;overflow:hidden;background:rgba(12,12,18,.35);border:2px solid rgba(255,255,255,.3)}#tmin .tm-zr .tm-sh b{display:none}#tmin .tm-zr .tm-sh img{width:100%;height:100%;object-fit:contain}#tmin .tm-zr .tm-sh.inv{opacity:.45}
+#tmin .tp-foes{left:0!important;right:0;min-width:0!important;width:auto!important;transform:none!important;flex-wrap:wrap!important;row-gap:14px;padding:0 16px!important}
+#tmin .tp-foes>.tm-zl{margin-bottom:4px}
 #tmin .tm-col{z-index:3}
 #tmin .tp-foes.in{animation:tpFzIn .65s cubic-bezier(.3,.7,.2,1) both}#tmin .tp-foes.off{animation:tpFzOut .65s cubic-bezier(.5,0,.75,0) both;pointer-events:none}
-@keyframes tpFzIn{from{transform:translate(var(--tfx,0px),60px);opacity:0}to{transform:translate(var(--tfx,0px),0);opacity:1}}
-@keyframes tpFzOut{from{transform:translate(var(--tfx,0px),0);opacity:1}to{transform:translate(var(--tfx,0px),60px);opacity:0}}
-@media (max-width:640px){#tmin .tm-loot{top:62px;left:8px;right:8px;justify-content:flex-start}#tmin .tm-loot .tm-it,#tmin .tm-loot .tm-sh{width:54px;height:54px}}
+@keyframes tpFzIn{from{translate:0 60px;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes tpFzOut{from{translate:0 0;opacity:1}to{translate:0 60px;opacity:0}}
+@media (max-width:640px){#tmin .tm-loot{top:62px;left:8px;right:8px}#tmin .tm-zr .tm-it,#tmin .tm-zr .tm-sh{width:54px;height:54px}#tmin .tm-zl span{width:70%}}
 `; document.head.appendChild(st); })();
 
 /* heure toujours affichée en haut à droite (MJ et joueurs), mise à jour même volets fermés */
