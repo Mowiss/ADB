@@ -274,6 +274,15 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 /* MJ : boutons des volets à l'horizontale, centrés sous le bandeau ; un volet ouvert se déplie dessous */
 #tmin .ldrawer.tmh{position:static!important;inset:auto!important;transform:none!important;visibility:visible!important;opacity:1!important;width:auto!important;max-width:none!important;height:auto!important;max-height:min(62vh,640px);display:flex!important;flex-direction:column;box-shadow:none!important;border-radius:12px;overflow:hidden;margin:0;z-index:auto;pointer-events:auto}
 #tmin .ldrawer.tmh>header{display:none}
+#tmin .ldrawer.tmh{--paper:transparent;--ink:#f4f1ea;--ink-strong:#fff;--ink-soft:rgba(244,241,234,.66);--faint:rgba(255,255,255,.14);--rule:rgba(255,255,255,.22);background:transparent!important;color:#f4f1ea;border:0!important;border-radius:0}
+#tmin .ldrawer.tmh>.dscroll{background:transparent!important;padding:0 2px 6px}
+#tmin .ldrawer.tmh input:not([type=range]):not([type=checkbox]):not([type=radio]),#tmin .ldrawer.tmh textarea,#tmin .ldrawer.tmh select{background:rgba(0,0,0,.22);color:#fff;border-color:rgba(255,255,255,.25)}
+#tmin .ldrawer.tmh input.line-in,#tmin .ldrawer.tmh input[type=search],#tmin .ldrawer.tmh .dscroll>div>input:first-child{border-radius:10px;padding-left:12px;padding-right:12px}
+#tmin .ldrawer.tmh{--wash:rgba(255,255,255,.1)}
+#tmin .ldrawer.tmh .brow .del{background:rgba(20,18,28,.7)}
+#tmin .ldrawer.tmh .isph{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.18)}
+#tmin .ldrawer.tmh .btn:not(.ghost){background:#f4f1ea;color:#1d1b22;border-color:#f4f1ea}
+#tmin .ldrawer.tmh ::placeholder{color:rgba(244,241,234,.5)}
 #tmin .ldrawer.tmh>.dscroll{flex:1 1 auto;min-height:0;overflow:auto}
 #tmin .tm-bar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;z-index:2}
 #tmin .tm-bb{all:unset;box-sizing:border-box;position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#f4f1ea;border:1px solid rgba(255,255,255,.2);background:rgba(18,16,26,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,color .2s}
