@@ -165,6 +165,9 @@ async function openFile(){
   }
   $('file-open').click();
 }
+/* ouvrir une fiche (.adb, ou .adb.txt quand le téléphone ajoute .txt en la rangeant dans Fichiers) */
+document.getElementById('file-open').onchange=async e=>{ const F=[...(e.target.files||[])]; e.target.value=''; for(const f of F){ const txt=await f.text(); let d=null; try{ d=JSON.parse(txt); }catch(er){}
+    if(d&&d.kind==='mj'){ toast(`« ${f.name} » est une campagne du maître du destin`,true); continue; } loadText(txt,f.name.replace(/\.txt$/i,'')); } };
 async function folderDialog(){
   const L=[]; try{ for await (const [n,h] of dirHandle.entries()){ if(h.kind==='file'&&/\.adb(\.txt)?$/i.test(n)){ try{ const d=JSON.parse(await (await h.getFile()).text()); if(d&&d.kind==='mj') continue; const c=d.character||d; L.push({n,name:c.name||n,race:RACE_LABEL[c.race]||'',lvl:c.level}); }catch(e){} } } }catch(e){}
   L.sort((a,b)=>a.name.localeCompare(b.name,'fr'));

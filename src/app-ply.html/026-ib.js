@@ -4,6 +4,7 @@ $('b-settings').onclick=()=>{
     <div class="subttl">Sauvegarde</div>
     <div class="savegrid">
       <button type="button" class="sv" id="b-new">${IB('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>')}<span>Nouvelle fiche</span></button>
+      <button type="button" class="sv" id="b-openf">${IB('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 14h6M12 11v6"/>')}<span>Ouvrir une fiche…</span></button>
       <button type="button" class="sv" id="b-open">${IB('<path d="M3 7V5h6l2 2h8v3"/><path d="M3 7v12h15l3-9H6l-3 9"/>')}<span>Ouvrir un dossier…</span></button>
       <button type="button" class="sv" id="b-save">${IB('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>')}<span>Enregistrer <kbd>Ctrl+S</kbd></span></button>
       <button type="button" class="sv" id="b-share">${IB(SHARE_I)}<span>Partager / Enregistrer dans Fichiers</span></button>
@@ -26,7 +27,7 @@ $('b-settings').onclick=()=>{
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   if($('p-cat')) $('p-cat').onchange=e=>{ try{ localStorage.setItem('aldebaran.joueur.cat',e.target.checked?'1':'0'); }catch(er){} toast(e.target.checked?'Mode triche : le bouton + est de retour':'Mode triche désactivé'); addBtnSync(); };
-  $('b-new').onclick=newDialog; $('b-open').onclick=()=>{ dlg.close(); openFile(); }; $('b-save').onclick=()=>{ dlg.close(); save(); }; $('b-saveas').onclick=()=>{ dlg.close(); saveAs(); };
+  $('b-new').onclick=newDialog; $('b-open').onclick=()=>{ dlg.close(); openFile(); }; $('b-openf').onclick=()=>{ dlg.close(); $('file-open').click(); }; $('b-save').onclick=()=>{ dlg.close(); save(); }; $('b-saveas').onclick=()=>{ dlg.close(); saveAs(); };
   $('b-share').onclick=()=>{ dlg.close(); shareSave(serialize(),fileBase()+'.adb',()=>{ Store.saveLocal(); dirty=false; lastSaved=new Date(); updateSaveState(); }); };
   $('p-guide').onclick=showGuide; wakeBind(); $('p-home').onclick=()=>{ Store.saveLocal(); location.href=location.pathname; }; $('p-print').onclick=()=>{ dlg.close(); setTimeout(printSheet,150); }; updateSaveState();
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; ls.set(LS_PREF,JSON.stringify(prefs)); setupAutosave(); updateSaveState(); };
