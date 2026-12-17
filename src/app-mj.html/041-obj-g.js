@@ -11,7 +11,7 @@ function itemData(t){ const d=Object.assign({},t.data||{}); d.name=t.name||d.nam
 function objNote(d){ const L=[]; if(d.stat&&+d.diceBonus) L.push(`${d.stat} ${+d.diceBonus>0?'+':''}${+d.diceBonus} D`); if(+d.successThreshold) L.push(`seuil ${d.successThreshold}`);
   if(+d.armorPoints) L.push(`${d.armorPoints} PP`); if(+d.weight) L.push(`${d.weight} PC 📦`); if(d.bastosCost&&d.bastosCost!=='-') L.push(`${d.bastosCost} ₿`);
   const t=L.join(' · '), x=d.specialAbility||d.ability||d.description||''; return [t,x].filter(Boolean).join('\n'); }
-const objItem=(d,g,src,who)=>(g==='drug'&&(g='care'),{type:'prop',kind:'item',data:objClean(d),name:String(d.name||'Objet'),g,ico:'o_'+g,img:objImg(String(d.name||''))||d.photo||null,s:1,note:objNote(d),src,who});
+const objItem=(d,g,src,who)=>(g==='drug'&&(g='care'),{type:'prop',kind:'item',data:objClean(d),name:String(d.name||'Objet'),g,ico:'o_'+g,img:objImg(String(d.name||''))||d.photo||d.cover||null,s:1,note:objNote(d),src,who});
 function invAll(){ if(!Array.isArray(S.items)) S.items=[]; const M=new Map(), key=n=>normTxt(n);
   OBJ_BOOK.forEach(x=>M.set(key(x.data.name),objItem(x.data,x.g,'book')));
   if(typeof PL!=='undefined') PL.forEach(P=>{ const f=P.sheet&&P.sheet.full; if(!f) return;

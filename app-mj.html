@@ -1300,6 +1300,9 @@ a{text-decoration:none}
 .imz .mz-grid,.imz .mz-sum{height:min(calc(62vh - 250px),400px)}
 .mz-isheet h4{filter:brightness(1.6) saturate(1.2)}
 .tmh .lv-sort button{color:rgba(244,241,234,.75)}.tmh .lv-sort button.on{color:#fff}
+.mz-isheet .isic{display:grid;place-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.mz-isheet .isic svg{width:40%!important;height:40%!important;color:#f4f1ea}
+.mz-isheet .isph.cov{object-fit:contain;background:rgba(0,0,0,.25)}
+.mz-isheet .isic{align-self:start;margin:0!important;height:auto}
 .hist .h .s{font-weight:700}.hist .h .s.win{color:var(--ok)}.hist .h .s.lose{color:var(--danger)}
 .dice{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px;border:1px solid var(--faint);border-radius:12px}
 .die{position:relative;width:50px;height:50px;animation:pop .35s both}
@@ -1748,7 +1751,7 @@ html.tmin:not(.player) .pbubs{bottom:calc(var(--tim,30px) - 1px);left:calc(var(-
 
 html.tmin #zoomfl{display:none!important}
 #tmin .tp-f.dead .tp-gw{width:150%!important}
-@media (max-width:640px){#tmin .tm-bar{left:8px!important;right:8px!important;transform:none!important;max-width:none!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:6px;padding-bottom:2px}#tmin .tm-bar::-webkit-scrollbar{display:none}#tmin .tm-bb{flex:none!important;width:42px!important;height:42px!important}#tmin .tm-hr{top:62px!important;right:8px!important}#tmin .tm-col{top:108px!important}}
+@media (max-width:640px){#tmin .tm-bar{left:8px!important;right:112px!important;transform:none!important;max-width:none!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:6px;padding-bottom:2px}#tmin .tm-bar::-webkit-scrollbar{display:none}#tmin .tm-bb{flex:none!important;width:42px!important;height:42px!important}#tmin .tm-hr{top:16px!important;right:8px!important;padding:6px 10px;font-size:14px}#tmin .tm-col{top:64px!important}}
 /* ouverture : l'écran de jeu reste noir tant que la table n'est pas prête (ni grille, ni premier décor) */
 html:not(.player) .stage::after,html.netview .stage::after{content:'';position:absolute;inset:0;background:#000;pointer-events:none;z-index:9999;opacity:0;transition:opacity .8s ease}
 html.tmboot .stage::after{opacity:1;transition:none}
@@ -6945,7 +6948,7 @@ function itemData(t){ const d=Object.assign({},t.data||{}); d.name=t.name||d.nam
 function objNote(d){ const L=[]; if(d.stat&&+d.diceBonus) L.push(`${d.stat} ${+d.diceBonus>0?'+':''}${+d.diceBonus} D`); if(+d.successThreshold) L.push(`seuil ${d.successThreshold}`);
   if(+d.armorPoints) L.push(`${d.armorPoints} PP`); if(+d.weight) L.push(`${d.weight} PC 📦`); if(d.bastosCost&&d.bastosCost!=='-') L.push(`${d.bastosCost} ₿`);
   const t=L.join(' · '), x=d.specialAbility||d.ability||d.description||''; return [t,x].filter(Boolean).join('\n'); }
-const objItem=(d,g,src,who)=>(g==='drug'&&(g='care'),{type:'prop',kind:'item',data:objClean(d),name:String(d.name||'Objet'),g,ico:'o_'+g,img:objImg(String(d.name||''))||d.photo||null,s:1,note:objNote(d),src,who});
+const objItem=(d,g,src,who)=>(g==='drug'&&(g='care'),{type:'prop',kind:'item',data:objClean(d),name:String(d.name||'Objet'),g,ico:'o_'+g,img:objImg(String(d.name||''))||d.photo||d.cover||null,s:1,note:objNote(d),src,who});
 function invAll(){ if(!Array.isArray(S.items)) S.items=[]; const M=new Map(), key=n=>normTxt(n);
   OBJ_BOOK.forEach(x=>M.set(key(x.data.name),objItem(x.data,x.g,'book')));
   if(typeof PL!=='undefined') PL.forEach(P=>{ const f=P.sheet&&P.sheet.full; if(!f) return;
