@@ -24,14 +24,20 @@ function saveItem(r){ if(!r.name){ toast('Donnez un nom à l\'objet',true); retu
   if(i>=0) S.items[i]=p; else S.items.push(p); markDirty(); toast(`« ${r.name} » enregistré à l'inventaire`); }
 function openItem(o){ Object.assign(IP,{edit:null},o||{}); const P=$('litem'); if(!P.classList.contains('open')){ closeLeft(); P.classList.add('open'); document.querySelector('.rb[data-left="litem"]').setAttribute('aria-pressed','true'); } renderItemPanel(); }
 /* fiche complète d'un objet (consultation) */
+/* capacités d'arme : chaque nom connu (table de création d'armes) est suivi de son explication */
+function itemTraits(eff){ const out=[]; if(!eff||typeof FG_CAP==='undefined') return out; const nk=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/(.)\1+/g,'$1');
+  const G={}; Object.values(FG_CAP).forEach(c=>c.L.forEach(([n,e])=>{ G[nk(n)]=[n,e]; })); G.tazer=G.taser; const used=new Set(); let rest=[];
+  String(eff).split(/\s*(?:\+|\/|,|\.\s|\n)\s*/).forEach(p=>{ const k=nk(p); const hit=G[k]||Object.keys(G).find(x=>x.length>3&&k.startsWith(x))&&G[Object.keys(G).find(x=>x.length>3&&k.startsWith(x))];
+    if(hit&&!used.has(hit[0])){ used.add(hit[0]); out.push(hit); } else if(!hit&&p.trim()) rest.push(p.trim()); });
+  out.rest=out.length?rest.join(' · '):''; return out; }
 function itemSheetHTML(t){ const d=t.data||itemData(t), g=t.g||objGroup(d), r=rarOf(d,g,d.name), ph=t.img||d.photo||objImg(d.name), pr=priceOf(d,d.name);
   const W=d.itemType==='weapon'||+d.hands>0, row=(k,v)=>v===''||v==null?'':`<div class="isr"><span>${k}</span><b>${v}</b></div>`;
   const rows=[row('Catégorie',esc(OBJ_GL[g]||'Objet')+(d.sub?` · ${esc(d.sub)}`:'')),W?row('Mains',d.hands==2?'2 mains':'1 main'):'',d.stat?row('Statistique',esc(d.stat)):'',+d.diceBonus?row('Bonus de dés',`${+d.diceBonus>0?'+':''}${d.diceBonus} 🎲`):'',W||+d.successThreshold!==8?row('Seuil',`${d.successThreshold||8}+ 🏆`):'',
     d.weight!=null?row('Encombrement',`${d.weight} 📦`):'',+d.armorPoints?row('Protection',`${d.armorPoints} 💙`):'',d.bastosCost&&d.bastosCost!=='-'?row('Coût par tir',`${esc(d.bastosCost)} ₿`):'',
     d.loc?row('Emplacement',esc(d.loc)+(d.locN?` (${d.locN})`:'')):'',d.biotope?row('Biotope',esc(d.biotope)):'',pr?row('Prix',`${pr.toLocaleString('fr-FR')} ₿`):'',r!=null?row('Rareté',`<span style="color:${RARS[r][1]}">${RARS[r][0]}</span>`):'',d.dispo?row('Disponibilité',esc(d.dispo)):''].join('');
-  const eff=d.specialAbility||d.ability||'', ds=d.description||(d.cat==='book'?d.text:'')||'';
+  const eff=d.specialAbility||d.ability||'', ds=(g==='book'||d.cat==='book')?'':(d.description||''), ex=itemTraits(eff);
   return `<div class="isheet">${ph?`<img class="isph" src="${esc(ph)}" alt="" draggable="false">`:`<div class="isic">${faceHTML(t,'sm')}</div>`}<h4${r!=null?` style="color:${RARS[r][1]}"`:''}>${esc(d.name||t.name||'Objet')}</h4>
-    <div class="isrows">${rows}</div>${eff?`<div class="isb"><span class="cap">Effets & capacités</span><p>${esc(eff).replace(/\n/g,'<br>')}</p></div>`:''}${ds?`<div class="isb"><span class="cap">Description</span><p>${esc(ds).replace(/\n/g,'<br>')}</p></div>`:''}</div>`; }
+    <div class="isrows">${rows}</div>${eff?`<div class="isb"><span class="cap">Effets & capacités</span>${ex.length?`<ul class="istr">${ex.map(([n,e])=>`<li><b>${esc(n)}</b> : ${esc(e)}</li>`).join('')}</ul>`:''}${ex.length&&ex.rest?`<p>${esc(ex.rest)}</p>`:ex.length?'':`<p>${esc(eff).replace(/\n/g,'<br>')}</p>`}</div>`:''}${ds?`<div class="isb"><span class="cap">Description</span><p>${esc(ds).replace(/\n/g,'<br>')}</p></div>`:''}</div>`; }
 function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=null;
   const back=()=>{ IP.edit=null; renderItemPanel(); }, onChange=()=>stampGhost();
   const top=t=>`<div class="jback"><button class="btn ghost" type="button" id="it-back">${IB('left')}Retour</button><b>${t}</b></div>`;
