@@ -99,6 +99,51 @@ function propForm(box,t,o){ const T=TYPES[t.type], light=t.type==='light', P=o.p
   if($p('ok')) $p('ok').onclick=()=>{ Object.assign(o.edit,read()); tokenEl(o.edit); renderTracker();  if(cardId===o.edit.id) renderCard(); markDirty(); sync(); o.onBack(); };
   if($p('save')) $p('save').onclick=()=>o.save(read());
   face(); rv(); return read; }
+
+/* Bestiaire en mosaïque : recherche, une rangée de catégories, à gauche les pastilles (5 de front), à droite le résumé de la bête */
+const MZ_ICO={'Formes de vie intelligentes':'<path d="M12 3c-4.4 0-7.5 3.2-7.5 7.3 0 4.7 4 9.7 7.5 10.7 3.5-1 7.5-6 7.5-10.7C19.5 6.2 16.4 3 12 3z"/><path d="M7.3 11.3c2 0 3.5 1.1 3.9 2.9-2 .3-3.7-.6-3.9-2.9zM16.7 11.3c-2 0-3.5 1.1-3.9 2.9 2 .3 3.7-.6 3.9-2.9z"/>',
+  'Organismes':'<circle cx="12" cy="12" r="5.2"/><circle cx="10.4" cy="11" r="1.2"/><circle cx="13.7" cy="13.5" r=".8"/><path d="M12 6.8V4M12 17.2V20M6.8 12H4M17.2 12H20M8.3 8.3 6.4 6.4M15.7 15.7l1.9 1.9M15.7 8.3l1.9-1.9M8.3 15.7l-1.9 1.9"/><circle cx="12" cy="3.4" r=".7"/><circle cx="12" cy="20.6" r=".7"/><circle cx="3.4" cy="12" r=".7"/><circle cx="20.6" cy="12" r=".7"/>',
+  perso:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.9 3.1-6.6 7-6.6s7 2.7 7 6.6"/>'};
+function mzRender(host,onNew){ const L=S.bestiary.map((m,i)=>({m,i})), mine=L.filter(x=>!x.m.cat);
+  const cats=[...(mine.length?['perso']:[]),...BEST_CATS.filter(c=>L.some(x=>x.m.cat===c)),...new Set(L.map(x=>x.m.cat).filter(c=>c&&!BEST_CATS.includes(c)))];
+  if(!cats.includes(JP.mzCat)) JP.mzCat=cats.find(c=>c!=='perso')||cats[0];
+  const lbl=c=>c==='perso'?'MOBs perso':c, catBtn=c=>{ const st=CAT_STARS[c], n=c==='perso'?mine.length:L.filter(x=>x.m.cat===c).length;
+    return `<button type="button" class="mz-c${JP.mzCat===c?' on':''}" data-mzc="${esc(c)}" aria-pressed="${JP.mzCat===c}" aria-label="${esc(lbl(c))} (${n})">${st?`<span class="stars">${'★'.repeat(st)}<i>${'☆'.repeat(5-st)}</i></span>`:MZ_ICO[c]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${MZ_ICO[c]}</svg>`:`<span class="mz-cl">${esc(c)}</span>`}<small>${n}</small></button>`; };
+  host.innerHTML=`<div class="mz"><div class="bsearch"><input class="line-in" id="lb-q" placeholder="Rechercher un MOB…" autocomplete="off" value="${esc(JP.mzQ||'')}"><button type="button" class="ib lb-new" id="lb-new" aria-label="Créer un MOB">${IB('plus',2)}</button></div>
+    <div class="mz-cats">${cats.map(catBtn).join('')}</div>
+    <div class="mz-main"><div class="mz-grid" id="mz-grid"></div><div class="mz-sum" id="mz-sum"></div></div>
+    <div class="mz-drop" id="mz-drop" aria-hidden="true">${IB('down',1.8)}<span>Lâchez le MOB ici pour le poser sur la table</span></div></div>`;
+  const grid=$('mz-grid'), sum=$('mz-sum');
+  const list=()=>{ const q=normTxt(JP.mzQ||''); return q?L.filter(x=>normTxt(x.m.name).includes(q)):L.filter(x=>JP.mzCat==='perso'?!x.m.cat:x.m.cat===JP.mzCat); };
+  const drawSum=()=>{ const x=L.find(y=>y.i===JP.mzSel); if(!x){ sum.innerHTML='<p class="mz-hint">Choisissez une pastille pour voir la bête.</p>'; return; } const m=x.m, st=CAT_STARS[m.cat];
+    sum.innerHTML=`<div class="mz-sh"><span class="mz-sf">${faceHTML({...m,type:'mob'})}</span><div class="mz-sn"><b>${esc(m.name)}</b><span>${esc(m.cat||'MOB perso')}${st?` <span class="stars">${'★'.repeat(st)}<i>${'☆'.repeat(5-st)}</i></span>`:''}</span>
+      <div class="mz-vit"><span>❤️ <b>${m.hpMax||0}</b> PV</span><span>💙 <b>${m.pp||0}</b> PP</span>${m.pa!=null?`<span><b>${m.pa}</b> PA</span>`:''}</div></div></div>
+      <div class="mz-st">${STATS.map(s=>`<span style="--sc:${STAT_INFO[s].col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${STAT_INFO[s].ico}</svg><b>${m.stats&&m.stats[s]!=null?m.stats[s]:0}</b><small>${s}</small></span>`).join('')}</div>
+      ${(m.attacks||[]).length?`<div class="mz-at">${m.attacks.map(a=>`<span>${esc(a.name||'Attaque')}${a.stat?` <small>${esc(a.stat)}${a.bonus?(a.bonus>0?'+':'')+a.bonus:''}</small>`:''}</span>`).join('')}</div>`:''}
+      ${m.note?`<p class="mz-no">${esc(m.note)}</p>`:''}
+      <div class="mz-act"><button type="button" class="btn ghost" id="mz-cfg">${IB('edit')}Personnaliser avant de poser</button>${m.cat?'':`<button type="button" class="btn ghost" id="mz-del">${IB('bin')}Retirer du bestiaire</button>`}</div>`;
+    $('mz-cfg').onclick=()=>{ JP.cfg=Object.assign(mobBase(),clone(m),{type:'mob',hp:m.hpMax}); delete JP.cfg.cat; renderJetPanel(); };
+    if($('mz-del')) $('mz-del').onclick=()=>{ S.bestiary.splice(x.i,1); JP.mzSel=null; markDirty(); toast(`« ${m.name} » retiré du bestiaire`); renderJetPanel(); }; };
+  const drawGrid=()=>{ const G=list(); if(!G.some(x=>x.i===JP.mzSel)) JP.mzSel=G.length?G[0].i:null;
+    grid.innerHTML=G.length?G.map(x=>`<button type="button" class="mz-p${x.i===JP.mzSel?' on':''}" data-mzi="${x.i}" aria-label="${esc(x.m.name)}"><span class="bface">${faceHTML({...x.m,type:'mob'})}</span><span class="mz-n">${esc(x.m.name)}</span></button>`).join(''):'<p class="mz-hint">Aucun MOB ne correspond.</p>';
+    host.querySelectorAll('.mz-c').forEach(b=>b.classList.toggle('dim',!!JP.mzQ));
+    grid.querySelectorAll('.mz-p').forEach(b=>mzDrag(b,()=>S.bestiary[+b.dataset.mzi],()=>{ JP.mzSel=+b.dataset.mzi; grid.querySelectorAll('.mz-p').forEach(y=>y.classList.toggle('on',y===b)); drawSum(); }));
+    drawSum(); };
+  host.querySelectorAll('[data-mzc]').forEach(b=>b.onclick=()=>{ JP.mzCat=b.dataset.mzc; JP.mzQ=''; $('lb-q').value=''; host.querySelectorAll('[data-mzc]').forEach(y=>{ y.classList.toggle('on',y===b); y.setAttribute('aria-pressed',y===b); }); JP.mzSel=null; drawGrid(); });
+  $('lb-q').oninput=()=>{ JP.mzQ=$('lb-q').value; drawGrid(); };
+  $('lb-new').onclick=onNew; drawGrid(); }
+/* glisser une pastille : la zone de dépôt apparaît sous la mosaïque ; lâcher sur la zone ou sur la table pose le MOB */
+function mzDrag(btn,get,onClick){ btn.querySelectorAll('img').forEach(i=>i.draggable=false);
+  btn.onpointerdown=e=>{ if(e.button!==0) return; if(e.pointerType==='mouse') e.preventDefault(); const M=get(), sx=e.clientX, sy=e.clientY, dz=$('mz-drop'); let gh=null;
+    const mv=ev=>{ if(!gh){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; gh=document.createElement('div'); gh.className='bghost'; gh.innerHTML=faceHTML({...M,type:'mob'}); document.body.appendChild(gh); if(dz) dz.classList.add('on'); }
+      ev.preventDefault(); gh.style.left=ev.clientX+'px'; gh.style.top=ev.clientY+'px'; const ob=document.elementFromPoint(ev.clientX,ev.clientY), inZ=!!(ob&&dz&&dz.contains(ob)), ok=inZ||!!(ob&&ob.closest('#board')&&!ob.closest('#tmin'));
+      gh.classList.toggle('ok',ok); if(dz) dz.classList.toggle('hot',inZ); };
+    const up=ev=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+      const ob=document.elementFromPoint(ev.clientX,ev.clientY), inZ=!!(ob&&dz&&dz.contains(ob)); if(dz) dz.classList.remove('on','hot');   /* la zone se lit avant de disparaître */
+      if(!gh){ if(ev.type==='pointerup') onClick(); return; } gh.remove(); if(ev.type!=='pointerup') return;
+      if(inZ||ob&&ob.closest('#board')&&!ob.closest('#tmin')){ const b=board.getBoundingClientRect(), [wx,wy]=inZ?toWorld(b.left+b.width/2,b.top+b.height/2):toWorld(ev.clientX,ev.clientY), t=Object.assign(clone(M),{type:'mob',hp:M.hpMax,x:Math.round(wx),y:Math.round(wy)}); delete t.cat; addToken(t); toast(`${M.name} rejoint la table`); } };
+    document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); };
+  btn.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onClick(); } }; }
 function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=null; document.onpaste=null; $('ljet').style.setProperty('--tc','var(--danger)');
   const back=()=>{ JP.view='home'; JP.edit=null; JP.cfg=null; renderJetPanel(); }, onChange=()=>stampGhost();
   const top=title=>`<div class="jback"><button class="btn ghost" type="button" id="jt-back">${IB('left')}Retour</button><b>${title}</b></div>`;
@@ -125,10 +170,7 @@ function renderJetPanel(){ const box=$('ljet-body'); if(!box) return; jetRead=nu
   if(MO1&&JP.secCreate&&$('jt-back')) $('jt-back').onclick=()=>{ JP.secCreate=false; JP.secBest=true; renderJetPanel(); };
   if(JP.secBest){ const host=$('jt-best');
     if(JP.cfg){ readers.secBest=mobForm(host,JP.cfg,{top:top(esc(JP.cfg.name||'MOB')),onChange}); $('jt-back').onclick=()=>{ JP.cfg=null; renderJetPanel(); }; }
-    else { importBook(); host.innerHTML=`<div class="bsearch"><input class="line-in" id="lb-q" placeholder="Rechercher un MOB…" autocomplete="off"><button type="button" class="ib lb-new" id="lb-new" aria-label="Créer un MOB">${IB('plus',2)}</button></div><div class="blist" id="lb-list"></div>`;
-      $('lb-new').onclick=()=>{ SECS.forEach(x=>JP[x[0]]=false); JP.secCreate=true; renderJetPanel(); };
-      const draw=()=>{ const l=$('lb-list'); l.innerHTML=bestRows($('lb-q').value); bindBestList(l,m=>{ if(m){ JP.cfg=Object.assign(mobBase(),clone(m),{type:'mob',hp:m.hpMax}); delete JP.cfg.cat; renderJetPanel(); } else draw(); },true); };
-      $('lb-q').oninput=draw; draw(); } }
+    else { importBook(); mzRender(host,()=>{ SECS.forEach(x=>JP[x[0]]=false); JP.secCreate=true; renderJetPanel(); }); } }
   if(JP.secProp){ if(!JP.prop) JP.prop={type:'prop',name:'',ico:'box',img:null,note:''}; readers.secProp=propForm($('jt-prop'),JP.prop,{pid:'pp',onChange});
     if(JP.secLight){ if(!JP.light) JP.light={type:'light',name:'',ico:'bulb',img:null,r:200}; readers.secLight=propForm($('jt-light'),JP.light,{pid:'pl',onChange}); }
     box.querySelector('[data-sub="secLight"]').addEventListener('toggle',e=>{ if(JP.secLight===e.target.open) return; JP.secLight=e.target.open; renderJetPanel(); }); }
