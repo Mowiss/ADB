@@ -220,7 +220,7 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .sctype{margin-left:auto;font:800 12px Bastos,Quicksand,sans-serif;letter-spacing:.1em;padding:3px 8px;border-radius:7px;border:1px solid var(--tc);color:var(--tc)}
 .scseg{display:flex;gap:6px;margin:2px 0 6px}.scseg .wxb b{font:800 18px var(--f-title,Bastos,Quicksand),sans-serif;letter-spacing:.06em}
 .mkseg{display:flex;gap:6px;margin:4px 0 12px}.mkseg .wxb{min-width:0}
-.dgclock{display:flex;justify-content:center;margin:2px 0 10px}
+.dgclock{display:flex;justify-content:center;margin:2px 0 10px}#dg-clk{width:132px;height:132px;cursor:grab;touch-action:none}#dg-clk text{font:700 15px Bastos,Quicksand,sans-serif;fill:var(--ink-strong,#2f3340)}
 .gsw{width:22px;height:22px;border-radius:50%;border:1px solid var(--rule)}
 .tk .dgdir{position:absolute;inset:0;transform:rotate(var(--r));pointer-events:none;z-index:3}
 .tk .dgdir::before{content:"";position:absolute;left:50%;top:-15px;margin-left:-9px;border:9px solid transparent;border-bottom:12px solid var(--c-res);border-top:0}

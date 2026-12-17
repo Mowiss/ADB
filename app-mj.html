@@ -639,7 +639,7 @@ html:not(.player) .hubt .hs,.hubt .hs.dead.pl{cursor:pointer}
 .sctype{margin-left:auto;font:800 12px Bastos,Quicksand,sans-serif;letter-spacing:.1em;padding:3px 8px;border-radius:7px;border:1px solid var(--tc);color:var(--tc)}
 .scseg{display:flex;gap:6px;margin:2px 0 6px}.scseg .wxb b{font:800 18px var(--f-title,Bastos,Quicksand),sans-serif;letter-spacing:.06em}
 .mkseg{display:flex;gap:6px;margin:4px 0 12px}.mkseg .wxb{min-width:0}
-.dgclock{display:flex;justify-content:center;margin:2px 0 10px}
+.dgclock{display:flex;justify-content:center;margin:2px 0 10px}#dg-clk{width:132px;height:132px;cursor:grab;touch-action:none}#dg-clk text{font:700 15px Bastos,Quicksand,sans-serif;fill:var(--ink-strong,#2f3340)}
 .gsw{width:22px;height:22px;border-radius:50%;border:1px solid var(--rule)}
 .tk .dgdir{position:absolute;inset:0;transform:rotate(var(--r));pointer-events:none;z-index:3}
 .tk .dgdir::before{content:"";position:absolute;left:50%;top:-15px;margin-left:-9px;border:9px solid transparent;border-bottom:12px solid var(--c-res);border-top:0}
@@ -1722,7 +1722,7 @@ html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!
   </div>
   <div class="spacer"></div>
   <div class="tools">
-    <span class="undo2" id="undo2"><button class="tool icon" type="button" id="b-undo" title="Annuler (Ctrl+Z)" disabled></button><button class="tool icon" type="button" id="b-redo" title="Rétablir (Ctrl+Y)" disabled></button><button class="tool icon" type="button" id="b-fit" title="Recentrer sur la carte"></button><button class="tool icon" type="button" id="b-prev" title="Aperçu 3D"></button></span><span class="sep" id="undosep"></span>
+    <span class="undo2" id="undo2"><button class="tool icon" type="button" id="b-undo" title="Annuler (Ctrl+Z)" disabled></button><button class="tool icon" type="button" id="b-redo" title="Rétablir (Ctrl+Y)" disabled></button><button class="tool icon" type="button" id="b-fit" title="Recentrer sur la carte"></button></span><span class="sep" id="undosep"></span>
     <button class="tool icon netb" type="button" id="b-net"><i class="nd"></i><b id="net-n"></b></button>
     <button class="tool" type="button" id="b-player" hidden style="display:none!important"></button>
     <button class="tool icon" type="button" id="b-sky" title="Ouvrir le ciel (second affichage : vidéoprojecteur au plafond…)"></button>
@@ -1784,7 +1784,6 @@ html.tmin .hubt>.hb-deco.hb-nuit{transition:opacity .6s linear,filter 1.2s ease!
 <div id="sheetpanel" hidden><div class="sp-tab"><span class="pt-tok placed" id="sp-tok"></span><b id="sp-name"></b><button class="ib" type="button" id="sp-close" title="Fermer la fiche"></button></div><div id="sp-body"></div></div>
 
 <nav class="vtabs" id="vtabs" aria-label="Volets" hidden>
-  <button type="button" class="vtab" data-drawer="scenario" style="--tc:var(--c-per)"><span>Scénario</span></button>
   <button type="button" class="vtab" data-drawer="notes" style="--tc:var(--c-cha)"><span>Notes</span></button>
   <button type="button" class="vtab" data-drawer="roller" style="--tc:var(--c-sav)"><span>Jet libre</span></button>
   <button type="button" class="vtab" data-drawer="loot" style="--tc:var(--c-for)"><span>Butin</span></button>
@@ -2894,11 +2893,14 @@ function dgTestLoad(){ window.DGTEST=true; if(!ME) ME='test'; hubDemo(); }
 function sceneMode(){ if(!isPlayer&&S.scene>=0&&!dgOn()&&!S.combat) dgEnsure().on=true; hubPaint(); }
 /* heure du jour : pilote le ciel 3D, la lumière et le brouillard de la carte 2D (remplace Jour / Nuit) */
 const hhmm=h=>{ let m=Math.round(((h%24)+24)%24*60)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
-function setHour(h,fine){ S.hour=fine?((Math.round(h*60)/60)%24+24)%24:((Math.round(h*4)/4)%24+24)%24; { const e=document.getElementById('tb-hr'); if(e) e.textContent=hhmm(S.hour); } const was=S.light; S.light=dgDay(S.hour)>=.35;   if(was!==S.light){ fondHold=true; try{ renderBoard(); renderTracker(); } finally{ fondHold=false; } } markDirty(); syncLater(); }
+function setHour(h,fine){ S.hour=fine?((Math.round(h*60)/60)%24+24)%24:((Math.round(h*4)/4)%24+24)%24; { const e=document.getElementById('tb-hr'); if(e) e.textContent=hhmm(S.hour); } const was=S.light; S.light=dgDay(S.hour)>=.35; dgClockPaint(); if(was!==S.light){ fondHold=true; try{ renderBoard(); renderTracker(); } finally{ fondHold=false; } } markDirty(); syncLater(); }
 function clockHTML(){ return `<div class="dgclock"><svg id="dg-clk" viewBox="0 0 120 120" aria-label="Heure du jour (glisser ou molette)"><defs><linearGradient id="dgclkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f5"/><stop offset=".5" stop-color="#f6c58c"/><stop offset="1" stop-color="#1a2244"/></linearGradient></defs>
       <circle cx="60" cy="60" r="54" fill="url(#dgclkg)" stroke="var(--rule)"/>${Array.from({length:24},(_,i)=>{ const a=i/24*2*Math.PI, r1=i%6?49:45; return `<line x1="${60-Math.sin(a)*r1}" y1="${60+Math.cos(a)*r1}" x2="${60-Math.sin(a)*53}" y2="${60+Math.cos(a)*53}" stroke="rgba(0,0,0,.35)" stroke-width="${i%6?1:2}"/>`; }).join('')}
       <circle cx="60" cy="60" r="30" fill="var(--paper)"/><g id="dg-clkh"></g><text id="dg-clkt" x="60" y="66" text-anchor="middle"></text></svg></div>`; }
-function clockWire(){ const ck=$('dg-clk'); if(!ck) return; 
+function dgClockPaint(){ const g=$('dg-clkh'), t=$('dg-clkt'); if(!g) return; const h=dgHour(), a=h/24*2*Math.PI, day=dgDay(h), px=60-Math.sin(a)*42, py=60+Math.cos(a)*42;
+  g.innerHTML=`<line x1="${60-Math.sin(a)*31}" y1="${60+Math.cos(a)*31}" x2="${px}" y2="${py}" stroke="var(--ink)" stroke-width="2"/>`+(day>.35?`<circle cx="${px}" cy="${py}" r="8" fill="#ffd34d" stroke="#e39b1d" stroke-width="2"/>`:`<circle cx="${px}" cy="${py}" r="7.5" fill="#ecebdc" stroke="#8b8fa8" stroke-width="1.5"/><circle cx="${px+3.5}" cy="${py-2}" r="6" fill="#1a2244"/>`);
+  t.textContent=hhmm(h); }
+function clockWire(){ const ck=$('dg-clk'); if(!ck) return; dgClockPaint();
   const at=e=>{ const r=ck.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2); let a=Math.atan2(-dx,dy); if(a<0) a+=2*Math.PI; setHour(a/(2*Math.PI)*24); };
   ck.onpointerdown=e=>{ e.preventDefault(); ck.setPointerCapture(e.pointerId); at(e); ck.onpointermove=at; };
   ck.onpointerup=ck.onpointercancel=()=>{ ck.onpointermove=null; };
@@ -7920,7 +7922,7 @@ function wireTouch(){ if(isPlayer) return;
   touchLayout(); let t=0; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(touchLayout,120); }); }
 function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if($('chr-tab')) $('chr-tab').onclick=()=>chronoToggle(); if($('clk-tab')) $('clk-tab').onclick=()=>clkToggle(); if($('chr-pdf')) $('chr-pdf').onclick=chronoPdf; document.querySelectorAll('#chrono [data-ctab]').forEach(b=>b.onclick=()=>{ CHR_TAB=b.dataset.ctab; if(CHR_TAB==='ctl') CHR_NEW=0; chronoPaint(); }); if($('chr-purge')) $('chr-purge').onclick=()=>{ const ctl=CHR_TAB==='ctl', n=(S.chrono||[]).filter(e=>ctl?e.ctl:!e.ctl).length, nm=ctl?'le contrôle':'la chronologie'; if(!n){ toast(ctl?'Le contrôle est déjà vide':'La chronologie est déjà vide'); return; }
   openDialog(`<h3>Purger ${nm} ?</h3><p>Les <b>${n}</b> entrées ${ctl?'du contrôle':'de la chronologie'} seront effacées définitivement. Pensez à exporter le PDF avant si vous voulez les garder.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="purge-ok">Purger</button></div>`);
-  $('purge-ok').onclick=()=>{ S.chrono=(S.chrono||[]).filter(e=>ctl?!e.ctl:(e.ctl)); if(ctl) CHR_NEW=0; markDirty(); chronoPaint(); dlg.close(); toast(ctl?'Contrôle purgé':'Chronologie purgée'); }; }; if($('chr-x')) $('chr-x').onclick=()=>chronoToggle(false); $('b-undo').innerHTML=IB('undo'); $('b-redo').innerHTML=IB('redo'); $('b-undo').onclick=undo; $('b-redo').onclick=redo; $('b-fit').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></svg>'; $('b-fit').onclick=()=>fitBoard(); $('b-prev').innerHTML=IB('eye'); $('b-prev').onclick=()=>{ const el=$('fpsprev'); if(el&&el.querySelector('.fps')){ el.querySelector('.fps-x').click(); return; }  };
+  $('purge-ok').onclick=()=>{ S.chrono=(S.chrono||[]).filter(e=>ctl?!e.ctl:(e.ctl)); if(ctl) CHR_NEW=0; markDirty(); chronoPaint(); dlg.close(); toast(ctl?'Contrôle purgé':'Chronologie purgée'); }; }; if($('chr-x')) $('chr-x').onclick=()=>chronoToggle(false); $('b-undo').innerHTML=IB('undo'); $('b-redo').innerHTML=IB('redo'); $('b-undo').onclick=undo; $('b-redo').onclick=redo; $('b-fit').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.5"/></svg>'; $('b-fit').onclick=()=>fitBoard();
   if($('mb-ico')){ $('mb-ico').innerHTML=IB('mega',1.7); $('mb-go').innerHTML=IB('send',1.8); $('mb-go').onclick=sysSend;
     const ac=$('mb-ac'); let acL=[], acI=0;
     const acHide=()=>{ ac.hidden=true; acL=[]; };
