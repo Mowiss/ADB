@@ -378,3 +378,10 @@ a{text-decoration:none}
 .mz-isheet .isic{display:grid;place-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.mz-isheet .isic svg{width:40%!important;height:40%!important;color:#f4f1ea}
 .mz-isheet .isph.cov{object-fit:contain;background:rgba(0,0,0,.25)}
 .mz-isheet .isic{align-self:start;margin:0!important;height:auto}
+/* Items › Document et Bastos : document à gauche, bastos à droite */
+.dcbz{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}.dcbz .cap{display:block;margin:2px 0 8px}
+.bzf-w .tm-bzf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bzf-w .tm-bzf img{width:54px;height:54px;object-fit:contain}
+.bzf-w .tm-stp{display:flex;align-items:center;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);height:42px;padding:0 12px}.bzf-w .tm-stp input{width:110px;text-align:right;background:none;border:0;color:#fff;font:700 16px Quicksand,sans-serif;outline:none}.bzf-w .tm-stp span{font-size:13px;opacity:.75;margin-left:6px}
+.bzf-w .tm-nx{all:unset;cursor:pointer;background:#f4f1ea;color:#1d1b22;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;border-radius:999px}
+@media (max-width:760px){.dcbz{grid-template-columns:1fr}}
+.tmh .bzf-w .tm-stp input{background:none!important;border:0!important;padding:0!important}

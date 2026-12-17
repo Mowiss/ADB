@@ -39,15 +39,16 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
   $('litem').style.setProperty('--tc','var(--brown)');
   if(IP.edit){ const t=clone(IP.edit); box.innerHTML='<div id="it-main"></div>';
     propForm($('it-main'),t,{edit:IP.edit,pid:'ie',noIcons:1,top:top('Modifier'),onBack:back}); $('it-back').onclick=back; jetStamp(false); return; }
-  const SECS=[['inv','Inventaire','chest'],['doc','Document','scroll']]; if(IP.sec==='create') IP.sec='inv';   /* créer un objet : passe par la Forge */   /* le Commerçant se pose depuis la construction (Déco › Interactif) */ if(IP.sec==='board') IP.sec='inv';
+  const SECS=[['inv','Inventaire','chest'],['doc','Document et Bastos','scroll']]; if(IP.sec==='create') IP.sec='inv';   /* créer un objet : passe par la Forge */   /* le Commerçant se pose depuis la construction (Déco › Interactif) */ if(IP.sec==='board') IP.sec='inv';
   box.innerHTML=`<div class="jtabs" style="--n:${SECS.length}">${SECS.map(([k,l,ic])=>`<button type="button" class="wxb${IP.sec===k?' on':''}" data-is="${k}" style="--tc:var(--brown)" aria-pressed="${IP.sec===k}">${IB(ic,1.7)}<span>${l}</span></button>`).join('')}</div><div class="jbody" id="it-body"></div>`;
   box.querySelectorAll('[data-is]').forEach(b=>b.onclick=()=>{ IP.sec=IP.sec===b.dataset.is?null:b.dataset.is; IP.cfg=null; renderItemPanel(); });
   const body=$('it-body');
   if(IP.sec==='doc'){ const D=IP.doc=IP.doc||{title:'',content:'',att:null};   /* document : texte et/ou image (jpeg, png, webp) ou pdf, posé à plat sur la table, rangé dans les notes du joueur qui le prend */
-    body.innerHTML=`<div class="docf"><input class="line-in" id="dc-t" placeholder="Titre du document" value="${esc(D.title)}"><textarea class="line-in" id="dc-c" rows="6" placeholder="Tapez votre texte ou faites glisser une pièce jointe">${esc(D.content)}</textarea>
+    body.innerHTML=`<div class="dcbz"><div class="docf"><span class="cap">Document</span><input class="line-in" id="dc-t" placeholder="Titre du document" value="${esc(D.title)}"><textarea class="line-in" id="dc-c" rows="6" placeholder="Tapez votre texte ou faites glisser une pièce jointe">${esc(D.content)}</textarea>
       <div class="dc-att">${D.att?`<span class="dc-chip">${IB('scroll',1.7)}<b>${esc(D.att.name)}</b><button class="ib" type="button" id="dc-ax" title="Retirer la pièce jointe">${IB('x')}</button></span>`:`<button class="btn ghost" type="button" id="dc-a">${MN_CLIP} Joindre une image ou un PDF</button>`}<input type="file" id="dc-f" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></div>
       <p class="meta" style="text-align:left;margin:4px 0">Sans poids : le joueur qui le prend le retrouve dans ses notes.</p>
-      <button class="btn" type="button" id="dc-ok">${IB('scroll',1.7)} Poser sur la table</button></div>`;
+      <button class="btn" type="button" id="dc-ok">${IB('scroll',1.7)} Poser sur la table</button></div>
+      <div class="bzf-w"><span class="cap">Bastos</span>${TM_BZF}<p class="meta" style="text-align:left;margin:4px 0">Les bastos posés se ramassent sur la table.</p></div></div>`;
     $('dc-t').oninput=e=>D.title=e.target.value; $('dc-c').oninput=e=>D.content=e.target.value;
     if($('dc-a')) $('dc-a').onclick=()=>$('dc-f').click(); if($('dc-ax')) $('dc-ax').onclick=()=>{ D.att=null; renderItemPanel(); };
     const take=f=>{ if(!f) return; if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){ toast('Formats acceptés : JPEG, PNG, WEBP ou PDF',true); return; } if(f.size>4e6){ toast('Fichier trop lourd (4 Mo maximum)',true); return; }
