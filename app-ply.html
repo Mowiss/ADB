@@ -223,7 +223,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,select,[contentedi
 .eg-foot{display:flex;justify-content:space-between;gap:10px}
 .eg-cat{max-height:none}
 /* Onglets verticaux collés au bord droit ; ils suivent le volet ouvert */
-.vtab-home{margin-top:auto}.home-body{flex:1;min-height:0;overflow:auto;background:#5b5e66 url(res/themes/ruelle/mur-interieur.webp) center top/280px auto repeat;background-attachment:local;padding:0!important}
+.vtab-home{margin-top:auto}.home-body{flex:1;min-height:0;overflow:auto;background:#061743 url(res/fame/fond-velours.webp) right top/cover no-repeat;background-attachment:scroll;padding:0!important}
 .fame-wall{position:relative;padding:22px 12px 40px 40px;display:flex;flex-direction:column;gap:30px;min-height:100%}
 .fame-wall::before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:linear-gradient(90deg,#c9a95c,#f4e2a8 50%,#8a6a2a);box-shadow:1px 1px 2px rgba(0,0,0,.5)}
 .fame-row{position:relative;display:grid;grid-template-columns:1fr 54%;gap:10px;align-items:center}
@@ -363,6 +363,9 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 .figure .iic svg{position:static;inset:auto;overflow:visible}
 .iic > svg{width:calc(var(--is,36px) * .53);height:calc(var(--is,36px) * .53)}
 .iic:hover,.iic.open{scale:1.15;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 0 0 5.5px var(--c);z-index:3}
+
+.fame-comete .fame-cadre>img{image-rendering:auto}
+.fame-comete .fame-pe{right:19%;top:calc(89% - 6px)}
 #iorbit.paused,#iorbit.paused .iic{animation-play-state:paused}
 .iic-tip{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);width:240px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;display:none;flex-direction:column;gap:4px;font-size:12px;line-height:1.4;text-align:left;color:var(--ink);cursor:default;box-shadow:0 0 0 1px var(--faint)}
 .iic.tip-l .iic-tip{left:auto;right:calc(100% + 12px)}
@@ -2509,13 +2512,13 @@ async function pdfInto(box,dataUrl){ box.innerHTML='<p class="pdfw" style="opaci
 function attView(a){ if(!a) return; if(/pdf/.test(a.type||'')||/^data:application\/pdf/.test(a.data||'')){ openDialog(`<h3>${esc(a.name||'Document')}</h3><div class="pdfv" style="max-height:70vh;overflow:auto"></div><div class="actions"><a class="btn ghost" href="${a.data}" download="${esc(a.name||'document.pdf')}">Télécharger</a><span style="flex:1"></span><button class="btn" type="button" data-close>OK</button></div>`); pdfInto(document.querySelector('#dlg-body .pdfv'),a.data); return; }
   openDialog(`<h3>${esc(a.name||'Pièce jointe')}</h3><img src="${a.data}" alt="" style="display:block;max-width:100%;max-height:70vh;margin:0 auto;border-radius:8px"><div class="actions"><a class="btn ghost" href="${a.data}" download="${esc(a.name||'image')}">Télécharger</a><span style="flex:1"></span><button class="btn" type="button" data-close>OK</button></div>`); }
 
-const FAME_CL={cadre:'inset(0)',rond:'ellipse(50% 50%)',tri:'polygon(50% 0,100% 100%,0 100%)',hexa:'polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)'};
-const FAME_FR={c:['cadre','365/363','15.9%','14.2%','16.0%','14.9%'],r:['rond','411/408','15.8%','16.8%','15.9%','16.9%'],t:['tri','437/387','17.4%','16.7%','19.9%','16.8%','35%'],h:['hexa','365/415','16.2%','14.8%','15.7%','14.9%']};
+const FAME_CL={comete:'circle(50%)',cadre:'inset(0)',rond:'ellipse(50% 50%)',tri:'polygon(50% 0,100% 100%,0 100%)',hexa:'polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)'};
+const FAME_FR={m:['comete','1/1','14.2%','14.2%','14.2%','14.2%'],c:['cadre','365/363','15.9%','14.2%','16.0%','14.9%'],r:['rond','411/408','15.8%','16.8%','15.9%','16.9%'],t:['tri','437/387','17.4%','16.7%','19.9%','16.8%','35%'],h:['hexa','365/415','16.2%','14.8%','15.7%','14.9%']};
 function renderFameP(){ const B=$('home-body'); if(!B) return; const L=(C.fame||[]).slice().sort((a,b)=>b.at-a.at), CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg>';
   const H=['#2b3a55','#3d2b4f','#1f4a44','#4a2f22','#23324a','#3b4220'], d=t=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
-  B.innerHTML=`<div class="fame-wall">${L.length?L.map(f=>{ const k=Math.abs(Math.imul(f.id%2147483647|0,2654435761)>>>7), rot=f.rot!=null?f.rot:((k%101)/10-5), dx=((k>>4)%5-2)*4, F=FAME_FR[f.fr]||FAME_FR['crth'[(k>>9)&3]];
+  B.innerHTML=`<div class="fame-wall">${L.length?L.map(f=>{ const k=Math.abs(Math.imul(f.id%2147483647|0,2654435761)>>>7), rot=f.rot!=null?f.rot:((k%101)/10-5), dx=((k>>4)%5-2)*4, F=FAME_FR.m;   /* tous les succès, anciens compris, dans le cadre comète */
     return `<div class="fame-row"><i class="fame-dot"></i><div class="fame-txt"><div class="fame-l">${d(f.at)} - ${esc(f.title)}</div>${f.desc?`<p>${esc(f.desc)}</p>`:''}</div>
-      <figure class="fame-tab" style="--rot:${rot}deg;--dx:${dx}px;--toile:${H[k%H.length]}"><div class="fame-cadre" style="--ar:${F[1]};--l:${F[2]};--r:${F[3]};--t:${F[4]};--b:${F[5]};--cl:${FAME_CL[F[0]]}${F[6]?`;--pt:${F[6]}`:''}"><div class="fame-toile${f.img?' photo':''}"${f.img?` style="background-image:url('${f.img}')"`:''}>${f.img?'':`<span class="fame-ico">${CUP}</span>`}</div><img src="res/fame/${F[0]}.png" alt=""></div>${f.pe?`<span class="fame-pe"><i></i><b>PE🧠 ${f.pe}</b></span>`:''}</figure></div>`; }).join('')
+      <figure class="fame-tab fame-${F[0]}" style="--rot:${rot}deg;--dx:${dx}px;--toile:${H[k%H.length]}"><div class="fame-cadre" style="--ar:${F[1]};--l:${F[2]};--r:${F[3]};--t:${F[4]};--b:${F[5]};--cl:${FAME_CL[F[0]]}${F[6]?`;--pt:${F[6]}`:''}"><div class="fame-toile${f.img?' photo':''}"${f.img?` style="background-image:url('${f.img}')"`:''}>${f.img?'':`<span class="fame-ico">${CUP}</span>`}</div><img src="res/fame/${F[0]}.${F[0]==='comete'?'webp':'png'}" alt=""></div>${f.pe?`<span class="fame-pe"><i></i><b>PE🧠 ${f.pe}</b></span>`:''}</figure></div>`; }).join('')
     :'<p class="fame-empty">Aucun succès pour l\'instant. Le maître du destin vous en attribuera au fil de vos exploits.</p>'}</div>`; fameSwingWire(B); }
 /* étiquettes PE : pendule amorti, poussé par la vitesse de défilement */
 function fameSwingWire(B){ if(B._sw) return; B._sw=1; let ly=B.scrollTop, lt=performance.now(), raf=0; const st=new Map();

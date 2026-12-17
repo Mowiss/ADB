@@ -158,7 +158,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,select,[contentedi
 .eg-foot{display:flex;justify-content:space-between;gap:10px}
 .eg-cat{max-height:none}
 /* Onglets verticaux collés au bord droit ; ils suivent le volet ouvert */
-.vtab-home{margin-top:auto}.home-body{flex:1;min-height:0;overflow:auto;background:#5b5e66 url(res/themes/ruelle/mur-interieur.webp) center top/280px auto repeat;background-attachment:local;padding:0!important}
+.vtab-home{margin-top:auto}.home-body{flex:1;min-height:0;overflow:auto;background:#061743 url(res/fame/fond-velours.webp) right top/cover no-repeat;background-attachment:scroll;padding:0!important}
 .fame-wall{position:relative;padding:22px 12px 40px 40px;display:flex;flex-direction:column;gap:30px;min-height:100%}
 .fame-wall::before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:linear-gradient(90deg,#c9a95c,#f4e2a8 50%,#8a6a2a);box-shadow:1px 1px 2px rgba(0,0,0,.5)}
 .fame-row{position:relative;display:grid;grid-template-columns:1fr 54%;gap:10px;align-items:center}
@@ -298,3 +298,6 @@ select.line-in{appearance:none;cursor:pointer;font-weight:600;background-image:l
 .figure .iic svg{position:static;inset:auto;overflow:visible}
 .iic > svg{width:calc(var(--is,36px) * .53);height:calc(var(--is,36px) * .53)}
 .iic:hover,.iic.open{scale:1.15;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 0 0 5.5px var(--c);z-index:3}
+
+.fame-comete .fame-cadre>img{image-rendering:auto}
+.fame-comete .fame-pe{right:19%;top:calc(89% - 6px)}
