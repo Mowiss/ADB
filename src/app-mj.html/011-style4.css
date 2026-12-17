@@ -320,3 +320,4 @@ a{text-decoration:none}
 .fm-lp{align-items:flex-start;border-bottom:0}.fm-lp .mn-ps{margin-left:auto;justify-content:flex-end}
 .fm-new #fm-go{margin-top:18px;width:100%;justify-content:center}
 .fm-it small{display:block;margin-top:2px}
+#fm-t,.fm-it b,.fm-ci b{text-transform:uppercase}
