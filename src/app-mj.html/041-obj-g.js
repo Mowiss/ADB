@@ -90,24 +90,31 @@ function renderItemPanel(){ const box=$('litem-body'); if(!box) return; jetRead=
       $('sh-q').oninput=drawAdd; drawSt(); } }
   else if(IP.sec==='inv'){
     if(IP.cfg){ body.innerHTML=top(esc(IP.cfg.name||'Objet'))+itemSheetHTML(IP.cfg); $('it-back').onclick=()=>{ IP.cfg=null; renderItemPanel(); }; }   /* consulter : toute la fiche de l'objet, en lecture */
-    else { body.innerHTML=`<div class="bsearch lv-bar"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off"><span class="lv-sort" role="group" aria-label="Classer"><button type="button" data-sort="alpha" class="${IP.sort!=='rar'?'on':''}" title="Classer par ordre alphabétique">A→Z</button><button type="button" data-sort="rar" class="${IP.sort==='rar'?'on':''}" title="Classer par rareté (Unique en tête)">Rareté</button></span></div><div class="jlist" id="lv-list"></div>`;
-      body.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ IP.sort=b.dataset.sort; body.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
-      const draw=()=>{ const qq=normTxt($('lv-q').value), ALL=invAll(), L=ALL.filter(x=>!qq||normTxt(x.name).includes(qq));
-        if(IP.sort==='rar'){ const rv=x=>{ const r=rarOf(x.data,x.g,x.name); return r==null?-1:r; }; L.sort((a,b)=>rv(b)-rv(a)||priceOf(b.data,b.name)-priceOf(a.data,a.name)||a.name.localeCompare(b.name,'fr')); }   /* rareté : Unique en tête, puis par valeur */
-        const row=x=>`<div class="jrow brow" data-k="${esc(x.name)}" style="--c:var(--brown)" title="Glisser sur le plateau · cliquer pour régler"><span class="bface">${faceHTML(x,'sm')}</span><b${rarSty(rarOf(x.data,x.g,x.name))}>${esc(x.name)}</b><span class="jhp${x.src==='player'||x.src==='mj'?'':' px'}">${x.src==='player'?esc(x.who||'Joueur'):x.src==='mj'?'perso':priceOf(x.data,x.name).toLocaleString('fr-FR')+' ₿'}</span><span></span>${x.src==='mj'?`<button class="ib del" type="button" data-del title="Retirer de l'inventaire">${IB('bin')}</button>`:'<span></span>'}</div>`;
-        const VL=VEH_CAT.filter(v=>!qq||normTxt(v.name+' '+v.kind).includes(qq)), ML=VMODS.filter(m=>!qq||normTxt(m.name).includes(qq));
-        const vrow=v=>`<div class="jrow brow" data-v="${v.cid}" style="--c:#e0761f" title="Glisser sur le plateau (ou sur un Commerçant)"><span class="bface">${faceHTML({type:'prop',ico:'car'},'sm')}</span><b>${esc(v.name)}</b><span class="jhp px">F${v.factor} · ${v.price.toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`;
-        const mrow=m=>`<div class="jrow brow" data-m="${m.cid}" style="--c:#e0761f" title="${esc(m.desc)} · ${m.slot} PC de soute"><span class="bface">${faceHTML({type:'prop',ico:'o_misc'},'sm')}</span><b>${esc(m.name)}</b><span class="jhp px">${m.price.toLocaleString('fr-FR')} ₿</span><span></span><span></span></div>`;
-        $('lv-list').innerHTML=(L.length||VL.length||ML.length)?grouped(L,row,'iv',qq)+(VEH_OFF?'':(VL.length?bgrp('iv','veh','Véhicules',VL.length,VL.map(vrow).join(''),qq):'')+(ML.length?bgrp('iv','vmod','Modules de véhicule',ML.length,ML.map(mrow).join(''),qq):'')):`<p class="meta" style="text-align:left;padding:6px 2px">Aucun objet ne correspond.</p>`;
-        $('lv-list').querySelectorAll('[data-v]').forEach(r=>{ const v=VEH_CAT.find(x=>x.cid===r.dataset.v);
-          dragOut(r,()=>faceHTML({type:'prop',ico:'car'}),(px,py)=>{ const sh=shopAt(px,py); if(sh){ shopAdd(sh,{name:v.name},'veh',v); return; } const t=vehToken(v,null); t.x=Math.round(px); t.y=Math.round(py); addToken(t); },()=>{ const t=addToken(vehToken(v,null)); toast(`${t.name} posé au centre du plateau`); }); });
-        $('lv-list').querySelectorAll('[data-m]').forEach(r=>{ const m=VMODS.find(x=>x.cid===r.dataset.m), M=objItem(modData(m),'misc','book');
-          dragOut(r,()=>faceHTML(M),(px,py)=>{ const sh=shopAt(px,py); if(sh){ shopAdd(sh,modData(m),'misc'); return; } const t=itemProfile(M); t.x=Math.round(px); t.y=Math.round(py); addToken(t); },()=>{ const t=addToken(itemProfile(M)); toast(`${t.name} posé au centre du plateau`); }); });
-        $('lv-list').querySelectorAll('.jrow[data-k]').forEach(r=>{ const M=L.find(x=>x.name===r.dataset.k); if(!M) return;
-          const d=r.querySelector('[data-del]'); if(d) d.onclick=e=>{ e.stopPropagation(); S.items=S.items.filter(x=>x.name!==M.name); markDirty(); toast(`« ${M.name} » retiré de l'inventaire`); draw(); };
-          dragOut(r,()=>faceHTML(M),(x,y)=>{ const sh=shopAt(x,y); if(sh){ shopAdd(sh,itemData(M),M.g||'misc'); return; } const t=itemProfile(M); t.x=Math.round(x); t.y=Math.round(y); addToken(t); },()=>{ IP.cfg=itemProfile(M); renderItemPanel(); }); }); };
-      $('lv-q').oninput=draw; draw(); } }
+    else itemMz(body); }
   jetStamp(stampWanted()); }
+/* objets en mosaïque, comme le bestiaire : recherche + classement, une rangée de catégories, pastilles à gauche, fiche à droite, pose visible ou invisible */
+function itemMz(body){ const ALL=invAll(), G=OBJ_G.filter(([k])=>ALL.some(x=>(x.g||'misc')===k));
+  if(!G.some(([k])=>k===IP.mzCat)) IP.mzCat=G.length?G[0][0]:null;
+  body.innerHTML=`<div class="mz imz"><div class="bsearch lv-bar"><input class="line-in" id="lv-q" placeholder="Rechercher un objet…" autocomplete="off" value="${esc(IP.mzQ||'')}"><span class="lv-sort" role="group" aria-label="Classer"><button type="button" data-sort="alpha" class="${IP.sort!=='rar'?'on':''}">A→Z</button><button type="button" data-sort="rar" class="${IP.sort==='rar'?'on':''}">Rareté</button></span></div>
+    <div class="mz-cats">${G.map(([k,l])=>{ const n=ALL.filter(x=>(x.g||'misc')===k).length; return `<button type="button" class="mz-c${IP.mzCat===k?' on':''}" data-izc="${k}" aria-pressed="${IP.mzCat===k}" aria-label="${esc(l)} (${n})">${IB('o_'+k,1.6)}<small>${n}</small><span class="mz-n">${esc(l)}</span></button>`; }).join('')}</div>
+    <div class="mz-main"><div class="mz-grid" id="iz-grid"></div><div class="mz-sum" id="iz-sum"></div></div></div>`;
+  const grid=$('iz-grid'), sum=$('iz-sum'), rarv=x=>{ const r=rarOf(x.data,x.g,x.name); return r==null?-1:r; };
+  const place=(M,x,y,hid)=>{ const t=itemProfile(M); t.x=0; t.y=0; if(hid) t.hidden=true; addToken(t); toast(`${t.name} ${hid?'posé invisible sur la table':'posé sur la table'}`); };
+  const list=()=>{ const q=normTxt(IP.mzQ||''), L=ALL.filter(x=>q?normTxt(x.name).includes(q):(x.g||'misc')===IP.mzCat);
+    if(IP.sort==='rar') L.sort((a,b)=>rarv(b)-rarv(a)||priceOf(b.data,b.name)-priceOf(a.data,a.name)||a.name.localeCompare(b.name,'fr')); return L; };
+  const drawSum=()=>{ const M=ALL.find(x=>x.name===IP.mzSel); if(!M){ sum.innerHTML='<p class="mz-hint">Choisissez une pastille pour voir l\'objet.</p>'; return; }
+    sum.innerHTML=`<div class="mz-sc"><div class="mz-isheet">${itemSheetHTML(itemProfile(M))}</div></div><div class="mz-act"><button type="button" class="btn mz-put" data-put="0">Poser sur la table${IB('eye')}</button><button type="button" class="btn ghost mz-put" data-put="1">Poser sur la table${IB('eyeoff')}</button>${M.src==='mj'?`<button type="button" class="btn ghost" id="iz-del" aria-label="Retirer de l'inventaire">${IB('bin')}</button>`:''}</div>`;
+    sum.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>place(M,null,null,b.dataset.put==='1'));
+    if($('iz-del')) $('iz-del').onclick=()=>{ S.items=S.items.filter(x=>x.name!==M.name); IP.mzSel=null; markDirty(); toast(`« ${M.name} » retiré de l'inventaire`); renderItemPanel(); }; };
+  const drawGrid=()=>{ const L=list(); if(!L.some(x=>x.name===IP.mzSel)) IP.mzSel=L.length?L[0].name:null;
+    grid.innerHTML=L.length?L.map(x=>{ const r=rarOf(x.data,x.g,x.name), c=r!=null?RARS[r][1]:'rgba(255,255,255,.3)'; return `<button type="button" class="mz-p itm${x.name===IP.mzSel?' on':''}" data-izk="${esc(x.name)}" aria-label="${esc(x.name)}" style="--rc:${c}"><span class="bface">${faceHTML(x)}</span><span class="mz-n" style="color:${r!=null?c:'#fff'}">${esc(x.name)}</span></button>`; }).join(''):'<p class="mz-hint">Aucun objet ne correspond.</p>';
+    body.querySelectorAll('.mz-c').forEach(b=>b.classList.toggle('dim',!!IP.mzQ));
+    grid.querySelectorAll('.mz-p').forEach(b=>{ const M=ALL.find(x=>x.name===b.dataset.izk);
+      mzPick(b,()=>{ IP.mzSel=M.name; grid.querySelectorAll('.mz-p').forEach(y=>y.classList.toggle('on',y===b)); drawSum(); }); });
+    drawSum(); };
+  body.querySelectorAll('[data-izc]').forEach(b=>b.onclick=()=>{ IP.mzCat=b.dataset.izc; IP.mzQ=''; $('lv-q').value=''; body.querySelectorAll('[data-izc]').forEach(y=>{ y.classList.toggle('on',y===b); y.setAttribute('aria-pressed',y===b); }); IP.mzSel=null; drawGrid(); });
+  body.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{ IP.sort=b.dataset.sort; body.querySelectorAll('[data-sort]').forEach(x=>x.classList.toggle('on',x===b)); drawGrid(); });
+  $('lv-q').oninput=()=>{ IP.mzQ=$('lv-q').value; drawGrid(); }; drawGrid(); }
 function jetRefresh(){ const j=$('ljet'); if(j&&j.classList.contains('open')&&JP.drawB&&document.activeElement!==$('lj-q')) JP.drawB();
   const it=$('litem'); if(it&&it.classList.contains('open')&&IP.sec==='board'&&IP.drawB&&document.activeElement!==$('li-q')) IP.drawB(); }
 function renderBestPanel(){ const box=$('lbest-body'); if(!box) return; $('lbest').querySelector('header h3').textContent='Bestiaire'; importBook(); const todo=bookTodo(), q=$('lb-q')?$('lb-q').value:'';
