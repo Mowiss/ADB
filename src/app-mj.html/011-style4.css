@@ -359,3 +359,7 @@ a{text-decoration:none}
 .mz-drop.on{display:flex}.mz-drop.hot{background:rgba(255,255,255,.14);border-color:#f4f1ea}
 @media (max-width:760px){.mz-main{grid-template-columns:1fr}.mz-sum{border-left:0;border-top:1px solid var(--rule);padding:12px 0 0}.mz-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .mz-act .mz-put{flex:1 1 0;justify-content:center;text-transform:uppercase;letter-spacing:.06em;font-weight:800;gap:8px}.mz-act .mz-put .i,.mz-act .mz-put svg{width:18px;height:18px}
+/* résumé : hauteur fixe, boutons de pose toujours calés en bas, quelle que soit la longueur du descriptif */
+.mz-sum{height:min(38vh,400px)}
+.mz-sum .mz-act{margin-top:auto;position:sticky;bottom:0;padding-top:10px;background:linear-gradient(to top,rgba(20,17,26,.55) 60%,transparent)}
+.mz-sum .mz-hint{margin:auto 0}
