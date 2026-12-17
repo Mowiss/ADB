@@ -385,3 +385,4 @@ a{text-decoration:none}
 .bzf-w .tm-nx{all:unset;cursor:pointer;background:#f4f1ea;color:#1d1b22;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;border-radius:999px}
 @media (max-width:760px){.dcbz{grid-template-columns:1fr}}
 .tmh .bzf-w .tm-stp input{background:none!important;border:0!important;padding:0!important}
+#tmin .tp-foes{justify-content:flex-start!important}

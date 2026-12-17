@@ -309,7 +309,7 @@ html:not(.player) #tmin .tp-f{cursor:pointer}
 #tmin .tp-p.cur{overflow:visible}#tmin .tp-p.cur .tp-arr{top:-26px}
 @keyframes tpArr{50%{transform:translateY(6px)}}
 #tmin .tp-f{position:relative}
-#tmin .tp-fx{position:absolute!important;left:50%;top:0;width:72px!important;height:72px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:translateX(-50%) scale(var(--fk,1));transform-origin:50% 0;pointer-events:none;z-index:2}
+#tmin .tp-fx{position:absolute!important;left:50%;top:0;width:72px!important;height:72px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:translateX(-50%) scale(var(--fk,1));transform-origin:0 0;pointer-events:none;z-index:2}
 #tmin .tp-p .tp-fx{top:4%}
 #tmin .tp-f.ko{opacity:.4;filter:grayscale(1)}
 /* MJ : boutons des volets à l'horizontale, centrés sous le bandeau ; un volet ouvert se déplie dessous */
@@ -466,7 +466,7 @@ html:not(.player) #tmin .tm-col{right:16px;left:16px}   /* même marge des deux 
 #tmin.empty .tm-loot,#tmin.empty .tp-foes{opacity:0!important;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 #tmin *{scrollbar-width:none}#tmin *::-webkit-scrollbar{display:none}
 #tmin .tm-loot{position:absolute;inset:0;z-index:1;pointer-events:none}
-#tmin .tm-zone{position:absolute;left:16px;right:16px;top:72px;pointer-events:auto;max-height:320px;overflow:hidden;transform-origin:50% 0;transition:max-height .6s cubic-bezier(.3,.7,.2,1),opacity .55s ease,transform .6s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease}
+#tmin .tm-zone{position:absolute;left:16px;right:16px;top:72px;pointer-events:auto;max-height:320px;overflow:hidden;transform-origin:0 0;transition:max-height .6s cubic-bezier(.3,.7,.2,1),opacity .55s ease,transform .6s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease}
 #tmin .tm-zone.off{max-height:0;opacity:0;transform:translateY(-40px);pointer-events:none}
 #tmin .tm-zl{flex:0 0 100%;width:100%;box-sizing:border-box;text-align:left;pointer-events:none}
 #tmin .tm-zl span{display:block;width:min(50%,520px);padding:0 0 4px 2px;border-bottom:1.5px solid rgba(255,255,255,.75);color:#fff;font:600 13px Quicksand,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.6)}
@@ -474,8 +474,8 @@ html:not(.player) #tmin .tm-col{right:16px;left:16px}   /* même marge des deux 
 #tmin .tm-zr .tm-it,#tmin .tm-zr .tm-sh{flex:none;width:64px;height:64px}#tmin .tm-zr .tm-it img{width:100%;height:100%;object-fit:cover}
 #tmin .tm-zr .tm-sh{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:64px;height:64px;border-radius:12px;overflow:hidden;background:rgba(12,12,18,.35);border:2px solid rgba(255,255,255,.3)}#tmin .tm-zr .tm-sh b{display:none}#tmin .tm-zr .tm-sh img{width:100%;height:100%;object-fit:contain}#tmin .tm-zr .tm-sh.inv{opacity:.45}
 #tmin .tp-foes{left:0!important;right:0;min-width:0!important;width:auto!important;transform:none!important;flex-wrap:wrap!important;row-gap:14px;padding:0 16px!important}
-#tmin .tm-fzl{position:absolute;left:16px;right:16px;z-index:1;width:auto;transform-origin:50% 0;transition:opacity .55s ease,top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease}
-#tmin .tp-foes{transform-origin:50% 0;transition:top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease,opacity .55s ease}
+#tmin .tm-fzl{position:absolute;left:16px;right:16px;z-index:1;width:auto;transform-origin:0 0;transition:opacity .55s ease,top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease}
+#tmin .tp-foes{transform-origin:0 0;transition:top .55s cubic-bezier(.3,.7,.2,1),scale .55s cubic-bezier(.3,.7,.2,1),filter .55s ease,opacity .55s ease}
 #tmin .tm-zone.back,#tmin .tp-foes.back,#tmin .tm-fzl.back{cursor:pointer}#tmin .tm-zone.back *,#tmin .tp-foes.back *{pointer-events:none}#tmin .tm-fzl.back{pointer-events:auto}#tmin .tm-fzl.off{opacity:0}
 #tmin.empty .tm-fzl{opacity:0!important}
 #tmin .tm-col{z-index:3}
