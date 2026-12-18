@@ -110,6 +110,7 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
     renderNotes(); markDirty(); return; }
   if(d.t==='unnote'&&d.id){ const k=(C.notes||[]).length; C.notes=(C.notes||[]).filter(x=>x.mjId!==d.id); if(C.notes.length!==k){ renderNotes(); markDirty(); } return; }
   if(d.t==='pvmax'){ const n=Math.round(+d.d)||0; if(n){ C.pvMaxLoss=Math.max(0,(+C.pvMaxLoss||0)+n); clampPv(); renderAll(); markDirty(); toast(`PV max ${n>0?'−':'+'}${Math.abs(n)} (météo)`); } return; }
+  if(d.t==='pm'&&(d.k==='pt'||d.k==='pe')&&Number.isFinite(+d.d)){ const s=Math.sign(+d.d); C[d.k]=Math.max(0,(+C[d.k]||0)+s); if(d.k==='pt') clampPv(); renderAll(); markDirty(); toast(`${d.k==='pt'?'Point de Tourment':'Point d\'Éveil'} ${s>0?'+1':'−1'} (maître du destin)`); return; }
   if(d.t==='pv'&&d.v==null&&Number.isFinite(+d.d)){ changePv(+d.d); renderAll(); markDirty(); return; }
   if(d.t==='pv'){ const v=Math.round(+d.v); if(Number.isFinite(v)&&v!==C.pv){ C.pv=v; renderAll(); markDirty(); toast(`PV : ${v} (maître du destin)`); } return; }
   if(d.t==='given'&&d.item&&+d.item.bastos>0){ const v=Math.round(+d.item.bastos); C.bastos=(+C.bastos||0)+v; renderDerived(); markDirty(); toast(`+${v.toLocaleString('fr-FR')} ₿`); return; }
@@ -141,7 +142,7 @@ function tbLive(){ if(!NETP.test) NETP.test=false; $('tb-join').hidden=true; $('
   /* filet : si le plateau ne répond pas (chargement raté), on le recharge tout seul */
   clearTimeout(NETP.rdT); NETP.rdT=setTimeout(()=>{ if(NETP.frame===f&&!NETP.ready&&!$('tb-live').hidden){ f.remove(); NETP.frame=null; tbLive(); } },9000); }
 window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.contentWindow) return; const d=e.data; if(!d||!d.__adbUp||!d.m) return; const m=d.m;
-  if(m.t==='ready'){ NETP.ready=true; if(NETP.test){ vehToFrame(); tbToFrame({t:'test'}); return; } tbToFrame({t:'me',id:NETP.pid}); vehToFrame(); if(NETP.last.bg) tbToFrame(NETP.last.bg); if(NETP.last.state) tbToFrame(NETP.last.state); else if(netOpen()) NETP.conn.send({t:'resync'});   /* l'état n'est pas encore là : on le redemande */ if(NETP.cast) tbToFrame({t:'cast',on:true}); }
+  if(m.t==='ready'){ NETP.ready=true; if(CAMP.pref()&&!CAMP.on) camStart(); if(NETP.test){ vehToFrame(); tbToFrame({t:'test'}); return; } tbToFrame({t:'me',id:NETP.pid}); vehToFrame(); if(NETP.last.bg) tbToFrame(NETP.last.bg); if(NETP.last.state) tbToFrame(NETP.last.state); else if(netOpen()) NETP.conn.send({t:'resync'});   /* l'état n'est pas encore là : on le redemande */ if(NETP.cast) tbToFrame({t:'cast',on:true}); }
   else if(m.t==='open'&&netOpen()) NETP.conn.send({t:'open',id:String(m.id)});
   else if(m.t==='buy'&&netOpen()&&m.perPC){ bpAsk(+m.price||0,n=>{ if(!netOpen()) return; NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price,n}); }); }
   else if(m.t==='buy'&&netOpen()){ if((+C.bastos||0)<(+m.price||0)){ toast('Pas assez de Bastos.'); vehToFrame(); return; } if(+m.w>0&&derive(C).room<+m.w){ toast(`Trop lourd : même en vous surchargeant, il faudrait ${m.w} PC.`); vehToFrame(); return; } NETP.conn.send({t:'buy',sid:m.sid,k:m.k,price:m.price}); }
@@ -153,7 +154,7 @@ window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.con
   else if(m.t==='mysheet'){ if(typeof H!=='undefined'){} const sg=$('tbseg'); if(document.documentElement.classList.contains('pl-land')||document.documentElement.classList.contains('tbcenter')){ const b=document.querySelector('#tbseg [data-v="body"]'); if(b) b.click(); else openDrawer(null); } else openDrawer(null); }
   else if(m.t==='hub'){ NETP.hub=!!m.on; window.__adbHub=NETP.hub; const f=$('inv-floordrop'); if(f){ f.title=NETP.hub?'Lâcher ici pour poser sur la table':'Lâcher ici pour poser au sol'; } }
   else if(m.t==='veh'&&netOpen()){ if(C.vehicle) NETP.conn.send({t:'veh'}); }
-  else if(m.t==='say'&&netOpen()) NETP.conn.send({t:'say',text:String(m.text||'').slice(0,140)});
+  else if(m.t==='say'&&netOpen()) NETP.conn.send({t:'say',text:String(m.text||'').slice(0,1000)});
   else if(m.t==='take'&&netOpen()){ const st=NETP.last.state, t=st&&(st.tokens||[]).find(x=>x.id===m.id); if(!t||!t.item) return; const d=t.data||{}, w=+d.weight||0;
     const fits=d.itemType==='backpack'||(t.g==='cyb'&&d.type!=='cybernetic')||derive(C).room-w>=0;
     if(!fits){ tbToFrame({t:'full',id:t.id}); toast('Plus de place dans l\'inventaire'); return; }
@@ -167,7 +168,8 @@ function netDropBastos(n){ n=Math.round(+n)||0; if(n<1||!netOpen()) return false
 function netDropItem(it){ if(!netOpen()) return false; const o=JSON.parse(JSON.stringify(it)); ['id','zone','equipped','cid'].forEach(k=>delete o[k]); NETP.conn.send({t:'drop',item:o}); return true; }
 function tbLeave(){ NETP.test=false; NETP.want=false; const c=NETP.conn, p=NETP.peer; let bye=false; try{ if(c&&c.open){ c.send({t:'bye'}); bye=true; } }catch(e){} NETP.conn=null; NETP.peer=null;
   setTimeout(()=>{ try{ if(c) c.close(); }catch(e){} try{ if(p) p.destroy(); }catch(e){} },bye?400:0);   /* le « au revoir » part avant de raccrocher */
-  if(NETP.frame){ NETP.frame.remove(); NETP.frame=null; } NETP.ready=false; NETP.last={state:null,bg:null};
+  if(NETP.frame){ NETP.frame.remove(); NETP.frame=null; } NETP.ready=false; if(typeof CAMP!=='undefined'&&CAMP.on) camStop();   /* plus de table : la caméra s'éteint (elle se rallume à la prochaine table si l'option est cochée) */
+  NETP.last={state:null,bg:null};
   tbStatus('off','Hors ligne'); tbShowJoin(); }
 
 /* la fiche suit : chaque modification part vers la table, chaque jet aussi */
@@ -176,7 +178,8 @@ const _netMarkDirty=markDirty;
 markDirty=function(){ _netMarkDirty.apply(this,arguments); vehToFrame(); if(!netOpen()) return; clearTimeout(netSheetT);
   netSheetT=setTimeout(async()=>{ if(netOpen()) csend(NETP.conn,{t:'sheet',sheet:await sheetData()}); },700); };
 const _netLogRoll=logRoll;
-logRoll=function(label,rolls,th,succ){ _netLogRoll.apply(this,arguments); if(netOpen()) NETP.conn.send({t:'roll',label:String(label),rolls:[...(rolls||[])],th,succ}); };
+logRoll=function(label,rolls,th,succ){ _netLogRoll.apply(this,arguments); const R=[...(rolls||[])].map(Number), n=R.filter(r=>r>=(+th||8)).length;   /* succ peut être le résultat détaillé (objet) : on envoie le nombre de réussites */
+  if(netOpen()) NETP.conn.send({t:'roll',label:String(label),rolls:R,th,succ:Number.isFinite(+succ)&&typeof succ!=='object'?+succ:n}); };
 
 $('tb-go').onclick=()=>tbJoin($('tb-code').value);
 $('tb-code').addEventListener('keydown',e=>{ if(e.key==='Enter') tbJoin($('tb-code').value); });

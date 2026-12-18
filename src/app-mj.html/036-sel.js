@@ -76,11 +76,13 @@ function addToken(t){ if(window.DROP_PT&&!isPlayer&&typeof hubIsItem==='function
 
 /* Fiche flottante */
 let cardId=null;
-function toggleCard(id){ if(cardId===id) closeCard(); else openCard(id); }
+/* jeton d'un aventurier connu : sa fiche perso (comme son onglet), jamais le résumé, réservé aux MOBs, PNJ et objets */
+const cardSheetPid=t=>!isPlayer&&t&&t.type==='player'&&t.owner&&typeof PL!=='undefined'&&PL.get(t.owner)&&typeof toggleSheet==='function'?t.owner:null;
+function toggleCard(id){ const pid=cardSheetPid(tok(id)); if(pid){ closeCard(); toggleSheet(pid); return; } if(cardId===id) closeCard(); else openCard(id); }
 function closeCard(){ if(!cardId) return; const el=document.querySelector(`.tk[data-id="${cardId}"]`); if(el) el.classList.remove('open'); cardId=null; $('card').hidden=true;   }
 let cardAt=0;
 function openCard(id){
-  const t=tok(id); if(!t) return; closeCard(); if(document.querySelector('.ldrawer.open')) closeLeft(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet(); cardId=id; cardAt=performance.now();
+  const t=tok(id); if(!t) return; { const pid=cardSheetPid(t); if(pid){ closeCard(); if(sheetPid!==pid) toggleSheet(pid); return; } } closeCard(); if(document.querySelector('.ldrawer.open')) closeLeft(); if(typeof sheetPid!=='undefined'&&sheetPid&&typeof closeSheet==='function') closeSheet(); cardId=id; cardAt=performance.now();
   const el=document.querySelector(`.tk[data-id="${id}"]`); if(el) el.classList.add('open');
   renderCard(); $('card').hidden=false;  placeCard();
 }

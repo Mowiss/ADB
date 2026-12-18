@@ -58,7 +58,9 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
   document.querySelectorAll('.rb[data-tool]').forEach(b=>{
     b.onclick=()=>setTool(b.dataset.tool); });
   // haut
-  if($('b-player')) $('b-player').onclick=openPlayerView; $('b-sky').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="13.5" height="9.5" rx="1.5"/><path d="M7.5 8V5a1.5 1.5 0 0 1 1.5-1.5h10.5A1.5 1.5 0 0 1 21 5v7.5a1.5 1.5 0 0 1-1.5 1.5H16M6.5 21h5.5M9.25 17.5V21"/></svg>'; $('b-sky').onclick=palToggle; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet; netStatus('off'); $('b-settings').onclick=settings;
+  if($('b-player')) $('b-player').onclick=openPlayerView; $('b-sky').innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="13.5" height="9.5" rx="1.5"/><path d="M7.5 8V5a1.5 1.5 0 0 1 1.5-1.5h10.5A1.5 1.5 0 0 1 21 5v7.5a1.5 1.5 0 0 1-1.5 1.5H16M6.5 21h5.5M9.25 17.5V21"/></svg>'; $('b-sky').onclick=palToggle; $('b-net').onclick=netDialog; $('sp-close').innerHTML=IB('x'); $('sp-close').onclick=closeSheet;
+  $('sp-cat').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>';
+  $('sp-cat').onclick=()=>{ const P=sheetPid&&PL.get(sheetPid); if(!P) return; P.catOk=!P.catOk; markDirty(); if(P.online) netTo(P.pid,{t:'catok',on:P.catOk}); spCat(); toast(P.catOk?`Catalogue ouvert à ${P.name||'ce joueur'}`:`Catalogue fermé à ${P.name||'ce joueur'}`); }; netStatus('off'); $('b-settings').onclick=settings;
   $('b-full').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
   
   // scénario
@@ -100,6 +102,10 @@ function wire(){ wireTouch(); if($('chr-end')) $('chr-end').onclick=gameEnd; if(
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); e.shiftKey?saveAs():save(); return; }
     if(e.key==='Escape'&&!dlg.open&&e.target.closest('.ldrawer,#card,.pop')&&e.target.closest('input,textarea,select')) e.target.blur();
     else if(e.target.closest('input,textarea,select')||dlg.open) return;
+    /* une messagerie est ouverte : la frappe y va, jamais dans les raccourcis (I, J, B, Espace…) */
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1){ const vis=el=>el&&el.offsetParent!==null&&!el.disabled;
+      const box=[typeof TMIN!=='undefined'&&TMIN.open&&TMIN.open.msg&&document.querySelector('#tmin [data-k="msg"] .tm-t'),!$('chatpop')||$('chatpop').hidden?null:$('chat-in')].find(vis);
+      if(box){ e.preventDefault(); box.focus(); const a=box.selectionStart??box.value.length, z=box.selectionEnd??a; box.value=(box.value.slice(0,a)+e.key+box.value.slice(z)).slice(0,box.maxLength>0?box.maxLength:1e4); box.setSelectionRange(a+1,a+1); box.dispatchEvent(new Event('input',{bubbles:true})); return; } }
     const k=e.key.toLowerCase();
     if((e.ctrlKey||e.metaKey)&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); redo(); return; }
     if((e.ctrlKey||e.metaKey)&&k==='z'){ e.preventDefault(); undo(); return; }

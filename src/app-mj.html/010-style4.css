@@ -265,3 +265,5 @@ input.hue{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;
 .tk .embers i{position:absolute;left:0;top:0;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#ffb347;box-shadow:0 0 4px 1px rgba(255,140,40,.9);opacity:0;animation:lEmber var(--d,2s) ease-out var(--t,0s) infinite}
 @keyframes lEmber{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(var(--x,0),-46px) scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tk.sway .face svg,.tk.deco svg g.spin,.tk.deco svg .flow,.tk .embers i{animation:none}}
+.sp-tab .spcat{color:var(--ink-soft);border-radius:7px}.sp-tab .spcat svg{width:17px;height:17px}.sp-tab .spcat.on{background:var(--c-res);color:#fff}
+.pbub.on,.ptab.on{display:none!important}

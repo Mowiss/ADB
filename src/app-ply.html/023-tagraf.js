@@ -197,11 +197,11 @@ const findCard=el=>{ const card=el.closest('.row:not(.head)'); if(!card) return 
 
 document.addEventListener('click',e=>{
   const pm=e.target.closest('[data-pm]');
-  if(pm&&window.__ADB_SHEET_VIEW){ if(pm.dataset.pm==='pv') parent.postMessage({__adbPv:+pm.dataset.d},'*'); return; }
+  if(pm&&window.__ADB_SHEET_VIEW){ if(pm.dataset.pm==='pv') parent.postMessage({__adbPv:+pm.dataset.d},'*'); else parent.postMessage({__adbPm:{k:pm.dataset.pm,d:+pm.dataset.d}},'*'); return; }   /* fiche vue par le MJ : PV, Tourment, Éveil partent sur la fiche du joueur */
   if(pm){ const k=pm.dataset.pm,d=+pm.dataset.d; const dl=drunkLvl(); if(!dl) C.ptAbs=0; if(k==='pt'&&d>0&&dl&&(+C.ptAbs||0)<dl){ C.ptAbs=(+C.ptAbs||0)+1; toast(`🍷 Point de Tourment absorbé par l'ivresse (${C.ptAbs}/${dl})`); markDirty(); return; }   /* Pompette I/II/III absorbe 1/2/3 PT */
     if(k==='pv') changePv(d); else C[k]=Math.max(0,(+C[k]||0)+d); if(k==='pt') clampPv(); renderDerived(); renderCards(); markDirty(); return; }
   const rl=e.target.closest('[data-roll]'); if(rl){ rollItem(STAT_INFO[rl.dataset.roll].name,rl.dataset.roll,0,8); return; }
-  const z=e.target.closest('#zones .zone'); if(z){ toggleFracture(z.dataset.zone); return; }
+  const z=e.target.closest('#zones .zone'); if(z&&window.__ADB_SHEET_VIEW){ parent.postMessage({__adbFrac:z.dataset.zone},'*'); return; } if(z){ toggleFracture(z.dataset.zone); return; }
   const fd=e.target.closest('[data-fxdel]'); if(fd&&window.__ADB_SHEET_VIEW){ parent.postMessage({__adbFx:{del:+fd.dataset.fxdel}},'*'); return; }
   if(fd){ C.effects=C.effects.filter(x=>x.id!==+fd.dataset.fxdel); clampPv(); renderDerived(); renderCards(); markDirty(); return; }
   const fe=e.target.closest('[data-fxedit]'); if(fe){ fxDialog(C.effects.find(x=>x.id===+fe.dataset.fxedit)); return; }

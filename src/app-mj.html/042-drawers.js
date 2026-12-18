@@ -97,7 +97,7 @@ function palClose(){ if(!PAL.doc) return; clearInterval(PAL.iv); [PAL.mo,PAL.ho,
   PAL.doc=null; PAL.win=null; PAL.last=document; PAL.bgu=null; palBtn(); tminRender(); }
 function palBtn(){ const b=$('b-sky'); if(b){ b.classList.toggle('on',palOn()); b.setAttribute('aria-pressed',palOn()); } }
 addEventListener('pagehide',()=>{ if(PAL.win&&!PAL.win.closed) PAL.win.close(); });
-function receive(m){ if(!m) return; if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(window.DGTEST&&m.t!=='veh') return;
+function receive(m){ if(!m) return; if(m.t==='cam'){ camIn(m); return; } if(m.t==='docview'&&isPlayer){ docFill(m); return; } if(m.t==='test'&&isPlayer){ dgTestLoad(); return; } if(window.DGTEST&&m.t!=='veh') return;
   if(!isPlayer){ if(m.t==='hello') sync(); return; }
   if(m.t==='me'){ ME=m.id; renderTokens();  return; }
   if(m.t==='veh'){ const phNew=m.ph&&(!VEHME||VEHME.ph!==m.ph); VEHME=m;
@@ -153,7 +153,7 @@ function chronoAdd(who,pid,text,sep,ctl){ if(isPlayer||!S) return; const L=S.chr
 const chrDice=(label,rolls,th,succ)=>{ const R=(rolls||[]).map(Number).filter(x=>x>0); th=+th||8; if(!R.length) return `🎲 ${label} : ${+succ||0} réussite${+succ>1?'s':''}`; const ok=R.filter(r=>r>=th).length, cr=R.filter(r=>r===10).length, ko=R.length-ok, un=R.filter(r=>r===1).length;
   return `🎲 ${label} · ${R.length}D10 [${R.join(' ')}] seuil ${th} → ${ok} réussite${ok>1?'s':''}${cr?` dont ${cr} critique${cr>1?'s':''}`:''} · ${ko} échec${ko>1?'s':''}${un?` dont ${un} fumble${un>1?'s':''}`:''}`; };
 function chronoNet(c,d){ const P=PL.get(c.pid), nm=(P&&P.name)||'Joueur', it=id=>{ const t=tok(String(id)); return t?(t.name||(t.data&&t.data.name)||'objet'):'objet'; };
-  const T={roll:()=>chrDice(d.label||'Jet',d.rolls,d.th,d.succ), say:()=>`💬 ${String(d.text||'').slice(0,140)}`, use:()=>/💥/.test(d.eff||'')?`💥 fait exploser ${d.name||'un explosif'}`:`💊 consomme ${d.name||'un objet'}${d.eff?' · '+d.eff:''}`, buy:()=>{ const sh=tok(String(d.sid)); return `🛒 achète ${d.name||'un article'}${sh?` chez ${sh.name}`:''} (${(+d.price||0).toLocaleString('fr-FR')} ₿)`; },
+  const T={roll:()=>chrDice(d.label||'Jet',d.rolls,d.th,d.succ), say:()=>`💬 ${String(d.text||'').slice(0,1000)}`, use:()=>/💥/.test(d.eff||'')?`💥 fait exploser ${d.name||'un explosif'}`:`💊 consomme ${d.name||'un objet'}${d.eff?' · '+d.eff:''}`, buy:()=>{ const sh=tok(String(d.sid)); return `🛒 achète ${d.name||'un article'}${sh?` chez ${sh.name}`:''} (${(+d.price||0).toLocaleString('fr-FR')} ₿)`; },
     take:()=>`✋ prend ${it(d.id)}`, tgive:()=>{ const to=tok(String(d.to)); return `🤝 donne ${it(d.id)}${to?` à ${to.name}`:''}`; }, drop:()=>+d.bastos>0?`₿ lâche ${(+d.bastos).toLocaleString('fr-FR')} ₿ sur la table`:`📦 pose ${(d.item&&d.item.name)||'un objet'} sur la table`, shot:()=>`🔫 tire (${+d.n||1} bastos)`, tburn:()=>`🔥 ${it(d.id)} s'embrase` };
   if(T[d.t]&&c.pid) try{ chronoAdd(nm,c.pid,T[d.t]()); }catch(e){} }
 /* boîte noire : toutes les 1 s, on compare l'état des personnages (PV, états, mort, combat, tour) et on note ce qui a changé, quelle qu'en soit la source */

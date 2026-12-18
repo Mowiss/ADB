@@ -43,9 +43,11 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
   else if(d.t==='docget'&&c.pid&&tok(String(d.id))&&typeof tok(String(d.id)).doc==='object'){ const t=tok(String(d.id)); netTo(c.pid,{t:'docview',id:t.id,title:t.doc.title||t.name||'',content:t.doc.content||'',att:t.doc.att||null}); }
   else if(d.t==='docget'&&c.pid){ const t=tok(String(d.id)), n=t&&t.noteId&&mjNotes().find(x=>x.id===t.noteId); if(n) netTo(c.pid,{t:'docview',id:t.id,title:n.title||'',content:n.content||'',att:n.att||null}); }   /* lire un document posé sur la table */
 
+  else if(d.t==='cam'&&c.pid){ camRelay(c,d); }   /* mode caméra d'un joueur : affiché en hologramme et renvoyé aux autres */
   else if(d.t==='use'&&c.pid){ const nm=String(d.name||'Objet').slice(0,60), ef=String(d.eff||'').slice(0,160); bubble(c.pid,`<span>💊 ${esc(nm)}${ef?`<small>${esc(ef)}</small>`:''}</span>`,'say',c.name); toast(`${c.name} consomme ${nm}${ef?' · '+ef:''}`); send({t:'say',pid:c.pid,who:c.name,text:`💊 consomme ${nm}`}); }   /* soin / drogue consommé */
-  else if(d.t==='roll'&&c.pid){ const succ=+d.succ||0, label=String(d.label||'Jet').slice(0,60);
+  else if(d.t==='roll'&&c.pid){ const R0=Array.isArray(d.rolls)?d.rolls.slice(0,60).map(Number):[], succ=Number.isFinite(+d.succ)&&d.succ!==null&&typeof d.succ!=='object'?+d.succ:R0.filter(r=>r>=(+d.th||8)).length, label=String(d.label||'Jet').slice(0,60);   /* anciennes fiches : réussites recomptées depuis les dés */
     CHR_NET=1; try{ logRoll(`${c.name} · ${label}`,Array.isArray(d.rolls)?d.rolls.slice(0,60):[],+d.th||8,succ); }finally{ CHR_NET=0; }
+    if(typeof tminPush==='function') tminPush({who:c.name,text:chrDice(label,R0,+d.th||8,succ)});   /* le jet reste lisible dans la messagerie du MJ */
     const R=Array.isArray(d.rolls)?d.rolls.slice(0,60).map(Number):[], n=R.length, rr=rollRes(R,+d.th||8); bubble(c.pid,rollHTML(0,rr.n,rr.e),'',c.name); send({t:'roll',who:c.name,label,succ,dn:n,e:rr.e,rn:rr.n,pid:c.pid}); }
   else if(d.t==='drop'&&c.pid&&+d.bastos>0){ const n=Math.min(1e9,Math.round(+d.bastos)), me=S.tokens.find(x=>x.owner===c.pid&&x.type==='player');
     const nm=`${n.toLocaleString('fr-FR')} ₿`, t=objItem({name:nm,bastos:n,weight:0,itemType:'misc'},'misc','player',c.name); delete t.src; delete t.who; t.note=''; if(me){ t.x=me.x+40; t.y=me.y; }
@@ -74,7 +76,7 @@ function netIn0(c,d){ if(!d||typeof d!=='object') return; if(!isPlayer){ CHR_NET
     if(!v){ return; } const me=S.tokens.find(x=>x.owner===c.pid&&x.type==='player'), t=vehToken(v,c.pid);
     if(me){ const a=Math.random()*Math.PI*2; t.x=Math.round(me.x+Math.cos(a)*110); t.y=Math.round(me.y+Math.sin(a)*110); }
     addToken(t); toast(`${c.name} invoque : ${t.name}`); }
-  else if(d.t==='say'&&c.pid){ let text=String(d.text||'').trim().slice(0,140); if(!text) return; const m=text.match(/^@(\S+)\s+([\s\S]+)$/);
+  else if(d.t==='say'&&c.pid){ let text=String(d.text||'').trim().slice(0,1000); if(!text) return; const m=text.match(/^@(\S+)\s+([\s\S]+)$/);
     if(m){ const k=normTxt(m[1].replace(/_/g,' ')), msg=m[2].trim();
       if(k==='mj'||k==='md'||k==='maitre'){ if(typeof tminPush==='function') tminPush({who:c.name,text:msg,priv:1,to:'MJ'}); bubble(c.pid,`<span><small class="to">→ MJ (privé)</small>${esc(msg)}</span>`,'say priv',c.name); netTo(c.pid,{t:'say',pid:c.pid,who:c.name,text:msg,priv:1,to:'MJ'}); return; }
       const P=[...PL.values()].find(P=>P.pid!==c.pid&&(normTxt(P.name).startsWith(k)||normTxt(P.name).split(/\s+/).includes(k)));
@@ -92,6 +94,15 @@ setInterval(()=>{ if(!netUp()) return; const now=Date.now();
 /* le jeton du joueur suit sa fiche (nom, portrait, statistiques, PV) */
 /* anciens portraits (carrés, fondu transparent) : on leur refait un corps noir prolongé, une fois, à l'affichage */
 const AVT=new Map();
+/* mode caméra : dernière image par jeton de joueur (jamais enregistrée dans la partie), affichée en hologramme dans sa silhouette */
+const CAM=new Map(); const camOk=f=>typeof f==='string'&&/^data:image\/(webp|png);base64,/.test(f)&&f.length<90000;
+function camPaint(id){ const c=CAM.get(id); document.querySelectorAll(`img.tp-cam[data-cam="${CSS.escape(id)}"]`).forEach(i=>{ if(c&&i.getAttribute('src')!==c.f) i.src=c.f; }); }
+function camIn(m){ const me=typeof hubMe==='function'&&hubMe(), id=m.own?(me&&me.id):m.id; if(!id) return;
+  if(m.off){ if(CAM.delete(id)&&typeof tminRender==='function') tminRender(); return; } if(!camOk(m.f)) return;
+  const had=CAM.has(id); CAM.set(id,{f:m.f,at:Date.now()}); if(!had&&typeof tminRender==='function') tminRender(); camPaint(id); }
+function camRelay(c,d){ const t=S.tokens.find(x=>x.type==='player'&&x.owner===c.pid); if(!t) return; if(!d.off&&!camOk(d.f)) return; const m=d.off?{t:'cam',id:t.id,off:1}:{t:'cam',id:t.id,f:d.f};
+  camIn(m); NET.conns.forEach(o=>{ if(o.pid&&o.pid!==c.pid) try{ const dc=o.dataChannel; if(!dc||dc.bufferedAmount<200000) netSendTo(o,m); }catch(e){} }); try{ if(typeof bc!=='undefined'&&bc) bc.postMessage(Object.assign({from:'mj'},m)); }catch(e){} }
+setInterval(()=>{ let ch=false; CAM.forEach((v,k)=>{ if(Date.now()-v.at>5000){ CAM.delete(k); ch=true; } }); if(ch&&typeof tminRender==='function') tminRender(); },1500);   /* plus d'image depuis 5 s : retour à la silhouette noire */
    /* avatar scan 3D désactivé : retour au portrait photo */
 function avTall(u){ if(AVT.has(u)) return AVT.get(u)||u; AVT.set(u,null); const im=new Image(); im.onload=()=>{ const W=im.naturalWidth,H=im.naturalHeight; if(!W||H>W){ AVT.set(u,u); return; }
     const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0); const D=g.getImageData(0,0,W,H), d=D.data, y0=Math.floor(H*.56), y1=Math.floor(H*.94);
@@ -153,7 +164,7 @@ let sheetPid=null;
 function toggleSheet(pid){ if(sheetPid===pid){ closeSheet(); return; } sheetPid=pid; const P=PL.get(pid); if(!P) return;
   const sp=$('sheetpanel'), html=window.__ADB_APPS&&window.__ADB_APPS.ply;
   if(!html&&window.adbApp){ sheetPid=null; window.adbApp('ply').then(()=>{ if(sheetPid!==pid) toggleSheet(pid); }).catch(()=>toast('Impossible de charger la fiche : vérifiez la connexion',true)); return; }
-  $('sp-name').textContent=P.name; spTok(P); sp.hidden=false;
+  $('sp-name').textContent=P.name; spTok(P); spCat(); sp.hidden=false;
   if(!html){ $('sp-body').innerHTML='<p class="meta" style="padding:20px">La fiche n\'est pas disponible dans cette version.</p>'; renderPtabs(); return; }
   const data=JSON.stringify(spFull(P)).replace(/</g,'\\u003c');
   $('sp-body').innerHTML=''; const f=document.createElement('iframe'); f.title='Fiche de '+P.name;
@@ -161,13 +172,17 @@ function toggleSheet(pid){ if(sheetPid===pid){ closeSheet(); return; } sheetPid=
   renderPtabs(); }
 function sheetRefresh(){ const P=PL.get(sheetPid), f=$('sp-body').querySelector('iframe'); if(!P||!f||!f.contentWindow) return;
   $('sp-name').textContent=P.name; spTok(P); f.contentWindow.postMessage({__adbSheet:spFull(P)},'*'); }
+function spCat(){ const b=$('sp-cat'), P=sheetPid&&PL.get(sheetPid); if(!b) return; const on=!!(P&&P.catOk); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.title=b.ariaLabel=on?'Catalogue d\'objets ouvert à ce joueur (cliquer pour fermer)':'Catalogue d\'objets fermé à ce joueur (cliquer pour ouvrir)'; }
 function spTok(P){ const img=P.sheet&&P.sheet.img; $('sp-tok').innerHTML=img?`<img src="${img}" alt="">`:`<span class="ini">${esc((P.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`; }
 window.addEventListener('message',e=>{ const f=$('sp-body')&&$('sp-body').querySelector('iframe'); if(!f||e.source!==f.contentWindow||!sheetPid||!e.data) return; const pid=sheetPid, P=PL.get(pid);
   if(e.data.__adbFx){ if(!P||!P.online){ toast('Joueur hors ligne : effet non envoyé',true); return; } const x=e.data.__adbFx;
     if(x.key) netTo(pid,{t:'fx',key:String(x.key),on:!!x.on}); else if(x.add) netTo(pid,{t:'fx',add:x.add}); else if(x.edit) netTo(pid,{t:'fx',edit:x.edit}); else if(x.del!=null) netTo(pid,{t:'fx',del:+x.del});
     toast('Effet envoyé sur sa fiche'); }
   if(e.data.__adbPv){ const t=S.tokens.find(t=>t.type==='player'&&t.owner===pid); if(t){ t.hp=clamp(t.hp+(+e.data.__adbPv),-1,t.hpMax); tokenEl(t); renderCard(); renderTracker(); markDirty(); sync(); } if(P&&P.online) netTo(pid,{t:'pv',v:t?t.hp:undefined,d:t?undefined:+e.data.__adbPv}); }
-});   /* fiche vue par le MJ : effets et PV renvoyés au joueur */
+  if(e.data.__adbPm||e.data.__adbFrac){ if(!P||!P.online){ toast('Joueur hors ligne : modification non envoyée',true); return; }
+    if(e.data.__adbPm){ const k=String(e.data.__adbPm.k), d=Math.sign(+e.data.__adbPm.d)||0; if(['pt','pe'].includes(k)&&d) netTo(pid,{t:'pm',k,d}); }
+    else { const z=String(e.data.__adbFrac).slice(0,40), F=(P.sheet&&P.sheet.full&&P.sheet.full.fractures)||[]; netTo(pid,{t:'frac',zone:z,on:!F.includes(z)}); } }
+});   /* fiche vue par le MJ : effets, PV, Tourment, Éveil et fractures renvoyés au joueur */
 function closeSheet(){ sheetPid=null; $('sheetpanel').hidden=true; $('sp-body').innerHTML=''; renderPtabs(); }
 
 /* serveur local : téléchargement, état, lien et QR code pour les joueurs du wifi */

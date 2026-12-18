@@ -17,13 +17,15 @@ $('b-settings').onclick=()=>{
     ${(C.fame||[]).length?`<div class="inst"><div><b>Succès</b><span>${C.fame.length} tableau${C.fame.length>1?'x':''} au mur Fame. Les points gagnés restent acquis.</span></div><button class="btn ghost" type="button" id="p-fameclr">Purger les succès</button></div>`:''}
     <div class="subttl">Table</div>
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
+    <div class="inst camcard"><span class="camprev">${IB('<path d="M3 7h12v10H3z"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>')}</span><div><b>Mode caméra</b><span>À la table, votre webcam apparaît en hologramme dans votre silhouette. Le fond est détouré sur cet appareil ; seules de petites images partent vers le maître du destin, qui les renvoie aux joueurs. Rien n'est enregistré.</span></div>
+      <label class="switch"><input type="checkbox" id="p-cam"${CAMP.pref()?' checked':''}${navigator.mediaDevices?'':' disabled'}>Activer la caméra</label></div>
     ${A11Y.html()}
     <div class="subttl">Fiche</div>
     <div class="inst"><div><b>Mode triche</b><span>${atTable()?'À une table, c\'est le maître du destin qui vous redonne (ou non) le bouton + pour ajouter des objets.':'Une fois la dotation de départ terminée, le bouton + disparaît : les objets viennent du maître du destin. Le mode triche le réactive (catalogue et création d\'objets).'}</span></div><label class="switch"><input type="checkbox" id="p-cat"${(atTable()?CATOK:catPref())?' checked':''}${atTable()?' disabled':''}>Activé</label></div>
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall; A11Y.wire(); dlgTabs('ply');
+  $('p-install').onclick=doInstall; if($('p-cam')) $('p-cam').onchange=e=>{ CAMP.setPref(e.target.checked); e.target.checked?camStart():camStop(); }; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   if($('p-cat')) $('p-cat').onchange=e=>{ try{ localStorage.setItem('aldebaran.joueur.cat',e.target.checked?'1':'0'); }catch(er){} toast(e.target.checked?'Mode triche : le bouton + est de retour':'Mode triche désactivé'); addBtnSync(); };
@@ -33,6 +35,35 @@ $('b-settings').onclick=()=>{
   $('p-auto').onchange=e=>{ prefs.autosave=+e.target.value; ls.set(LS_PREF,JSON.stringify(prefs)); setupAutosave(); updateSaveState(); };
 };
 
+/* ================= mode caméra : webcam détourée sur l'appareil (MediaPipe, res/lib/selfie), ~5 images/s vers le MJ ;
+   à la table elle s'affiche en hologramme DANS la silhouette du joueur ================= */
+const CAMP={on:false,stream:null,video:null,seg:null,busy:false,tm:0,
+  pref(){ try{ return localStorage.getItem('aldebaran.cam')==='1'; }catch(e){ return false; } },
+  setPref(v){ try{ localStorage.setItem('aldebaran.cam',v?'1':'0'); }catch(e){} }};
+function camLib(){ if(window.SelfieSegmentation) return Promise.resolve(); return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='res/lib/selfie/selfie_segmentation.js'; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+async function camStart(){ if(CAMP.on||window.__ADB_SHEET_VIEW) return; CAMP.on=true;
+  try{ CAMP.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:480},frameRate:{ideal:15}},audio:false}); }
+  catch(e){ CAMP.on=false; CAMP.setPref(false); if($('p-cam')) $('p-cam').checked=false; toast('Caméra indisponible ou refusée',true); return; }
+  const v=CAMP.video=document.createElement('video'); v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(v); v.srcObject=CAMP.stream; try{ await v.play(); }catch(e){}
+  try{ await camLib(); }catch(e){ toast('Détourage indisponible (fichiers manquants)',true); camStop(); return; }
+  if(!CAMP.seg){ CAMP.seg=new SelfieSegmentation({locateFile:f=>'res/lib/selfie/'+f}); CAMP.seg.setOptions({modelSelection:0,selfieMode:true}); CAMP.seg.onResults(camFrame); }
+  toast('Mode caméra activé');
+  const tick=async()=>{ if(!CAMP.on) return; CAMP.tm=setTimeout(tick,190); if(CAMP.busy||!CAMP.video||CAMP.video.readyState<2) return; CAMP.busy=true; try{ await CAMP.seg.send({image:CAMP.video}); }catch(e){} CAMP.busy=false; };
+  tick(); }
+function camStop(){ const was=CAMP.on; CAMP.on=false; clearTimeout(CAMP.tm); if(CAMP.stream) CAMP.stream.getTracks().forEach(k=>k.stop()); CAMP.stream=null; if(CAMP.video){ CAMP.video.remove(); CAMP.video=null; }
+  const pv=document.querySelector('.camprev img.live'); if(pv) pv.remove();
+  if(was){ if(NETP.conn&&NETP.conn.open) try{ NETP.conn.send({t:'cam',off:1}); }catch(e){} if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,off:1}); } }
+/* image 128 px cadrée sur le buste, fond retiré, bord du détourage adouci (l'hologramme floute le reste à l'affichage) */
+function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMask, w=im.width||im.videoWidth, h=im.height||im.videoHeight; if(!w||!h) return;
+  const N=128, s=Math.min(w,h)*.92, sx=(w-s)/2, sy=Math.max(0,(h-s)*.35);
+  const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'); g.imageSmoothingQuality='high';
+  g.filter='blur(1.5px)'; g.drawImage(mk,sx,sy,s,s,0,0,N,N); g.filter='none';
+  const D=g.getImageData(0,0,N,N), d=D.data; for(let i=0;i<d.length;i+=4){ const m=Math.max(d[i],d[i+3]===255?d[i]:d[i+3])/255, a=Math.min(1,Math.max(0,(m-.25)/.5)); d[i]=d[i+1]=d[i+2]=255; d[i+3]=Math.round(a*a*(3-2*a)*255); } g.putImageData(D,0,0);
+  g.globalCompositeOperation='source-in'; g.drawImage(im,sx,sy,s,s,0,0,N,N); g.globalCompositeOperation='source-over';
+  let f=c.toDataURL('image/webp',.7); if(!/^data:image\/webp/.test(f)) f=c.toDataURL('image/png');
+  if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
+  if(NETP.conn&&NETP.conn.open){ const dc=NETP.conn.dataChannel; if(!dc||dc.bufferedAmount<120000) try{ NETP.conn.send({t:'cam',f}); }catch(e){} }
+  const pv=document.querySelector('.camprev'); if(pv){ let li=pv.querySelector('img.live'); if(!li){ li=document.createElement('img'); li.className='live'; li.alt=''; pv.appendChild(li); } li.src=f; } }
 /* purger des succès : choix des tableaux, puis trois confirmations. Les PE gagnés restent ; un succès purgé ne revient pas au renvoi du MJ */
 function famePurgeDlg(){ const L=(C.fame||[]).slice().sort((a,b)=>b.at-a.at); if(!L.length) return; const SEL=new Set();
   const pick=()=>{ openDialog(`<h3>Purger les succès</h3><p class="meta" style="text-align:left;margin:0 0 8px">Choisissez les tableaux à retirer du mur.</p>
