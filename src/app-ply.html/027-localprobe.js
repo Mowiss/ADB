@@ -20,7 +20,7 @@ NETP.pid=ls.get('aldebaran.joueur.netid')||('p'+Date.now().toString(36)+Math.ran
 function tbStatus(st,txt){ const e=$('tb-st'); e.className='tb-st '+st; e.title=txt||''; e.innerHTML=`<i></i><span>${esc(txt||'')}</span>`;
   const v=document.querySelector('.vtab[data-drawer="tabledrw"]'); if(v) v.classList.toggle('net-on',st==='on'); }
 function tbMsg(t){ $('tb-msg').textContent=t||''; }
-function tbShowJoin(){ $('tb-join').hidden=false; $('tb-live').hidden=true; $('tb-leave').hidden=true; }
+function tbShowJoin(){ $('tb-join').hidden=false; $('tb-live').hidden=true; $('tb-leave').hidden=true; if($('tb-door')) $('tb-door').hidden=true; }
 
 /* portrait recadré, comme sur la fiche */
 let netImgKey=null, netImg=null;
@@ -131,13 +131,13 @@ function tbIn(d){ if(!d||typeof d!=='object') return;
 }
 function tbToFrame(m){ if(NETP.ready&&NETP.frame&&NETP.frame.contentWindow) NETP.frame.contentWindow.postMessage({__adb:1,m},'*'); }
 /* le plateau : la vue joueur du VTT, dans un cadre */
-function tbLive(){ if(!NETP.test) NETP.test=false; $('tb-join').hidden=true; $('tb-live').hidden=false; $('tb-leave').hidden=false;
+function tbLive(){ if(!NETP.test) NETP.test=false; $('tb-join').hidden=true; $('tb-live').hidden=false; $('tb-leave').hidden=false; if($('tb-door')) $('tb-door').hidden=false;
   if(NETP.frame) return; const html=window.__ADB_APPS&&window.__ADB_APPS.mj;
   if(!html&&window.adbApp){ if(tbLive.ld) return; tbLive.ld=1; $('tb-live').insertAdjacentHTML('beforeend','<p class="meta" id="tb-ld" style="padding:20px">Chargement du plateau…</p>'); const rm=()=>{ tbLive.ld=0; const x=$('tb-ld'); if(x) x.remove(); };
     window.adbApp('mj').then(()=>{ rm(); tbLive(); }).catch(()=>{ rm(); $('tb-live').insertAdjacentHTML('beforeend','<p class="meta" id="tb-ld" style="padding:20px">Impossible de charger le plateau : vérifiez la connexion.</p>'); }); return; }
   if(!html){ $('tb-live').innerHTML='<p class="meta" style="padding:20px">Le plateau n\'est pas disponible dans cette version de l\'appli.</p>'; return; }
   const f=document.createElement('iframe'); f.className='tb-frame'; f.title='Plateau de la table'; f.setAttribute('allow','fullscreen');
-  f.srcdoc=html.replace('<head>','<head><script>window.__ADB_NET_VIEW=1<'+'/script>'); NETP.frame=f; netKb(); NETP.ready=false; $('tb-live').appendChild(f);
+  f.srcdoc=html.replace('<head>','<head><script>window.__ADB_NET_VIEW=1<'+'/script><style>html #tmin .tm-hr{right:68px!important}@media (max-width:640px){html #tmin .tm-hr{right:58px!important}html #tmin .tm-bar{right:162px!important}}</style>'); NETP.frame=f; netKb(); NETP.ready=false; $('tb-live').appendChild(f);
   /* filet : si le plateau ne répond pas (chargement raté), on le recharge tout seul */
   clearTimeout(NETP.rdT); NETP.rdT=setTimeout(()=>{ if(NETP.frame===f&&!NETP.ready&&!$('tb-live').hidden){ f.remove(); NETP.frame=null; tbLive(); } },9000); }
 window.addEventListener('message',e=>{ if(!NETP.frame||e.source!==NETP.frame.contentWindow) return; const d=e.data; if(!d||!d.__adbUp||!d.m) return; const m=d.m;
@@ -183,6 +183,8 @@ $('tb-code').addEventListener('keydown',e=>{ if(e.key==='Enter') tbJoin($('tb-co
 $('tb-code').addEventListener('input',e=>{ const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5); if(v!==e.target.value) e.target.value=v; });
 $('tb-leave').onclick=()=>{ openDialog(`<h3>Quitter la table</h3><p class="meta" style="text-align:left;margin:0">Vous ne verrez plus le plateau. Vous pourrez revenir avec le même code.</p><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn danger" type="button" id="tb-leave-ok">Quitter</button></div>`);
   $('tb-leave-ok').onclick=()=>{ dlg.close(); tbLeave(); }; };
+(()=>{ const d=document.createElement('button'); d.type='button'; d.id='tb-door'; d.hidden=true; d.setAttribute('aria-label','Quitter la table'); d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H6v18h7"/><path d="M13 3l6 2v14l-6 2z"/><circle cx="15.5" cy="12" r=".9" fill="currentColor" stroke="none"/></svg>'; d.onclick=()=>$('tb-leave').onclick(); $('tabledrw').appendChild(d);
+  const st=document.createElement('style'); st.textContent='#tb-door{display:none}html.tbfull #tb-door:not([hidden]){display:grid;place-items:center;position:absolute;top:10px;right:16px;z-index:6;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:rgba(12,12,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}#tb-door svg{width:20px;height:20px}#tb-door:hover{background:rgba(12,12,18,.75)}@media (max-width:640px){html.tbfull #tb-door:not([hidden]){top:12px;right:8px}}'; document.head.appendChild(st); })();
 /* pas de veille pendant une partie (activé par défaut) */
 const PWAKE={lock:null,vid:null};
 const PW_HAS=()=>'wakeLock' in navigator;
@@ -199,12 +201,13 @@ async function pwApply(){ try{
 function pwBtn(){ const b=$('tb-wake'); if(!b) return; const on=pwOn(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
   b.title=on?'Pas de veille : activé':'Pas de veille : désactivé'; b.hidden=!NETP.want; }
 /* 🔷 démo : une table d'essai, hors ligne, sans MJ */
-(()=>{ const x=$('tb-leave'); if(!x) return; const b=document.createElement('button'); b.type='button'; b.className='tb-x tb-test'; b.id='tb-test'; b.title='Démo : une table d\'essai, hors ligne'; b.textContent='🔷';
-  b.onclick=()=>{ if(netOpen()) return; NETP.test=true; if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); };
+(()=>{ const x=$('tb-leave'); if(!x) return; const b=document.createElement('button'); b.type='button'; b.className='tb-x tb-test'; b.id='tb-test'; b.title='Démo : une table d\'essai, hors ligne'; b.textContent='🔷'; b.hidden=true; b.style.setProperty('display','none','important');
+  b.onclick=()=>tbDemo();
   x.parentNode.insertBefore(b,x);
   const st=document.createElement('style'); st.textContent='.tb-test{display:inline-grid;place-items:center}.tb-test svg{display:block}.tb-test.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}'; document.head.appendChild(st); })();
 /* connecté à une table : le bouton 🔷 disparaît */
-function tbTestUpd(){ const b=$('tb-test'); if(b) b.style.display=netOpen()?'none':''; }
+function tbTestUpd(){}
+function tbDemo(){ if(netOpen()) return; NETP.test=true; if(typeof openDrawer==='function'&&!$('tabledrw').classList.contains('open')) openDrawer('tabledrw'); if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); }
 { const _ts=tbStatus; tbStatus=function(){ _ts.apply(this,arguments); tbTestUpd(); }; }
 /* « pas de veille » : se règle dans les paramètres (plus de bouton sur la table) */
 document.addEventListener('visibilitychange',pwApply);

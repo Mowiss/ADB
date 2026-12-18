@@ -16,6 +16,7 @@ $('b-settings').onclick=()=>{
     </div><p class="meta" style="text-align:left">La sauvegarde automatique garde la fiche dans ce navigateur, et réécrit aussi la fiche et le catalogue dans le dossier choisi quand le navigateur le permet.</p>
     ${(C.fame||[]).length?`<div class="inst"><div><b>Succès</b><span>${C.fame.length} tableau${C.fame.length>1?'x':''} au mur Fame. Les points gagnés restent acquis.</span></div><button class="btn ghost" type="button" id="p-fameclr">Purger les succès</button></div>`:''}
     <div class="subttl">Table</div>
+    <div class="inst"><div><b>Table de démo</b><span>Une table d'essai hors ligne, sans maître du destin, pour découvrir le plateau.</span></div><button class="btn" type="button" id="p-demo"${typeof netOpen==='function'&&netOpen()?' disabled':''}>Lancer la démo</button></div>
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
     ${A11Y.html()}
     <div class="subttl">Fiche</div>
@@ -23,7 +24,7 @@ $('b-settings').onclick=()=>{
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall; A11Y.wire(); dlgTabs('ply');
+  $('p-install').onclick=doInstall; if($('p-demo')) $('p-demo').onclick=()=>{ dlg.close(); if(typeof tbDemo==='function') tbDemo(); }; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   if($('p-cat')) $('p-cat').onchange=e=>{ try{ localStorage.setItem('aldebaran.joueur.cat',e.target.checked?'1':'0'); }catch(er){} toast(e.target.checked?'Mode triche : le bouton + est de retour':'Mode triche désactivé'); addBtnSync(); };
