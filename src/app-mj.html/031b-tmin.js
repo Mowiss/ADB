@@ -244,14 +244,14 @@ function tmFit(w,z){ let lab=Element.prototype.querySelector.call(w,':scope>.tm-
   const Wr=w.getBoundingClientRect(), P=w.querySelector('.tm-scene .tp-party'), A=innerWidth<=640?62:72, B=Math.max(A+120,(P&&P.offsetHeight?P.getBoundingClientRect().top-Wr.top:Wr.height*.64)-10), n=U.length, i0=keys.indexOf(D.k);
   const hOf=u=>u.k==='chars'?lab.offsetHeight+6+u.el.offsetHeight:u.el.scrollHeight;
   const fresh=el=>{ if(el.dataset.dr) return; el.dataset.dr='1'; el.style.transition='none'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transition=''; })); };
-  const put=(u,y,s,front)=>{ const bl=front?'':'blur(1.6px)', op=front?'':'.7';
+  const put=(u,y,s,front)=>{ const bl=front?'':'blur(1.2px)', op=front?'':'.75';
     if(u.k==='chars'){ fresh(u.el); fresh(lab); lab.style.top=Math.round(y)+'px'; lab.style.scale=s===1?'':s; lab.style.filter=bl; lab.style.opacity=op; lab.classList.toggle('back',!front);
       u.el.style.bottom='auto'; u.el.style.top=Math.round(y+(lab.offsetHeight+6)*s)+'px'; u.el.style.scale=s===1?'':s; u.el.style.filter=bl; u.el.style.opacity=op; u.el.classList.toggle('back',!front); }
     else { u.el.style.top=Math.round(y)+'px'; u.el.style.scale=s===1?'':s; u.el.style.filter=bl; u.el.style.opacity=op; u.el.classList.toggle('back',!front); u.el.style.zIndex=front?'3':'2'; } };
-  const f=U[i0], h0=hOf(f), fs=Math.min(1,(B-A)/Math.max(1,h0)), y0=n===1?(f.k==='chars'?B-h0*fs:A):Math.max(A,(A+B)/2-h0*fs/2), bs=.72;
-  put(f,y0,fs,true);
-  U.forEach((u,i)=>{ if(i===i0) return; const d=(i-i0+n)%n, below=n===2||d===1, h=hOf(u)*bs;
-    put(u,below?y0+h0*fs+14:Math.max(A-h*.4,y0-14-h),bs,false); }); }
+  /* la catégorie choisie est en grand ; les autres, réduites et floues, s'empilent en haut sous la barre */
+  const bs=.5; let yb=A; U.forEach((u,i)=>{ if(i===i0) return; put(u,yb,bs,false); yb+=hOf(u)*bs+4; });
+  const f=U[i0], top=n>1?yb+10:A, h0=hOf(f), fs=Math.min(1,(B-top)/Math.max(1,h0)), y0=f.k==='chars'?Math.max(top,B-h0*fs):top;
+  put(f,y0,fs,true); }
 function tmDrumStep(w,dir){ const D=TMIN.drum; if(!D||!D.U||D.U.length<2) return; const i=D.U.indexOf(D.k); D.k=D.U[(i+dir+D.U.length)%D.U.length]; const z=Element.prototype.querySelector.call(w,':scope>.tm-loot'); if(z) tmFit(w,z); }
 function tmDrumWire(w){ if(w._drum) return; w._drum=1; const skip=e=>e.target.closest('.tm-col,.tm-bar,.tm-hr,.hb-pop,.tm-pw'); let last=0, p0=null;
   w.addEventListener('wheel',e=>{ if(skip(e)||!TMIN.drum||!TMIN.drum.U||TMIN.drum.U.length<2) return; e.preventDefault(); const t=performance.now(); if(t-last<420||Math.abs(e.deltaY)<4) return; last=t; tmDrumStep(w,e.deltaY>0?1:-1); },{passive:false});   /* molette : un cran à la fois */

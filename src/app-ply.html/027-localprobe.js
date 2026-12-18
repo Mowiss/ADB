@@ -228,6 +228,8 @@ html.tbcenter #tb-join,html.pl-land #tb-join{display:none!important}html.tbcente
 html.pl-land{--bar:0px}html.pl-land .appbar,html.pl-land .vtabs{display:none}html.pl-land.vt-show .vtabs{display:flex;top:0}
 html.pl-land #tabledrw{transform:none!important;left:124px;right:0;top:0;bottom:0;width:auto;padding:0;z-index:30;border:0;box-shadow:none!important}
 html.pl-land #tabledrw .tb-head{display:none}html.pl-land #tabledrw .tb-live{border:0;border-radius:0}
+html.tbfull #tabledrw.open{transform:none!important;left:0;right:var(--vtw,52px);top:calc(var(--bar) + env(safe-area-inset-top,0px));bottom:0;width:auto;max-width:none;padding:0;z-index:30;border:0;border-radius:0;box-shadow:none!important}
+html.tbfull #tabledrw .tb-head,html.tbfull #tb-join{display:none!important}html.tbfull #tabledrw .tb-live{border:0;border-radius:0}
 html.pl-land #phud{display:flex;position:fixed;left:0;top:0;bottom:0;width:124px;z-index:31;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;box-sizing:border-box;background:var(--paper);border-right:1px solid var(--rule)}
 #phud .hpv{display:flex;align-items:center;gap:6px}#phud .hpv button{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);font:700 15px var(--f-body);color:var(--ink);padding:0}
 #phud .ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--hc,#2a9d4b) var(--hp,100%),var(--rule) 0)}
@@ -263,7 +265,7 @@ html.pl-land .drawer:not(#tabledrw){top:0;right:0;z-index:40}`;
     const land=innerWidth>innerHeight, pl=land&&innerHeight<=500, pt=land&&!pl&&innerWidth>=900&&touch;
     const pw=$('panel')?$('panel').getBoundingClientRect().width:350; H.style.setProperty('--pw',Math.round(pw)+'px');
     H.classList.toggle('pt-land',pt&&live); H.classList.toggle('tbcenter',pt&&live&&view==='table');
-    H.classList.toggle('pl-land',pl&&live&&view==='table'); H.classList.toggle('pl-body',pl&&live&&view==='body'); if(!(pl&&live&&view==='table')) H.classList.remove('vt-show');
+    H.classList.toggle('pl-land',pl&&live&&view==='table'); H.classList.toggle('tbfull',live&&!pt&&!pl); { const v=document.querySelector('.vtabs'); if(v) H.style.setProperty('--vtw',Math.round(v.getBoundingClientRect().width)+'px'); }   /* table en ligne : l'onglet Table bascule entre la fiche et la table, sans cadre */ H.classList.toggle('pl-body',pl&&live&&view==='body'); if(!(pl&&live&&view==='table')) H.classList.remove('vt-show');
     seg.querySelectorAll('[data-v]').forEach(b=>{ const on=b.dataset.v===view; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
     hudUpdate(); }
   const _rd=renderDerived; renderDerived=function(){ const r=_rd.apply(this,arguments); hudUpdate(); return r; };
