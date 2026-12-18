@@ -922,9 +922,10 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 <aside class="drawer map-drawer" id="tabledrw" style="--tc:var(--c-dex)" aria-label="Table en ligne">
   <header class="tb-head"><h3>Table</h3><span class="tb-st" id="tb-st"></span><button class="tb-x" type="button" id="tb-leave" title="Quitter la table" aria-label="Quitter la table" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="tb-join" id="tb-join">
-    <p>Rejoignez la table du maître du destin avec le code qu'il vous donne. Votre fiche lui est partagée, et vous prenez place autour de la table avec votre avatar. Hors ligne, le losange bleu ouvre une table de démonstration.</p>
+    <p>Rejoignez la table du maître du destin avec le code qu'il vous donne. Votre fiche lui est partagée, et vous prenez place autour de la table avec votre avatar. Sans code, la table de démo vous fait découvrir le plateau hors ligne.</p>
     <input id="tb-code" class="tb-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code de la table">
     <button class="btn" type="button" id="tb-go">Rejoindre</button>
+    <button class="btn ghost tb-demo" type="button" id="tb-demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>Table de démo</button>
     <p class="meta" id="tb-msg" style="text-align:left"></p>
   </div>
   <div class="tb-live" id="tb-live" hidden></div>
@@ -3175,7 +3176,6 @@ $('b-settings').onclick=()=>{
     </div><p class="meta" style="text-align:left">La sauvegarde automatique garde la fiche dans ce navigateur, et réécrit aussi la fiche et le catalogue dans le dossier choisi quand le navigateur le permet.</p>
     ${(C.fame||[]).length?`<div class="inst"><div><b>Succès</b><span>${C.fame.length} tableau${C.fame.length>1?'x':''} au mur Fame. Les points gagnés restent acquis.</span></div><button class="btn ghost" type="button" id="p-fameclr">Purger les succès</button></div>`:''}
     <div class="subttl">Table</div>
-    <div class="inst"><div><b>Table de démo</b><span>Une table d'essai hors ligne, sans maître du destin, pour découvrir le plateau.</span></div><button class="btn" type="button" id="p-demo"${typeof netOpen==='function'&&netOpen()?' disabled':''}>Lancer la démo</button></div>
     <label class="switch"><input type="checkbox" id="p-pwake"${typeof pwOn==='function'&&pwOn()?' checked':''}${'wakeLock' in navigator?'':' disabled'}>Empêcher la mise en veille de l'écran pendant une partie</label>
     ${A11Y.html()}
     <div class="subttl">Fiche</div>
@@ -3183,7 +3183,7 @@ $('b-settings').onclick=()=>{
     <div class="inst"><div><b>Fiche imprimable</b><span>Une page A4 avec le personnage, la silhouette, l'inventaire et les améliorations. Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.</span></div><button class="btn" type="button" id="p-print">${IB('<path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>')}Imprimer / PDF</button></div>
     <div class="inst"><div><b>Application</b><span id="inst-msg">${installMsg()}</span></div><button class="btn" type="button" id="p-install" ${isStandalone()?'disabled':''}>${isStandalone()?'Installée':'Installer'}</button></div>
     <div class="actions" style="justify-content:space-between;align-items:center"><span class="meta" style="margin:0">Version ${APP_VER}</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="p-home" title="Revenir au choix Aventurier / Maître du destin">${IB('<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>')}Accueil</button><button class="btn ghost" type="button" id="p-guide">${IB('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01"/>')}Guide</button><button class="btn ghost" type="button" data-close>Fermer</button></span></div>`);
-  $('p-install').onclick=doInstall; if($('p-demo')) $('p-demo').onclick=()=>{ dlg.close(); if(typeof tbDemo==='function') tbDemo(); }; A11Y.wire(); dlgTabs('ply');
+  $('p-install').onclick=doInstall; A11Y.wire(); dlgTabs('ply');
   if($('p-pwake')) $('p-pwake').onchange=e=>{ ls.set('aldebaran.joueur.veille',e.target.checked?'1':'0'); if(typeof pwApply==='function') pwApply(); try{ localStorage.setItem('aldebaran.veille','0'); if(typeof wakeApply==='function') wakeApply(); }catch(er){} };   /* l'ancienne option « veille » (onglet Sauvegarde) est fondue ici */
   if($('p-fameclr')) $('p-fameclr').onclick=famePurgeDlg;
   if($('p-cat')) $('p-cat').onchange=e=>{ try{ localStorage.setItem('aldebaran.joueur.cat',e.target.checked?'1':'0'); }catch(er){} toast(e.target.checked?'Mode triche : le bouton + est de retour':'Mode triche désactivé'); addBtnSync(); };
@@ -3577,6 +3577,7 @@ function pwBtn(){ const b=$('tb-wake'); if(!b) return; const on=pwOn(); b.classL
   const st=document.createElement('style'); st.textContent='.tb-test{display:inline-grid;place-items:center}.tb-test svg{display:block}.tb-test.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}'; document.head.appendChild(st); })();
 /* connecté à une table : le bouton 🔷 disparaît */
 function tbTestUpd(){}
+if($('tb-demo')) $('tb-demo').onclick=()=>tbDemo();
 function tbDemo(){ if(netOpen()) return; NETP.test=true; if(typeof openDrawer==='function'&&!$('tabledrw').classList.contains('open')) openDrawer('tabledrw'); if(NETP.frame&&NETP.ready) tbToFrame({t:'test'}); else tbLive(); }
 { const _ts=tbStatus; tbStatus=function(){ _ts.apply(this,arguments); tbTestUpd(); }; }
 /* « pas de veille » : se règle dans les paramètres (plus de bouton sur la table) */
@@ -3602,7 +3603,7 @@ html.pl-land{--bar:0px}html.pl-land .appbar,html.pl-land .vtabs{display:none}htm
 html.pl-land #tabledrw{transform:none!important;left:124px;right:0;top:0;bottom:0;width:auto;padding:0;z-index:30;border:0;box-shadow:none!important}
 html.pl-land #tabledrw .tb-head{display:none}html.pl-land #tabledrw .tb-live{border:0;border-radius:0}
 html.tbfull #tabledrw{left:var(--tbl,0px);right:var(--vtw,52px);top:calc(var(--bar) + env(safe-area-inset-top,0px));bottom:0;width:auto;max-width:none;padding:0;z-index:30;border:0;border-radius:0;box-shadow:none!important;transition:transform .38s cubic-bezier(.4,0,.2,1)}html.tbfull #tabledrw:not(.open){transform:translateX(calc(100% + var(--vtw,52px) + 4px))!important}html.tbfull #tabledrw.open{transform:none!important}@keyframes stIn{from{transform:translateX(-100%);clip-path:inset(0 0 0 100%)}to{transform:none;clip-path:inset(0 0 0 0)}}.st-in{animation:stIn .38s cubic-bezier(.4,0,.2,1)}
-html.tbfull #tabledrw .tb-head,html.tbfull #tb-join{display:none!important}.vtab .vt-st{display:none!important}html.tbfull .vtab[data-drawer="tabledrw"].on .vt-tb{display:none!important}html.tbfull .vtab[data-drawer="tabledrw"].on .vt-st{display:block!important}html.tbfull .vtab[data-drawer="tabledrw"].on{border-left-color:transparent;color:var(--ink)}html.tbfull #tabledrw .tb-live{border:0;border-radius:0}
+html.tbfull #tabledrw .tb-head,html.tbfull #tb-join{display:none!important}html.tbjoin #tabledrw{width:min(400px,calc(100vw - var(--vtw,52px)))!important;max-width:none!important}#tb-demo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}#tb-demo svg{width:16px;height:16px}.vtab .vt-st{display:none!important}html.tbfull .vtab[data-drawer="tabledrw"].on .vt-tb{display:none!important}html.tbfull .vtab[data-drawer="tabledrw"].on .vt-st{display:block!important}html.tbfull .vtab[data-drawer="tabledrw"].on{border-left-color:transparent;color:var(--ink)}html.tbfull #tabledrw .tb-live{border:0;border-radius:0}
 html.pl-land #phud{display:flex;position:fixed;left:0;top:0;bottom:0;width:124px;z-index:31;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;box-sizing:border-box;background:var(--paper);border-right:1px solid var(--rule)}
 #phud .hpv{display:flex;align-items:center;gap:6px}#phud .hpv button{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);font:700 15px var(--f-body);color:var(--ink);padding:0}
 #phud .ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--hc,#2a9d4b) var(--hp,100%),var(--rule) 0)}
@@ -3638,7 +3639,7 @@ html.pl-land .drawer:not(#tabledrw){top:0;right:0;z-index:40}`;
     const land=innerWidth>innerHeight, pl=land&&innerHeight<=500, pt=land&&!pl&&innerWidth>=900&&touch;
     const pw=$('panel')?$('panel').getBoundingClientRect().width:350; H.style.setProperty('--pw',Math.round(pw)+'px');
     H.classList.toggle('pt-land',pt&&live); H.classList.toggle('tbcenter',pt&&live&&view==='table');
-    H.classList.toggle('pl-land',pl&&live&&view==='table'); H.classList.toggle('tbfull',live&&!pt&&!pl); { const P=$('panel'), r=P?P.getBoundingClientRect():null, side=r&&r.width>0&&r.width<innerWidth*.6&&r.left<5; H.style.setProperty('--tbl',(side?Math.round(r.right):0)+'px'); H.classList.toggle('tbside',!!side); } { const v=document.querySelector('.vtabs'); if(v) H.style.setProperty('--vtw',Math.round(v.getBoundingClientRect().width)+'px'); }   /* table en ligne : l'onglet Table bascule entre la fiche et la table, sans cadre */ H.classList.toggle('pl-body',pl&&live&&view==='body'); if(!(pl&&live&&view==='table')) H.classList.remove('vt-show');
+    H.classList.toggle('pl-land',pl&&live&&view==='table'); H.classList.toggle('tbfull',live&&!pt&&!pl); H.classList.toggle('tbjoin',!$('tb-join').hidden); { const P=$('panel'), r=P?P.getBoundingClientRect():null, side=r&&r.width>0&&r.width<innerWidth*.6&&r.left<5; H.style.setProperty('--tbl',(side?Math.round(r.right):0)+'px'); H.classList.toggle('tbside',!!side); } { const v=document.querySelector('.vtabs'); if(v) H.style.setProperty('--vtw',Math.round(v.getBoundingClientRect().width)+'px'); }   /* table en ligne : l'onglet Table bascule entre la fiche et la table, sans cadre */ H.classList.toggle('pl-body',pl&&live&&view==='body'); if(!(pl&&live&&view==='table')) H.classList.remove('vt-show');
     seg.querySelectorAll('[data-v]').forEach(b=>{ const on=b.dataset.v===view; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
     hudUpdate(); }
   const _rd=renderDerived; renderDerived=function(){ const r=_rd.apply(this,arguments); hudUpdate(); return r; };

@@ -134,9 +134,10 @@
 <aside class="drawer map-drawer" id="tabledrw" style="--tc:var(--c-dex)" aria-label="Table en ligne">
   <header class="tb-head"><h3>Table</h3><span class="tb-st" id="tb-st"></span><button class="tb-x" type="button" id="tb-leave" title="Quitter la table" aria-label="Quitter la table" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="tb-join" id="tb-join">
-    <p>Rejoignez la table du maître du destin avec le code qu'il vous donne. Votre fiche lui est partagée, et vous prenez place autour de la table avec votre avatar. Hors ligne, le losange bleu ouvre une table de démonstration.</p>
+    <p>Rejoignez la table du maître du destin avec le code qu'il vous donne. Votre fiche lui est partagée, et vous prenez place autour de la table avec votre avatar. Sans code, la table de démo vous fait découvrir le plateau hors ligne.</p>
     <input id="tb-code" class="tb-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code de la table">
     <button class="btn" type="button" id="tb-go">Rejoindre</button>
+    <button class="btn ghost tb-demo" type="button" id="tb-demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>Table de démo</button>
     <p class="meta" id="tb-msg" style="text-align:left"></p>
   </div>
   <div class="tb-live" id="tb-live" hidden></div>
