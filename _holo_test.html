@@ -1,0 +1,17 @@
+<!doctype html><html><head><style>body{margin:0;background:#3a3020;} #tmin{position:relative;width:900px;height:600px;background:linear-gradient(#6b5a3a,#2a2318)}
+#tmin .tp-party{position:absolute;left:0;min-width:100%;width:max-content;box-sizing:border-box;transform:translateX(var(--tpx,0px));bottom:0;height:min(32%,320px);display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,2.5vw,40px);overflow:hidden;padding:0 12px}
+#tmin .tp-p{position:relative;flex:0 0 240px;min-width:0;max-height:100%;aspect-ratio:400/340;overflow:hidden;pointer-events:auto;cursor:default}   /* coupés à la taille */
+#tmin .tp-p img{width:100%;height:auto;display:block;filter:brightness(.3) contrast(1.9) blur(1.6px);-webkit-user-drag:none}
+#tmin .tp-p.away .tp-lab b{opacity:.7}
+#tmin .tp-holo{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;-webkit-mask:var(--sil) 50% 0/100% auto no-repeat;mask:var(--sil) 50% 0/100% auto no-repeat}
+#tmin .tp-holo .tp-cam{position:absolute;left:50%;top:61%;width:50%;height:38%;object-fit:cover;object-position:50% 20%;transform:translateX(-50%);opacity:.88;mix-blend-mode:screen;filter:grayscale(.35) sepia(1) hue-rotate(148deg) saturate(2.4) brightness(1.2) contrast(1.15) blur(.4px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 100%);animation:tpHoloFl 3.7s steps(1) infinite}
+#tmin .tp-holo::before{content:'';position:absolute;left:0;right:0;top:58%;bottom:0;z-index:1;background:repeating-linear-gradient(0deg,rgba(130,240,255,.16) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+#tmin .tp-holo::after{content:'';position:absolute;left:0;right:0;top:58%;height:8%;z-index:2;background:linear-gradient(180deg,transparent,rgba(150,245,255,.28) 55%,rgba(220,255,255,.45) 62%,transparent);mix-blend-mode:screen;animation:tpHoloSc 2.6s linear infinite}
+@keyframes tpHoloSc{from{transform:translateY(0)}to{transform:translateY(520%)}}
+@keyframes tpHoloFl{0%,100%{opacity:.88}46%{opacity:.62}47%{opacity:.9}81%{opacity:.75}82%{opacity:.88}}
+#tmin .tp-p.ko img{filter:brightness(.2) contrast(1.6) blur(2.4px) grayscale(1);opacity:.6}
+#tmin .tp-p.me .tp-lab b{color:#9fd8ff}
+#tmin .tp-p .tp-arr{position:absolute;left:50%;top:4px;margin-left:-13px;z-index:2}
+#tmin .tp-p.cur{overflow:visible}#tmin .tp-p.cur .tp-arr{top:-26px}
+#tmin .tp-p .tp-fx{top:4%}</style></head><body><div id="tmin"><div class="tp-party">
+<div class="tp-p" style="--sil:url(res/persos/dos/humain-h.webp)"><img src="res/persos/dos/humain-h.webp"><span class="tp-holo"><img class="tp-cam" src="res/hub/demo-av/p1.png"></span></div><div class="tp-p" style="--sil:url(res/persos/dos/elfe-f.webp)"><img src="res/persos/dos/elfe-f.webp"><span class="tp-holo"><img class="tp-cam" src="res/hub/demo-av/p2.png"></span></div><div class="tp-p" style="--sil:url(res/persos/dos/troll-h.webp)"><img src="res/persos/dos/troll-h.webp"><span class="tp-holo"><img class="tp-cam" src="res/hub/demo-av/p3.png"></span></div><div class="tp-p" style="--sil:url(res/persos/dos/droide-h.webp)"><img src="res/persos/dos/droide-h.webp"><span class="tp-holo"><img class="tp-cam" src="res/hub/demo-av/p4.png"></span></div></div></div></body></html>
