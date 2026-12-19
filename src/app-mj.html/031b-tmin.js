@@ -299,10 +299,10 @@ html:not(.player) #tmin .tp-p{cursor:pointer}
 #tmin .tp-p img{width:100%;height:auto;display:block;filter:brightness(.3) contrast(1.9) blur(1.6px);-webkit-user-drag:none}
 #tmin .tp-p.away .tp-lab b{opacity:.7}
 #tmin .tp-holo{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;-webkit-mask:var(--sil) 50% 0/100% auto no-repeat;mask:var(--sil) 50% 0/100% auto no-repeat}
-#tmin .tp-holo .tp-cam{position:absolute;left:50%;top:61%;width:50%;height:38%;object-fit:cover;object-position:50% 20%;transform:translateX(-50%);opacity:.88;mix-blend-mode:screen;filter:grayscale(.35) sepia(1) hue-rotate(148deg) saturate(2.4) brightness(1.2) contrast(1.15) blur(.4px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 50%,transparent 100%);animation:tpHoloFl 3.7s steps(1) infinite}
-#tmin .tp-holo::before{content:'';position:absolute;left:0;right:0;top:58%;bottom:0;z-index:1;background:repeating-linear-gradient(0deg,rgba(130,240,255,.16) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
-#tmin .tp-holo::after{content:'';position:absolute;left:0;right:0;top:58%;height:8%;z-index:2;background:linear-gradient(180deg,transparent,rgba(150,245,255,.28) 55%,rgba(220,255,255,.45) 62%,transparent);mix-blend-mode:screen;animation:tpHoloSc 2.6s linear infinite}
-@keyframes tpHoloSc{from{transform:translateY(0)}to{transform:translateY(520%)}}
+#tmin .tp-holo .tp-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;opacity:.9;mix-blend-mode:screen;filter:grayscale(.35) sepia(1) hue-rotate(148deg) saturate(2.4) brightness(1.2) contrast(1.15) blur(.4px);animation:tpHoloFl 3.7s steps(1) infinite}
+#tmin .tp-holo::before{content:'';position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,rgba(130,240,255,.16) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+#tmin .tp-holo::after{content:'';position:absolute;left:0;right:0;top:0;height:16%;z-index:2;background:linear-gradient(180deg,transparent,rgba(150,245,255,.28) 55%,rgba(220,255,255,.45) 62%,transparent);mix-blend-mode:screen;animation:tpHoloSc 2.6s linear infinite}
+@keyframes tpHoloSc{from{transform:translateY(-100%)}to{transform:translateY(625%)}}
 @keyframes tpHoloFl{0%,100%{opacity:.88}46%{opacity:.62}47%{opacity:.9}81%{opacity:.75}82%{opacity:.88}}
 @media (prefers-reduced-motion:reduce){#tmin .tp-holo .tp-cam,#tmin .tp-holo::after{animation:none}}
 #tmin .tp-p.ko img{filter:brightness(.2) contrast(1.6) blur(2.4px) grayscale(1);opacity:.6}
