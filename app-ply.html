@@ -3228,8 +3228,8 @@ function camHead(mk,w,h){ const M=32, c=camHead.c||(camHead.c=document.createEle
 function camFrame(r){ if(!CAMP.on) return; const im=r.image, mk=r.segmentationMask, w=im.width||im.videoWidth, h=im.height||im.videoHeight; if(!w||!h) return;
   const N=128, s=Math.min(w,h)*.86, hc=camHead(mk,w,h), sx=Math.max(0,Math.min(w-s,hc.x-s/2)), sy=Math.max(0,Math.min(h-s,hc.y-s/2));   /* cadre centré sur le visage (lissé) */
   const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'); g.imageSmoothingQuality='high';
-  g.filter='blur(1.5px)'; g.drawImage(mk,sx,sy,s,s,0,0,N,N); g.filter='none';
-  const D=g.getImageData(0,0,N,N), d=D.data; for(let i=0;i<d.length;i+=4){ const m=Math.max(d[i],d[i+3]===255?d[i]:d[i+3])/255, a=Math.min(1,Math.max(0,(m-.25)/.5)); d[i]=d[i+1]=d[i+2]=255; d[i+3]=Math.round(a*a*(3-2*a)*255); } g.putImageData(D,0,0);
+  { const q=camFrame.q||(camFrame.q=document.createElement('canvas')); q.width=q.height=20; const qg=q.getContext("2d"); qg.imageSmoothingQuality="high"; qg.clearRect(0,0,20,20); qg.drawImage(mk,sx,sy,s,s,0,0,20,20); g.imageSmoothingEnabled=true; g.drawImage(q,0,0,N,N); }   /* masque réduit puis agrandi = flou doux, sans dépendre de ctx.filter */
+  const D=g.getImageData(0,0,N,N), d=D.data, E=N*.12; for(let i=0;i<d.length;i+=4){ const px=(i>>2)%N, py=(i>>2)/N|0, m=(d[i+3]<255?d[i+3]:d[i])/255, e=Math.min(1,Math.min(px,N-1-px,N-1-py)/E); let a=Math.min(1,Math.max(0,(m-.12)/.76))*e; a=a*a*(3-2*a); d[i]=d[i+1]=d[i+2]=255; d[i+3]=Math.round(a*255); }   /* bord du détourage fondu (masque flouté + rampe large), et fondu sur les côtés et le bas du cadre */ g.putImageData(D,0,0);
   g.globalCompositeOperation='source-in'; g.drawImage(im,sx,sy,s,s,0,0,N,N); g.globalCompositeOperation='source-over';
   let f=c.toDataURL('image/webp',.7); if(!/^data:image\/webp/.test(f)) f=c.toDataURL('image/png');
   if(typeof tbToFrame==='function') tbToFrame({t:'cam',own:1,f});
