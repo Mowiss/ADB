@@ -6,6 +6,10 @@
   <button class="role" type="button" data-k="ply" style="--rc:var(--c-res)" title="Aventurier (1)">AVENTURIER</button>
   <span class="or" aria-hidden="true"></span>
   <button class="role" type="button" data-k="mj" style="--rc:var(--c-per)" title="Maître du destin (2)">MAÎTRE DU DESTIN</button>
+  <span id="ver" aria-label="Version"></span>
 </div>
 
+<script>/* n° de version : 3.[mises à jour depuis le passage en vue minimale, v795] — lu dans sw.js, que chaque déploiement incrémente */
+fetch('sw.js',{cache:'no-cache'}).then(r=>r.text()).then(s=>{ const m=s.match(/aldebaran-v(\d+)/); if(m) document.getElementById('ver').textContent='V3.'+(+m[1]-795); }).catch(()=>{});
+</script>
 <script>

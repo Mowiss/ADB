@@ -39,6 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .choosing #splash{cursor:default}
 .choosing #splash .skip{opacity:0}
 .bands{display:none}
+#ver{position:absolute;left:50%;top:calc(100% + 4vh);transform:translateX(-50%);font-family:var(--f-title);font-weight:300;font-size:min(12px,2.4vw);letter-spacing:.45em;margin-right:-.45em;color:var(--ink-soft,#9a9a9a);white-space:nowrap;pointer-events:none}
 #choice{position:fixed;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom,0px));z-index:2;display:flex;justify-content:center;align-items:center;gap:min(48px,3.5vw);padding:0 12px;flex-wrap:nowrap}
 .role{position:relative;background:transparent;border:0;padding:10px 4px 12px;font-family:var(--f-title);font-weight:300;font-size:min(22px,2.6vw);letter-spacing:.55em;margin-right:-.55em;color:var(--ink-strong);white-space:nowrap;transition:color .25s}
 .role span{display:inline-block;opacity:0}
@@ -55,8 +56,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="role" type="button" data-k="ply" style="--rc:var(--c-res)" title="Aventurier (1)">AVENTURIER</button>
   <span class="or" aria-hidden="true"></span>
   <button class="role" type="button" data-k="mj" style="--rc:var(--c-per)" title="Maître du destin (2)">MAÎTRE DU DESTIN</button>
+  <span id="ver" aria-label="Version"></span>
 </div>
 
+<script>/* n° de version : 3.[mises à jour depuis le passage en vue minimale, v795] — lu dans sw.js, que chaque déploiement incrémente */
+fetch('sw.js',{cache:'no-cache'}).then(r=>r.text()).then(s=>{ const m=s.match(/aldebaran-v(\d+)/); if(m) document.getElementById('ver').textContent='V3.'+(+m[1]-795); }).catch(()=>{});
+</script>
 <script>
 (function(){
   window.__ADB=true;
