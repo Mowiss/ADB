@@ -1,7 +1,9 @@
 /* Rareté des armes : classe donnée par la valeur, selon des seuils étalonnés par famille d'arme */
 const RARS=[['Médiocre','#8b5a2b'],['Simple','#2f6fdb'],['Remarquable','#2e9b47'],['Iconique','#d9a400'],['Légendaire','#8e44ad'],['Divin','#d0312d']];
-const RAR_TH={melee:[400,750,1100,2000,3000],fire:[300,800,1200,1800,2500],energy:[600,1000,1500,2800,3600],weapon:[250,400,600,1000,2000]};   /* valeur minimale de Remarquable, Rare, Convoitée, Légendaire, Unique */
-function rarFam(d,g){ d=d||{}; if(['melee','fire','energy'].includes(g)) return g; if(['melee','fire','energy'].includes(d.cat)) return d.cat; if(g==='weapon'||d.cat==='explo'||(d.itemType==='weapon'&&g!=='cyb')) return 'weapon'; return null; }
+const RAR_TH={melee:[400,750,1100,2000,3000],fire:[300,800,1200,1800,2500],energy:[600,1000,1500,2800,3600],weapon:[250,400,600,1000,2000],
+  armor:[400,800,1500,2500,4000],cyb:[500,900,1500,2500,4000],care:[60,150,300,1000,3000],book:[50,300,600,1200,3000],food:[10,30,75,150,500],misc:[100,300,1000,3000,8000]};   /* étalonnés sur les prix du catalogue de chaque famille */   /* valeur minimale de Remarquable, Rare, Convoitée, Légendaire, Unique */
+function rarFam(d,g){ d=d||{}; if(['melee','fire','energy'].includes(g)) return g; if(['melee','fire','energy'].includes(d.cat)) return d.cat; if(g==='weapon'||d.cat==='explo'||(d.itemType==='weapon'&&g!=='cyb')) return 'weapon';
+  if(g==='cyb') return 'cyb'; if(g==='armor'||d.itemType==='armor') return 'armor'; if(g==='book'||d.cat==='book') return 'book'; if(g==='food'||d.cat==='food') return 'food'; if(/^(care|drug)$/.test(g)||/^(care|drug)$/.test(d.cat||'')) return 'care'; return 'misc'; }   /* tous les objets ont désormais une rareté */
 function rarOf(d,g,name){ const k=rarFam(d,g); if(!k) return null; const v=d&&d.value!=null?+d.value:priceOf(d,name||(d&&d.name)); const T=RAR_TH[k]; let i=0; while(i<T.length&&v>=T[i]) i++; return i; }
 const rarCol=i=>i==null?'':RARS[i][1];
 const rarSty=i=>i==null?'':` style="color:${RARS[i][1]}" title="${RARS[i][0]}"`;
