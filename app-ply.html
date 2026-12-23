@@ -1282,7 +1282,21 @@ function bookRead(t,onBurn){ const d=(t&&t.data)||t||{}, cov=(t&&t.img)||d.cover
 .bkw{display:flex;align-items:center;gap:10px;margin:0 0 .55em}.bkw .s{flex:0 0 42%;color:#2b2140}.bkw .s svg{max-width:100%;height:auto;max-height:46px}.bkw b{display:block;font:700 16px Georgia,serif;color:#6a3fb5}.bkw small{display:block;font:13px Georgia,serif;color:#8a7f72}
 .bkin h5{font:700 13px Bastos,Quicksand,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2e;margin:.9em 0 .45em}
 .bkin h4{font:700 18px Georgia,serif;margin:.4em 0 .6em;color:#5a1d1d}
-.bktitle{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}.bktitle b{font:700 28px/1.2 Georgia,serif;letter-spacing:.02em}.bktitle i{font:15px Georgia,serif;color:#7a6c5c}.bktitle hr{width:60px;border:0;border-top:2px solid #b89b6a}
+.bktitle{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}.bktitle b{font:700 28px/1.2 Georgia,serif;letter-spacing:.02em}.bktitle i{font:15px Georgia,serif;color:#7a6c5c}
+.bkin{font:16.5px/1.6 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-variant-numeric:oldstyle-nums;text-rendering:optimizeLegibility;font-kerning:normal}
+.bkin p{margin:0;text-indent:1.4em;text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:6 3 3;orphans:2;widows:2}
+.bkin p.cont,.bkin h4+p,.bkin h5+p,.bkin .bkcut+p,.bkin p.lead,.bkin p.bul,.bkin p.q,.bkin p.ans,.bkin p.sig,.bkin p.sp,.bkin p.eo,.bkin p.bkv{text-indent:0}
+.bkin p.brk{text-align-last:justify}
+.bkin p.bul,.bkin p.ans,.bkin p.sp{margin-bottom:.35em}.bkin p.bul:last-child{margin-bottom:0}
+.bkin p.lead::first-letter{float:left;font-size:3.35em;line-height:.82;padding:.06em .08em 0 0;color:#5a1d1d;font-weight:700}
+.bkin h4{font:600 19px/1.3 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-variant:small-caps;letter-spacing:.06em;text-align:center;color:#5a1d1d;margin:.2em 0 1em;padding-bottom:.55em;position:relative}
+.bkin h4::after{content:'';position:absolute;left:50%;bottom:0;width:56px;height:1px;background:#b9a27a;transform:translateX(-50%)}
+.bkin p+h4,.bkin div+h4,.bkin figure+h4{margin-top:1.4em}
+.bkin h5{font:700 12px Bastos,Quicksand,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a5a2e;margin:1.1em 0 .5em}
+.bkin h4+h5{margin-top:0}
+.bkrh{position:absolute;left:30px;right:118px;top:22px;text-align:left;font:600 10.5px Bastos,Quicksand,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#a8977e;border-bottom:1px solid #e6dcc6;padding-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkfo{position:absolute;left:0;right:10px;bottom:24px;text-align:center;font:italic 13px Georgia,serif;color:#a8977e}
+.bktitle hr{width:60px;border:0;border-top:2px solid #b89b6a}
 .bkbar{position:absolute;left:0;right:10px;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 12px 12px;pointer-events:none}.bkbar>*{pointer-events:auto}.bkn{padding:4px 12px;border-radius:999px;background:rgba(20,16,12,.55);color:#fff;font:600 12px Bastos,Quicksand,sans-serif;backdrop-filter:blur(4px)}
 .bkbar button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(216,204,179,.9);background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;color:#5a4a3a}.bkbar button:disabled{opacity:0;pointer-events:none}
 .bkdl{position:absolute;top:8px;right:48px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -1298,22 +1312,30 @@ function bookRead(t,onBurn){ const d=(t&&t.data)||t||{}, cov=(t&&t.img)||d.cover
     if((m=p.match(/^\[pr:([^\]]+)\]$/))){ const x=nkpr(m[1]); return {at:`<div class="bkpr"><span>${E(m[1])}</span><b>${E(x.p)}</b><i>${E(x.i)}</i></div>`}; }
     if((m=p.match(/^\[w:([^\]]+)\]$/))){ const x=nkpr(m[1]); return {at:`<div class="bkw"><span class="s">${nkOk?nkInline(m[1],20):''}</span><span class="t"><b>${E(x.p)}</b><small>${E(m[1])} · ${E(x.i)}</small></span></div>`}; }
     return null; };
-  const blocks=(tx?tx.split(/\n{2,}/):['_Pages blanches._']).map(p=>nkBlock(p)||(p=>/^\[runes\]/.test(p)?{at:'<div class="bkrunes">🜔 🜂 🝧 🜲</div>',nb:1}:/^\[g:\w+\]/.test(p)?(m=>({at:`<div class="bkg">${VGLYPH.one(m[1])}<div><b>${E(m[2])}</b><span>${E(m[3]||'')}</span></div></div>`}))(p.match(/^\[g:(\w+)\]\s*(.+?)(?:\s+—\s+([\s\S]+))?$/)):/^\[gx:/.test(p)?(m=>({at:`<figure class="bkgx">${VGLYPH.all(m[1].split(','))}<figcaption>${E(m[2]||'')}</figcaption></figure>`}))(p.match(/^\[gx:([\w,]+)\]\s*([\s\S]*)$/)):/^> /.test(p)?{at:`<p class="bkv" style="text-indent:0;text-align:left;margin:0 0 .85em;line-height:1.5;hyphens:none;-webkit-hyphens:none">${p.split('\n').map(l=>`<span style="display:block;padding-left:1.2em;text-indent:-1.2em">${E(l.replace(/^> ?/,''))}</span>`).join('')}</p>`}:/^### /.test(p)?{h:2,t:p.slice(4)}:/^## /.test(p)?{h:1,t:p.slice(3)}:/^✂/.test(p)?{cut:1}:/^\[img:/.test(p)?{at:`<img class="bkimg" src="${E(p.slice(5,-1))}" alt="">`}:/^~ /.test(p)?{t:p.slice(2),c:'eo'+(/^[A-ZÉÈ]{3,}\s?:/.test(p.slice(2))?' sp':'')}:/^[A-ZÉÈ]{3,}\s?:/.test(p)?{t:p,c:'sp'}:/^\? /.test(p)?{t:p.slice(2),c:'q'}:/^[a-d]\. /.test(p)?{t:p,c:'ans'}:/^• /.test(p)?{t:p.slice(2),c:'bul'}:/^— /.test(p)?{t:p,c:'sig'}:{t:p})(p));
+  const blocks=(tx?tx.replace(/^(#{2,3} [^\n]+)\n(?=[^\n])/gm,'$1\n\n').replace(/^● /gm,'• ').split(/\n{2,}/):['_Pages blanches._']).map(p=>nkBlock(p)||(p=>/^\[runes\]/.test(p)?{at:'<div class="bkrunes">🜔 🜂 🝧 🜲</div>',nb:1}:/^\[g:\w+\]/.test(p)?(m=>({at:`<div class="bkg">${VGLYPH.one(m[1])}<div><b>${E(m[2])}</b><span>${E(m[3]||'')}</span></div></div>`}))(p.match(/^\[g:(\w+)\]\s*(.+?)(?:\s+—\s+([\s\S]+))?$/)):/^\[gx:/.test(p)?(m=>({at:`<figure class="bkgx">${VGLYPH.all(m[1].split(','))}<figcaption>${E(m[2]||'')}</figcaption></figure>`}))(p.match(/^\[gx:([\w,]+)\]\s*([\s\S]*)$/)):/^> /.test(p)?{at:`<p class="bkv" style="text-indent:0;text-align:left;margin:0 0 .85em;line-height:1.5;font-size:.95em;hyphens:none;-webkit-hyphens:none">${p.split('\n').map(l=>`<span style="display:block;padding-left:1.2em;text-indent:-1.2em">${E(l.replace(/^> ?/,''))}</span>`).join('')}</p>`}:/^### /.test(p)?{h:2,t:p.slice(4)}:/^## /.test(p)?{h:1,t:p.slice(3)}:/^✂/.test(p)?{cut:1}:/^\[img:/.test(p)?{at:`<img class="bkimg" src="${E(p.slice(5,-1))}" alt="">`}:/^~ /.test(p)?{t:p.slice(2),c:'eo'+(/^[A-ZÉÈ]{3,}\s?:/.test(p.slice(2))?' sp':'')}:/^[A-ZÉÈ]{3,}\s?:/.test(p)?{t:p,c:'sp'}:/^\? /.test(p)?{t:p.slice(2),c:'q'}:/^[a-d]\. /.test(p)?{t:p,c:'ans'}:/^• /.test(p)?{t:p.slice(2),c:'bul'}:/^— /.test(p)?{t:p,c:'sig'}:{t:p})(p));
   const pages=[]; let cur=''; box.innerHTML='';
   const fits=()=>box.scrollHeight<=box.clientHeight+1;
+  box.setAttribute('lang','fr');
+  const brk=h=>h.replace(/<p class="([^"]*)">([^]*)<\/p>$/,(m,c,t)=>`<p class="${c} brk">${t}</p>`);   /* paragraphe coupé en bas de page : dernière ligne justifiée */
+  const push=()=>{ const m=cur.match(/(?:<h[45]>[^]*?<\/h[45]>)+$/);   /* un titre ne finit jamais une page : il passe avec la suite */
+    if(m&&m.index>0){ pages.push(cur.slice(0,m.index)); cur=m[0]; } else { pages.push(cur); cur=''; } };
+  const lines=()=>{ const el=box.lastElementChild; if(!el) return 9; const lh=parseFloat(getComputedStyle(el).lineHeight)||24; return Math.round(el.getBoundingClientRect().height/lh); };
+  let lead=false;
   for(let b of blocks){
-    if(b.nb&&cur){ pages.push(cur); cur=''; }   /* les runes ouvrent la dernière page */
-    if(b.at){ box.innerHTML=cur+b.at; if(!fits()&&cur){ pages.push(cur); cur=''; } cur+=b.at; continue; }   /* glyphe : bloc insécable */
-    if(b.cut){ if(cur) pages.push(cur); cur='<div class="bkcut"></div>'; continue; }   /* coupon : nouvelle page, pointillés de découpe en tête */
-    if(b.h){ const h=b.h===2?`<h5>${E(b.t)}</h5>`:`<h4>${E(b.t)}</h4>`; box.innerHTML=cur+h+'<p>x<br>x</p>'; if(!fits()&&cur){ pages.push(cur); cur=''; } cur+=h; continue; }   /* un titre ne reste pas seul en bas de page */
-    let words=b.t.split(/\s+/), cont=false;
-    while(words.length){ const p=w=>`<p class="${b.c||''}${cont?' cont':''}">${(h=>/\bsp\b/.test(b.c||'')&&!cont?h.replace(/^([^:]{2,22}:)/,'<b>$1</b>'):h)(E(w.join(' ')))}</p>`; box.innerHTML=cur+p(words); if(fits()){ cur+=p(words); break; }
+    if(b.nb&&cur) push();   /* les runes ouvrent la dernière page */
+    if(b.at){ box.innerHTML=cur+b.at; if(!fits()&&cur) push(); cur+=b.at; lead=false; continue; }   /* glyphe, strophe : bloc insécable */
+    if(b.cut){ if(cur) push(); cur='<div class="bkcut"></div>'; continue; }   /* coupon : nouvelle page, pointillés de découpe en tête */
+    if(b.h){ const h=b.h===2?`<h5>${E(b.t)}</h5>`:`<h4>${E(b.t)}</h4>`; box.innerHTML=cur+h+'<p>x<br>x<br>x</p>'; if(!fits()&&cur) push(); cur+=h; lead=b.h===1; continue; }   /* un titre garde au moins trois lignes sous lui */
+    let words=b.t.split(/\s+/), cont=false; const cls=(b.c||'')+(lead&&!b.c?' lead':''); lead=false;
+    while(words.length){ const p=w=>`<p class="${cls}${cont?' cont':''}">${(h=>/\bsp\b/.test(b.c||'')&&!cont?h.replace(/^([^:]{2,22}:)/,'<b>$1</b>'):h)(E(w.join(' ')))}</p>`; box.innerHTML=cur+p(words); if(fits()){ cur+=p(words); break; }
       let lo=0, hi=words.length; while(lo<hi){ const m=Math.ceil((lo+hi)/2); box.innerHTML=cur+p(words.slice(0,m)); if(fits()) lo=m; else hi=m-1; }
-      if(lo===0){ if(cur){ pages.push(cur); cur=''; continue; } lo=1; }
-      pages.push(cur+p(words.slice(0,lo))); cur=''; words=words.slice(lo); cont=true; } }
+      if(lo>0&&cur){ box.innerHTML=cur+p(words.slice(0,lo)); if(lines()<2) lo=0; }   /* pas de ligne orpheline en bas de page */
+      if(lo>0&&lo<words.length){ box.innerHTML=p(words.slice(lo)); if(lines()<2&&lo>8) lo-=6; }   /* ni veuve en haut de la suivante */
+      if(lo===0){ if(cur){ push(); continue; } lo=1; }
+      cur+=brk(p(words.slice(0,lo))); push(); words=words.slice(lo); cont=true; } }
   if(cur) pages.push(cur);
   const all=[...(cov?['__cov']:[]),'__title',...pages]; let i=0;
-  const show=dir=>{ const P=all[i]; page.classList.toggle('cov',P==='__cov'); page.innerHTML=P==='__cov'?`<img src="${cov}" alt="">`:`<div class="bkin">${P==='__title'?`<div class="bktitle"><b>${E(name)}</b><hr>${d.theme?`<i>${E(d.theme)}</i>`:''}${d.author?`<i>${E(d.author)}</i>`:''}</div>`:P}</div>`;
+  const show=dir=>{ const P=all[i]; page.classList.toggle('cov',P==='__cov'); page.innerHTML=P==='__cov'?`<img src="${cov}" alt="">`:`${P==='__title'?'':`<div class="bkrh">${E(name)}</div>`}<div class="bkin" lang="fr">${P==='__title'?`<div class="bktitle"><b>${E(name)}</b><hr>${d.theme?`<i>${E(d.theme)}</i>`:''}${d.author?`<i>${E(d.author)}</i>`:''}</div>`:P}</div>`;
     if(dir){ page.classList.remove('bkturn','back'); void page.offsetWidth; page.classList.add('bkturn'); if(dir<0) page.classList.add('back'); }
     ov.querySelector('.bkn').textContent=`${i+1} / ${all.length}`; ov.querySelector('[data-d="-1"]').disabled=i===0; ov.querySelector('[data-d="1"]').disabled=i===all.length-1; };
   let burnt=false;
