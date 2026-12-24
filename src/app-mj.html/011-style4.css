@@ -400,11 +400,15 @@ a{text-decoration:none}
 .rgic .isb p{margin:0}.rgic .istr{margin:2px 0 4px;padding-left:16px;font-size:13px}
 
 /* livre de règles — bibliothèque */
-.rgbk{padding:18px 0 22px;border-bottom:1px solid var(--rule,#d9d4c8)}
-.rgbk-h{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;margin-bottom:12px;break-inside:avoid;page-break-inside:avoid}
+.rgbk{padding:16px 0;border-bottom:1px solid var(--rule,#d9d4c8)}.rgbk-h img{width:84px!important}.rgbk-h{grid-template-columns:84px 1fr 24px!important}.rgbk[open] .rgbk-h{grid-template-columns:120px 1fr 24px!important}.rgbk[open] .rgbk-h img{width:120px!important}
+.rgbk-h{display:grid;grid-template-columns:120px 1fr 24px;gap:18px;align-items:start;break-inside:avoid;page-break-inside:avoid;cursor:pointer;list-style:none}.rgbk-h::-webkit-details-marker{display:none}
+.rgbk-c{width:22px;height:22px;opacity:.55;transition:transform .2s;align-self:center}.rgbk[open] .rgbk-c{transform:rotate(180deg)}.rgbk[open]>.rgbk-h{margin-bottom:14px}.rgbk-h:hover h2{text-decoration:none;opacity:.8}
 .rgbk-h img{width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .rgbk-h h2{margin:2px 0 4px}
 .rgbk-a{font-style:italic;opacity:.8}.rgbk-t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-top:4px}
 .rgbk-m{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px}.rgbk-e{font-size:13px;margin:8px 0 0;opacity:.85}
 .rgbk-x{column-width:300px;column-gap:28px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .rgbk-x h4{break-after:avoid;margin:.9em 0 .35em}.rgbk-x p{margin:0 0 .6em}.rgbk-x .rgbv{text-align:left;hyphens:none;break-inside:avoid}
+.rg-txt details.rgbk{margin:0;border:0;border-bottom:1px solid var(--rule,#d9d4c8);border-radius:0;padding:16px 0}
+.rg-txt details.rgbk>summary{padding:0;color:inherit;font-weight:inherit}.rg-txt details.rgbk>summary::before{content:none}
+.rg-txt details.rgbk[open]>summary{border-bottom:0;margin-bottom:14px}
