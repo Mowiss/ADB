@@ -1313,6 +1313,17 @@ a{text-decoration:none}
 .tmh .bzf-w .tm-stp input{background:none!important;border:0!important;padding:0!important}
 #tmin .tp-foes{justify-content:flex-start!important}
 .istr{margin:2px 0 6px;padding-left:16px;font-size:13px;line-height:1.5}.istr b{font-weight:800}
+
+/* livre de règles — inventaire en fiches (comme l'inventaire MJ) */
+.rgic{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 26px}
+.rgic .isheet{display:grid;grid-template-columns:104px 1fr;grid-auto-rows:min-content;gap:2px 14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--rule,#d9d4c8);break-inside:avoid;page-break-inside:avoid}
+.rgic .isph,.rgic .isic{grid-row:1 / span 5;width:104px;height:104px;max-height:none;aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0;background:#fff;border:1px solid var(--rule,#d9d4c8)}
+.rgic h4{grid-column:2;margin:0 0 4px;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.rgic .isrows{grid-column:2;border-top:0;font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.rgic .isr{padding:3px 0;font-size:12.5px}
+.rgic .isb{grid-column:1 / -1;margin-top:6px;font-size:13px;line-height:1.5}
+.rgic .isb .cap{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.rgic .isb p{margin:0}.rgic .istr{margin:2px 0 4px;padding-left:16px;font-size:13px}
 .hist .h .s{font-weight:700}.hist .h .s.win{color:var(--ok)}.hist .h .s.lose{color:var(--danger)}
 .dice{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px;border:1px solid var(--faint);border-radius:12px}
 .die{position:relative;width:50px;height:50px;animation:pop .35s both}
@@ -7968,8 +7979,8 @@ let RG=null, RGcur=null, RGq='', RGopen=new Set();
 let RGDB=null;
 function rgDB(){ if(RGDB) return RGDB; const P='IV. Base de données', E=v=>esc(String(v??''));
   const nb=v=>(+v||0).toLocaleString('fr-FR');
-  let inv=''; OBJ_G.forEach(([g,l])=>{ const L=OBJ_BOOK.filter(x=>x.g===g); if(!L.length) return;
-    inv+=`<h2>${E(l)}</h2><table><tr><th>Objet</th><th>Jet</th><th>Seuil</th><th>PC</th><th>PP</th><th>Effet</th><th>Prix</th></tr>${L.map(x=>{ const d=x.data; return `<tr><td><b>${E(d.name)}</b></td><td>${d.stat?E(d.stat)+(+d.diceBonus?` ${+d.diceBonus>0?'+':''}${d.diceBonus}`:''):''}</td><td>${+d.successThreshold&&d.itemType==='weapon'?d.successThreshold+'+':''}</td><td>${+d.weight||''}</td><td>${+d.armorPoints||''}</td><td>${E(d.specialAbility||d.ability||'')}${d.bastosCost&&d.bastosCost!=='-'?` <i>(${E(d.bastosCost)} ₿ par tir)</i>`:''}</td><td>${nb(priceOf(d))} ₿</td></tr>`; }).join('')}</table>`; });
+  let inv=''; OBJ_G.forEach(([g,l])=>{ const L=OBJ_BOOK.filter(x=>x.g===g); if(!L.length) return;   /* même fiche que l'inventaire MJ : photo, rareté, stats, traits expliqués, description */
+    inv+=`<h2>${E(l)}</h2><div class="rgic">${L.map(x=>{ const d=x.data; return itemSheetHTML({data:d,g:x.g,name:d.name,img:d.photo||d.cover||objImg(d.name)}).replace('<img class="isph"','<img loading="lazy" class="isph"'); }).join('')}</div>`; });
   inv+=`<h2>Véhicules et montures</h2><table><tr><th>Véhicule</th><th>Fact.</th><th>Intégr.</th><th>Moteur</th><th>Arme</th><th>Places</th><th>Soute</th><th>Type</th><th>Prix</th></tr>${VEH_CAT.map(v=>`<tr><td><b>${E(v.name)}</b>${v.desc?`<br><i>${E(v.desc)}</i>`:''}</td><td>${v.factor}</td><td>${v.integMax}</td><td>${v.mot}</td><td>${v.arm==null?'✗':v.arm?'+'+v.arm:'✓'}</td><td>${v.seats}</td><td>${v.soute}</td><td>${E(v.kind)}</td><td>${nb(v.price)} ₿</td></tr>`).join('')}</table>`;
   inv+=`<h2>Modules de véhicule</h2><table><tr><th>Module</th><th>Soute</th><th>Effet</th><th>Prix</th></tr>${VMODS.map(m=>`<tr><td><b>${E(m.name)}</b></td><td>−${m.slot} PC</td><td>${E(m.desc)}</td><td>${nb(m.price)} ₿</td></tr>`).join('')}</table>`;
   /* bestiaire : une page par MOB, façon fiche Aventurier (photo ronde, nom narakéen en fond, onglet d'étoiles sur le bord) */

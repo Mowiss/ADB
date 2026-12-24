@@ -387,3 +387,14 @@ a{text-decoration:none}
 .tmh .bzf-w .tm-stp input{background:none!important;border:0!important;padding:0!important}
 #tmin .tp-foes{justify-content:flex-start!important}
 .istr{margin:2px 0 6px;padding-left:16px;font-size:13px;line-height:1.5}.istr b{font-weight:800}
+
+/* livre de règles — inventaire en fiches (comme l'inventaire MJ) */
+.rgic{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 26px}
+.rgic .isheet{display:grid;grid-template-columns:104px 1fr;grid-auto-rows:min-content;gap:2px 14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--rule,#d9d4c8);break-inside:avoid;page-break-inside:avoid}
+.rgic .isph,.rgic .isic{grid-row:1 / span 5;width:104px;height:104px;max-height:none;aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0;background:#fff;border:1px solid var(--rule,#d9d4c8)}
+.rgic h4{grid-column:2;margin:0 0 4px;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.rgic .isrows{grid-column:2;border-top:0;font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.rgic .isr{padding:3px 0;font-size:12.5px}
+.rgic .isb{grid-column:1 / -1;margin-top:6px;font-size:13px;line-height:1.5}
+.rgic .isb .cap{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.rgic .isb p{margin:0}.rgic .istr{margin:2px 0 4px;padding-left:16px;font-size:13px}
