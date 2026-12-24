@@ -73,8 +73,18 @@ if(isPlayer){
   kv.get('dir').then(h=>{ if(h&&h.kind==='directory'){ dirHandle=h; updateSaveState(); } });
   if(S.netOpen){ S.netOpen=false; setTimeout(openTable,1200); }   // la table se rouvre avec le même code
   if(window.__adbLaunch){ const L=window.__adbLaunch; window.__adbLaunch=null; setTimeout(()=>loadText(L.text,null,L.name),300); }
-  if(window.__adbRegles){ window.__adbRegles=0; setTimeout(()=>{ try{ openDrawer('regles',true); }catch(e){} },700); }   /* livre de règles demandé depuis l'accueil */
+  if(window.__adbRegles){ window.__adbRegles=0; rgOnly(); }   /* livre de règles demandé depuis l'accueil : liseuse seule, sans l'interface MJ */
   window.addEventListener('storage',e=>{ if(e.key===LS_SYNC+'.hello') sync(); });
   window.addEventListener('resize',()=>{ placeCard(); sendView(); });
 }
+/* liseuse du livre de règles (ouverte depuis l'accueil) : seul le volet Règles est montré, plein écran, avec un retour à l'accueil */
+function rgOnly(){ const H=document.documentElement, R=$('regles'); if(!R) return; H.classList.add('rgonly'); document.body.appendChild(R); R.classList.add('open');
+  const hd=R.querySelector('header'); if(hd&&!$('rg-home')){ hd.insertAdjacentHTML('afterbegin','<button class="ib" type="button" id="rg-home" aria-label="Retour à l\'accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>');
+    $('rg-home').onclick=()=>{ try{ sessionStorage.setItem('aldebaran.maj','1'); }catch(e){} location.href=location.pathname.replace(/[^/]*$/,'')+'index.html'; }; }
+  const st=document.createElement('style'); st.textContent=`html.rgonly body>*:not(#regles):not(script):not(style):not(svg){display:none!important}
+html.rgonly #regles{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:auto!important;max-width:none!important;height:auto!important;transform:none!important;z-index:50;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+html.rgonly #regles>header{max-width:920px;width:100%;margin:0 auto;box-sizing:border-box;padding:14px 18px 6px;gap:8px}
+html.rgonly #rg-body{flex:1;overflow:auto;max-width:920px;width:100%;margin:0 auto;box-sizing:border-box;padding:0 18px 40px}
+html.rgonly #rg-imp{display:none!important}html.rgonly #rg-home{margin-left:-6px}`; document.head.appendChild(st);
+  try{ rgRender(); }catch(e){} }
 runOpening();
