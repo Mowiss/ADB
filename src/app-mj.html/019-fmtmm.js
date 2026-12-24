@@ -167,7 +167,7 @@ const VGLYPH=(()=>{ const st=(cx,cy,R,r)=>{ let d=''; for(let i=0;i<10;i++){ con
   return { has:k=>!!G[k], one:k=>G[k]?svg([k],VB[G[k][0]]):'', all:keys=>svg(keys,'2 0 44 64','vgx'),
     defs:'<svg width="0" height="0" style="position:absolute"><filter id="vgChalk"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.3"/></filter></svg>' }; })();
 /* lecteur de livre : couverture, page de titre, puis le texte découpé en pages qu'on tourne */
-function bookRead(t,onBurn){ const d=(t&&t.data)||t||{}, cov=(t&&t.img)||d.cover||'', name=(t&&t.name)||d.name||'Livre', tx=String(d.text||(t&&t.note)||'').trim(), E=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function bkCss(){
   if(!document.getElementById('bk-css')){ const st=document.createElement('style'); st.id='bk-css'; st.textContent=`
 .bkov{position:fixed;inset:0;z-index:2147483000;background:rgba(10,8,14,.72);display:grid;place-items:center;animation:bkf .25s ease-out}@keyframes bkf{from{opacity:0}}
 .bkbook{position:relative;width:min(520px,94vw);height:min(740px,86dvh);background:#fbf7ee;border-radius:4px 10px 10px 4px;box-shadow:-10px 0 0 #2a2320 inset,0 0 0 1px #d8ccb3,6px 0 0 -2px #efe6d2,10px 0 0 -4px #e3d8c0,0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;color:#2a2520}
@@ -213,6 +213,20 @@ function bookRead(t,onBurn){ const d=(t&&t.data)||t||{}, cov=(t&&t.img)||d.cover
 .bkdl{position:absolute;top:8px;right:48px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .bkx{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 18px/34px sans-serif;cursor:pointer}
 .bkturn{animation:bkt .28s ease-out}.bkturn.back{animation-name:bkb}@keyframes bkt{from{opacity:0;transform:translateX(24px)}}@keyframes bkb{from{opacity:0;transform:translateX(-24px)}}`; document.head.appendChild(st); }
+}
+/* blocs spéciaux d'un livre (glyphes du Code des Vagabonds, narakéen, image) — partagés avec le livre de règles */
+function bkAt(p){ let m; const E=esc, NKL={JH:'J',E:'É'}, nkOk=typeof nkInline==='function', NKS=typeof nkSayTab==='function'?nkSayTab():{}, nkpr=w=>{ const q=typeof nkSay==='function'?nkSay(w):w; return {p:q,i:typeof nkIPA==='function'?nkIPA(q):''}; };
+  if((m=p.match(/^\[nk:([^\]|]+)(?:\|([^\]]*))?\]$/))) return `<figure class="bknk">${nkOk?nkInline(m[1],26):E(m[1])}${m[2]!=null?`<figcaption>${E(m[2])}</figcaption>`:''}</figure>`;
+  if((m=p.match(/^\[sg:([A-Z,]+)\]$/))) return `<div class="bksg">${m[1].split(',').map(id=>`<div><span class="g">${typeof nkSign1==='function'?nkSign1(id):''}</span><b>${NKL[id]||id}</b><i>${E(NKS[id]||'')}</i></div>`).join('')}</div>`;
+  if((m=p.match(/^\[pr:([^\]]+)\]$/))){ const x=nkpr(m[1]); return `<div class="bkpr"><span>${E(m[1])}</span><b>${E(x.p)}</b><i>${E(x.i)}</i></div>`; }
+  if((m=p.match(/^\[w:([^\]]+)\]$/))){ const x=nkpr(m[1]); return `<div class="bkw"><span class="s">${nkOk?nkInline(m[1],20):''}</span><span class="t"><b>${E(x.p)}</b><small>${E(m[1])} · ${E(x.i)}</small></span></div>`; }
+  if(/^\[runes\]/.test(p)) return '<div class="bkrunes">🜔 🜂 🝧 🜲</div>';
+  if((m=p.match(/^\[g:(\w+)\]\s*(.+?)(?:\s+—\s+([\s\S]+))?$/))) return `<div class="bkg">${VGLYPH.one(m[1])}<div><b>${E(m[2])}</b><span>${E(m[3]||'')}</span></div></div>`;
+  if((m=p.match(/^\[gx:([\w,]+)\]\s*([\s\S]*)$/))) return `<figure class="bkgx">${VGLYPH.all(m[1].split(','))}<figcaption>${E(m[2]||'')}</figcaption></figure>`;
+  if(/^\[img:/.test(p)) return `<img class="bkimg" src="${E(p.slice(5,-1))}" alt="">`;
+  return null; }
+function bookRead(t,onBurn){ const d=(t&&t.data)||t||{}, cov=(t&&t.img)||d.cover||'', name=(t&&t.name)||d.name||'Livre', tx=String(d.text||(t&&t.note)||'').trim(), E=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  bkCss();
   const ov=document.createElement('div'); ov.className='bkov'; ov.innerHTML=`<div class="bkbook"><button class="bkx" type="button" aria-label="Fermer">×</button><button class="bkdl" type="button" title="Télécharger en PDF" aria-label="Télécharger en PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><div class="bkpage"><div class="bkin"></div></div><div class="bkbar"><button type="button" data-d="-1" aria-label="Page précédente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><span class="bkn"></span><button type="button" data-d="1" aria-label="Page suivante"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div>`;
   document.body.appendChild(ov); if(!document.getElementById('vgChalk')) document.body.insertAdjacentHTML('beforeend',VGLYPH.defs); const page=ov.querySelector('.bkpage'), box=ov.querySelector('.bkin');
   /* découpage : on remplit une page jusqu'à ce qu'elle déborde, un paragraphe trop long est coupé au mot près */
