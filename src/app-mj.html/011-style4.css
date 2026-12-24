@@ -398,3 +398,13 @@ a{text-decoration:none}
 .rgic .isb{grid-column:1 / -1;margin-top:6px;font-size:13px;line-height:1.5}
 .rgic .isb .cap{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
 .rgic .isb p{margin:0}.rgic .istr{margin:2px 0 4px;padding-left:16px;font-size:13px}
+
+/* livre de règles — bibliothèque */
+.rgbk{padding:18px 0 22px;border-bottom:1px solid var(--rule,#d9d4c8)}
+.rgbk-h{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;margin-bottom:12px;break-inside:avoid;page-break-inside:avoid}
+.rgbk-h img{width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.rgbk-h h2{margin:2px 0 4px}
+.rgbk-a{font-style:italic;opacity:.8}.rgbk-t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-top:4px}
+.rgbk-m{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px}.rgbk-e{font-size:13px;margin:8px 0 0;opacity:.85}
+.rgbk-x{column-width:300px;column-gap:28px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.rgbk-x h4{break-after:avoid;margin:.9em 0 .35em}.rgbk-x p{margin:0 0 .6em}.rgbk-x .rgbv{text-align:left;hyphens:none;break-inside:avoid}
