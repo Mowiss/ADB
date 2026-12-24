@@ -8979,6 +8979,7 @@ if(isPlayer){
   kv.get('dir').then(h=>{ if(h&&h.kind==='directory'){ dirHandle=h; updateSaveState(); } });
   if(S.netOpen){ S.netOpen=false; setTimeout(openTable,1200); }   // la table se rouvre avec le même code
   if(window.__adbLaunch){ const L=window.__adbLaunch; window.__adbLaunch=null; setTimeout(()=>loadText(L.text,null,L.name),300); }
+  if(window.__adbRegles){ window.__adbRegles=0; setTimeout(()=>{ try{ openDrawer('regles',true); }catch(e){} },700); }   /* livre de règles demandé depuis l'accueil */
   window.addEventListener('storage',e=>{ if(e.key===LS_SYNC+'.hello') sync(); });
   window.addEventListener('resize',()=>{ placeCard(); sendView(); });
 }

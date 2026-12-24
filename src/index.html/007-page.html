@@ -8,6 +8,7 @@
   <button class="role" type="button" data-k="mj" style="--rc:var(--c-per)" title="Maître du destin (2)">MAÎTRE DU DESTIN</button>
   <span id="ver" aria-label="Version"></span>
 </div>
+<button type="button" id="rbook" aria-label="Livre de règles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/><path d="M6.6 8.4c1.4 0 2.6.2 3.6.6M6.6 11.2c1.4 0 2.6.2 3.6.6M13.8 9c1-.4 2.2-.6 3.6-.6M13.8 11.8c1-.4 2.2-.6 3.6-.6"/></svg></button>
 
 <script>/* n° de version : 3.[mises à jour depuis le passage en vue minimale, v795] — lu dans sw.js, que chaque déploiement incrémente */
 fetch('sw.js',{cache:'no-cache'}).then(r=>r.text()).then(s=>{ const m=s.match(/aldebaran-v(\d+)/); if(m) document.getElementById('ver').textContent='V3.'+(+m[1]-795); }).catch(()=>{});

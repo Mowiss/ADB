@@ -34,6 +34,7 @@
   function choose(){
     const h=document.documentElement; $('choice').hidden=false;
     document.querySelectorAll('.role').forEach(b=>{ b.onclick=()=>launch(b.dataset.k); });
+    const rb=$('rbook'); if(rb) rb.onclick=()=>{ window.__adbRegles=1; launch('mj'); };   /* livre de règles : ouvre le MJ directement sur les règles */
     requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('choosing')));
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('.role').forEach((b,k)=>{ const t=b.textContent; b.innerHTML=[...t].map(ch=>`<span>${ch===' '?'&#160;':ch}</span>`).join('');
